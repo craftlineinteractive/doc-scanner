@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
 
@@ -101,11 +102,20 @@ class SelectionMoreSheet extends ConsumerWidget {
             style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
           ),
           onTap: () {
+            final int totalPages = selectedDocs.fold<int>(
+              0,
+              (int sum, ScanDocument d) => sum + d.pageCount,
+            );
+            final String title = selectedDocs.length == 1
+                ? selectedDocs.first.title
+                : 'Selected_Documents';
             final NavigatorState nav = Navigator.of(context);
             nav.pop();
-            showAppSnackbar(
-              context: nav.context,
-              message: 'Export is coming later',
+            ExportSheet.openForDocument(
+              nav.context,
+              ref,
+              title: title,
+              pageCount: totalPages > 0 ? totalPages : 1,
             );
           },
         ),

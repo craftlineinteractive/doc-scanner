@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../../scan_review/domain/crop_shape.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/domain/scan_filter.dart';
 import '../../../scan_review/presentation/sheets/filter_bottom_sheet.dart';
 import '../../application/viewer_providers.dart';
@@ -240,13 +241,17 @@ class _SavedDocumentViewerScreenState
             onEditTap: _showEditChoiceDialog,
             onEditAllTap: () => context.push(AppRoutes.arrangePages),
             onOpenPdfTap: () => context.push(AppRoutes.pdfViewer),
-            onShareTap: () => showAppSnackbar(
-              context: context,
-              message: 'Preparing document for sharing...',
+            onShareTap: () => ExportSheet.openForDocument(
+              context,
+              ref,
+              title: doc.title,
+              pageCount: doc.pageCount,
             ),
-            onSaveTap: () => showAppSnackbar(
-              context: context,
-              message: 'Document saved to Device Storage',
+            onSaveTap: () => ExportSheet.openForDocument(
+              context,
+              ref,
+              title: doc.title,
+              pageCount: doc.pageCount,
             ),
             onRetakeTap: () => context.push(AppRoutes.camera),
           ),

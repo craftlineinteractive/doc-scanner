@@ -11,6 +11,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
 import '../../application/library_store.dart';
 import '../dialogs/bulk_delete_dialog.dart';
@@ -182,6 +183,20 @@ class DocumentOptionsSheet extends ConsumerWidget {
                 showAppSnackbar(
                   context: nav.context,
                   message: 'Document duplicated',
+                );
+              },
+            ),
+            _DocOptionTile(
+              icon: Symbols.ios_share_rounded,
+              label: 'Export',
+              onTap: () {
+                final NavigatorState nav = Navigator.of(context);
+                nav.pop();
+                ExportSheet.openForDocument(
+                  nav.context,
+                  ref,
+                  title: doc.title,
+                  pageCount: doc.pageCount,
                 );
               },
             ),

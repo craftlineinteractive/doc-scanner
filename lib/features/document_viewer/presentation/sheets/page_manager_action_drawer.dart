@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../export/domain/export_format.dart';
+import '../../../export/domain/export_options.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../domain/saved_document.dart';
 import 'document_details_sheet.dart';
 
 /// Modal action drawer for Multi-Page Manager matching Frame 2.
-class PageManagerActionDrawer extends StatelessWidget {
+class PageManagerActionDrawer extends ConsumerWidget {
   const PageManagerActionDrawer({
     super.key,
     required this.document,
@@ -43,7 +47,7 @@ class PageManagerActionDrawer extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -162,10 +166,14 @@ class PageManagerActionDrawer extends StatelessWidget {
                         iconColor: AppColors.primary,
                         iconBg: AppColors.primaryTint,
                         onTap: () {
-                          Navigator.of(context).pop();
-                          showAppSnackbar(
-                            context: context,
-                            message: 'PDF format active',
+                          final NavigatorState nav = Navigator.of(context);
+                          nav.pop();
+                          ExportSheet.openForDocument(
+                            nav.context,
+                            ref,
+                            title: document.title,
+                            pageCount: document.pageCount,
+                            format: ExportFormat.pdf,
                           );
                         },
                       ),
@@ -173,10 +181,13 @@ class PageManagerActionDrawer extends StatelessWidget {
                         icon: Symbols.share_rounded,
                         label: 'Share',
                         onTap: () {
-                          Navigator.of(context).pop();
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Preparing share...',
+                          final NavigatorState nav = Navigator.of(context);
+                          nav.pop();
+                          ExportSheet.openForDocument(
+                            nav.context,
+                            ref,
+                            title: document.title,
+                            pageCount: document.pageCount,
                           );
                         },
                       ),
@@ -184,10 +195,13 @@ class PageManagerActionDrawer extends StatelessWidget {
                         icon: Symbols.mail_rounded,
                         label: 'To Email',
                         onTap: () {
-                          Navigator.of(context).pop();
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Attached to new email draft',
+                          final NavigatorState nav = Navigator.of(context);
+                          nav.pop();
+                          ExportSheet.openForDocument(
+                            nav.context,
+                            ref,
+                            title: document.title,
+                            pageCount: document.pageCount,
                           );
                         },
                       ),
@@ -195,10 +209,15 @@ class PageManagerActionDrawer extends StatelessWidget {
                         icon: Symbols.compress_rounded,
                         label: 'Compress',
                         onTap: () {
-                          Navigator.of(context).pop();
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Compressed by 35%',
+                          final NavigatorState nav = Navigator.of(context);
+                          nav.pop();
+                          ExportSheet.openForDocument(
+                            nav.context,
+                            ref,
+                            title: document.title,
+                            pageCount: document.pageCount,
+                            format: ExportFormat.pdf,
+                            quality: ExportQuality.medium,
                           );
                         },
                       ),

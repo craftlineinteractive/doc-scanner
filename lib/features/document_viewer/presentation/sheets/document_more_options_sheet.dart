@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../export/domain/export_format.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../domain/saved_document.dart';
 import 'document_details_sheet.dart';
 
 /// Bottom sheet displaying 7 document actions matching Frame 05.
-class DocumentMoreOptionsSheet extends StatelessWidget {
+class DocumentMoreOptionsSheet extends ConsumerWidget {
   const DocumentMoreOptionsSheet({
     super.key,
     required this.document,
@@ -21,7 +24,7 @@ class DocumentMoreOptionsSheet extends StatelessWidget {
   final VoidCallback onFavoriteToggle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -134,10 +137,14 @@ class DocumentMoreOptionsSheet extends StatelessWidget {
               icon: Symbols.image_rounded,
               label: 'Image To (JPEG / PNG)',
               onTap: () {
-                Navigator.of(context).pop();
-                showAppSnackbar(
-                  context: context,
-                  message: 'Exported all pages to Gallery',
+                final NavigatorState nav = Navigator.of(context);
+                nav.pop();
+                ExportSheet.openForDocument(
+                  nav.context,
+                  ref,
+                  title: document.title,
+                  pageCount: document.pageCount,
+                  format: ExportFormat.jpg,
                 );
               },
             ),

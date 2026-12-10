@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../export/domain/export_format.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../application/pdf_viewer_providers.dart';
 import '../../data/mock_pdf_document.dart';
 import '../dialogs/add_password_dialog.dart';
@@ -84,6 +86,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     PdfToolkitDrawer.show(
       context,
       onToolSelected: (String tool) {
+        if (tool == 'To Image') {
+          ExportSheet.openForDocument(
+            context,
+            ref,
+            title: 'Annual_Report_2026_Q3',
+            pageCount: MockPdfDocument.pages.length,
+            format: ExportFormat.jpg,
+          );
+          return;
+        }
         showAppSnackbar(context: context, message: '$tool is coming later');
       },
       onNavigateToOcr: () {
@@ -239,6 +251,15 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                   : PdfBottomDock(
                       onToolkitTap: _openToolkitDrawer,
                       onToolTap: (String tool) {
+                        if (tool == 'Share' || tool == 'Save') {
+                          ExportSheet.openForDocument(
+                            context,
+                            ref,
+                            title: 'Annual_Report_2026_Q3',
+                            pageCount: MockPdfDocument.pages.length,
+                          );
+                          return;
+                        }
                         showAppSnackbar(
                           context: context,
                           message: '$tool is coming later',

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../export/domain/export_format.dart';
+import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../../scan_review/domain/crop_shape.dart';
 import '../../../scan_review/domain/scan_filter.dart';
@@ -272,13 +274,18 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                       : ViewerToolTier.edit;
                 });
               },
-              onOpenPdfTap: () => showAppSnackbar(
-                context: context,
-                message: 'Opening PDF preview...',
+              onOpenPdfTap: () => ExportSheet.openForDocument(
+                context,
+                ref,
+                title: doc.title,
+                pageCount: doc.pageCount,
+                format: ExportFormat.pdf,
               ),
-              onShareTap: () => showAppSnackbar(
-                context: context,
-                message: 'Simulating document export & share...',
+              onShareTap: () => ExportSheet.openForDocument(
+                context,
+                ref,
+                title: doc.title,
+                pageCount: doc.pageCount,
               ),
               onRetakeTap: () => context.push(AppRoutes.camera),
               onPrintTap: () => showAppSnackbar(
@@ -286,9 +293,12 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                 message: 'Connecting to printer...',
               ),
               onCopyTextTap: () => setState(() => _isOcrActive = !_isOcrActive),
-              onImageToTap: () => showAppSnackbar(
-                context: context,
-                message: 'Exporting as JPEG...',
+              onImageToTap: () => ExportSheet.openForDocument(
+                context,
+                ref,
+                title: doc.title,
+                pageCount: doc.pageCount,
+                format: ExportFormat.jpg,
               ),
               onRotateTap: () {
                 ref
