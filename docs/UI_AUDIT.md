@@ -76,9 +76,23 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 70 | 10 10_premium | 01 Premium Paywall (Yearly - Default) | `10_premium/01_premium_paywall` (01 (Yearly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 71 | 10 10_premium | 02 Premium Paywall (Monthly Selected) | `10_premium/01_premium_paywall` (01 (Monthly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 72 | 10 10_premium | 03 Premium Paywall (Weekly Selected) | `10_premium/01_premium_paywall` (01 (Weekly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
+| 73 | 11 11_first_run | Splash | `docs/design_specs/M11_first_run_and_search.md` (Splash) | Spec Match | Custom AppLogo (96px), gradient, tagline, progress line, version. |
+| 74 | 11 11_first_run | Onboarding 1 | `docs/design_specs/M11_first_run_and_search.md` (Page 1) | Spec Match | Scan illustration painter, dot 1/3, Skip, Continue CTA. |
+| 75 | 11 11_first_run | Onboarding 2 | `docs/design_specs/M11_first_run_and_search.md` (Page 2) | Spec Match | Split filter illustration, 3 pastel folders, dot 2/3, Skip, Continue. |
+| 76 | 11 11_first_run | Onboarding 3 | `docs/design_specs/M11_first_run_and_search.md` (Page 3) | Spec Match | Cloud padlock & Drive folder illustration, dot 3/3, Get Started CTA. |
+| 77 | 11 11_first_run | Permissions: default | `docs/design_specs/M11_first_run_and_search.md` (Default) | Spec Match | Camera (Required) and Photos/Files (Optional) cards, Allow Access. |
+| 78 | 11 11_first_run | Permissions: denied | `docs/design_specs/M11_first_run_and_search.md` (Denied) | Spec Match | Destructive Denied chip, InfoBanner warning, Open Settings CTA. |
+| 79 | 11 11_first_run | Sign-in: idle | `docs/design_specs/M11_first_run_and_search.md` (Idle) | Spec Match | AppLogo (72px), 3 trust badges, Google G button, Skip, legal footer. |
+| 80 | 11 11_first_run | Sign-in: loading | `docs/design_specs/M11_first_run_and_search.md` (Loading) | Spec Match | Progress spinner ("Signing in..."), Skip disabled cleanly. |
+| 81 | 11 11_first_run | Sign-in: error | `docs/design_specs/M11_first_run_and_search.md` (Error) | Spec Match | Destructive connection error banner and "Try again" Google CTA. |
+| 82 | 12 12_search | Search: focused and empty | `docs/design_specs/M11_first_run_and_search.md` (Empty) | Spec Match | Recent searches, Quick filters, OCR switch, Recently opened list. |
+| 83 | 12 12_search | Search: results for "invoice" | `docs/design_specs/M11_first_run_and_search.md` (Results) | Spec Match | 5 results (3 doc + 2 OCR snippets), count chips, highlighted keywords. |
+| 84 | 12 12_search | Search: no results | `docs/design_specs/M11_first_run_and_search.md` (No results) | Spec Match | EmptyState illustration, copy, and Clear search primary CTA. |
+| 85 | 12 12_search | Search: filters sheet | `docs/design_specs/M11_first_run_and_search.md` (Filters) | Spec Match | Scrollable Type, Folder RadioDialog, Date, Sort radios, Reset/Apply. |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 72
+- **Total Gallery Entries Audited**: 85 (72 mockup screens + 13 M11 design-spec screens)
+- **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
 - **Brand Copy Verified**: 100% compliance with "Doc Scanner" branding (0 occurrences of placeholder strings).
 - **PDF Viewer Dock**: Verified exact 9 tools in specified sequence (Toolkit, Share, Save, Watermark, Compress, Adjust, Edit, Open In, Print).

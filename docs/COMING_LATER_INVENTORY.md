@@ -1,13 +1,15 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M10).
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M11). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11 (replacing the previous Home search placeholder snackbars).
 
 ---
 
-## 1. Authentication & Cloud Services
+## 1. Authentication, Permissions & Cloud Services
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
-| Google Sign-In | Drawer (`/drawer-preview`) | Visual toggle between signed-in and signed-out states via query param | Google Sign-In SDK / OAuth2 / Firebase Auth |
+| Google Sign-In Flow | Sign-In (`/sign-in`) & Drawer | Mock loading delay updating `drawerUserProvider`, Skip, and Error gallery states | Google Sign-In SDK / OAuth2 / Firebase Auth |
+| Sign-In Legal Links | Sign-In (`/sign-in`) | Snackbars: `"Terms of Service is coming later"` / `"Privacy Policy is coming later"` | WebView or external browser policy URLs |
+| Runtime OS Permissions | Permissions (`/permissions`) | Mock `PermissionsNotifier` toggling `Required`/`Optional` to `Allowed`; Denied `"Open Settings"` shows `"Opening Settings is not available in the UI preview"` | `permission_handler` native runtime dialogs & App Settings intent |
 | Cloud Sync | Settings (`/settings`), Viewer | Snackbars: `"Cloud sync is coming later"` / static `"Cloud Synced"` status badge | Cloud storage synchronization service (Google Drive / Firebase) |
 | Cloud Backup & Restore | Settings (`/settings`) | Snackbar toast upon tap | Remote backup snapshot upload & download manager |
 
@@ -36,11 +38,13 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 
 ---
 
-## 4. OCR (Optical Character Recognition)
+## 4. OCR & Global Search
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
 | Text Recognition Engine | Scan Review & OCR Result (`/ocr-result`) | Mock pre-parsed text from legal consulting agreement | Google ML Kit Text Recognition (`google_mlkit_text_recognition`) |
-| Search within Scanned Text | Document Viewer & Page Manager | String matching with position highlight overlay | Full-text SQLite FTS5 / inverted search index |
+| Search within Scanned Text & Global Search | Global Search (`/search`) & Page Manager | Pure Dart `search()` over mock index & OCR snippets; highlights matched tokens | Full-text SQLite FTS5 / inverted search index |
+| Voice Search | Global Search (`/search`) | Mic icon shows `"Voice search is coming later"` | Speech-to-text (`speech_to_text`) |
+| Folder Detail Route | Global Search (`/search`) & Home | Tapping a folder hit shows `"<Folder> folder view is coming later"` | Dedicated Folder Detail screen (`/folder/:id`) |
 | Copy Scanned Text | OCR Result Screen | Floating `"Copied to Clipboard!"` toast | `flutter/services` `Clipboard.setData` |
 
 ---

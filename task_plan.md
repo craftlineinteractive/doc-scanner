@@ -197,4 +197,12 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `docs/COMING_LATER_INVENTORY.md` (complete inventory of simulated & dummy actions)
 - `README.md` (project documentation and test instructions)
 
+### [x] M11: First-Run Flow & Global Search (tagged `m11-first-run-search`)
+- `docs/design_specs/M11_first_run_and_search.md`
+- `lib/core/widgets/brand/app_logo.dart`, `illustration_frame.dart`, `lib/core/utils/text_highlight.dart`
+- `lib/features/onboarding/` (Splash, Onboarding 3 pages + painters, Permissions, FirstRun state)
+- `lib/features/auth/` (Google Drive backup Sign-In, Google G painter, SignIn state)
+- `lib/features/search/` (Mock search index, pure Dart search engine, SearchScreen, SearchFiltersSheet)
+- `test/m11_first_run_and_search_test.dart`
+
 

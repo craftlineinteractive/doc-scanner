@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M10 (UI Quality Pass & Polish) Complete
-- **Status**: M10 complete, all 72 gallery entries verified across 4 screen/text scale configurations, docs updated, emulator verification clean
+- **Current Milestone**: M11 (First-Run Flow & Global Search) Complete
+- **Status**: M11 complete, all 155 unit/widget/smoke tests passing (`flutter analyze`: 0 issues), emulator verified on Pixel_6_Pro (Android 16 / API 36) across light, dark, keyboard-open, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -105,10 +105,22 @@ Every task must tick:
   - [x] Step 6: Accessibility audit (Semantics, tooltips, min 48x48 touch targets)
   - [x] Step 7: Performance & code formatting (`dart format .`)
   - [x] Step 8: Comprehensive inventories & documentation (`docs/COMING_LATER_INVENTORY.md`, `README.md`)
+- [x] **M11: First-Run Flow & Global Search** (tagged `m11-first-run-search`)
+  - [x] Step 0: Light-theme muted text contrast fix `#8A90A6` -> `#656B88` (`ee3291e`)
+  - [x] Step 1: Design specification `docs/design_specs/M11_first_run_and_search.md` (`2913022`)
+  - [x] Step 2: Shared `AppLogo`, `IllustrationFrame`, `StatusChipVariant.destructive`, `TextHighlight` utility (`194a220`)
+  - [x] Step 3–4: Splash (1.8s auto-advance + static gallery preview), 3-page Onboarding + custom painters (`7950e3b`), Permissions (`f78062c`)
+  - [x] Step 5: Sign-In with Google G painter, idle/loading/error states & legal links (`ae9aafd`)
+  - [x] Step 6: Pure Dart `search()`, mock index (`"invoice"` = 3 doc + 2 OCR snippet matches), `SearchScreen` & `SearchFiltersSheet` (`2f1a6ba`, `668c279`)
+  - [x] Step 7: Navigation & 13 UI Gallery entries in `11_first_run` and `12_search` (`38f2b14`)
+  - [x] Step 8: Unit & widget tests in `test/m11_first_run_and_search_test.dart` (`c23e1d3`) + visual polish (`3eb0c26`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M11 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 12 features and tests |
+| M11 | `flutter test` | 155/155 passed | 85 gallery entries x 4 configs + 11 M11 tests + M0–M9 tests |
+| M11 | Android Emulator verification | Passed (`emulator-5554`) | `Pixel_6_Pro`, Android 16 (API 36); interactive first-run flow, Search keyboard, dark mode & font_scale 1.3 clean |
 | M10 | `flutter test test/gallery_smoke_test.dart` | 288/288 passed | All 72 gallery entries passed under 4 screen/font/theme configurations |
 | M10 | `flutter analyze` | 0 issues found | Clean static analysis across all files |
 | M10 | Android Emulator verification | Passed (`emulator-5554`) | Fixed custom scheme routing and verified deep-links on Android 16 |
