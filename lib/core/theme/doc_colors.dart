@@ -76,7 +76,7 @@ class DocColors extends ThemeExtension<DocColors> {
     goldTint: Color(0xFF382E10),
     success: AppColors.success,
     successTint: Color(0xFF063826),
-    destructive: AppColors.destructive,
+    destructive: AppColors.darkDestructive,
     destructiveTint: Color(0xFF451518),
     categoryIndigo: AppColors.cameraAccent,
     categoryIndigoTint: Color(0xFF232644),

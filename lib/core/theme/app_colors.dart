@@ -35,6 +35,7 @@ class AppColors {
 
   // Status & semantic
   static const Color destructive = Color(0xFFE5484D);
+  static const Color darkDestructive = Color(0xFFFF7A7E);
   static const Color destructiveTint = Color(0xFFFEE2E2);
   static const Color gold = Color(0xFFF5B301);
   static const Color goldDark = Color(0xFF783200);

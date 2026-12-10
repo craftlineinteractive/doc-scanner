@@ -78,6 +78,10 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
             ),
             StatusChip(label: 'Expiring', variant: StatusChipVariant.warning),
             StatusChip(label: 'Denied', variant: StatusChipVariant.destructive),
+            StatusChip(
+              label: 'Destructive',
+              variant: StatusChipVariant.destructive,
+            ),
             CountBadge(count: 7),
             DaysLeftChip(daysRemaining: 18),
             DaysLeftChip(daysRemaining: 2),
