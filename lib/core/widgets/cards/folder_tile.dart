@@ -15,6 +15,7 @@ class FolderTile extends StatelessWidget {
     required this.accentColor,
     required this.pastelBackgroundColor,
     this.onTap,
+    this.onLongPress,
   });
 
   final String title;
@@ -23,6 +24,7 @@ class FolderTile extends StatelessWidget {
   final Color accentColor;
   final Color pastelBackgroundColor;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,7 @@ class FolderTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(

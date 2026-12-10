@@ -53,4 +53,12 @@ class AppColors {
   static const Color categoryEmeraldTint = Color(0xFFECFDF5);
   static const Color categoryRose = Color(0xFFF43F5E);
   static const Color categoryRoseTint = Color(0xFFFFF1F2);
+  static const Color categoryAmber = Color(0xFFD97706);
+  static const Color categoryAmberTint = Color(0xFFFEF3C7);
+  static const Color categorySky = Color(0xFF0284C7);
+  static const Color categorySkyTint = Color(0xFFE0F2FE);
+  static const Color categoryViolet = Color(0xFF7C3AED);
+  static const Color categoryVioletTint = Color(0xFFF3E8FF);
+  static const Color categorySlate = Color(0xFF475569);
+  static const Color categorySlateTint = Color(0xFFF1F5F9);
 }

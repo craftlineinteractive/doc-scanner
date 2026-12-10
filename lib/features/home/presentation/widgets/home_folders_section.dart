@@ -6,15 +6,24 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/folder_style_tokens.dart';
 import '../../../../core/widgets/cards/folder_tile.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 
 /// Folders section displaying folder count and category tiles on the Home screen.
 class HomeFoldersSection extends StatelessWidget {
-  const HomeFoldersSection({super.key, required this.folders});
+  const HomeFoldersSection({
+    super.key,
+    required this.folders,
+    this.onFolderTap,
+    this.onFolderLongPress,
+  });
 
   final List<ScanFolder> folders;
+  final ValueChanged<ScanFolder>? onFolderTap;
+  final ValueChanged<ScanFolder>? onFolderLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +34,6 @@ class HomeFoldersSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        // Section Header
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
@@ -46,60 +54,57 @@ class HomeFoldersSection extends StatelessWidget {
               icon: const Icon(Symbols.create_new_folder_rounded, size: 20),
               color: AppColors.primary,
               tooltip: 'New Folder',
-              onPressed: () => showAppSnackbar(
-                context: context,
-                message: 'New folder sheet is coming later',
-              ),
+              onPressed: () => NewFolderSheet.show(context),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
 
-        // 3-column Folder tiles row
-        Row(
-          children: folders.asMap().entries.map((entry) {
-            final int index = entry.key;
-            final ScanFolder folder = entry.value;
-            final (Color accent, Color pastel) = _resolveCategoryColors(
-              folder.categoryColorKey,
-              docColors,
-            );
+        // 3-column folder grid wrapped into rows of 3
+        for (int start = 0; start < folders.length; start += 3) ...<Widget>[
+          if (start > 0) const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: List<Widget>.generate(3, (int col) {
+              final int index = start + col;
+              if (index >= folders.length) {
+                return const Expanded(child: SizedBox.shrink());
+              }
+              final ScanFolder folder = folders[index];
+              final (Color accent, Color pastel) =
+                  FolderStyleTokens.resolveColors(
+                    folder.categoryColorKey,
+                    docColors,
+                  );
 
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: index < folders.length - 1 ? AppSpacing.sm : 0,
-                ),
-                child: FolderTile(
-                  title: folder.name,
-                  itemCountText: folder.summaryText,
-                  icon: Icon(folder.icon),
-                  accentColor: accent,
-                  pastelBackgroundColor: pastel,
-                  onTap: () => showAppSnackbar(
-                    context: context,
-                    message: '${folder.name} is coming later',
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: col < 2 ? AppSpacing.sm : 0),
+                  child: FolderTile(
+                    title: folder.name,
+                    itemCountText: folder.summaryText,
+                    icon: Icon(folder.icon),
+                    accentColor: accent,
+                    pastelBackgroundColor: pastel,
+                    onTap: () {
+                      if (onFolderTap != null) {
+                        onFolderTap!(folder);
+                      } else {
+                        showAppSnackbar(
+                          context: context,
+                          message: '${folder.name} is coming later',
+                        );
+                      }
+                    },
+                    onLongPress: onFolderLongPress == null
+                        ? null
+                        : () => onFolderLongPress!(folder),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
+              );
+            }),
+          ),
+        ],
       ],
     );
-  }
-
-  (Color, Color) _resolveCategoryColors(String key, DocColors docColors) {
-    switch (key) {
-      case 'orange':
-        return (docColors.categoryOrange, docColors.categoryOrangeTint);
-      case 'emerald':
-        return (docColors.categoryEmerald, docColors.categoryEmeraldTint);
-      case 'rose':
-        return (docColors.categoryRose, docColors.categoryRoseTint);
-      case 'indigo':
-      default:
-        return (docColors.categoryIndigo, docColors.categoryIndigoTint);
-    }
   }
 }

@@ -13,6 +13,7 @@ import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/segmented_pill.dart';
 import '../../application/home_providers.dart';
+import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 
 /// Floating overflow menu anchored from the top-right more actions button.
 class HomeOverflowMenu extends ConsumerStatefulWidget {
@@ -238,7 +239,11 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
           _buildMenuItem(
             icon: Symbols.create_new_folder_rounded,
             label: 'Create Folder',
-            onTap: () => _closeAndNotify('New folder sheet is coming later'),
+            onTap: () {
+              final NavigatorState navigator = Navigator.of(context);
+              navigator.pop();
+              NewFolderSheet.show(navigator.context);
+            },
           ),
           _buildDivider(),
 
