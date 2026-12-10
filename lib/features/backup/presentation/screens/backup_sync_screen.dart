@@ -12,6 +12,8 @@ import '../../application/backup_controller.dart';
 import '../../application/backup_settings_provider.dart';
 import '../../domain/backup_settings.dart';
 import '../../domain/backup_status.dart';
+import '../sheets/auto_backup_frequency_sheet.dart';
+import '../sheets/restore_sheet.dart';
 import '../widgets/backup_account_and_settings.dart';
 import '../widgets/backup_signed_out_gate.dart';
 import '../widgets/backup_status_card.dart';
@@ -25,7 +27,7 @@ class BackupSyncScreen extends ConsumerWidget {
     this.onOpenRestoreSheet,
   });
 
-  /// Callbacks injected by the screen host or Step 9 sheet helpers.
+  /// Optional test/gallery overrides for sheet actions.
   final VoidCallback? onOpenFrequencySheet;
   final VoidCallback? onOpenRestoreSheet;
 
@@ -88,7 +90,9 @@ class BackupSyncScreen extends ConsumerWidget {
                                     .resume(),
                                 onCancel: () =>
                                     _confirmCancelBackup(context, ref),
-                                onRestoreFromDrive: onOpenRestoreSheet ?? () {},
+                                onRestoreFromDrive:
+                                    onOpenRestoreSheet ??
+                                    () => RestoreSheet.show(context),
                               ),
                               const SizedBox(height: AppSpacing.md),
                             ],
@@ -100,7 +104,9 @@ class BackupSyncScreen extends ConsumerWidget {
                           onToggleWifiOnly: (bool value) => ref
                               .read(backupSettingsProvider.notifier)
                               .setWifiOnly(value),
-                          onFrequencyTap: onOpenFrequencySheet ?? () {},
+                          onFrequencyTap:
+                              onOpenFrequencySheet ??
+                              () => AutoBackupFrequencySheet.show(context),
                         ),
                       ],
                     ),
