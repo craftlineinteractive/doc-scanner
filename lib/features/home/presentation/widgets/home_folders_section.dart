@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_folder.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,7 +11,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/theme/folder_style_tokens.dart';
 import '../../../../core/widgets/cards/folder_tile.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../folders/presentation/sheets/folder_options_sheet.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 
 /// Folders section displaying folder count and category tiles on the Home screen.
@@ -89,15 +91,20 @@ class HomeFoldersSection extends StatelessWidget {
                       if (onFolderTap != null) {
                         onFolderTap!(folder);
                       } else {
-                        showAppSnackbar(
-                          context: context,
-                          message: '${folder.name} is coming later',
+                        context.push(AppRoutes.folderDetailPath(folder.id));
+                      }
+                    },
+                    onLongPress: () {
+                      if (onFolderLongPress != null) {
+                        onFolderLongPress!(folder);
+                      } else {
+                        FolderOptionsSheet.show(
+                          context,
+                          folder: folder,
+                          itemCount: folder.itemCount,
                         );
                       }
                     },
-                    onLongPress: onFolderLongPress == null
-                        ? null
-                        : () => onFolderLongPress!(folder),
                   ),
                 ),
               );

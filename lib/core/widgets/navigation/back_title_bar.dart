@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/icon_circle_button.dart';
 
-/// Standard top bar featuring a back button, title, and optional trailing action buttons.
+/// Standard top bar featuring a back button, title, optional subtitle/leading dot, and trailing actions.
 class BackTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const BackTitleBar({
     super.key,
     required this.title,
+    this.subtitle,
+    this.titleLeading,
     this.onBack,
     this.actions,
     this.backgroundColor,
@@ -16,6 +19,8 @@ class BackTitleBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   final String title;
+  final String? subtitle;
+  final Widget? titleLeading;
   final VoidCallback? onBack;
   final List<Widget>? actions;
   final Color? backgroundColor;
@@ -48,13 +53,45 @@ class BackTitleBar extends StatelessWidget implements PreferredSizeWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.headlineMd.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (titleLeading != null) ...<Widget>[
+                          titleLeading!,
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: subtitle == null
+                                ? AppTypography.headlineMd.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                  )
+                                : AppTypography.headlineSm.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                  ],
                 ),
               ),
               ...?actions,

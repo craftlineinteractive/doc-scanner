@@ -12,6 +12,7 @@ import '../features/ocr/presentation/screens/ocr_result_screen.dart';
 import '../features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import '../features/document_viewer/presentation/screens/page_manager_screen.dart';
 import '../features/home/application/home_providers.dart';
+import '../features/folders/presentation/screens/folder_detail_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/scan_review/presentation/screens/adjust_screen.dart';
 import '../features/scan_review/presentation/screens/arrange_pages_screen.dart';
@@ -105,6 +106,27 @@ GoRouter createRouter({String? initialLocation}) {
           ],
           child: const HomeScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.folderDetail,
+        builder: (context, state) {
+          final String id = state.pathParameters['id'] ?? 'folder_client_files';
+          final String? st = state.uri.queryParameters['state'];
+          final String? view = state.uri.queryParameters['view'];
+          final Widget screen = FolderDetailScreen(
+            folderId: id,
+            initialState: st,
+          );
+          if (view == 'grid') {
+            return ProviderScope(
+              overrides: [
+                homeViewModeProvider.overrideWith(GridHomeViewModeNotifier.new),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
+        },
       ),
       GoRoute(
         path: AppRoutes.drawerSignedIn,
@@ -341,10 +363,12 @@ GoRouter createRouter({String? initialLocation}) {
           final String? st = state.uri.queryParameters['state'];
           final String? q = state.uri.queryParameters['q'];
           final String? ocrParam = state.uri.queryParameters['ocr'];
+          final String? folderId = state.uri.queryParameters['folder'];
           return SearchScreen(
             initialState: st,
             initialQuery: q,
             initialOcr: ocrParam == null ? null : ocrParam == 'true',
+            initialFolderId: folderId,
           );
         },
       ),

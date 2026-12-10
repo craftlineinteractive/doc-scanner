@@ -28,12 +28,14 @@ class SearchScreen extends ConsumerStatefulWidget {
     this.initialState,
     this.initialQuery,
     this.initialOcr,
+    this.initialFolderId,
   });
 
   /// Gallery preview override ('empty', 'results', 'noResults', 'filters').
   final String? initialState;
   final String? initialQuery;
   final bool? initialOcr;
+  final String? initialFolderId;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -68,6 +70,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
       if (widget.initialOcr != null) {
         notifier.setIncludeOcr(widget.initialOcr!);
+      }
+      if (widget.initialFolderId != null) {
+        notifier.setFolderFilter(widget.initialFolderId);
       }
 
       if (widget.initialState == 'empty') {

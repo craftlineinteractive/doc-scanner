@@ -12,6 +12,8 @@ class AppRoutes {
   // Primary navigation routes
   static const String home = '/home';
   static const String homeEmpty = '/home/empty';
+  static const String folderDetail = '/folders/:id';
+  static String folderDetailPath(String id) => '/folders/$id';
   static const String camera = '/camera';
   static const String adjust = '/scan/adjust';
   static const String adjustShort = '/adjust';

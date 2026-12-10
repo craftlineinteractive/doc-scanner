@@ -113,6 +113,16 @@ class SearchNotifier extends Notifier<SearchUiState> {
     _applyQuery(state.query.copyWith(includeOcrText: includeOcr));
   }
 
+  void setFolderFilter(String? folderId) {
+    _debounceTimer?.cancel();
+    _applyQuery(
+      state.query.copyWith(
+        folderId: folderId,
+        clearFolder: folderId == null,
+      ),
+    );
+  }
+
   void applyFilters({
     required SearchTypeFilter type,
     required SearchDateFilter date,

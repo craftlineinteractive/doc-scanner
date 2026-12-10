@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/models/scan_document.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
+import '../../../../core/widgets/cards/document_grid_card.dart';
+import '../../../../core/widgets/cards/document_list_card.dart';
+import '../../../home/application/home_providers.dart';
+import '../../../home/domain/sort_option.dart';
+
+/// Sort chip + view-mode toggle bar used inside [FolderDetailScreen].
+class FolderControlsRow extends StatelessWidget {
+  const FolderControlsRow({
+    super.key,
+    required this.sortOption,
+    required this.viewMode,
+    required this.onSortTap,
+    required this.onViewModeToggle,
+  });
+
+  final SortOption sortOption;
+  final HomeViewMode viewMode;
+  final VoidCallback onSortTap;
+  final VoidCallback onViewModeToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Material(
+          color: Theme.of(context).cardTheme.color,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadii.roundedPill,
+            side: BorderSide(color: docColors.hairline),
+          ),
+          child: InkWell(
+            onTap: onSortTap,
+            borderRadius: AppRadii.roundedPill,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    sortOption.shortLabel,
+                    style: AppTypography.labelSm.copyWith(
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(
+                    Symbols.expand_more_rounded,
+                    size: 16,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        IconCircleButton(
+          icon: Icon(
+            viewMode == HomeViewMode.list
+                ? Symbols.grid_view_rounded
+                : Symbols.view_list_rounded,
+          ),
+          tooltip: viewMode == HomeViewMode.list
+              ? 'Switch to grid view'
+              : 'Switch to list view',
+          onPressed: onViewModeToggle,
+        ),
+      ],
+    );
+  }
+}
+
+/// Lazy sliver list or 2-column grid of documents inside a folder.
+class FolderDocumentsSliver extends StatelessWidget {
+  const FolderDocumentsSliver({
+    super.key,
+    required this.docs,
+    required this.viewMode,
+    required this.onMoreTap,
+    this.isSelecting = false,
+    this.selectedIds = const <String>{},
+    this.onLongPressDoc,
+    this.onToggleSelectDoc,
+  });
+
+  final List<ScanDocument> docs;
+  final HomeViewMode viewMode;
+  final ValueChanged<ScanDocument> onMoreTap;
+  final bool isSelecting;
+  final Set<String> selectedIds;
+  final ValueChanged<ScanDocument>? onLongPressDoc;
+  final ValueChanged<ScanDocument>? onToggleSelectDoc;
+
+  @override
+  Widget build(BuildContext context) {
+    if (viewMode == HomeViewMode.list) {
+      return SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          0,
+          AppSpacing.screenMargin,
+          108,
+        ),
+        sliver: SliverList.separated(
+          itemCount: docs.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (BuildContext context, int index) {
+            final ScanDocument doc = docs[index];
+            return DocumentListCard(
+              title: doc.title,
+              dateText: doc.relativeDateText(),
+              pageCount: doc.pageCount,
+              isFavorite: doc.isFavorite,
+              isLocked: doc.isLocked,
+              isSynced: doc.isSynced,
+              documentVariant: doc.thumbnailVariant,
+              onTap: () {
+                if (isSelecting) {
+                  onToggleSelectDoc?.call(doc);
+                } else {
+                  context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                }
+              },
+              onMoreTap: isSelecting ? null : () => onMoreTap(doc),
+            );
+          },
+        ),
+      );
+    }
+
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenMargin,
+        0,
+        AppSpacing.screenMargin,
+        108,
+      ),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: AppSpacing.md,
+          crossAxisSpacing: AppSpacing.md,
+          childAspectRatio: 0.78,
+        ),
+        itemCount: docs.length,
+        itemBuilder: (BuildContext context, int index) {
+          final ScanDocument doc = docs[index];
+          return DocumentGridCard(
+            title: doc.title,
+            dateText: doc.relativeDateText(),
+            pageCount: doc.pageCount,
+            variant: doc.thumbnailVariant,
+            onTap: () {
+              if (isSelecting) {
+                onToggleSelectDoc?.call(doc);
+              } else {
+                context.push('${AppRoutes.pageManager}?id=${doc.id}');
+              }
+            },
+            onMoreTap: isSelecting ? null : () => onMoreTap(doc),
+          );
+        },
+      ),
+    );
+  }
+}
