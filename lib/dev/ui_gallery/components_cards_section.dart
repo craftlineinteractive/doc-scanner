@@ -4,6 +4,8 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/brand/app_logo.dart';
+import '../../core/widgets/brand/illustration_frame.dart';
 import '../../core/widgets/cards/document_grid_card.dart';
 import '../../core/widgets/cards/document_list_card.dart';
 import '../../core/widgets/cards/folder_tile.dart';
@@ -35,6 +37,32 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        Text('Brand & Illustrations', style: AppTypography.headlineSm),
+        const SizedBox(height: AppSpacing.md),
+        const Wrap(
+          spacing: AppSpacing.lg,
+          runSpacing: AppSpacing.md,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            AppLogo(size: 96),
+            AppLogo(size: 72),
+            AppLogo(size: 48),
+            SizedBox(
+              width: 110,
+              height: 110,
+              child: IllustrationFrame(
+                maxSize: 110,
+                minSize: 80,
+                child: Icon(
+                  Symbols.document_scanner_rounded,
+                  size: 88,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
         Text('Chips & Badges', style: AppTypography.headlineSm),
         const SizedBox(height: AppSpacing.md),
         const Wrap(
@@ -49,6 +77,7 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
               variant: StatusChipVariant.primary,
             ),
             StatusChip(label: 'Expiring', variant: StatusChipVariant.warning),
+            StatusChip(label: 'Denied', variant: StatusChipVariant.destructive),
             CountBadge(count: 7),
             DaysLeftChip(daysRemaining: 18),
             DaysLeftChip(daysRemaining: 2),

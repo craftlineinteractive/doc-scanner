@@ -14,6 +14,8 @@ class InfoBanner extends StatelessWidget {
     required this.icon,
     this.trailingChip,
     this.onTap,
+    this.isDestructive = false,
+    this.subtitleMaxLines = 1,
   });
 
   final String title;
@@ -21,16 +23,26 @@ class InfoBanner extends StatelessWidget {
   final Widget icon;
   final Widget? trailingChip;
   final VoidCallback? onTap;
+  final bool isDestructive;
+  final int subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final Color bg = isDestructive
+        ? docColors.destructiveTint.withValues(alpha: 0.7)
+        : docColors.primaryTint.withValues(alpha: 0.6);
+    final Color borderColor = isDestructive
+        ? docColors.destructive.withValues(alpha: 0.25)
+        : AppColors.primary.withValues(alpha: 0.12);
+    final Color iconBoxColor =
+        isDestructive ? docColors.destructive : AppColors.primary;
 
     return Material(
-      color: docColors.primaryTint.withValues(alpha: 0.6),
+      color: bg,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.12)),
+        side: BorderSide(color: borderColor),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -42,8 +54,8 @@ class InfoBanner extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+                decoration: BoxDecoration(
+                  color: iconBoxColor,
                   borderRadius: AppRadii.roundedInput,
                 ),
                 alignment: Alignment.center,
@@ -71,7 +83,7 @@ class InfoBanner extends StatelessWidget {
                       style: AppTypography.bodySm.copyWith(
                         color: AppColors.textMuted,
                       ),
-                      maxLines: 1,
+                      maxLines: subtitleMaxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],

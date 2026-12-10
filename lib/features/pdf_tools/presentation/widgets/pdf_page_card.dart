@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/text_highlight.dart';
 import '../../domain/pdf_page_content.dart';
 import '../../domain/pdf_search_match.dart';
 import 'pdf_chart_painter.dart';
@@ -242,49 +243,28 @@ class PdfPageCard extends StatelessWidget {
       return Text(text, style: baseStyle);
     }
 
-    final String lowerText = text.toLowerCase();
-    final List<TextSpan> spans = <TextSpan>[];
-    int start = 0;
+    final bool isCurrentMatch =
+        currentMatch != null &&
+        currentMatch!.pageIndex == (content.pageNumber - 1) &&
+        currentMatch!.term.toLowerCase() == query;
 
-    while (start < text.length) {
-      final int index = lowerText.indexOf(query, start);
-      if (index == -1) {
-        spans.add(TextSpan(text: text.substring(start), style: baseStyle));
-        break;
-      }
+    final TextStyle highlightStyle = baseStyle.copyWith(
+      backgroundColor: isCurrentMatch
+          ? const Color(0xFFFFB690)
+          : const Color(0xFFD3E4FE),
+      color: isCurrentMatch ? const Color(0xFF341100) : AppColors.textPrimary,
+      fontWeight: FontWeight.w700,
+    );
 
-      if (index > start) {
-        spans.add(
-          TextSpan(text: text.substring(start, index), style: baseStyle),
-        );
-      }
-
-      final int end = index + query.length;
-      final String matchText = text.substring(index, end);
-
-      final bool isCurrentMatch =
-          currentMatch != null &&
-          currentMatch!.pageIndex == (content.pageNumber - 1) &&
-          currentMatch!.term.toLowerCase() == query;
-
-      spans.add(
-        TextSpan(
-          text: matchText,
-          style: baseStyle.copyWith(
-            backgroundColor: isCurrentMatch
-                ? const Color(0xFFFFB690)
-                : const Color(0xFFD3E4FE),
-            color: isCurrentMatch
-                ? const Color(0xFF341100)
-                : AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
+    return Text.rich(
+      TextSpan(
+        children: buildHighlightedSpans(
+          text: text,
+          query: query,
+          baseStyle: baseStyle,
+          highlightStyle: highlightStyle,
         ),
-      );
-
-      start = end;
-    }
-
-    return Text.rich(TextSpan(children: spans));
+      ),
+    );
   }
 }

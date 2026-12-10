@@ -5,7 +5,7 @@ import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 
 /// Semantic status variant defining the visual tone of a StatusChip.
-enum StatusChipVariant { success, warning, neutral, primary }
+enum StatusChipVariant { success, warning, neutral, primary, destructive }
 
 /// Compact pill status badge used for sync status, on-device tags, and feature flags.
 class StatusChip extends StatelessWidget {
@@ -41,6 +41,10 @@ class StatusChip extends StatelessWidget {
       case StatusChipVariant.neutral:
         bg = docColors.surfaceSubdued;
         fg = AppColors.textMuted;
+        break;
+      case StatusChipVariant.destructive:
+        bg = docColors.destructiveTint;
+        fg = docColors.destructive;
         break;
     }
 
