@@ -169,12 +169,18 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
                         children: <Widget>[
                           ReorderableDragStartListener(
                             index: index,
-                            child: const Padding(
-                              padding: EdgeInsets.all(AppSpacing.xs),
-                              child: Icon(
-                                Symbols.drag_handle_rounded,
-                                size: 20,
-                                color: AppColors.textMuted,
+                            child: Semantics(
+                              label: 'Reorder ${doc.title}',
+                              child: const SizedBox(
+                                width: 40,
+                                height: 48,
+                                child: Center(
+                                  child: Icon(
+                                    Symbols.drag_handle_rounded,
+                                    size: 20,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

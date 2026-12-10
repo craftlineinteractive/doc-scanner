@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -378,6 +379,45 @@ void main() {
       await tester.tap(find.byTooltip('Options').first);
       await tester.pumpAndSettle();
       expect(find.text('Remove from favourites'), findsOneWidget);
+    });
+
+    testWidgets('MergeDialog drag handle reorders documents in the list', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.longPress(find.text('sunilkumar_prajapati'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('kunjbhai'));
+      await tester.pump();
+
+      await tester.tap(find.text('Merge'));
+      await tester.pumpAndSettle();
+
+      final Finder firstRowTitle = find.descendant(
+        of: find.byType(ReorderableListView),
+        matching: find.text('sunilkumar_prajapati'),
+      );
+      final Finder secondRowTitle = find.descendant(
+        of: find.byType(ReorderableListView),
+        matching: find.text('kunjbhai'),
+      );
+
+      expect(
+        tester.getTopLeft(firstRowTitle).dy,
+        lessThan(tester.getTopLeft(secondRowTitle).dy),
+      );
+
+      await tester.timedDrag(
+        find.byIcon(Symbols.drag_handle_rounded).first,
+        const Offset(0, 75),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(secondRowTitle).dy,
+        lessThan(tester.getTopLeft(firstRowTitle).dy),
+      );
     });
   });
 }
