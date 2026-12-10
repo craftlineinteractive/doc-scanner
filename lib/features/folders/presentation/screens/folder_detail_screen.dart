@@ -18,6 +18,7 @@ import '../../../home/application/library_store.dart';
 import '../../../home/application/sort_providers.dart';
 import '../../../home/domain/sort_option.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
+import '../../../home/presentation/sheets/sort_sheet.dart';
 import '../dialogs/delete_folder_dialog.dart';
 import '../dialogs/rename_folder_dialog.dart';
 import '../sheets/folder_options_sheet.dart';
@@ -76,6 +77,9 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         ).then((bool deleted) {
           if (deleted && mounted) _handleDeleted();
         });
+        break;
+      case 'sort':
+        SortSheet.showForFolder(context, ref);
         break;
       default:
         break;
@@ -170,10 +174,7 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                       child: FolderControlsRow(
                         sortOption: sortOption,
                         viewMode: viewMode,
-                        onSortTap: () => showAppSnackbar(
-                          context: context,
-                          message: 'Sort options coming next',
-                        ),
+                        onSortTap: () => SortSheet.showForFolder(context, ref),
                         onViewModeToggle: () =>
                             ref.read(homeViewModeProvider.notifier).toggle(),
                       ),

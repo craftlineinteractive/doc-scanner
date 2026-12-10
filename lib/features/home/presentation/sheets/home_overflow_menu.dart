@@ -13,7 +13,10 @@ import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/segmented_pill.dart';
 import '../../application/home_providers.dart';
+import '../../application/sort_providers.dart';
+import '../../domain/sort_option.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
+import 'sort_sheet.dart';
 
 /// Floating overflow menu anchored from the top-right more actions button.
 class HomeOverflowMenu extends ConsumerStatefulWidget {
@@ -90,6 +93,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
+    final SortOption sortOption = ref.watch(homeSortProvider);
 
     return Container(
       decoration: BoxDecoration(
@@ -222,10 +226,14 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             icon: Symbols.swap_vert_rounded,
             label: 'Sort By',
             trailing: Text(
-              'Modified',
+              sortOption.shortLabel,
               style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
             ),
-            onTap: () => _closeAndNotify('Sort options are coming later'),
+            onTap: () {
+              final NavigatorState navigator = Navigator.of(context);
+              navigator.pop();
+              SortSheet.showForHome(navigator.context, ref);
+            },
           ),
 
           // Select Items

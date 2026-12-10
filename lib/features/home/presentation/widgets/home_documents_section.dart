@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
@@ -15,9 +16,12 @@ import '../../../../core/widgets/chips/count_badge.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../application/home_providers.dart';
+import '../../application/sort_providers.dart';
+import '../../domain/sort_option.dart';
+import '../sheets/sort_sheet.dart';
 
 /// Documents section displaying document collection in list or grid layout.
-class HomeDocumentsSection extends StatelessWidget {
+class HomeDocumentsSection extends ConsumerWidget {
   const HomeDocumentsSection({
     super.key,
     required this.documents,
@@ -28,10 +32,11 @@ class HomeDocumentsSection extends StatelessWidget {
   final HomeViewMode viewMode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (documents.isEmpty) return const SizedBox.shrink();
 
     final DocColors docColors = context.docColors;
+    final SortOption sortOption = ref.watch(homeSortProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,10 +66,7 @@ class HomeDocumentsSection extends StatelessWidget {
                 side: BorderSide(color: docColors.hairline),
               ),
               child: InkWell(
-                onTap: () => showAppSnackbar(
-                  context: context,
-                  message: 'Sort options are coming later',
-                ),
+                onTap: () => SortSheet.showForHome(context, ref),
                 borderRadius: AppRadii.roundedPill,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -75,7 +77,7 @@ class HomeDocumentsSection extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        AppStrings.dateSort,
+                        sortOption.shortLabel,
                         style: AppTypography.labelSm.copyWith(
                           color: AppColors.textMuted,
                           fontWeight: FontWeight.w500,
