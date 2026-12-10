@@ -3,6 +3,7 @@ import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
 import '../domain/home_repository.dart';
+import 'mock_folder_documents.dart';
 
 /// Full mock repository providing realistic folder and document data matching mockups.
 class MockHomeRepository implements HomeRepository {
@@ -106,4 +107,7 @@ class MockHomeRepository implements HomeRepository {
       ),
     ];
   }
+
+  @override
+  List<ScanDocument> folderDocuments() => buildSeededFolderDocuments();
 }

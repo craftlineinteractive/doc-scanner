@@ -1,3 +1,5 @@
+import '../../../core/models/scan_document.dart';
+import '../../../core/models/scan_folder.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
 
 /// Represents a deleted document or folder in the trash container.
@@ -14,6 +16,9 @@ class TrashItem {
     required this.daysLeft,
     this.originalFolderMissing = false,
     this.variant = MockDocumentVariant.invoice,
+    this.sourceDocument,
+    this.sourceFolder,
+    this.sourceFolderDocuments,
   });
 
   final String id;
@@ -27,6 +32,9 @@ class TrashItem {
   final int daysLeft;
   final bool originalFolderMissing;
   final MockDocumentVariant variant;
+  final ScanDocument? sourceDocument;
+  final ScanFolder? sourceFolder;
+  final List<ScanDocument>? sourceFolderDocuments;
 
   TrashItem copyWith({
     String? id,
@@ -40,6 +48,9 @@ class TrashItem {
     int? daysLeft,
     bool? originalFolderMissing,
     MockDocumentVariant? variant,
+    ScanDocument? sourceDocument,
+    ScanFolder? sourceFolder,
+    List<ScanDocument>? sourceFolderDocuments,
   }) {
     return TrashItem(
       id: id ?? this.id,
@@ -54,6 +65,10 @@ class TrashItem {
       originalFolderMissing:
           originalFolderMissing ?? this.originalFolderMissing,
       variant: variant ?? this.variant,
+      sourceDocument: sourceDocument ?? this.sourceDocument,
+      sourceFolder: sourceFolder ?? this.sourceFolder,
+      sourceFolderDocuments:
+          sourceFolderDocuments ?? this.sourceFolderDocuments,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../home/application/library_store.dart';
 import '../data/mock_trash_repository.dart';
 import '../domain/trash_item.dart';
 import '../domain/trash_repository.dart';
@@ -52,6 +53,27 @@ class TrashNotifier extends Notifier<TrashState> {
     return TrashState(items: repo.getTrashItems());
   }
 
+  /// Adds newly trashed items from the library store to the top of Trash.
+  void addItems(List<TrashItem> newItems) {
+    if (newItems.isEmpty) return;
+    state = state.copyWith(items: <TrashItem>[...newItems, ...state.items]);
+  }
+
+  /// Removes items by ID (used when undoing a library delete/merge).
+  void removeByIds(Set<String> ids) {
+    if (ids.isEmpty) return;
+    final List<TrashItem> remaining = state.items
+        .where((item) => !ids.contains(item.id))
+        .toList();
+    final Set<String> nextSelected = Set<String>.from(state.selectedIds)
+      ..removeAll(ids);
+    state = state.copyWith(
+      items: remaining,
+      selectedIds: nextSelected,
+      isSelecting: nextSelected.isNotEmpty && state.isSelecting,
+    );
+  }
+
   /// Restores a single item and returns it for toast dispatching.
   TrashItem? restore(String id) {
     final int index = state.items.indexWhere((item) => item.id == id);
@@ -62,6 +84,12 @@ class TrashNotifier extends Notifier<TrashState> {
       ..removeAt(index);
     final Set<String> nextSelected = Set<String>.from(state.selectedIds)
       ..remove(id);
+
+    if (item.sourceDocument != null || item.sourceFolder != null) {
+      ref.read(libraryStoreProvider.notifier).restoreFromTrash(<TrashItem>[
+        item,
+      ]);
+    }
 
     state = state.copyWith(
       items: nextItems,
@@ -80,6 +108,13 @@ class TrashNotifier extends Notifier<TrashState> {
       for (int i = 0; i < all.length; i++) all[i].id: i,
     };
 
+    final List<TrashItem> libraryLinked = all
+        .where((i) => i.sourceDocument != null || i.sourceFolder != null)
+        .toList();
+    if (libraryLinked.isNotEmpty) {
+      ref.read(libraryStoreProvider.notifier).restoreFromTrash(libraryLinked);
+    }
+
     state = state.copyWith(
       items: const <TrashItem>[],
       selectedIds: const <String>{},
@@ -93,6 +128,13 @@ class TrashNotifier extends Notifier<TrashState> {
   /// Re-inserts the last restored item(s) back into their prior index positions.
   void undoRestore() {
     if (state.lastRestored.isEmpty) return;
+
+    final List<TrashItem> libraryLinked = state.lastRestored
+        .where((i) => i.sourceDocument != null || i.sourceFolder != null)
+        .toList();
+    if (libraryLinked.isNotEmpty) {
+      ref.read(libraryStoreProvider.notifier).revertTrashRestore(libraryLinked);
+    }
 
     final List<TrashItem> restoredItems = List<TrashItem>.from(state.items);
     for (final TrashItem item in state.lastRestored) {

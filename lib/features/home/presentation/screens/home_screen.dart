@@ -17,7 +17,9 @@ import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../drawer/presentation/widgets/app_drawer.dart';
 import '../../application/home_providers.dart';
-import '../../domain/home_repository.dart';
+import '../../application/library_store.dart';
+import '../../application/sort_providers.dart';
+import '../../domain/sort_option.dart';
 import '../sheets/add_document_sheet.dart';
 import '../sheets/home_overflow_menu.dart';
 import '../widgets/home_documents_section.dart';
@@ -72,11 +74,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final HomeRepository repo = ref.watch(homeRepositoryProvider);
+    final LibraryState library = ref.watch(libraryStoreProvider);
+    final SortOption sortOption = ref.watch(homeSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final DocColors docColors = context.docColors;
-    final List<ScanFolder> folders = repo.folders();
-    final List<ScanDocument> documents = repo.documents();
+    final List<ScanFolder> folders = library.foldersWithDerivedCounts;
+    final List<ScanDocument> documents = sortDocuments(
+      library.rootDocuments,
+      sortOption,
+    );
     final bool isEmpty = folders.isEmpty && documents.isEmpty;
 
     return Scaffold(

@@ -12,6 +12,7 @@ class ScanDocument {
     this.isFavorite = false,
     this.isSynced = false,
     this.thumbnailVariant = MockDocumentVariant.invoice,
+    this.folderId,
   });
 
   final String id;
@@ -23,6 +24,34 @@ class ScanDocument {
   final bool isFavorite;
   final bool isSynced;
   final MockDocumentVariant thumbnailVariant;
+  final String? folderId;
+
+  ScanDocument copyWith({
+    String? id,
+    String? title,
+    DateTime? modifiedAt,
+    int? pageCount,
+    double? sizeMb,
+    bool? isLocked,
+    bool? isFavorite,
+    bool? isSynced,
+    MockDocumentVariant? thumbnailVariant,
+    String? folderId,
+    bool clearFolderId = false,
+  }) {
+    return ScanDocument(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      pageCount: pageCount ?? this.pageCount,
+      sizeMb: sizeMb ?? this.sizeMb,
+      isLocked: isLocked ?? this.isLocked,
+      isFavorite: isFavorite ?? this.isFavorite,
+      isSynced: isSynced ?? this.isSynced,
+      thumbnailVariant: thumbnailVariant ?? this.thumbnailVariant,
+      folderId: clearFolderId ? null : (folderId ?? this.folderId),
+    );
+  }
 
   /// Default baseline reference date matching fixed mockup timestamp (4 Nov 2026).
   static final DateTime mockToday = DateTime(2026, 11, 4);

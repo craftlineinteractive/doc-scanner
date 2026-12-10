@@ -5,4 +5,5 @@ import '../../../core/models/scan_folder.dart';
 abstract class HomeRepository {
   List<ScanFolder> folders();
   List<ScanDocument> documents();
+  List<ScanDocument> folderDocuments();
 }

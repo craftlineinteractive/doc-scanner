@@ -15,8 +15,26 @@ class ScanFolder {
   final String name;
   final int itemCount;
   final DateTime lastModified;
-  final String categoryColorKey; // 'indigo', 'orange', 'emerald', 'rose'
+  final String categoryColorKey; // 'indigo', 'orange', 'emerald', 'rose', etc.
   final IconData icon;
+
+  ScanFolder copyWith({
+    String? id,
+    String? name,
+    int? itemCount,
+    DateTime? lastModified,
+    String? categoryColorKey,
+    IconData? icon,
+  }) {
+    return ScanFolder(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      itemCount: itemCount ?? this.itemCount,
+      lastModified: lastModified ?? this.lastModified,
+      categoryColorKey: categoryColorKey ?? this.categoryColorKey,
+      icon: icon ?? this.icon,
+    );
+  }
 
   /// Returns localized summary string such as "4 items · 12 Oct".
   String get summaryText {

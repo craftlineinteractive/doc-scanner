@@ -11,4 +11,7 @@ class MockEmptyHomeRepository implements HomeRepository {
 
   @override
   List<ScanDocument> documents() => const <ScanDocument>[];
+
+  @override
+  List<ScanDocument> folderDocuments() => const <ScanDocument>[];
 }
