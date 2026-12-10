@@ -13,16 +13,24 @@ class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,
     this.controller,
+    this.focusNode,
+    this.autofocus = false,
     this.onChanged,
+    this.onSubmitted,
     this.onFilterTap,
+    this.trailingAction,
     this.hintText = AppStrings.searchHint,
     this.readOnly = false,
     this.onTap,
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final bool autofocus;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onFilterTap;
+  final Widget? trailingAction;
   final String hintText;
   final bool readOnly;
   final VoidCallback? onTap;
@@ -57,9 +65,13 @@ class AppSearchField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              focusNode: focusNode,
+              autofocus: autofocus,
               readOnly: readOnly,
+              textInputAction: TextInputAction.search,
               onTap: onTap,
               onChanged: onChanged,
+              onSubmitted: onSubmitted,
               style: AppTypography.bodyMd.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -77,7 +89,9 @@ class AppSearchField extends StatelessWidget {
               ),
             ),
           ),
-          if (onFilterTap != null)
+          if (trailingAction != null)
+            trailingAction!
+          else if (onFilterTap != null)
             IconCircleButton(
               icon: const Icon(Symbols.tune_rounded),
               iconColor: AppColors.textMuted,

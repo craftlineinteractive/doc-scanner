@@ -21,6 +21,7 @@ class EmptyState extends StatelessWidget {
     this.onPlusHintTap,
     this.footerText = AppStrings.onDeviceProcessing,
     this.action,
+    this.showScanHints = true,
   });
 
   final String title;
@@ -31,6 +32,7 @@ class EmptyState extends StatelessWidget {
   final VoidCallback? onPlusHintTap;
   final String? footerText;
   final Widget? action;
+  final bool showScanHints;
 
   @override
   Widget build(BuildContext context) {
@@ -71,26 +73,28 @@ class EmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            if (showScanHints) ...<Widget>[
+              const SizedBox(height: AppSpacing.xl),
 
-            // Hint pills
-            _buildHintChip(
-              context: context,
-              icon: Symbols.photo_camera_rounded,
-              iconColor: AppColors.primary,
-              iconBg: docColors.primaryTint,
-              label: AppStrings.hintCamera,
-              onTap: onCameraHintTap,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _buildHintChip(
-              context: context,
-              icon: Symbols.add_photo_alternate_rounded,
-              iconColor: docColors.success,
-              iconBg: docColors.successTint,
-              label: AppStrings.hintPlus,
-              onTap: onPlusHintTap,
-            ),
+              // Hint pills
+              _buildHintChip(
+                context: context,
+                icon: Symbols.photo_camera_rounded,
+                iconColor: AppColors.primary,
+                iconBg: docColors.primaryTint,
+                label: AppStrings.hintCamera,
+                onTap: onCameraHintTap,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _buildHintChip(
+                context: context,
+                icon: Symbols.add_photo_alternate_rounded,
+                iconColor: docColors.success,
+                iconBg: docColors.successTint,
+                label: AppStrings.hintPlus,
+                onTap: onPlusHintTap,
+              ),
+            ],
 
             if (action != null) ...<Widget>[
               const SizedBox(height: AppSpacing.xl),
