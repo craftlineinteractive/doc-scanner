@@ -1,0 +1,178 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/export_format.dart';
+import '../domain/export_options.dart';
+import '../domain/file_name_validator.dart';
+
+/// Mock subscription flag (free plan by default; overridden in gallery & tests).
+class IsPremiumNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setPremium(bool value) => state = value;
+}
+
+/// Convenience override notifier enabling mock premium access.
+class PremiumUnlockedNotifier extends IsPremiumNotifier {
+  @override
+  bool build() => true;
+}
+
+/// Provider exposing whether mock premium features (Word export, PDF password) are unlocked.
+final NotifierProvider<IsPremiumNotifier, bool> isPremiumProvider =
+    NotifierProvider<IsPremiumNotifier, bool>(IsPremiumNotifier.new);
+
+/// Document metadata passed to the export sheet.
+class ExportDocumentContext {
+  const ExportDocumentContext({
+    this.title = 'Rent Agreement 2026',
+    this.pageCount = 12,
+  });
+
+  final String title;
+  final int pageCount;
+
+  String get pagesLabel => pageCount == 1 ? '1 page' : '$pageCount pages';
+}
+
+/// Combined draft state holding target document context and active options.
+class ExportDraftState {
+  const ExportDraftState({
+    this.document = const ExportDocumentContext(),
+    this.options = const ExportOptions(),
+  });
+
+  final ExportDocumentContext document;
+  final ExportOptions options;
+
+  bool get isFileNameValid =>
+      FileNameValidator.validate(options.fileName).isValid;
+
+  bool get needsPassword =>
+      options.format == ExportFormat.pdf &&
+      options.passwordEnabled &&
+      (options.password == null || options.password!.isEmpty);
+
+  bool get canSubmit => isFileNameValid && !needsPassword;
+
+  ExportDraftState copyWith({
+    ExportDocumentContext? document,
+    ExportOptions? options,
+  }) {
+    return ExportDraftState(
+      document: document ?? this.document,
+      options: options ?? this.options,
+    );
+  }
+}
+
+/// Manages user-edited export configuration before starting an export job.
+class ExportOptionsNotifier extends Notifier<ExportDraftState> {
+  @override
+  ExportDraftState build() => const ExportDraftState();
+
+  void configure({
+    String? title,
+    int? pageCount,
+    ExportFormat? format,
+    ExportQuality? quality,
+    bool? passwordEnabled,
+    String? fileName,
+  }) {
+    final ExportDocumentContext nextDoc = ExportDocumentContext(
+      title: title ?? 'Rent Agreement 2026',
+      pageCount: pageCount ?? 12,
+    );
+    final String nextFileName =
+        fileName ?? FileNameValidator.sanitizeInitial(nextDoc.title);
+    state = ExportDraftState(
+      document: nextDoc,
+      options: ExportOptions(
+        format: format ?? ExportFormat.pdf,
+        quality: quality ?? ExportQuality.high,
+        passwordEnabled: passwordEnabled ?? false,
+        fileName: nextFileName,
+      ),
+    );
+  }
+
+  void setFormat(ExportFormat format) {
+    state = state.copyWith(options: state.options.copyWith(format: format));
+  }
+
+  void setPageSize(ExportPageSize size) {
+    state = state.copyWith(options: state.options.copyWith(pageSize: size));
+  }
+
+  void setQuality(ExportQuality quality) {
+    state = state.copyWith(options: state.options.copyWith(quality: quality));
+  }
+
+  void setOrientation(ExportOrientation orientation) {
+    state = state.copyWith(
+      options: state.options.copyWith(orientation: orientation),
+    );
+  }
+
+  void setMargin(ExportMargin margin) {
+    state = state.copyWith(options: state.options.copyWith(margin: margin));
+  }
+
+  void setImageResolution(ExportResolution resolution) {
+    state = state.copyWith(
+      options: state.options.copyWith(imageResolution: resolution),
+    );
+  }
+
+  void setImageQuality(int quality) {
+    state = state.copyWith(
+      options: state.options.copyWith(imageQuality: quality.clamp(10, 100)),
+    );
+  }
+
+  void setMergePagesIntoLongImage(bool merge) {
+    state = state.copyWith(
+      options: state.options.copyWith(mergePagesIntoLongImage: merge),
+    );
+  }
+
+  void setPasswordEnabled(bool enabled) {
+    state = state.copyWith(
+      options: state.options.copyWith(
+        passwordEnabled: enabled,
+        clearPassword: !enabled,
+      ),
+    );
+  }
+
+  void setPassword(String password) {
+    state = state.copyWith(
+      options: state.options.copyWith(
+        passwordEnabled: true,
+        password: password,
+      ),
+    );
+  }
+
+  void setSearchablePdf(bool enabled) {
+    state = state.copyWith(
+      options: state.options.copyWith(searchablePdf: enabled),
+    );
+  }
+
+  void setIncludePageSeparators(bool enabled) {
+    state = state.copyWith(
+      options: state.options.copyWith(includePageSeparators: enabled),
+    );
+  }
+
+  void setFileName(String name) {
+    state = state.copyWith(options: state.options.copyWith(fileName: name));
+  }
+}
+
+/// Primary provider for active export draft configuration.
+final NotifierProvider<ExportOptionsNotifier, ExportDraftState>
+exportOptionsProvider =
+    NotifierProvider<ExportOptionsNotifier, ExportDraftState>(
+      ExportOptionsNotifier.new,
+    );
