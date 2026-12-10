@@ -15,6 +15,9 @@ class InfoBanner extends StatelessWidget {
     this.trailingChip,
     this.onTap,
     this.isDestructive = false,
+    this.isWarning = false,
+    this.actionLabel,
+    this.onActionPressed,
     this.subtitleMaxLines = 1,
   });
 
@@ -24,6 +27,9 @@ class InfoBanner extends StatelessWidget {
   final Widget? trailingChip;
   final VoidCallback? onTap;
   final bool isDestructive;
+  final bool isWarning;
+  final String? actionLabel;
+  final VoidCallback? onActionPressed;
   final int subtitleMaxLines;
 
   @override
@@ -31,12 +37,24 @@ class InfoBanner extends StatelessWidget {
     final DocColors docColors = context.docColors;
     final Color bg = isDestructive
         ? docColors.destructiveTint.withValues(alpha: 0.7)
+        : isWarning
+        ? docColors.categoryAmberTint.withValues(alpha: 0.85)
         : docColors.primaryTint.withValues(alpha: 0.6);
     final Color borderColor = isDestructive
         ? docColors.destructive.withValues(alpha: 0.25)
+        : isWarning
+        ? docColors.categoryAmber.withValues(alpha: 0.35)
         : AppColors.primary.withValues(alpha: 0.12);
-    final Color iconBoxColor =
-        isDestructive ? docColors.destructive : AppColors.primary;
+    final Color iconBoxColor = isDestructive
+        ? docColors.destructive
+        : isWarning
+        ? docColors.categoryAmber
+        : AppColors.primary;
+    final Color actionColor = isDestructive
+        ? docColors.destructive
+        : isWarning
+        ? docColors.categoryAmber
+        : AppColors.primary;
 
     return Material(
       color: bg,
@@ -50,6 +68,7 @@ class InfoBanner extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
                 width: 38,
@@ -86,6 +105,28 @@ class InfoBanner extends StatelessWidget {
                       maxLines: subtitleMaxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (actionLabel != null && onActionPressed != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: TextButton(
+                          onPressed: onActionPressed,
+                          style: TextButton.styleFrom(
+                            foregroundColor: actionColor,
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                          ),
+                          child: Text(
+                            actionLabel!,
+                            style: AppTypography.labelMd.copyWith(
+                              color: actionColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
