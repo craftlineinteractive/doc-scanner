@@ -6,13 +6,15 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/name_validator.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../application/export_controller.dart';
 import '../../application/export_options_provider.dart';
 import '../../domain/export_estimator.dart';
 import '../../domain/export_format.dart';
 import '../../domain/export_options.dart';
 import '../../domain/file_name_validator.dart';
+import '../dialogs/export_progress_dialog.dart';
+import '../dialogs/set_password_dialog.dart';
 import '../widgets/export_choice_chips.dart';
 import '../widgets/export_format_options.dart';
 import '../widgets/export_sheet_footer.dart';
@@ -51,6 +53,24 @@ class ExportSheet extends ConsumerStatefulWidget {
         onStartExport: onStartExport,
       ),
     );
+  }
+
+  /// Configures export context and opens [ExportSheet] for a specific entry point.
+  static Future<void> openForDocument(
+    BuildContext context,
+    WidgetRef ref, {
+    String title = 'Rent Agreement 2026',
+    int pageCount = 12,
+    ExportFormat? format,
+    ExportQuality? quality,
+  }) {
+    ref.read(exportOptionsProvider.notifier).configure(
+          title: title,
+          pageCount: pageCount,
+          format: format,
+          quality: quality,
+        );
+    return show(context, initialFormat: format);
   }
 
   @override
@@ -102,14 +122,14 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       return;
     }
     notifier.setPasswordEnabled(true);
-    if (widget.onRequestPassword != null) {
-      final String? pw = await widget.onRequestPassword!(context);
-      if (!mounted) return;
-      if (pw != null && pw.isNotEmpty) {
-        notifier.setPassword(pw);
-      } else {
-        notifier.setPasswordEnabled(false);
-      }
+    final String? pw = widget.onRequestPassword != null
+        ? await widget.onRequestPassword!(context)
+        : await SetPasswordDialog.show(context);
+    if (!mounted) return;
+    if (pw != null && pw.isNotEmpty) {
+      notifier.setPassword(pw);
+    } else {
+      notifier.setPasswordEnabled(false);
     }
   }
 
@@ -127,10 +147,8 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     if (widget.onStartExport != null) {
       widget.onStartExport!(nav.context, dest);
     } else {
-      showAppSnackbar(
-        context: nav.context,
-        message: 'Starting export (${opts.format.label})',
-      );
+      ref.read(exportControllerProvider.notifier).startExport(destination: dest);
+      ExportProgressDialog.show(nav.context);
     }
   }
 

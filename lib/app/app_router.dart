@@ -11,6 +11,10 @@ import '../features/document_viewer/presentation/screens/saved_document_viewer_s
 import '../features/ocr/presentation/screens/ocr_result_screen.dart';
 import '../features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import '../features/document_viewer/presentation/screens/page_manager_screen.dart';
+import '../features/export/application/export_options_provider.dart';
+import '../features/export/domain/export_format.dart';
+import '../features/export/presentation/screens/export_host_screen.dart';
+import '../features/export/presentation/screens/export_success_screen.dart';
 import '../features/home/application/home_providers.dart';
 import '../features/folders/presentation/screens/folder_detail_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
@@ -373,6 +377,35 @@ GoRouter createRouter({String? initialLocation}) {
             initialFolderId: folderId,
           );
         },
+      ),
+      // 15 Export Host & Success
+      GoRoute(
+        path: AppRoutes.export,
+        builder: (context, state) {
+          final String? fmt = state.uri.queryParameters['format'];
+          final String? st = state.uri.queryParameters['state'];
+          final bool unlockPro = state.uri.queryParameters['pro'] == 'true';
+          final ExportFormat? format = ExportFormat.values
+              .cast<ExportFormat?>()
+              .firstWhere((e) => e?.name == fmt, orElse: () => null);
+          final Widget host = ExportHostScreen(
+            initialFormat: format,
+            initialState: st,
+          );
+          if (unlockPro) {
+            return ProviderScope(
+              overrides: [
+                isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
+              ],
+              child: host,
+            );
+          }
+          return host;
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.exportSuccess,
+        builder: (context, state) => const ExportSuccessScreen(),
       ),
     ],
   );
