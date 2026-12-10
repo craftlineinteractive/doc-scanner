@@ -18,7 +18,7 @@ class AppColors {
 
   // Neutral - Light mode
   static const Color textPrimary = Color(0xFF1E2340);
-  static const Color textMuted = Color(0xFF8A90A6);
+  static const Color textMuted = Color(0xFF656B88);
   static const Color canvas = Color(0xFFF4F6FA);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSubdued = Color(0xFFEEF2F6);
