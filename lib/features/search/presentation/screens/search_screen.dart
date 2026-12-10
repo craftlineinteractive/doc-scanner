@@ -118,10 +118,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _openResult(SearchResult result) {
     if (result.isFolder) {
-      showAppSnackbar(
-        context: context,
-        message: '${result.title} folder view is coming later',
-      );
+      context.push(AppRoutes.folderDetailPath(result.id));
       return;
     }
     if (result.matchType == SearchMatchType.text && result.matchPage != null) {

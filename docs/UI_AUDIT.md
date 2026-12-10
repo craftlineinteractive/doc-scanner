@@ -89,9 +89,25 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 83 | 12 12_search | Search: results for "invoice" | `docs/design_specs/M11_first_run_and_search.md` (Results) | Spec Match | 5 results (3 doc + 2 OCR snippets), count chips, highlighted keywords. |
 | 84 | 12 12_search | Search: no results | `docs/design_specs/M11_first_run_and_search.md` (No results) | Spec Match | EmptyState illustration, copy, and Clear search primary CTA. |
 | 85 | 12 12_search | Search: filters sheet | `docs/design_specs/M11_first_run_and_search.md` (Filters) | Spec Match | Scrollable Type, Folder RadioDialog, Date, Sort radios, Reset/Apply. |
+| 86 | 13 13_folders | New folder sheet (empty) | `docs/design_specs/M12_folders_and_home_selection.md` (New Folder) | Spec Match | Keyboard-safe modal with 0/40 counter, 8 colors, 8 icons, preview, Create disabled. |
+| 87 | 13 13_folders | New folder sheet (duplicate name error, create disabled) | `docs/design_specs/M12_folders_and_home_selection.md` (New Folder Duplicate) | Spec Match | Red helper error text "A folder with this name already exists" and disabled Create. |
+| 88 | 13 13_folders | Folder detail: list (Client Files, 4 items) | `docs/design_specs/M12_folders_and_home_selection.md` (Folder Detail List) | Spec Match | Color dot, 4 items subtitle, Sort pill, view toggle, 4 seeded docs + DualPillFab. |
+| 89 | 13 13_folders | Folder detail: grid | `docs/design_specs/M12_folders_and_home_selection.md` (Folder Detail Grid) | Spec Match | 2-column grid of Client Files documents with PDF badge thumbnails. |
+| 90 | 13 13_folders | Folder detail: empty | `docs/design_specs/M12_folders_and_home_selection.md` (Folder Empty) | Spec Match | IllustrationFrame, "This folder is empty", Scan and Import action buttons. |
+| 91 | 13 13_folders | Folder options sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Folder Options) | Spec Match | Folder header summary + Rename, Style, Select items, destructive Delete folder. |
+| 92 | 13 13_folders | Rename folder dialog | `docs/design_specs/M12_folders_and_home_selection.md` (Rename Folder) | Spec Match | Validated AppDialog prefilled with folder name, 40-char counter, Cancel & Save. |
+| 93 | 13 13_folders | Delete folder confirmation | `docs/design_specs/M12_folders_and_home_selection.md` (Delete Folder) | Spec Match | Destructive ConfirmDialog showing contained document count and 30-day undo note. |
+| 94 | 13 13_folders | Move to folder sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Move Sheet) | Spec Match | Search folders field, New folder row, Uncategorized/folders, Current chip, Move CTA. |
+| 95 | 14 14_home_selection | Home: sort sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Sort Sheet) | Spec Match | 6 SortOption RadioTiles with Cancel and Apply actions. |
+| 96 | 14 14_home_selection | Home: selection mode (3 selected) | `docs/design_specs/M12_folders_and_home_selection.md` (Selection Mode) | Spec Match | SelectionTopBar, circular checkboxes, primaryTint cards, 5-action bottom bar. |
+| 97 | 14 14_home_selection | Home: merge dialog | `docs/design_specs/M12_folders_and_home_selection.md` (Merge Dialog) | Spec Match | Validated name field, ReorderableListView, Total pages sum, Keep originals switch. |
+| 98 | 14 14_home_selection | Home: bulk delete confirmation | `docs/design_specs/M12_folders_and_home_selection.md` (Bulk Delete) | Spec Match | Destructive ConfirmDialog confirming Trash retention for selected documents. |
+| 99 | 14 14_home_selection | Home: "3 documents moved to Trash" toast with Undo | `docs/design_specs/M12_folders_and_home_selection.md` (Undo Toast) | Spec Match | Floating dark snackbar with amber Undo button cleanly above gesture bar. |
+| 100 | 14 14_home_selection | Home: document options sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Doc Options) | Spec Match | Thumbnail/metadata header + Open, Rename, Move, Favourites, Duplicate, Delete. |
+| 101 | 14 14_home_selection | Home: rename document dialog | `docs/design_specs/M12_folders_and_home_selection.md` (Rename Doc) | Spec Match | Prefilled DocNameDialog enforcing NameValidator rules. |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 85 (72 mockup screens + 13 M11 design-spec screens)
+- **Total Gallery Entries Audited**: 101 (72 mockup screens + 13 M11 design-spec screens + 16 M12 design-spec screens)
 - **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
 - **Brand Copy Verified**: 100% compliance with "Doc Scanner" branding (0 occurrences of placeholder strings).

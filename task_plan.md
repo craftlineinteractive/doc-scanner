@@ -205,4 +205,14 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/search/` (Mock search index, pure Dart search engine, SearchScreen, SearchFiltersSheet)
 - `test/m11_first_run_and_search_test.dart`
 
+### [x] M12: Folders, Home Selection, Sort, Merge & Document Options (tagged `m12-folders-selection`)
+- `docs/design_specs/M12_folders_and_home_selection.md`
+- `lib/core/utils/name_validator.dart`, `lib/core/theme/folder_style_tokens.dart`
+- `lib/core/widgets/selection/` (`selection_check_circle.dart`, `selection_top_bar.dart`, `selection_action_bar.dart`)
+- `lib/features/home/domain/sort_option.dart`, `lib/features/home/application/` (`library_store.dart`, `selection_provider.dart`, `sort_providers.dart`, `library_state.dart`, `library_undo.dart`, `library_mutations.dart`)
+- `lib/features/folders/` (`FolderDetailScreen`, `NewFolderSheet`, `FolderOptionsSheet`, `RenameFolderDialog`, `DeleteFolderDialog`)
+- `lib/features/home/presentation/` (`SortSheet`, `MoveToFolderSheet`, `DocumentOptionsSheet`, `SelectionMoreSheet`, `MergeDialog`, `BulkDeleteDialog`)
+- `test/m12_folders_and_selection_test.dart`
+
+
 

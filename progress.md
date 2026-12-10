@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M11 (First-Run Flow & Global Search) Complete
-- **Status**: M11 complete, all 155 unit/widget/smoke tests passing (`flutter analyze`: 0 issues), emulator verified on Pixel_6_Pro (Android 16 / API 36) across light, dark, keyboard-open, and 1.3x text scale
+- **Current Milestone**: M12 (Folders, Home Selection, Sort, Merge & Document Options) Complete
+- **Status**: M12 complete, all 182 unit/widget/smoke tests passing (`dart analyze`: 0 issues), emulator verified on Pixel_6_Pro (Android 16 / API 36) across all 16 M12 gallery states, dark mode, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -114,10 +114,24 @@ Every task must tick:
   - [x] Step 6: Pure Dart `search()`, mock index (`"invoice"` = 3 doc + 2 OCR snippet matches), `SearchScreen` & `SearchFiltersSheet` (`2f1a6ba`, `668c279`)
   - [x] Step 7: Navigation & 13 UI Gallery entries in `11_first_run` and `12_search` (`38f2b14`)
   - [x] Step 8: Unit & widget tests in `test/m11_first_run_and_search_test.dart` (`c23e1d3`) + visual polish (`3eb0c26`)
+- [x] **M12: Folders, Home Selection, Sort, Merge & Document Options** (`m12-folders-selection`)
+  - [x] Step 0: Dark mode `StatusChipVariant.destructive` AA contrast fix (`a2ea521`)
+  - [x] Step 1: Design spec `docs/design_specs/M12_folders_and_home_selection.md` (`02a0833`)
+  - [x] Step 2: `NameValidator`, `SortOption`, `LibraryStore` (15 seeded folder docs), `SelectionNotifier`, & bidirectional Trash link (`6edcf15`, `cb6e1c1`)
+  - [x] Step 3: `NewFolderSheet` + 8-color/8-icon `FolderStyleTokens` & extended `DocColors` (`7cf3689`)
+  - [x] Step 4–5: `FolderDetailScreen`, `FolderOptionsSheet`, `RenameFolderDialog`, `DeleteFolderDialog`, `/folders/:id`, `/search?folder=` (`ce32ccd`)
+  - [x] Step 6: `SortSheet` & `MoveToFolderSheet` (`e9bab44`)
+  - [x] Step 7: Shared selection widgets, Home/Folder selection mode, `SelectionMoreSheet`, `MergeDialog`, `BulkDeleteDialog` (`44f3c4f`)
+  - [x] Step 8: `DocumentOptionsSheet` & validated `DocNameDialog` (`2ec3e7b`)
+  - [x] Step 9: 16 gallery entries (`13_folders`, `14_home_selection`) & `test/m12_folders_and_selection_test.dart` (`64781e8`)
+  - [x] Step 10: Visual emulator check, Search folder hit route, & docs (`COMING_LATER_INVENTORY`, `UI_AUDIT`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M12 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 13 features and tests |
+| M12 | `flutter test` | 182/182 passed | 101 gallery entries x 4 configs + 11 M12 unit/widget tests + M0–M11 tests |
+| M12 | Android Emulator verification | Passed (`emulator-5554`) | `Pixel_6_Pro`, Android 16 (API 36); all 16 M12 gallery states verified visually by eye, dark mode & font_scale 1.3 clean |
 | M11 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 12 features and tests |
 | M11 | `flutter test` | 155/155 passed | 85 gallery entries x 4 configs + 11 M11 tests + M0–M9 tests |
 | M11 | Android Emulator verification | Passed (`emulator-5554`) | `Pixel_6_Pro`, Android 16 (API 36); interactive first-run flow, Search keyboard, dark mode & font_scale 1.3 clean |

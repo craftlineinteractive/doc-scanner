@@ -11,6 +11,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/cards/document_grid_card.dart';
 import '../../../../core/widgets/cards/document_list_card.dart';
+import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../home/application/home_providers.dart';
 import '../../../home/domain/sort_option.dart';
 
@@ -132,7 +133,10 @@ class FolderDocumentsSliver extends StatelessWidget {
               isSynced: doc.isSynced,
               isSelecting: isSelecting,
               isSelected: selectedIds.contains(doc.id),
-              documentVariant: doc.thumbnailVariant,
+              thumbnail: MockDocumentPage(
+                variant: doc.thumbnailVariant,
+                showPdfBadge: true,
+              ),
               onTap: () {
                 if (isSelecting) {
                   onToggleSelectDoc?.call(doc);
@@ -174,6 +178,10 @@ class FolderDocumentsSliver extends StatelessWidget {
             isSelecting: isSelecting,
             isSelected: selectedIds.contains(doc.id),
             variant: doc.thumbnailVariant,
+            thumbnail: MockDocumentPage(
+              variant: doc.thumbnailVariant,
+              showPdfBadge: true,
+            ),
             onTap: () {
               if (isSelecting) {
                 onToggleSelectDoc?.call(doc);

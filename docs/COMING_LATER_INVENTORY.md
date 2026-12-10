@@ -1,6 +1,6 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M11). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11 (replacing the previous Home search placeholder snackbars).
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M12). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, and **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12.
 
 ---
 
@@ -33,7 +33,8 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Merge / Split Files | PDF Toolkit (`/pdf-viewer?toolkit=true`) | Snackbar: `"Merge Files is coming later"` / `"Split PDF is coming later"` | `pdf` / `syncfusion_flutter_pdf` package manipulation |
 | PDF Password Protection | PDF Toolkit | Interactive dialog collecting password and returning simulated success toast | PDF encryption standard AES-256 via native PDF library |
 | Convert to Image / Text / ZIP | PDF Toolkit | Snackbars announcing format conversion | Background isolate export pipeline producing file archives |
-| Share Document | PDF Bottom Dock, Viewer | Snackbar: `"Share is coming later"` | `share_plus` native OS share sheet |
+| Share Document | PDF Bottom Dock, Viewer, Home Selection Bar | Snackbar: `"Share is coming later"` | `share_plus` native OS share sheet |
+| Export Selected Documents | Home Selection More Sheet | Snackbar: `"Export is coming later"` | Batch archive / PDF bundle exporter |
 | Print Document | PDF Bottom Dock | Snackbar: `"Print is coming later"` | Android Print Spooler (`printing` package) |
 
 ---
@@ -44,7 +45,6 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Text Recognition Engine | Scan Review & OCR Result (`/ocr-result`) | Mock pre-parsed text from legal consulting agreement | Google ML Kit Text Recognition (`google_mlkit_text_recognition`) |
 | Search within Scanned Text & Global Search | Global Search (`/search`) & Page Manager | Pure Dart `search()` over mock index & OCR snippets; highlights matched tokens | Full-text SQLite FTS5 / inverted search index |
 | Voice Search | Global Search (`/search`) | Mic icon shows `"Voice search is coming later"` | Speech-to-text (`speech_to_text`) |
-| Folder Detail Route | Global Search (`/search`) & Home | Tapping a folder hit shows `"<Folder> folder view is coming later"` | Dedicated Folder Detail screen (`/folder/:id`) |
 | Copy Scanned Text | OCR Result Screen | Floating `"Copied to Clipboard!"` toast | `flutter/services` `Clipboard.setData` |
 
 ---
