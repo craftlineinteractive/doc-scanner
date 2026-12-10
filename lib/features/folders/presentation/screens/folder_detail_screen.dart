@@ -11,7 +11,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/theme/folder_style_tokens.dart';
 import '../../../../core/widgets/buttons/dual_pill_fab.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
 import '../../../home/application/home_providers.dart';
@@ -20,6 +19,7 @@ import '../../../home/application/selection_provider.dart';
 import '../../../home/application/sort_providers.dart';
 import '../../../home/domain/sort_option.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
+import '../../../home/presentation/sheets/document_options_sheet.dart';
 import '../../../home/presentation/sheets/sort_sheet.dart';
 import '../../../home/presentation/widgets/library_selection_bar.dart';
 import '../dialogs/delete_folder_dialog.dart';
@@ -238,10 +238,8 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                           ref.read(selectionProvider.notifier).toggle(doc.id),
                       onLongPressDoc: (doc) =>
                           ref.read(selectionProvider.notifier).start(doc.id),
-                      onMoreTap: (_) => showAppSnackbar(
-                        context: context,
-                        message: 'Document options coming next',
-                      ),
+                      onMoreTap: (doc) =>
+                          DocumentOptionsSheet.show(context, document: doc),
                     ),
                   ],
                 ),

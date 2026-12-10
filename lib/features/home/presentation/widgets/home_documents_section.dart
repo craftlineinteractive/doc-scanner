@@ -13,11 +13,11 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/cards/document_grid_card.dart';
 import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../application/home_providers.dart';
 import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
+import '../sheets/document_options_sheet.dart';
 import '../sheets/sort_sheet.dart';
 
 /// Documents section displaying document collection in list or grid layout.
@@ -147,10 +147,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                         if (onMoreTapDoc != null) {
                           onMoreTapDoc!(doc);
                         } else {
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Document options are coming later',
-                          );
+                          DocumentOptionsSheet.show(context, document: doc);
                         }
                       },
               );
@@ -197,10 +194,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                         if (onMoreTapDoc != null) {
                           onMoreTapDoc!(doc);
                         } else {
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Document options are coming later',
-                          );
+                          DocumentOptionsSheet.show(context, document: doc);
                         }
                       },
               );

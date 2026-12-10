@@ -27,6 +27,7 @@ import '../../domain/sort_option.dart';
 import '../dialogs/bulk_delete_dialog.dart';
 import '../dialogs/merge_dialog.dart';
 import '../sheets/add_document_sheet.dart';
+import '../sheets/document_options_sheet.dart';
 import '../sheets/home_overflow_menu.dart';
 import '../sheets/move_to_folder_sheet.dart';
 import '../sheets/sort_sheet.dart';
@@ -113,6 +114,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         break;
       case 'move':
         MoveToFolderSheet.show(context, documentIds: previewIds.toSet());
+        break;
+      case 'docOptions':
+        if (rootDocs.isNotEmpty) {
+          DocumentOptionsSheet.show(context, document: rootDocs.first);
+        }
+        break;
+      case 'renameDoc':
+        if (rootDocs.isNotEmpty) {
+          DocumentOptionsSheet.showRenameDialog(
+            context,
+            ref,
+            document: rootDocs.first,
+          );
+        }
         break;
       default:
         break;
