@@ -22,10 +22,7 @@ Widget _routerApp({
 }) {
   return UncontrolledProviderScope(
     container: container,
-    child: MaterialApp.router(
-      theme: AppTheme.light,
-      routerConfig: router,
-    ),
+    child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
   );
 }
 
@@ -65,10 +62,7 @@ void main() {
     test('folder and date filters restrict matches accurately', () {
       final SearchResponse propertyOnly = search(
         index,
-        const SearchQuery(
-          text: 'invoice',
-          folderId: 'folder_property_docs',
-        ),
+        const SearchQuery(text: 'invoice', folderId: 'folder_property_docs'),
       );
       expect(propertyOnly.results.length, 3);
       for (final SearchResult r in propertyOnly.results) {
@@ -77,10 +71,7 @@ void main() {
 
       final SearchResponse clientOnly = search(
         index,
-        const SearchQuery(
-          text: 'invoice',
-          folderId: 'folder_client_files',
-        ),
+        const SearchQuery(text: 'invoice', folderId: 'folder_client_files'),
       );
       expect(clientOnly.results.length, 2);
       for (final SearchResult r in clientOnly.results) {
@@ -89,10 +80,7 @@ void main() {
 
       final SearchResponse todayOnly = search(
         index,
-        const SearchQuery(
-          text: 'invoice',
-          date: SearchDateFilter.today,
-        ),
+        const SearchQuery(text: 'invoice', date: SearchDateFilter.today),
         referenceDate: ScanDocument.mockToday,
       );
       expect(todayOnly.results.length, 1);
@@ -100,10 +88,7 @@ void main() {
 
       final SearchResponse last7Days = search(
         index,
-        const SearchQuery(
-          text: 'invoice',
-          date: SearchDateFilter.last7Days,
-        ),
+        const SearchQuery(text: 'invoice', date: SearchDateFilter.last7Days),
         referenceDate: ScanDocument.mockToday,
       );
       expect(last7Days.results.length, 3);
@@ -121,8 +106,9 @@ void main() {
         index,
         const SearchQuery(text: 'invoice', sort: SearchSort.nameAsc),
       );
-      final List<String> titles =
-          byName.results.map((SearchResult r) => r.title.toLowerCase()).toList();
+      final List<String> titles = byName.results
+          .map((SearchResult r) => r.title.toLowerCase())
+          .toList();
       final List<String> sortedTitles = List<String>.from(titles)..sort();
       expect(titles, sortedTitles);
 
@@ -154,10 +140,7 @@ void main() {
 
       expect(find.text('Doc Scanner'), findsOneWidget);
       expect(find.text('Scan. Enhance. Organize.'), findsOneWidget);
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        AppRoutes.splash,
-      );
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.splash);
     });
 
     testWidgets(
@@ -169,7 +152,9 @@ void main() {
           initialLocation: '${AppRoutes.onboarding}?page=1',
         );
 
-        await tester.pumpWidget(_routerApp(container: container, router: router));
+        await tester.pumpWidget(
+          _routerApp(container: container, router: router),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Scan Anything Instantly'), findsOneWidget);
@@ -188,24 +173,27 @@ void main() {
       },
     );
 
-    testWidgets('Onboarding Skip marks onboardingDone and navigates to permissions', (
-      WidgetTester tester,
-    ) async {
-      final ProviderContainer container = ProviderContainer();
-      addTearDown(container.dispose);
-      final GoRouter router = createRouter(
-        initialLocation: '${AppRoutes.onboarding}?page=1',
-      );
+    testWidgets(
+      'Onboarding Skip marks onboardingDone and navigates to permissions',
+      (WidgetTester tester) async {
+        final ProviderContainer container = ProviderContainer();
+        addTearDown(container.dispose);
+        final GoRouter router = createRouter(
+          initialLocation: '${AppRoutes.onboarding}?page=1',
+        );
 
-      await tester.pumpWidget(_routerApp(container: container, router: router));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _routerApp(container: container, router: router),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
 
-      expect(container.read(firstRunProvider).onboardingDone, isTrue);
-      expect(find.text('Allow Access to Get Started'), findsOneWidget);
-    });
+        expect(container.read(firstRunProvider).onboardingDone, isTrue);
+        expect(find.text('Allow Access to Get Started'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Permissions Allow Access grants chips; Not now skips; Denied shows Open Settings',
@@ -216,7 +204,9 @@ void main() {
           initialLocation: '${AppRoutes.permissions}?state=default',
         );
 
-        await tester.pumpWidget(_routerApp(container: container, router: router));
+        await tester.pumpWidget(
+          _routerApp(container: container, router: router),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Required'), findsOneWidget);
@@ -225,7 +215,10 @@ void main() {
         await tester.tap(find.text('Allow Access'));
         await tester.pump();
         expect(find.text('Allowed'), findsNWidgets(2));
-        expect(container.read(permissionsProvider).camera, PermissionStatus.granted);
+        expect(
+          container.read(permissionsProvider).camera,
+          PermissionStatus.granted,
+        );
 
         // Pump past normal delay to arrive at Sign-In
         await tester.pump(const Duration(milliseconds: 350));
@@ -267,7 +260,9 @@ void main() {
           initialLocation: '${AppRoutes.signIn}?state=idle',
         );
 
-        await tester.pumpWidget(_routerApp(container: container, router: router));
+        await tester.pumpWidget(
+          _routerApp(container: container, router: router),
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Continue with Google'));
@@ -317,7 +312,9 @@ void main() {
         addTearDown(container.dispose);
         final GoRouter router = createRouter(initialLocation: AppRoutes.home);
 
-        await tester.pumpWidget(_routerApp(container: container, router: router));
+        await tester.pumpWidget(
+          _routerApp(container: container, router: router),
+        );
         await tester.pumpAndSettle();
 
         // Tap Home search field to navigate to /search
