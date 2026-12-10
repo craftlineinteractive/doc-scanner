@@ -2,6 +2,13 @@
 class AppRoutes {
   AppRoutes._();
 
+  // First-run & global search routes
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
+  static const String permissions = '/permissions';
+  static const String signIn = '/sign-in';
+  static const String search = '/search';
+
   // Primary navigation routes
   static const String home = '/home';
   static const String homeEmpty = '/home/empty';
