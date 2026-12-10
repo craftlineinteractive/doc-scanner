@@ -17,6 +17,11 @@ import '../features/scan_review/presentation/screens/adjust_screen.dart';
 import '../features/scan_review/presentation/screens/arrange_pages_screen.dart';
 import '../features/scan_review/presentation/screens/review_scan_screen.dart';
 import '../features/premium/presentation/screens/premium_screen.dart';
+import '../features/auth/presentation/screens/sign_in_screen.dart';
+import '../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../features/onboarding/presentation/screens/permissions_screen.dart';
+import '../features/onboarding/presentation/screens/splash_screen.dart';
+import '../features/search/presentation/screens/search_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/trash/presentation/screens/trash_screen.dart';
 import 'routes.dart';
@@ -30,7 +35,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 GoRouter createRouter({String? initialLocation}) {
   return GoRouter(
     initialLocation:
-        initialLocation ?? (kDebugMode ? AppRoutes.gallery : AppRoutes.home),
+        initialLocation ?? (kDebugMode ? AppRoutes.gallery : AppRoutes.splash),
     redirect: (BuildContext context, GoRouterState state) {
       final Uri uri = state.uri;
       if (uri.scheme == 'docscanner') {
@@ -52,7 +57,7 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: '/',
         redirect: (context, state) =>
-            kDebugMode ? AppRoutes.gallery : AppRoutes.home,
+            kDebugMode ? AppRoutes.gallery : AppRoutes.splash,
       ),
 
       // Dev routes
@@ -295,6 +300,52 @@ GoRouter createRouter({String? initialLocation}) {
         builder: (context, state) {
           final String? plan = state.uri.queryParameters['plan'];
           return PremiumScreen(initialPlan: plan);
+        },
+      ),
+
+      // 11 First Run (Splash, Onboarding, Permissions, Sign-In)
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) {
+          final bool auto = state.uri.queryParameters['auto'] != 'false';
+          return SplashScreen(auto: auto);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) {
+          final int page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
+          return OnboardingScreen(initialPage: page);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.permissions,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          return PermissionsScreen(initialState: st);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          return SignInScreen(initialState: st);
+        },
+      ),
+
+      // 12 Global Search
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          final String? q = state.uri.queryParameters['q'];
+          final String? ocrParam = state.uri.queryParameters['ocr'];
+          return SearchScreen(
+            initialState: st,
+            initialQuery: q,
+            initialOcr: ocrParam == null ? null : ocrParam == 'true',
+          );
         },
       ),
     ],

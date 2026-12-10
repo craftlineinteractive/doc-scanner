@@ -800,6 +800,148 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '11',
+    title: '11_first_run',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Splash',
+        subtitle: 'Indigo gradient launch screen with AppLogo (static preview)',
+        route: '${AppRoutes.splash}?auto=false',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Splash (auto=false)',
+        badge: 'M11',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Onboarding 1',
+        subtitle: 'Scan Anything Instantly with smartphone edge-detection illustration',
+        route: '${AppRoutes.onboarding}?page=1',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Onboarding Page 1',
+        badge: '1/3',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Onboarding 2',
+        subtitle: 'Enhance and Organize with split filter card and pastel folders',
+        route: '${AppRoutes.onboarding}?page=2',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Onboarding Page 2',
+        badge: '2/3',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Onboarding 3',
+        subtitle: 'Backup to Your Own Google Drive with encrypted cloud illustration',
+        route: '${AppRoutes.onboarding}?page=3',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Onboarding Page 3',
+        badge: '3/3',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Permissions: default',
+        subtitle: 'Camera (Required) and Photos and Files (Optional) permission cards',
+        route: '${AppRoutes.permissions}?state=default',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Permissions Default',
+        badge: 'Default',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Permissions: denied',
+        subtitle: 'Denied camera status chip, warning banner, and Open Settings CTA',
+        route: '${AppRoutes.permissions}?state=denied',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Permissions Denied',
+        badge: 'Denied',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Sign-in: idle',
+        subtitle: 'Google Drive backup sign-in with trust row and Continue with Google',
+        route: '${AppRoutes.signIn}?state=idle',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Sign-In Idle',
+        badge: 'Idle',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Sign-in: loading',
+        subtitle: 'Signing in spinner state with Skip button disabled',
+        route: '${AppRoutes.signIn}?state=loading',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Sign-In Loading',
+        badge: 'Loading',
+      ),
+      GalleryEntry(
+        group: '11_first_run',
+        title: 'Sign-in: error',
+        subtitle: 'Connection error banner and Try again Google CTA',
+        route: '${AppRoutes.signIn}?state=error',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Sign-In Error',
+        badge: 'Error',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '12',
+    title: '12_search',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '12_search',
+        title: 'Search: focused and empty',
+        subtitle: 'Recent searches, quick filters, OCR switch, recently opened',
+        route: '${AppRoutes.search}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Search Empty Hub',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '12_search',
+        title: 'Search: results for "invoice"',
+        subtitle: '5 results (3 documents + 2 OCR snippets) with highlighted matches',
+        route: '${AppRoutes.search}?state=results&q=invoice',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Search Results',
+        badge: 'Results',
+      ),
+      GalleryEntry(
+        group: '12_search',
+        title: 'Search: no results',
+        subtitle: 'Empty state for unmatched query "xyzabc" with Clear search button',
+        route: '${AppRoutes.search}?state=noResults&q=xyzabc',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Search No Results',
+        badge: 'No Hits',
+      ),
+      GalleryEntry(
+        group: '12_search',
+        title: 'Search: filters sheet',
+        subtitle: 'Scrollable bottom sheet with Type, Folder, Date, and Sort options',
+        route: '${AppRoutes.search}?state=filters&q=invoice',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
+        mockupFrame: 'Search Filters Sheet',
+        badge: 'Sheet',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

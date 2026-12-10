@@ -12,7 +12,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/dual_pill_fab.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
@@ -89,10 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
         onAvatarTap: () => _scaffoldKey.currentState?.openDrawer(),
         onProTap: () => context.push(AppRoutes.premium),
-        onSearchTap: () => showAppSnackbar(
-          context: context,
-          message: 'Search screen is coming later',
-        ),
+        onSearchTap: () => context.push(AppRoutes.search),
         onMoreTap: () => _openOverflowMenu(),
       ),
       body: Stack(
@@ -118,10 +114,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       // Search and filter bar
                       AppSearchField(
                         hintText: AppStrings.searchHint,
-                        onFilterTap: () => showAppSnackbar(
-                          context: context,
-                          message: 'Search filter is coming later',
-                        ),
+                        readOnly: true,
+                        onTap: () => context.push(AppRoutes.search),
+                        onFilterTap: () =>
+                            context.push('${AppRoutes.search}?state=filters'),
                       ),
                       const SizedBox(height: AppSpacing.md),
 
