@@ -8,6 +8,7 @@ import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
 import '../mock/mock_document_page.dart';
+import '../selection/selection_check_circle.dart';
 
 /// Grid presentation card displaying a large document thumbnail preview and bottom metadata.
 class DocumentGridCard extends StatelessWidget {
@@ -18,7 +19,10 @@ class DocumentGridCard extends StatelessWidget {
     required this.pageCount,
     this.thumbnail,
     this.onTap,
+    this.onLongPress,
     this.onMoreTap,
+    this.isSelecting = false,
+    this.isSelected = false,
     this.variant = MockDocumentVariant.invoice,
   });
 
@@ -27,7 +31,10 @@ class DocumentGridCard extends StatelessWidget {
   final int pageCount;
   final Widget? thumbnail;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback? onMoreTap;
+  final bool isSelecting;
+  final bool isSelected;
   final MockDocumentVariant variant;
 
   @override
@@ -36,9 +43,14 @@ class DocumentGridCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: isSelected
+            ? docColors.primaryTint
+            : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
+        border: Border.all(
+          color: isSelected ? AppColors.primary : docColors.hairline,
+          width: isSelected ? 2 : 1,
+        ),
         boxShadow: AppShadows.level1,
       ),
       child: Material(
@@ -47,20 +59,34 @@ class DocumentGridCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               // Preview area
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  color: docColors.surfaceSubdued,
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Center(
-                    child:
-                        thumbnail ??
-                        MockDocumentPage(variant: variant, showBorder: true),
-                  ),
+                child: Stack(
+                  children: <Widget>[
+                    Container(
+                      width: double.infinity,
+                      color: docColors.surfaceSubdued,
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Center(
+                        child:
+                            thumbnail ??
+                            MockDocumentPage(
+                              variant: variant,
+                              showBorder: true,
+                            ),
+                      ),
+                    ),
+                    if (isSelecting)
+                      Positioned(
+                        top: AppSpacing.xs,
+                        left: AppSpacing.xs,
+                        child: SelectionCheckCircle(isSelected: isSelected),
+                      ),
+                  ],
                 ),
               ),
 

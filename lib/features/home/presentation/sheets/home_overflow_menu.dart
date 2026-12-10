@@ -13,6 +13,7 @@ import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/segmented_pill.dart';
 import '../../application/home_providers.dart';
+import '../../application/selection_provider.dart';
 import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
@@ -240,7 +241,10 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
           _buildMenuItem(
             icon: Symbols.check_box_rounded,
             label: 'Select Items',
-            onTap: () => _closeAndNotify('Select Items is coming later'),
+            onTap: () {
+              ref.read(selectionProvider.notifier).start();
+              Navigator.of(context).pop();
+            },
           ),
 
           // Create Folder

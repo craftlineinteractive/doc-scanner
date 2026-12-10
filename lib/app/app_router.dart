@@ -82,6 +82,7 @@ GoRouter createRouter({String? initialLocation}) {
               state.uri.queryParameters['importExpanded'] == 'true';
           final bool showAddSheet =
               state.uri.queryParameters['addSheet'] == 'true';
+          final String? st = state.uri.queryParameters['state'];
 
           return ProviderScope(
             overrides: [
@@ -92,6 +93,7 @@ GoRouter createRouter({String? initialLocation}) {
               initialShowOverflowMenu: showOverflow,
               initialShowImportExpanded: importExpanded,
               initialShowAddSheet: showAddSheet,
+              initialState: st,
             ),
           );
         },

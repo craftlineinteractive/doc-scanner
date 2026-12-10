@@ -26,10 +26,20 @@ class HomeDocumentsSection extends ConsumerWidget {
     super.key,
     required this.documents,
     required this.viewMode,
+    this.isSelecting = false,
+    this.selectedIds = const <String>{},
+    this.onToggleSelectDoc,
+    this.onLongPressDoc,
+    this.onMoreTapDoc,
   });
 
   final List<ScanDocument> documents;
   final HomeViewMode viewMode;
+  final bool isSelecting;
+  final Set<String> selectedIds;
+  final ValueChanged<ScanDocument>? onToggleSelectDoc;
+  final ValueChanged<ScanDocument>? onLongPressDoc;
+  final ValueChanged<ScanDocument>? onMoreTapDoc;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,6 +117,7 @@ class HomeDocumentsSection extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (BuildContext context, int index) {
               final ScanDocument doc = documents[index];
+              final bool isSelected = selectedIds.contains(doc.id);
               return DocumentListCard(
                 title: doc.title,
                 dateText: doc.relativeDateText(),
@@ -114,16 +125,34 @@ class HomeDocumentsSection extends ConsumerWidget {
                 isFavorite: doc.isFavorite,
                 isLocked: doc.isLocked,
                 isSynced: doc.isSynced,
+                isSelecting: isSelecting,
+                isSelected: isSelected,
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
                 ),
-                onTap: () =>
-                    context.push('${AppRoutes.pageManager}?id=${doc.id}'),
-                onMoreTap: () => showAppSnackbar(
-                  context: context,
-                  message: 'Document options are coming later',
-                ),
+                onTap: () {
+                  if (isSelecting) {
+                    onToggleSelectDoc?.call(doc);
+                  } else {
+                    context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                  }
+                },
+                onLongPress: onLongPressDoc == null
+                    ? null
+                    : () => onLongPressDoc!(doc),
+                onMoreTap: isSelecting
+                    ? null
+                    : () {
+                        if (onMoreTapDoc != null) {
+                          onMoreTapDoc!(doc);
+                        } else {
+                          showAppSnackbar(
+                            context: context,
+                            message: 'Document options are coming later',
+                          );
+                        }
+                      },
               );
             },
           )
@@ -140,21 +169,40 @@ class HomeDocumentsSection extends ConsumerWidget {
             ),
             itemBuilder: (BuildContext context, int index) {
               final ScanDocument doc = documents[index];
+              final bool isSelected = selectedIds.contains(doc.id);
               return DocumentGridCard(
                 title: doc.title,
                 dateText: doc.relativeDateText(),
                 pageCount: doc.pageCount,
+                isSelecting: isSelecting,
+                isSelected: isSelected,
                 variant: doc.thumbnailVariant,
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
                 ),
-                onTap: () =>
-                    context.push('${AppRoutes.pageManager}?id=${doc.id}'),
-                onMoreTap: () => showAppSnackbar(
-                  context: context,
-                  message: 'Document options are coming later',
-                ),
+                onTap: () {
+                  if (isSelecting) {
+                    onToggleSelectDoc?.call(doc);
+                  } else {
+                    context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                  }
+                },
+                onLongPress: onLongPressDoc == null
+                    ? null
+                    : () => onLongPressDoc!(doc),
+                onMoreTap: isSelecting
+                    ? null
+                    : () {
+                        if (onMoreTapDoc != null) {
+                          onMoreTapDoc!(doc);
+                        } else {
+                          showAppSnackbar(
+                            context: context,
+                            message: 'Document options are coming later',
+                          );
+                        }
+                      },
               );
             },
           ),

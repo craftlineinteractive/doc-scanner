@@ -8,6 +8,7 @@ import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
 import '../mock/mock_document_page.dart';
+import '../selection/selection_check_circle.dart';
 
 /// Primary list card representing a scanned document with thumbnail, metadata, and quick actions.
 class DocumentListCard extends StatelessWidget {
@@ -18,10 +19,13 @@ class DocumentListCard extends StatelessWidget {
     required this.pageCount,
     this.thumbnail,
     this.onTap,
+    this.onLongPress,
     this.onMoreTap,
     this.isFavorite = false,
     this.isLocked = false,
     this.isSynced = false,
+    this.isSelecting = false,
+    this.isSelected = false,
     this.documentVariant = MockDocumentVariant.invoice,
   });
 
@@ -30,10 +34,13 @@ class DocumentListCard extends StatelessWidget {
   final int pageCount;
   final Widget? thumbnail;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback? onMoreTap;
   final bool isFavorite;
   final bool isLocked;
   final bool isSynced;
+  final bool isSelecting;
+  final bool isSelected;
   final MockDocumentVariant documentVariant;
 
   @override
@@ -42,9 +49,14 @@ class DocumentListCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: isSelected
+            ? docColors.primaryTint
+            : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
+        border: Border.all(
+          color: isSelected ? AppColors.primary : docColors.hairline,
+          width: isSelected ? 2 : 1,
+        ),
         boxShadow: AppShadows.level1,
       ),
       child: Material(
@@ -53,10 +65,15 @@ class DocumentListCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: <Widget>[
+                if (isSelecting) ...<Widget>[
+                  SelectionCheckCircle(isSelected: isSelected),
+                  const SizedBox(width: AppSpacing.md),
+                ],
                 // Document thumbnail
                 SizedBox(
                   width: 44,

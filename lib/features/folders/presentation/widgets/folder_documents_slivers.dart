@@ -130,6 +130,8 @@ class FolderDocumentsSliver extends StatelessWidget {
               isFavorite: doc.isFavorite,
               isLocked: doc.isLocked,
               isSynced: doc.isSynced,
+              isSelecting: isSelecting,
+              isSelected: selectedIds.contains(doc.id),
               documentVariant: doc.thumbnailVariant,
               onTap: () {
                 if (isSelecting) {
@@ -138,6 +140,9 @@ class FolderDocumentsSliver extends StatelessWidget {
                   context.push('${AppRoutes.pageManager}?id=${doc.id}');
                 }
               },
+              onLongPress: onLongPressDoc == null
+                  ? null
+                  : () => onLongPressDoc!(doc),
               onMoreTap: isSelecting ? null : () => onMoreTap(doc),
             );
           },
@@ -166,6 +171,8 @@ class FolderDocumentsSliver extends StatelessWidget {
             title: doc.title,
             dateText: doc.relativeDateText(),
             pageCount: doc.pageCount,
+            isSelecting: isSelecting,
+            isSelected: selectedIds.contains(doc.id),
             variant: doc.thumbnailVariant,
             onTap: () {
               if (isSelecting) {
@@ -174,6 +181,9 @@ class FolderDocumentsSliver extends StatelessWidget {
                 context.push('${AppRoutes.pageManager}?id=${doc.id}');
               }
             },
+            onLongPress: onLongPressDoc == null
+                ? null
+                : () => onLongPressDoc!(doc),
             onMoreTap: isSelecting ? null : () => onMoreTap(doc),
           );
         },

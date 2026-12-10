@@ -12,32 +12,43 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/dual_pill_fab.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
+import '../../../../core/widgets/selection/selection_top_bar.dart';
 import '../../../drawer/presentation/widgets/app_drawer.dart';
+import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 import '../../application/home_providers.dart';
 import '../../application/library_store.dart';
+import '../../application/selection_provider.dart';
 import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
+import '../dialogs/bulk_delete_dialog.dart';
+import '../dialogs/merge_dialog.dart';
 import '../sheets/add_document_sheet.dart';
 import '../sheets/home_overflow_menu.dart';
+import '../sheets/move_to_folder_sheet.dart';
+import '../sheets/sort_sheet.dart';
 import '../widgets/home_documents_section.dart';
 import '../widgets/home_folders_section.dart';
+import '../widgets/library_selection_bar.dart';
 
-/// Primary landing screen of Doc Scanner featuring folder categories,
-/// document list/grid collection, edge OCR status, and floating dual action pill.
+/// Primary landing screen featuring folder categories, document collection,
+/// edge OCR status, multi-selection actions, and floating dual action pill.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     super.key,
     this.initialShowOverflowMenu = false,
     this.initialShowImportExpanded = false,
     this.initialShowAddSheet = false,
+    this.initialState,
   });
 
   final bool initialShowOverflowMenu;
   final bool initialShowImportExpanded;
   final bool initialShowAddSheet;
+  final String? initialState;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -49,27 +60,63 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (widget.initialShowAddSheet) {
-        _openAddDocumentSheet();
-      } else if (widget.initialShowOverflowMenu) {
-        _openOverflowMenu(
-          initialImportExpanded: widget.initialShowImportExpanded,
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+  }
+
+  void _applyInitialState() {
+    if (!mounted) return;
+    if (widget.initialShowAddSheet) {
+      AddDocumentSheet.show(context);
+      return;
+    }
+    if (widget.initialShowOverflowMenu) {
+      HomeOverflowMenu.show(
+        context: context,
+        initialImportExpanded: widget.initialShowImportExpanded,
+      );
+      return;
+    }
+    final List<ScanDocument> rootDocs =
+        ref.read(libraryStoreProvider).rootDocuments;
+    final List<String> previewIds =
+        rootDocs.take(3).map((d) => d.id).toList();
+
+    switch (widget.initialState) {
+      case 'selecting':
+        ref.read(selectionProvider.notifier).setSelected(previewIds);
+        break;
+      case 'sort':
+        SortSheet.showForHome(context, ref);
+        break;
+      case 'merge':
+        MergeDialog.show(context, documentIds: previewIds);
+        break;
+      case 'bulkDelete':
+        BulkDeleteDialog.show(
+          context,
+          ref,
+          documentIds: previewIds.toSet(),
         );
-      }
-    });
-  }
-
-  void _openAddDocumentSheet() {
-    AddDocumentSheet.show(context);
-  }
-
-  void _openOverflowMenu({bool initialImportExpanded = false}) {
-    HomeOverflowMenu.show(
-      context: context,
-      initialImportExpanded: initialImportExpanded,
-    );
+        break;
+      case 'toast':
+        showAppSnackbar(
+          context: context,
+          message: '3 documents moved to Trash',
+          onUndo: () => ref.read(libraryStoreProvider.notifier).undoLastAction(),
+        );
+        break;
+      case 'newFolder':
+        NewFolderSheet.show(context);
+        break;
+      case 'newFolderError':
+        NewFolderSheet.show(context, initialDuplicateError: true);
+        break;
+      case 'move':
+        MoveToFolderSheet.show(context, documentIds: previewIds.toSet());
+        break;
+      default:
+        break;
+    }
   }
 
   @override
@@ -77,6 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final LibraryState library = ref.watch(libraryStoreProvider);
     final SortOption sortOption = ref.watch(homeSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
+    final SelectionState selection = ref.watch(selectionProvider);
     final DocColors docColors = context.docColors;
     final List<ScanFolder> folders = library.foldersWithDerivedCounts;
     final List<ScanDocument> documents = sortDocuments(
@@ -84,101 +132,128 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       sortOption,
     );
     final bool isEmpty = folders.isEmpty && documents.isEmpty;
+    final bool isSelecting = selection.isSelecting && documents.isNotEmpty;
+    final bool allSelected =
+        documents.isNotEmpty &&
+        documents.every((d) => selection.selectedIds.contains(d.id));
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      drawer: const AppDrawer(),
-      appBar: AppTopBar(
-        title: AppStrings.appName,
-        onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-        onAvatarTap: () => _scaffoldKey.currentState?.openDrawer(),
-        onProTap: () => context.push(AppRoutes.premium),
-        onSearchTap: () => context.push(AppRoutes.search),
-        onMoreTap: () => _openOverflowMenu(),
-      ),
-      body: Stack(
-        children: <Widget>[
-          // Main scrollable content
-          Positioned.fill(
-            child: isEmpty
-                ? EmptyState(
-                    title: AppStrings.scanFirstDoc,
-                    description:
-                        'Digitize receipts, ID cards, notes, or import existing files effortlessly.',
-                    onCameraHintTap: () => context.push(AppRoutes.camera),
-                    onPlusHintTap: _openAddDocumentSheet,
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenMargin,
-                      AppSpacing.md,
-                      AppSpacing.screenMargin,
-                      AppSpacing.bottomListPadding,
-                    ),
-                    children: <Widget>[
-                      // Search and filter bar
-                      AppSearchField(
-                        hintText: AppStrings.searchHint,
-                        readOnly: true,
-                        onTap: () => context.push(AppRoutes.search),
-                        onFilterTap: () =>
-                            context.push('${AppRoutes.search}?state=filters'),
+    return PopScope(
+      canPop: !isSelecting,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop && isSelecting) {
+          ref.read(selectionProvider.notifier).clear();
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        drawer: isSelecting ? null : const AppDrawer(),
+        appBar: isSelecting
+            ? SelectionTopBar(
+                selectedCount: selection.count,
+                allSelected: allSelected,
+                onClose: () => ref.read(selectionProvider.notifier).clear(),
+                onSelectAll: () => ref
+                    .read(selectionProvider.notifier)
+                    .selectAll(documents.map((d) => d.id)),
+              )
+            : AppTopBar(
+                title: AppStrings.appName,
+                onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+                onAvatarTap: () => _scaffoldKey.currentState?.openDrawer(),
+                onProTap: () => context.push(AppRoutes.premium),
+                onSearchTap: () => context.push(AppRoutes.search),
+                onMoreTap: () => HomeOverflowMenu.show(context: context),
+              ),
+        body: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: isEmpty
+                  ? EmptyState(
+                      title: AppStrings.scanFirstDoc,
+                      description:
+                          'Digitize receipts, ID cards, notes, or import existing files effortlessly.',
+                      onCameraHintTap: () => context.push(AppRoutes.camera),
+                      onPlusHintTap: () => AddDocumentSheet.show(context),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screenMargin,
+                        AppSpacing.md,
+                        AppSpacing.screenMargin,
+                        AppSpacing.bottomListPadding,
                       ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Edge OCR Info Banner
-                      InfoBanner(
-                        title: AppStrings.edgeOcrActive,
-                        subtitle: AppStrings.edgeOcrSubtitle,
-                        icon: const Icon(
-                          Symbols.auto_read_play_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        trailingChip: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
+                      children: <Widget>[
+                        if (!isSelecting) ...<Widget>[
+                          AppSearchField(
+                            hintText: AppStrings.searchHint,
+                            readOnly: true,
+                            onTap: () => context.push(AppRoutes.search),
+                            onFilterTap: () =>
+                                context.push('${AppRoutes.search}?state=filters'),
                           ),
-                          decoration: BoxDecoration(
-                            color: docColors.successTint,
-                            borderRadius: AppRadii.roundedPill,
-                          ),
-                          child: Text(
-                            AppStrings.onDeviceBadge,
-                            style: AppTypography.labelSm.copyWith(
-                              color: docColors.success,
-                              fontWeight: FontWeight.w600,
+                          const SizedBox(height: AppSpacing.md),
+                          InfoBanner(
+                            title: AppStrings.edgeOcrActive,
+                            subtitle: AppStrings.edgeOcrSubtitle,
+                            icon: const Icon(
+                              Symbols.auto_read_play_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            trailingChip: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: docColors.successTint,
+                                borderRadius: AppRadii.roundedPill,
+                              ),
+                              child: Text(
+                                AppStrings.onDeviceBadge,
+                                style: AppTypography.labelSm.copyWith(
+                                  color: docColors.success,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
+                          const SizedBox(height: AppSpacing.lg),
+                          HomeFoldersSection(folders: folders),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
+                        HomeDocumentsSection(
+                          documents: documents,
+                          viewMode: viewMode,
+                          isSelecting: isSelecting,
+                          selectedIds: selection.selectedIds,
+                          onToggleSelectDoc: (doc) =>
+                              ref.read(selectionProvider.notifier).toggle(doc.id),
+                          onLongPressDoc: (doc) =>
+                              ref.read(selectionProvider.notifier).start(doc.id),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // Folders Section
-                      HomeFoldersSection(folders: folders),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // Documents Section
-                      HomeDocumentsSection(
-                        documents: documents,
-                        viewMode: viewMode,
-                      ),
-                    ],
-                  ),
-          ),
-
-          // Floating Dual Pill FAB at bottom right
-          Positioned(
-            bottom: AppSpacing.screenMargin + 8,
-            right: AppSpacing.screenMargin,
-            child: DualPillFab(
-              onCameraTap: () => context.push(AppRoutes.camera),
-              onPlusTap: _openAddDocumentSheet,
+                      ],
+                    ),
             ),
-          ),
-        ],
+            if (isSelecting)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: LibrarySelectionBar(selectedIds: selection.selectedIds),
+              )
+            else
+              Positioned(
+                bottom: AppSpacing.screenMargin + 8,
+                right: AppSpacing.screenMargin,
+                child: DualPillFab(
+                  onCameraTap: () => context.push(AppRoutes.camera),
+                  onPlusTap: () => AddDocumentSheet.show(context),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
