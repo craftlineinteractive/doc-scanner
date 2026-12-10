@@ -22,8 +22,10 @@ class OnboardingSlideContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double maxIllustrationSize =
-            (constraints.maxHeight * 0.56).clamp(112.0, 280.0);
+        final double maxIllustrationSize = (constraints.maxHeight * 0.56).clamp(
+          112.0,
+          280.0,
+        );
 
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),

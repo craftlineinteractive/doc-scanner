@@ -31,17 +31,22 @@ SearchResponse search(
   // Per-type counts derived before applying the active type chip filter.
   final int allCount = candidates.length;
   final int documentsCount = candidates
-      .where((SearchResult r) => !r.isFolder && r.matchType != SearchMatchType.text)
+      .where(
+        (SearchResult r) => !r.isFolder && r.matchType != SearchMatchType.text,
+      )
       .length;
-  final int foldersCount =
-      candidates.where((SearchResult r) => r.isFolder).length;
-  final int idCardsCount =
-      candidates.where((SearchResult r) => r.isIdCard).length;
+  final int foldersCount = candidates
+      .where((SearchResult r) => r.isFolder)
+      .length;
+  final int idCardsCount = candidates
+      .where((SearchResult r) => r.isIdCard)
+      .length;
   final int textMatchesCount = candidates
       .where((SearchResult r) => r.matchType == SearchMatchType.text)
       .length;
-  final int favouritesCount =
-      candidates.where((SearchResult r) => r.isFavorite).length;
+  final int favouritesCount = candidates
+      .where((SearchResult r) => r.isFavorite)
+      .length;
 
   final List<SearchResult> filtered = candidates.where((SearchResult r) {
     switch (query.type) {
@@ -61,7 +66,8 @@ SearchResponse search(
   }).toList();
 
   filtered.sort(
-    (SearchResult a, SearchResult b) => _compareResults(a, b, query.sort, normalized),
+    (SearchResult a, SearchResult b) =>
+        _compareResults(a, b, query.sort, normalized),
   );
 
   return SearchResponse(
@@ -86,8 +92,16 @@ bool _matchesDateFilter(
   SearchDateFilter filter,
   DateTime reference,
 ) {
-  final DateTime refDay = DateTime(reference.year, reference.month, reference.day);
-  final DateTime entryDay = DateTime(modifiedAt.year, modifiedAt.month, modifiedAt.day);
+  final DateTime refDay = DateTime(
+    reference.year,
+    reference.month,
+    reference.day,
+  );
+  final DateTime entryDay = DateTime(
+    modifiedAt.year,
+    modifiedAt.month,
+    modifiedAt.day,
+  );
   final int diffDays = refDay.difference(entryDay).inDays;
 
   switch (filter) {
@@ -190,8 +204,8 @@ int _compareResults(
     case SearchSort.nameAsc:
       return a.title.toLowerCase().compareTo(b.title.toLowerCase());
     case SearchSort.relevance:
-      final int rankDiff = _rankScore(b, normalizedQuery) -
-          _rankScore(a, normalizedQuery);
+      final int rankDiff =
+          _rankScore(b, normalizedQuery) - _rankScore(a, normalizedQuery);
       if (rankDiff != 0) return rankDiff;
       return b.modifiedAt.compareTo(a.modifiedAt);
   }

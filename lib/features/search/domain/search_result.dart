@@ -6,10 +6,7 @@ enum SearchMatchType { title, text, folder }
 
 /// Indexed OCR text snippet belonging to a specific document page.
 class MockOcrSnippet {
-  const MockOcrSnippet({
-    required this.page,
-    required this.text,
-  });
+  const MockOcrSnippet({required this.page, required this.text});
 
   final int page;
   final String text;

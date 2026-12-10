@@ -16,10 +16,7 @@ import '../../application/first_run_provider.dart';
 /// Launch splash screen featuring the AppLogo, tagline, animated progress bar,
 /// and automatic 1.8s handoff into onboarding or home.
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({
-    super.key,
-    this.auto = true,
-  });
+  const SplashScreen({super.key, this.auto = true});
 
   final bool auto;
 

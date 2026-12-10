@@ -28,8 +28,8 @@ class MockSearchIndex {
     'doc_7': <String>['Identity'],
   };
 
-  static const Map<String, List<MockOcrSnippet>> _ocrSnippetsByDoc =
-      <String, List<MockOcrSnippet>>{
+  static const Map<String, List<MockOcrSnippet>>
+  _ocrSnippetsByDoc = <String, List<MockOcrSnippet>>{
     'doc_5': <MockOcrSnippet>[
       MockOcrSnippet(
         page: 2,

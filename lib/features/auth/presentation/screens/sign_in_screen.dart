@@ -17,10 +17,7 @@ import '../widgets/sign_in_components.dart';
 
 /// Optional Google Drive backup sign-in screen at the end of first-run setup.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({
-    super.key,
-    this.initialState,
-  });
+  const SignInScreen({super.key, this.initialState});
 
   /// Gallery preview override ('idle', 'loading', 'error').
   final String? initialState;
@@ -41,6 +38,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () => _showLegalMessage('Privacy Policy');
 
+    _syncInitialState();
+  }
+
+  @override
+  void didUpdateWidget(covariant SignInScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialState != oldWidget.initialState) {
+      _syncInitialState();
+    }
+  }
+
+  void _syncInitialState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final SignInNotifier notifier = ref.read(signInProvider.notifier);
@@ -62,10 +71,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   void _showLegalMessage(String title) {
-    showAppSnackbar(
-      context: context,
-      message: '$title is coming later',
-    );
+    showAppSnackbar(context: context, message: '$title is coming later');
   }
 
   Future<void> _handleGoogleSignIn() async {

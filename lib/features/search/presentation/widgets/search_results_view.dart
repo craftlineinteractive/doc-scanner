@@ -29,13 +29,13 @@ class SearchResultsView extends StatelessWidget {
 
   static const List<MapEntry<SearchTypeFilter, String>> _chipDefs =
       <MapEntry<SearchTypeFilter, String>>[
-    MapEntry(SearchTypeFilter.all, 'All'),
-    MapEntry(SearchTypeFilter.documents, 'Documents'),
-    MapEntry(SearchTypeFilter.textMatches, 'Text matches'),
-    MapEntry(SearchTypeFilter.folders, 'Folders'),
-    MapEntry(SearchTypeFilter.idCards, 'ID Cards'),
-    MapEntry(SearchTypeFilter.favourites, 'Favourites'),
-  ];
+        MapEntry(SearchTypeFilter.all, 'All'),
+        MapEntry(SearchTypeFilter.documents, 'Documents'),
+        MapEntry(SearchTypeFilter.textMatches, 'Text matches'),
+        MapEntry(SearchTypeFilter.folders, 'Folders'),
+        MapEntry(SearchTypeFilter.idCards, 'ID Cards'),
+        MapEntry(SearchTypeFilter.favourites, 'Favourites'),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -77,38 +77,47 @@ class SearchResultsView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.screenMargin,
             ),
-            children: _chipDefs.where((MapEntry<SearchTypeFilter, String> e) {
-              if (e.key == SearchTypeFilter.all) return true;
-              return response.countFor(e.key) > 0;
-            }).map((MapEntry<SearchTypeFilter, String> entry) {
-              final int count = response.countFor(entry.key);
-              final bool selected = uiState.query.type == entry.key;
-              return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: Semantics(
-                  selected: selected,
-                  child: ChoiceChip(
-                    label: Text('${entry.value} $count'),
-                    selected: selected,
-                    onSelected: (_) => onSelectTypeFilter(entry.key),
-                    selectedColor: docColors.primaryTint,
-                    backgroundColor: Theme.of(context).cardTheme.color,
-                    side: BorderSide(
-                      color: selected ? AppColors.primary : docColors.hairline,
+            children: _chipDefs
+                .where((MapEntry<SearchTypeFilter, String> e) {
+                  if (e.key == SearchTypeFilter.all) return true;
+                  return response.countFor(e.key) > 0;
+                })
+                .map((MapEntry<SearchTypeFilter, String> entry) {
+                  final int count = response.countFor(entry.key);
+                  final bool selected = uiState.query.type == entry.key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: Semantics(
+                      selected: selected,
+                      child: ChoiceChip(
+                        label: Text('${entry.value} $count'),
+                        selected: selected,
+                        onSelected: (_) => onSelectTypeFilter(entry.key),
+                        selectedColor: docColors.primaryTint,
+                        backgroundColor: Theme.of(context).cardTheme.color,
+                        side: BorderSide(
+                          color: selected
+                              ? Theme.of(context).colorScheme.primary
+                              : docColors.hairline,
+                        ),
+                        labelStyle: AppTypography.labelMd.copyWith(
+                          color: selected
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.cameraAccentLight
+                                    : AppColors.primary)
+                              : Theme.of(context).colorScheme.onSurface,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppRadii.roundedPill,
+                        ),
+                      ),
                     ),
-                    labelStyle: AppTypography.labelMd.copyWith(
-                      color: selected
-                          ? AppColors.primary
-                          : Theme.of(context).colorScheme.onSurface,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadii.roundedPill,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                })
+                .toList(),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),

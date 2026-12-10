@@ -20,10 +20,7 @@ import '../widgets/permission_card.dart';
 
 /// First-run permission request screen explaining Camera and Photos/Files access.
 class PermissionsScreen extends ConsumerStatefulWidget {
-  const PermissionsScreen({
-    super.key,
-    this.initialState,
-  });
+  const PermissionsScreen({super.key, this.initialState});
 
   /// Optional gallery override ('default', 'denied', 'granted').
   final String? initialState;
@@ -38,10 +35,23 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   @override
   void initState() {
     super.initState();
+    _syncInitialState();
+  }
+
+  @override
+  void didUpdateWidget(covariant PermissionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialState != oldWidget.initialState) {
+      _syncInitialState();
+    }
+  }
+
+  void _syncInitialState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final PermissionsNotifier notifier =
-          ref.read(permissionsProvider.notifier);
+      final PermissionsNotifier notifier = ref.read(
+        permissionsProvider.notifier,
+      );
       if (widget.initialState == 'denied') {
         notifier.denied();
       } else if (widget.initialState == 'granted') {

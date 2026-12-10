@@ -9,11 +9,7 @@ import 'google_g_mark.dart';
 
 /// Vertical trust-pillar icon and label displayed above sign-in CTA.
 class SignInTrustBadge extends StatelessWidget {
-  const SignInTrustBadge({
-    super.key,
-    required this.icon,
-    required this.label,
-  });
+  const SignInTrustBadge({super.key, required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -21,6 +17,7 @@ class SignInTrustBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -29,8 +26,10 @@ class SignInTrustBadge extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: docColors.primaryTint,
+            color: surface,
             shape: BoxShape.circle,
+            border: Border.all(color: docColors.hairline),
+            boxShadow: AppShadows.level1,
           ),
           alignment: Alignment.center,
           child: Icon(icon, size: 22, color: AppColors.primary),
@@ -102,8 +101,9 @@ class GoogleSignInButton extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.2,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(AppColors.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primary,
+                        ),
                       ),
                     )
                   else

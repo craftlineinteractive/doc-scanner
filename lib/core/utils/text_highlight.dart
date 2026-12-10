@@ -26,17 +26,12 @@ List<TextSpan> buildHighlightedSpans({
     }
 
     if (index > start) {
-      spans.add(
-        TextSpan(text: text.substring(start, index), style: baseStyle),
-      );
+      spans.add(TextSpan(text: text.substring(start, index), style: baseStyle));
     }
 
     final int end = index + normalizedQuery.length;
     spans.add(
-      TextSpan(
-        text: text.substring(index, end),
-        style: highlightStyle,
-      ),
+      TextSpan(text: text.substring(index, end), style: highlightStyle),
     );
     start = end;
   }
@@ -66,12 +61,12 @@ class HighlightedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.cameraAccentLight
+        : AppColors.primary;
     final TextStyle effectiveHighlight =
         highlightStyle ??
-        baseStyle.copyWith(
-          color: AppColors.primary,
-          fontWeight: FontWeight.w700,
-        );
+        baseStyle.copyWith(color: accent, fontWeight: FontWeight.w700);
 
     return Text.rich(
       TextSpan(

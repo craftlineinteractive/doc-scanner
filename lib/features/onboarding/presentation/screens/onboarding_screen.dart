@@ -54,10 +54,7 @@ const List<_OnboardingSlideData> _kSlides = <_OnboardingSlideData>[
 
 /// Three-page first-run onboarding carousel with swipe and CTA navigation.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    this.initialPage = 1,
-  });
+  const OnboardingScreen({super.key, this.initialPage = 1});
 
   /// 1-based page parameter (1..3) for gallery and deep-link testing.
   final int initialPage;
@@ -79,6 +76,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (!mounted) return;
       ref.read(onboardingPageProvider.notifier).setPage(_currentPage);
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant OnboardingScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialPage != oldWidget.initialPage) {
+      final int target = (widget.initialPage - 1).clamp(0, _kSlides.length - 1);
+      _currentPage = target;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _pageController.jumpToPage(target);
+        ref.read(onboardingPageProvider.notifier).setPage(target);
+      });
+    }
   }
 
   @override

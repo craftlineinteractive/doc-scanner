@@ -1,5 +1,12 @@
 /// Category filter tabs and quick filters for global search.
-enum SearchTypeFilter { all, documents, folders, idCards, textMatches, favourites }
+enum SearchTypeFilter {
+  all,
+  documents,
+  folders,
+  idCards,
+  textMatches,
+  favourites,
+}
 
 /// Sort ordering options for search results.
 enum SearchSort { relevance, newest, oldest, nameAsc }

@@ -48,7 +48,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.initState();
     _controller = TextEditingController(text: widget.initialQuery ?? '');
     _focusNode = FocusNode();
+    _syncInitialState();
+  }
 
+  @override
+  void didUpdateWidget(covariant SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialState != oldWidget.initialState ||
+        widget.initialQuery != oldWidget.initialQuery ||
+        widget.initialOcr != oldWidget.initialOcr) {
+      _syncInitialState();
+    }
+  }
+
+  void _syncInitialState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final SearchNotifier notifier = ref.read(searchProvider.notifier);
@@ -108,7 +121,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     if (result.matchType == SearchMatchType.text && result.matchPage != null) {
       final int zeroBasedPage = (result.matchPage! - 1).clamp(0, 99);
-      context.push('${AppRoutes.savedViewer}?id=${result.id}&page=$zeroBasedPage');
+      context.push(
+        '${AppRoutes.savedViewer}?id=${result.id}&page=$zeroBasedPage',
+      );
     } else {
       context.push('${AppRoutes.pageManager}?id=${result.id}');
     }
@@ -117,8 +132,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final SearchUiState uiState = ref.watch(searchProvider);
-    final List<ScanDocument> recentlyOpened =
-        ref.watch(recentlyOpenedDocsProvider);
+    final List<ScanDocument> recentlyOpened = ref.watch(
+      recentlyOpenedDocsProvider,
+    );
     final DocColors docColors = context.docColors;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
     final bool hasText =
@@ -155,7 +171,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     child: AppSearchField(
                       controller: _controller,
                       focusNode: _focusNode,
-                      autofocus: widget.initialState == null ||
+                      autofocus:
+                          widget.initialState == null ||
                           widget.initialState == 'empty',
                       hintText: 'Search documents, folders, text',
                       onChanged: (String val) {
@@ -198,8 +215,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       includeOcrText: uiState.query.includeOcrText,
                       recentlyOpened: recentlyOpened,
                       onTapRecentTerm: _runTerm,
-                      onClearRecent: () =>
-                          ref.read(searchProvider.notifier).clearRecentSearches(),
+                      onClearRecent: () => ref
+                          .read(searchProvider.notifier)
+                          .clearRecentSearches(),
                       onSelectQuickFilter: (SearchTypeFilter filter) => ref
                           .read(searchProvider.notifier)
                           .setTypeFilter(filter),

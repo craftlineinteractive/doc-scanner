@@ -45,118 +45,127 @@ class SearchResultCard extends StatelessWidget {
         ? (result.pageCount == 1 ? 'item' : 'items')
         : (result.pageCount == 1 ? 'page' : 'pages');
 
-    return Material(
-      color: cardBg,
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
         borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: docColors.hairline),
+        boxShadow: AppShadows.level1,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          decoration: const BoxDecoration(boxShadow: AppShadows.level1),
-          padding: AppSpacing.cardPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  if (result.isFolder)
-                    Container(
-                      width: 44,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: docColors.primaryTint,
-                        borderRadius: AppRadii.roundedMd,
+      child: Material(
+        color: cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.roundedCard,
+          side: BorderSide(color: docColors.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: AppSpacing.cardPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    if (result.isFolder)
+                      Container(
+                        width: 44,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: docColors.primaryTint,
+                          borderRadius: AppRadii.roundedMd,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Symbols.folder_rounded,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        width: 44,
+                        height: 54,
+                        child: MockDocumentPage(
+                          variant: result.variant,
+                          showPdfBadge: true,
+                        ),
                       ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Symbols.folder_rounded,
-                        color: AppColors.primary,
-                        size: 24,
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      width: 44,
-                      height: 54,
-                      child: MockDocumentPage(
-                        variant: result.variant,
-                        showPdfBadge: true,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          HighlightedText(
+                            text: result.title,
+                            query: queryText,
+                            baseStyle: AppTypography.labelMd.copyWith(
+                              color: textColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${result.folderName} • ${_formatDate(result.modifiedAt)} • ${result.pageCount} $countUnit',
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
+                  ],
+                ),
+                if (result.snippet != null) ...<Widget>[
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: docColors.primaryTint.withValues(alpha: 0.55),
+                      borderRadius: AppRadii.roundedInput,
+                    ),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        HighlightedText(
-                          text: result.title,
-                          query: queryText,
-                          baseStyle: AppTypography.labelMd.copyWith(
-                            color: textColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                        Expanded(
+                          child: HighlightedText(
+                            text: result.snippet!,
+                            query: queryText,
+                            baseStyle: AppTypography.bodySm.copyWith(
+                              color: textColor,
+                              height: 1.4,
+                            ),
+                            highlightStyle: AppTypography.bodySm.copyWith(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.cameraAccentLight
+                                  : AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                              height: 1.4,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${result.folderName} • ${_formatDate(result.modifiedAt)} • ${result.pageCount} $countUnit',
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColors.textMuted,
+                        if (result.matchPage != null) ...<Widget>[
+                          const SizedBox(width: AppSpacing.sm),
+                          StatusChip(
+                            label: 'Page ${result.matchPage}',
+                            variant: StatusChipVariant.primary,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        ],
                       ],
                     ),
                   ),
                 ],
-              ),
-              if (result.snippet != null) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: docColors.primaryTint.withValues(alpha: 0.55),
-                    borderRadius: AppRadii.roundedInput,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(
-                        child: HighlightedText(
-                          text: result.snippet!,
-                          query: queryText,
-                          baseStyle: AppTypography.bodySm.copyWith(
-                            color: textColor,
-                            height: 1.4,
-                          ),
-                          highlightStyle: AppTypography.bodySm.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (result.matchPage != null) ...<Widget>[
-                        const SizedBox(width: AppSpacing.sm),
-                        StatusChip(
-                          label: 'Page ${result.matchPage}',
-                          variant: StatusChipVariant.primary,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
               ],
-            ],
+            ),
           ),
         ),
       ),

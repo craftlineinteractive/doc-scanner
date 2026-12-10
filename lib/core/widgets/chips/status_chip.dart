@@ -36,7 +36,9 @@ class StatusChip extends StatelessWidget {
         break;
       case StatusChipVariant.primary:
         bg = docColors.primaryTint;
-        fg = AppColors.primary;
+        fg = Theme.of(context).brightness == Brightness.dark
+            ? AppColors.cameraAccentLight
+            : AppColors.primary;
         break;
       case StatusChipVariant.neutral:
         bg = docColors.surfaceSubdued;

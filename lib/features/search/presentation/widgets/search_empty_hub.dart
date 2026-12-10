@@ -94,28 +94,49 @@ class SearchEmptyHub extends StatelessWidget {
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
-          children: <_QuickFilterSpec>[
-            const _QuickFilterSpec('Documents', SearchTypeFilter.documents, Symbols.description_rounded),
-            const _QuickFilterSpec('Folders', SearchTypeFilter.folders, Symbols.folder_rounded),
-            const _QuickFilterSpec('ID Cards', SearchTypeFilter.idCards, Symbols.badge_rounded),
-            const _QuickFilterSpec('Text (OCR)', SearchTypeFilter.textMatches, Symbols.text_fields_rounded),
-            const _QuickFilterSpec('Favourites', SearchTypeFilter.favourites, Symbols.star_rounded),
-          ].map((_QuickFilterSpec spec) {
-            return ActionChip(
-              avatar: Icon(spec.icon, size: 16, color: AppColors.primary),
-              label: Text(spec.label),
-              backgroundColor: docColors.primaryTint,
-              side: BorderSide.none,
-              labelStyle: AppTypography.labelMd.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppRadii.roundedPill,
-              ),
-              onPressed: () => onSelectQuickFilter(spec.filter),
-            );
-          }).toList(),
+          children:
+              <_QuickFilterSpec>[
+                const _QuickFilterSpec(
+                  'Documents',
+                  SearchTypeFilter.documents,
+                  Symbols.description_rounded,
+                ),
+                const _QuickFilterSpec(
+                  'Folders',
+                  SearchTypeFilter.folders,
+                  Symbols.folder_rounded,
+                ),
+                const _QuickFilterSpec(
+                  'ID Cards',
+                  SearchTypeFilter.idCards,
+                  Symbols.badge_rounded,
+                ),
+                const _QuickFilterSpec(
+                  'Text (OCR)',
+                  SearchTypeFilter.textMatches,
+                  Symbols.text_fields_rounded,
+                ),
+                const _QuickFilterSpec(
+                  'Favourites',
+                  SearchTypeFilter.favourites,
+                  Symbols.star_rounded,
+                ),
+              ].map((_QuickFilterSpec spec) {
+                return ActionChip(
+                  avatar: Icon(spec.icon, size: 16, color: AppColors.primary),
+                  label: Text(spec.label),
+                  backgroundColor: docColors.primaryTint,
+                  side: BorderSide.none,
+                  labelStyle: AppTypography.labelMd.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadii.roundedPill,
+                  ),
+                  onPressed: () => onSelectQuickFilter(spec.filter),
+                );
+              }).toList(),
         ),
         const SizedBox(height: AppSpacing.lg),
 

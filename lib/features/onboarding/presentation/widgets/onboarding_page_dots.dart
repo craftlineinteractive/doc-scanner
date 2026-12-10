@@ -19,8 +19,9 @@ class OnboardingPageDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final Duration duration =
-        disableAnimations ? Duration.zero : AppDurations.fast;
+    final Duration duration = disableAnimations
+        ? Duration.zero
+        : AppDurations.fast;
 
     return Semantics(
       label: 'Page ${currentPage + 1} of $pageCount',

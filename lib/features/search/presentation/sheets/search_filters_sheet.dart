@@ -107,21 +107,25 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: <MapEntry<SearchTypeFilter, String>>[
-                const MapEntry(SearchTypeFilter.documents, 'Documents'),
-                const MapEntry(SearchTypeFilter.folders, 'Folders'),
-                const MapEntry(SearchTypeFilter.idCards, 'ID Cards'),
-                const MapEntry(SearchTypeFilter.textMatches, 'Text matches'),
-              ].map((MapEntry<SearchTypeFilter, String> entry) {
-                final bool selected = _type == entry.key;
-                return _SheetChip(
-                  label: entry.value,
-                  selected: selected,
-                  onTap: () => setState(() {
-                    _type = selected ? SearchTypeFilter.all : entry.key;
-                  }),
-                );
-              }).toList(),
+              children:
+                  <MapEntry<SearchTypeFilter, String>>[
+                    const MapEntry(SearchTypeFilter.documents, 'Documents'),
+                    const MapEntry(SearchTypeFilter.folders, 'Folders'),
+                    const MapEntry(SearchTypeFilter.idCards, 'ID Cards'),
+                    const MapEntry(
+                      SearchTypeFilter.textMatches,
+                      'Text matches',
+                    ),
+                  ].map((MapEntry<SearchTypeFilter, String> entry) {
+                    final bool selected = _type == entry.key;
+                    return _SheetChip(
+                      label: entry.value,
+                      selected: selected,
+                      onTap: () => setState(() {
+                        _type = selected ? SearchTypeFilter.all : entry.key;
+                      }),
+                    );
+                  }).toList(),
             ),
             const SizedBox(height: AppSpacing.md),
 
@@ -140,18 +144,19 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: <MapEntry<SearchDateFilter, String>>[
-                const MapEntry(SearchDateFilter.anyTime, 'Any time'),
-                const MapEntry(SearchDateFilter.today, 'Today'),
-                const MapEntry(SearchDateFilter.last7Days, 'Last 7 days'),
-                const MapEntry(SearchDateFilter.last30Days, 'Last 30 days'),
-              ].map((MapEntry<SearchDateFilter, String> entry) {
-                return _SheetChip(
-                  label: entry.value,
-                  selected: _date == entry.key,
-                  onTap: () => setState(() => _date = entry.key),
-                );
-              }).toList(),
+              children:
+                  <MapEntry<SearchDateFilter, String>>[
+                    const MapEntry(SearchDateFilter.anyTime, 'Any time'),
+                    const MapEntry(SearchDateFilter.today, 'Today'),
+                    const MapEntry(SearchDateFilter.last7Days, 'Last 7 days'),
+                    const MapEntry(SearchDateFilter.last30Days, 'Last 30 days'),
+                  ].map((MapEntry<SearchDateFilter, String> entry) {
+                    return _SheetChip(
+                      label: entry.value,
+                      selected: _date == entry.key,
+                      onTap: () => setState(() => _date = entry.key),
+                    );
+                  }).toList(),
             ),
             const SizedBox(height: AppSpacing.md),
 
@@ -182,7 +187,9 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
                   child: PrimaryButton(
                     label: 'Apply',
                     onPressed: () {
-                      ref.read(searchProvider.notifier).applyFilters(
+                      ref
+                          .read(searchProvider.notifier)
+                          .applyFilters(
                             type: _type,
                             date: _date,
                             sort: _sort,

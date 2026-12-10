@@ -30,7 +30,9 @@ class _OnboardingBackupPainter extends CustomPainter {
         ),
       )
       ..addOval(Rect.fromCircle(center: Offset(w * 0.42, h * 0.24), radius: 28))
-      ..addOval(Rect.fromCircle(center: Offset(w * 0.58, h * 0.27), radius: 22));
+      ..addOval(
+        Rect.fromCircle(center: Offset(w * 0.58, h * 0.27), radius: 22),
+      );
 
     canvas.drawPath(
       cloudPath.shift(const Offset(0, 4)),
@@ -40,12 +42,20 @@ class _OnboardingBackupPainter extends CustomPainter {
 
     // Indigo padlock inside the cloud.
     final RRect lockBody = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(w * 0.48, h * 0.35), width: 22, height: 18),
+      Rect.fromCenter(
+        center: Offset(w * 0.48, h * 0.35),
+        width: 22,
+        height: 18,
+      ),
       const Radius.circular(4),
     );
     canvas.drawRRect(lockBody, Paint()..color = AppColors.primary);
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(w * 0.48, h * 0.29), width: 14, height: 14),
+      Rect.fromCenter(
+        center: Offset(w * 0.48, h * 0.29),
+        width: 14,
+        height: 14,
+      ),
       3.14159,
       3.14159,
       false,
