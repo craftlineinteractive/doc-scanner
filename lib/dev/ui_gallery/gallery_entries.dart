@@ -942,6 +942,178 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '13',
+    title: '13_folders',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '13_folders',
+        title: 'New folder sheet (empty)',
+        subtitle: 'Create folder sheet with 8 colors, 8 icons, and live preview',
+        route: '${AppRoutes.home}?state=newFolder',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'New Folder Empty',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'New folder sheet (duplicate name error, create disabled)',
+        subtitle: 'Duplicate validation error displayed in destructive helper text',
+        route: '${AppRoutes.home}?state=newFolderError',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'New Folder Duplicate',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Folder detail: list (Client Files, 4 items)',
+        subtitle: 'Client Files folder with color dot, item subtitle, and 4 docs',
+        route: '/folders/folder_client_files',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Folder Detail List',
+        badge: 'List',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Folder detail: grid',
+        subtitle: '2-column grid presentation inside Client Files',
+        route: '/folders/folder_client_files?view=grid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Folder Detail Grid',
+        badge: 'Grid',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Folder detail: empty',
+        subtitle: 'Empty folder illustration with Scan and Import actions',
+        route: '/folders/folder_client_files?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Folder Empty',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Folder options sheet',
+        subtitle: 'Rename, Change color and icon, Select items, and Delete folder',
+        route: '/folders/folder_client_files?state=options',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Folder Options Sheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Rename folder dialog',
+        subtitle: 'Prefilled folder rename modal with live validation',
+        route: '/folders/folder_client_files?state=rename',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Rename Folder Dialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Delete folder confirmation',
+        subtitle: 'Destructive confirm dialog showing contained document count',
+        route: '/folders/folder_client_files?state=delete',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Delete Folder Dialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '13_folders',
+        title: 'Move to folder sheet',
+        subtitle: 'Searchable destination picker with New folder, Uncategorized, Current',
+        route: '${AppRoutes.home}?state=move',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Move To Folder Sheet',
+        badge: 'Sheet',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '14',
+    title: '14_home_selection',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: sort sheet',
+        subtitle: '6 sort criteria with Cancel and Apply actions',
+        route: '${AppRoutes.home}?state=sort',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Sort Sheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: selection mode (3 selected)',
+        subtitle: 'SelectionTopBar, circular checkboxes, and 5-action bottom bar',
+        route: '${AppRoutes.home}?state=selecting',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Home Selection Mode',
+        badge: 'Select',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: merge dialog',
+        subtitle: 'ReorderableListView, merged name, total pages, keep originals toggle',
+        route: '${AppRoutes.home}?state=merge',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Merge Dialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: bulk delete confirmation',
+        subtitle: 'Destructive dialog confirming move to Trash for 3 documents',
+        route: '${AppRoutes.home}?state=bulkDelete',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Bulk Delete Dialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: "3 documents moved to Trash" toast with Undo',
+        subtitle: 'Floating undo snackbar after bulk Trash operation',
+        route: '${AppRoutes.home}?state=toast',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Bulk Delete Toast',
+        badge: 'Toast',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: document options sheet',
+        subtitle: 'Document summary header with Open, Rename, Move, Fav, Duplicate, Delete',
+        route: '${AppRoutes.home}?state=docOptions',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Document Options Sheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '14_home_selection',
+        title: 'Home: rename document dialog',
+        subtitle: 'Validated DocNameDialog enforcing NameValidator rules',
+        route: '${AppRoutes.home}?state=renameDoc',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
+        mockupFrame: 'Rename Document Dialog',
+        badge: 'Dialog',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

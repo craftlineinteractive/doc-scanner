@@ -75,7 +75,6 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
       case 'delete':
         DeleteFolderDialog.show(
           context,
-          ref,
           folder: folder,
           itemCount: count,
         ).then((bool deleted) {

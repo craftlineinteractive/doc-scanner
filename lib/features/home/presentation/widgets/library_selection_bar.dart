@@ -33,7 +33,6 @@ class LibrarySelectionBar extends ConsumerWidget {
       ),
       onDelete: () => BulkDeleteDialog.show(
         context,
-        ref,
         documentIds: selectedIds,
       ),
       onMore: () => SelectionMoreSheet.show(

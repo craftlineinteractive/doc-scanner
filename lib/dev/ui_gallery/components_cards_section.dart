@@ -19,6 +19,8 @@ import '../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../core/widgets/chips/status_chip.dart';
 import '../../core/widgets/mock/mock_document_page.dart';
 import '../../core/widgets/navigation/pro_pill.dart';
+import '../../core/widgets/selection/selection_action_bar.dart';
+import '../../core/widgets/selection/selection_check_circle.dart';
 
 /// Section showcasing all cards, chips, badges, and document preview tiles.
 class ComponentsCardsSection extends StatefulWidget {
@@ -205,6 +207,25 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
           badgeText: 'BEST VALUE - SAVE 60%',
           isSelected: _selectedPlan == 'Yearly',
           onTap: () => setState(() => _selectedPlan = 'Yearly'),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Selection Primitives', style: AppTypography.labelMd),
+        const SizedBox(height: AppSpacing.sm),
+        const Row(
+          children: <Widget>[
+            SelectionCheckCircle(isSelected: false),
+            SizedBox(width: AppSpacing.sm),
+            SelectionCheckCircle(isSelected: true),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SelectionActionBar(
+          selectedCount: 2,
+          onShare: () {},
+          onMerge: () {},
+          onMove: () {},
+          onDelete: () {},
+          onMore: () {},
         ),
       ],
     );

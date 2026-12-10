@@ -11,14 +11,17 @@ class BulkDeleteDialog {
   BulkDeleteDialog._();
 
   static Future<bool> show(
-    BuildContext context,
-    WidgetRef ref, {
+    BuildContext context, {
     required Set<String> documentIds,
     bool exitSelectionOnDelete = true,
   }) async {
     final int count = documentIds.length;
     if (count == 0) return false;
 
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     final String title = count == 1
         ? 'Move 1 document to Trash?'
         : 'Move $count documents to Trash?';
@@ -34,10 +37,12 @@ class BulkDeleteDialog {
 
     if (confirmed != true) return false;
 
-    final LibraryStoreNotifier store = ref.read(libraryStoreProvider.notifier);
+    final LibraryStoreNotifier store = container.read(
+      libraryStoreProvider.notifier,
+    );
     store.deleteDocuments(documentIds);
     if (exitSelectionOnDelete) {
-      ref.read(selectionProvider.notifier).clear();
+      container.read(selectionProvider.notifier).clear();
     }
 
     if (context.mounted) {

@@ -33,11 +33,14 @@ class DocumentOptionsSheet extends ConsumerWidget {
   }
 
   static void showRenameDialog(
-    BuildContext context,
-    WidgetRef ref, {
+    BuildContext context, {
     required ScanDocument document,
   }) {
-    final LibraryState library = ref.read(libraryStoreProvider);
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final LibraryState library = container.read(libraryStoreProvider);
     final List<String> siblingNames = library.documents
         .where((d) => d.folderId == document.folderId && d.id != document.id)
         .map((d) => d.title)
@@ -47,7 +50,7 @@ class DocumentOptionsSheet extends ConsumerWidget {
       initialName: document.title,
       existingNames: siblingNames,
       onSave: (String nextName) {
-        ref
+        container
             .read(libraryStoreProvider.notifier)
             .renameDocument(document.id, nextName);
         showAppSnackbar(context: context, message: 'Document renamed');
@@ -131,7 +134,7 @@ class DocumentOptionsSheet extends ConsumerWidget {
               onTap: () {
                 final NavigatorState nav = Navigator.of(context);
                 nav.pop();
-                showRenameDialog(nav.context, ref, document: doc);
+                showRenameDialog(nav.context, document: doc);
               },
             ),
             _DocOptionTile(
@@ -191,7 +194,6 @@ class DocumentOptionsSheet extends ConsumerWidget {
                 nav.pop();
                 BulkDeleteDialog.show(
                   nav.context,
-                  ref,
                   documentIds: <String>{doc.id},
                   exitSelectionOnDelete: false,
                 );

@@ -49,18 +49,18 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadii.sheetRadius,
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenMargin,
-        AppSpacing.sm,
-        AppSpacing.screenMargin,
-        AppSpacing.lg,
-      ),
-      child: Column(
+    return Material(
+      color: Theme.of(context).cardTheme.color,
+      borderRadius: AppRadii.sheetRadius,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          AppSpacing.sm,
+          AppSpacing.screenMargin,
+          AppSpacing.lg,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -124,6 +124,7 @@ class AppBottomSheet extends StatelessWidget {
           Flexible(child: child),
         ],
       ),
+    ),
     );
   }
 }

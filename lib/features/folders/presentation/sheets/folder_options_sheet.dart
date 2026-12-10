@@ -141,14 +141,14 @@ class FolderOptionsSheet extends ConsumerWidget {
           isDestructive: true,
           onTap: () async {
             final NavigatorState nav = Navigator.of(context);
+            final int liveCount = ref
+                .read(libraryStoreProvider)
+                .folderItemCount(currentFolder.id);
             nav.pop();
             final bool deleted = await DeleteFolderDialog.show(
               nav.context,
-              ref,
               folder: currentFolder,
-              itemCount: ref
-                  .read(libraryStoreProvider)
-                  .folderItemCount(currentFolder.id),
+              itemCount: liveCount,
             );
             if (deleted) {
               onFolderDeleted?.call();

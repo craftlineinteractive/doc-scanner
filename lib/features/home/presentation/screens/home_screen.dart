@@ -95,7 +95,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 'bulkDelete':
         BulkDeleteDialog.show(
           context,
-          ref,
           documentIds: previewIds.toSet(),
         );
         break;
@@ -124,7 +123,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (rootDocs.isNotEmpty) {
           DocumentOptionsSheet.showRenameDialog(
             context,
-            ref,
             document: rootDocs.first,
           );
         }

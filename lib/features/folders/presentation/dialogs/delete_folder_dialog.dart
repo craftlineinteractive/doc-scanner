@@ -10,8 +10,7 @@ class DeleteFolderDialog {
   DeleteFolderDialog._();
 
   static Future<bool> show(
-    BuildContext context,
-    WidgetRef ref, {
+    BuildContext context, {
     required ScanFolder folder,
     required int itemCount,
   }) async {
@@ -26,6 +25,10 @@ class DeleteFolderDialog {
           '$itemCount documents will be moved to Trash. This can be undone for 30 days.';
     }
 
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: "Delete '${folder.name}'?",
@@ -36,7 +39,9 @@ class DeleteFolderDialog {
     );
 
     if (confirmed != true) return false;
-    final LibraryStoreNotifier store = ref.read(libraryStoreProvider.notifier);
+    final LibraryStoreNotifier store = container.read(
+      libraryStoreProvider.notifier,
+    );
     store.deleteFolder(folder.id);
     if (context.mounted) {
       showAppSnackbar(
