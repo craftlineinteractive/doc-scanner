@@ -214,5 +214,12 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/home/presentation/` (`SortSheet`, `MoveToFolderSheet`, `DocumentOptionsSheet`, `SelectionMoreSheet`, `MergeDialog`, `BulkDeleteDialog`)
 - `test/m12_folders_and_selection_test.dart`
 
+### [x] M13: Export & Backup and Sync (tagged `m13-export-backup`)
+- `docs/design_specs/M13_export_and_backup.md`
+- `lib/features/export/` (`ExportFormat`, `ExportOptions`, `estimateSizeMb`, `evaluatePasswordStrength`, `FileNameValidator`, `ExportController`, `ExportSheet`, `SetPasswordDialog`, `ExportProgressDialog`, `ExportSuccessScreen`, `ExportHostScreen`)
+- `lib/features/backup/` (`BackupState`, `BackupErrorKind`, `BackupSettings`, `BackupSnapshot`, `BackupRepository`, `MockBackupRepository`, `BackupController`, `RestoreController`, `BackupSyncScreen`, `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet`)
+- `test/m13_export_and_backup_test.dart`
+
+
 
 

@@ -1,17 +1,17 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M12). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, and **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12.
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M13). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, and **Export & Backup and Sync UI** were completed in M13.
 
 ---
 
 ## 1. Authentication, Permissions & Cloud Services
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
-| Google Sign-In Flow | Sign-In (`/sign-in`) & Drawer | Mock loading delay updating `drawerUserProvider`, Skip, and Error gallery states | Google Sign-In SDK / OAuth2 / Firebase Auth |
+| Google Sign-In Flow | Sign-In (`/sign-in`), Backup (`/backup`) & Drawer | Mock loading delay updating `drawerUserProvider`, Skip, and Error gallery states | Google Sign-In SDK / OAuth2 / Firebase Auth |
 | Sign-In Legal Links | Sign-In (`/sign-in`) | Snackbars: `"Terms of Service is coming later"` / `"Privacy Policy is coming later"` | WebView or external browser policy URLs |
 | Runtime OS Permissions | Permissions (`/permissions`) | Mock `PermissionsNotifier` toggling `Required`/`Optional` to `Allowed`; Denied `"Open Settings"` shows `"Opening Settings is not available in the UI preview"` | `permission_handler` native runtime dialogs & App Settings intent |
-| Cloud Sync | Settings (`/settings`), Viewer | Snackbars: `"Cloud sync is coming later"` / static `"Cloud Synced"` status badge | Cloud storage synchronization service (Google Drive / Firebase) |
-| Cloud Backup & Restore | Settings (`/settings`) | Snackbar toast upon tap | Remote backup snapshot upload & download manager |
+| Cloud Sync & Google Drive Backup | Backup (`/backup`), Settings (`/settings`), Drawer | Simulated `BackupController` state machine (signed-out, ready, running 78%, paused, complete, 4 error states), `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet` (`MockBackupRepository`); `"Switching Google accounts is coming later"`, `"Managing Drive storage is coming later"` | Google Drive REST API (`drive.appdata` hidden app data folder) |
+| Auto Local Backup and Restore | Settings (`/settings`) | Snackbar toast `"Auto Local Backup and Restore is coming later"` | Local archive backup scheduler & storage picker |
 
 ---
 
@@ -32,9 +32,9 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | PDF Document Rendering | PDF Viewer (`/pdf-viewer`) | Synthetic vector report layout drawn with `CustomPainter` | Native PDF viewer engine (`pdfx` or Android `PdfRenderer`) |
 | Merge / Split Files | PDF Toolkit (`/pdf-viewer?toolkit=true`) | Snackbar: `"Merge Files is coming later"` / `"Split PDF is coming later"` | `pdf` / `syncfusion_flutter_pdf` package manipulation |
 | PDF Password Protection | PDF Toolkit | Interactive dialog collecting password and returning simulated success toast | PDF encryption standard AES-256 via native PDF library |
-| Convert to Image / Text / ZIP | PDF Toolkit | Snackbars announcing format conversion | Background isolate export pipeline producing file archives |
-| Share Document | PDF Bottom Dock, Viewer, Home Selection Bar | Snackbar: `"Share is coming later"` | `share_plus` native OS share sheet |
-| Export Selected Documents | Home Selection More Sheet | Snackbar: `"Export is coming later"` | Batch archive / PDF bundle exporter |
+| Convert to Image / Text / ZIP | PDF Toolkit | `To Text` opens OCR Result; `To Image` opens `ExportSheet` (JPG); `To ZIP` shows snackbar | Background isolate export pipeline producing file archives |
+| Export Flow & Success Actions | Export (`/export`, `/export/success`) | Full `ExportSheet` (PDF/JPG/PNG/Word/TXT), `SetPasswordDialog` (Pro-gated), `ExportProgressDialog`, `ExportSuccessScreen`; buttons trigger `"Opening files is coming later"`, `"Share is coming later"`, `"Upload is coming later"` and simulated `"Path copied"` | Native `pdf` / image / DOCX generators, OS file opener & Drive queue uploader |
+| Share Document | PDF Bottom Dock, Viewer, Home Selection Bar, OCR | Most viewer/PDF/Home entry points open `ExportSheet`; direct Share CTAs show `"Share is coming later"` | `share_plus` native OS share sheet |
 | Print Document | PDF Bottom Dock | Snackbar: `"Print is coming later"` | Android Print Spooler (`printing` package) |
 
 ---

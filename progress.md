@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M12 (Folders, Home Selection, Sort, Merge & Document Options) Complete
-- **Status**: M12 complete, all 182 unit/widget/smoke tests passing (`dart analyze`: 0 issues), emulator verified on Pixel_6_Pro (Android 16 / API 36) across all 16 M12 gallery states, dark mode, and 1.3x text scale
+- **Current Milestone**: M13 (Export & Backup and Sync) Complete
+- **Status**: M13 complete, all 213 unit/widget/smoke tests passing (`dart analyze`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across light mode, dark mode, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -125,10 +125,25 @@ Every task must tick:
   - [x] Step 8: `DocumentOptionsSheet` & validated `DocNameDialog` (`2ec3e7b`)
   - [x] Step 9: 16 gallery entries (`13_folders`, `14_home_selection`) & `test/m12_folders_and_selection_test.dart` (`64781e8`)
   - [x] Step 10: Visual emulator check, Search folder hit route, & docs (`COMING_LATER_INVENTORY`, `UI_AUDIT`)
+- [x] **M13: Export & Backup and Sync** (tagged `m13-export-backup`)
+  - [x] Step 0: M12 MergeDialog drag-reorder test (`aad1ed4`)
+  - [x] Step 1: Design spec `docs/design_specs/M13_export_and_backup.md` (`f074531`)
+  - [x] Step 2: Export models, `estimateSizeMb`, `evaluatePasswordStrength`, `FileNameValidator`, `ExportController`, `ExportOptionsNotifier`, `isPremiumProvider` (`dd95c23`)
+  - [x] Step 3: `ExportSheet` with PDF/JPG/PNG/Word/TXT options (`0e82beb`)
+  - [x] Step 4–5: `SetPasswordDialog`, `ExportProgressDialog`, `ExportSuccessScreen`, `ExportHostScreen` (`0823e43`)
+  - [x] Step 6: Connected Export entry points across Viewer, Page Manager, Home & PDF Tools (`24ad5d9`)
+  - [x] Step 7: Backup state machine (`BackupController`, `RestoreController`, `BackupSettingsNotifier`, `MockBackupRepository`) (`5630400`)
+  - [x] Step 8: `BackupSyncScreen` (signed-out gate, ready, running, paused, complete, 4 error banners) (`574377e`)
+  - [x] Step 9: `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet` (`408f884`)
+  - [x] Step 10: Connected Drawer & Settings Backup entry points + 21 M13 gallery entries (`d563baa`, `6537628`)
+  - [x] Step 11: Unit & widget tests in `test/m13_export_and_backup_test.dart` (`fe54981`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M13 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 14 features and tests |
+| M13 | `flutter test` | 213/213 passed | 122 gallery entries (1..4 configs) + 9 M13 tests + M0–M12 tests |
+| M13 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Export & Backup states, dark mode, and 1.3x text scale verified visually via screenshots |
 | M12 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 13 features and tests |
 | M12 | `flutter test` | 182/182 passed | 101 gallery entries x 4 configs + 11 M12 unit/widget tests + M0–M11 tests |
 | M12 | Android Emulator verification | Passed (`emulator-5554`) | `Pixel_6_Pro`, Android 16 (API 36); all 16 M12 gallery states verified visually by eye, dark mode & font_scale 1.3 clean |

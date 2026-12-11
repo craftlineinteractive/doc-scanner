@@ -103,11 +103,32 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 97 | 14 14_home_selection | Home: merge dialog | `docs/design_specs/M12_folders_and_home_selection.md` (Merge Dialog) | Spec Match | Validated name field, ReorderableListView, Total pages sum, Keep originals switch. |
 | 98 | 14 14_home_selection | Home: bulk delete confirmation | `docs/design_specs/M12_folders_and_home_selection.md` (Bulk Delete) | Spec Match | Destructive ConfirmDialog confirming Trash retention for selected documents. |
 | 99 | 14 14_home_selection | Home: "3 documents moved to Trash" toast with Undo | `docs/design_specs/M12_folders_and_home_selection.md` (Undo Toast) | Spec Match | Floating dark snackbar with amber Undo button cleanly above gesture bar. |
-| 100 | 14 14_home_selection | Home: document options sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Doc Options) | Spec Match | Thumbnail/metadata header + Open, Rename, Move, Favourites, Duplicate, Delete. |
+| 100 | 14 14_home_selection | Home: document options sheet | `docs/design_specs/M12_folders_and_home_selection.md` (Doc Options) | Spec Match | Thumbnail/metadata header + Open, Rename, Move, Favourites, Duplicate, Export, Delete. |
 | 101 | 14 14_home_selection | Home: rename document dialog | `docs/design_specs/M12_folders_and_home_selection.md` (Rename Doc) | Spec Match | Prefilled DocNameDialog enforcing NameValidator rules. |
+| 102 | 15 15_export | Export: PDF default | `docs/design_specs/M13_export_and_backup.md` (Export Sheet PDF) | Spec Match | A4, High quality (3.4 MB), Auto orientation, Small margin, filename + Drive/Share/Save CTAs. |
+| 103 | 15 15_export | Export: JPG | `docs/design_specs/M13_export_and_backup.md` (Export Sheet JPG) | Spec Match | Resolution chips, 85% slider, long-image toggle updating image count live. |
+| 104 | 15 15_export | Export: PNG | `docs/design_specs/M13_export_and_backup.md` (Export Sheet PNG) | Spec Match | Lossless label with resolution chips and long-image switch. |
+| 105 | 15 15_export | Export: TXT | `docs/design_specs/M13_export_and_backup.md` (Export Sheet TXT) | Spec Match | OCR extraction info banner, page separator switch, .txt extension suffix. |
+| 106 | 15 15_export | Export: Word (Pro gated) | `docs/design_specs/M13_export_and_backup.md` (Export Sheet Word) | Spec Match | Gold crown badge and OCR layout advisory banner. |
+| 107 | 15 15_export | Export: Password dialog (empty) | `docs/design_specs/M13_export_and_backup.md` (SetPasswordDialog) | Spec Match | Password + Confirm fields with visibility toggles and recovery note. |
+| 108 | 15 15_export | Export: Password dialog (mismatch error) | `docs/design_specs/M13_export_and_backup.md` (SetPasswordDialog Mismatch) | Spec Match | Strength bar + destructive "Passwords don't match" helper under confirm field. |
+| 109 | 15 15_export | Export: Progress dialog (58%) | `docs/design_specs/M13_export_and_backup.md` (ExportProgressDialog) | Spec Match | Non-dismissable bar showing Creating PDF..., Page 7 of 12, 58%, Cancel. |
+| 110 | 15 15_export | Export: Failed dialog | `docs/design_specs/M13_export_and_backup.md` (ExportFailedDialog) | Spec Match | Not enough storage space failure modal with Close and Try again actions. |
+| 111 | 15 15_export | Export: Success screen | `docs/design_specs/M13_export_and_backup.md` (ExportSuccessScreen) | Spec Match | Green check circle, filename, copy path pill, Open/Share buttons, Drive upload card. |
+| 112 | 16 16_backup_sync | Backup: Signed-out gate | `docs/design_specs/M13_export_and_backup.md` (BackupSignedOutGate) | Spec Match | Cloud padlock illustration, headline, Google sign-in CTA, app folder privacy caption. |
+| 113 | 16 16_backup_sync | Backup: Never backed up (ready) | `docs/design_specs/M13_export_and_backup.md` (BackupSyncScreen Ready) | Spec Match | Account card, 42 documents • 420 MB ready card, Back up now CTA, Wi-Fi & frequency settings. |
+| 114 | 16 16_backup_sync | Backup: Running (78%, 23 of 30 files) | `docs/design_specs/M13_export_and_backup.md` (BackupSyncScreen Running) | Spec Match | Circular progress ring 78%, 23 of 30 files, Wi-Fi line, Pause and Cancel actions. |
+| 115 | 16 16_backup_sync | Backup: Paused | `docs/design_specs/M13_export_and_backup.md` (BackupSyncScreen Paused) | Spec Match | Amber progress ring, Paused status, Resume and Cancel controls. |
+| 116 | 16 16_backup_sync | Backup: Complete | `docs/design_specs/M13_export_and_backup.md` (BackupSyncScreen Complete) | Spec Match | Green check badge, Today 10:42 AM, Restore from Drive and Back up again CTAs. |
+| 117 | 16 16_backup_sync | Backup: Error - Waiting for Wi-Fi | `docs/design_specs/M13_export_and_backup.md` (BackupError Wi-Fi) | Spec Match | Amber warning InfoBanner with Use mobile data recovery button above status card. |
+| 118 | 16 16_backup_sync | Backup: Error - Drive storage full | `docs/design_specs/M13_export_and_backup.md` (BackupError Drive Full) | Spec Match | Destructive InfoBanner with Manage storage action button above status card. |
+| 119 | 16 16_backup_sync | Backup: Error - Sign-in expired | `docs/design_specs/M13_export_and_backup.md` (BackupError Auth) | Spec Match | Destructive InfoBanner with Sign in again recovery button above status card. |
+| 120 | 16 16_backup_sync | Backup: Restore sheet | `docs/design_specs/M13_export_and_backup.md` (RestoreSheet) | Spec Match | Pixel 8 snapshots radio list, additive restore notice, Cancel and Restore CTAs. |
+| 121 | 16 16_backup_sync | Backup: Restore progress dialog | `docs/design_specs/M13_export_and_backup.md` (RestoreProgressDialog) | Spec Match | Non-dismissable modal showing Restoring 12 of 42 documents... and Cancel button. |
+| 122 | 16 16_backup_sync | Backup: Auto backup frequency sheet | `docs/design_specs/M13_export_and_backup.md` (AutoBackupFrequencySheet) | Spec Match | Daily, Weekly, Monthly, Manual only RadioTiles with Cancel and OK buttons. |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 101 (72 mockup screens + 13 M11 design-spec screens + 16 M12 design-spec screens)
+- **Total Gallery Entries Audited**: 122 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 design-spec screens)
 - **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
 - **Brand Copy Verified**: 100% compliance with "Doc Scanner" branding (0 occurrences of placeholder strings).
