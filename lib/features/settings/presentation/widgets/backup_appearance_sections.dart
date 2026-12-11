@@ -8,6 +8,7 @@ import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../backup/application/backup_controller.dart';
 import '../../../backup/domain/backup_status.dart';
+import '../../../themes/application/theme_providers.dart';
 import '../../application/settings_provider.dart';
 import '../../domain/app_settings.dart';
 import '../dialogs/date_format_dialog.dart';
@@ -25,6 +26,7 @@ class BackupAppearanceSections extends ConsumerWidget {
     final AppSettings settings = ref.watch(settingsProvider);
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
     final BackupState backupState = ref.watch(backupControllerProvider);
+    final String activeThemeName = ref.watch(accentPresetProvider).name;
     final bool isCloudOn =
         settings.cloudSyncOn ||
         backupState is BackupRunning ||
@@ -71,6 +73,13 @@ class BackupAppearanceSections extends ConsumerWidget {
                   notifier.setThemeChoice(choice);
                 }
               },
+            ),
+            SettingsTile(
+              title: 'Accent Theme',
+              subtitle: 'Choose colours and AMOLED',
+              icon: const Icon(Symbols.palette_rounded),
+              valueText: activeThemeName,
+              onTap: () => context.push(AppRoutes.themes),
             ),
             SettingsTile(
               title: 'Date and Time Format',

@@ -31,7 +31,12 @@ import '../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/search/presentation/screens/search_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/themes/application/theme_providers.dart';
+import '../features/themes/presentation/screens/themes_screen.dart';
 import '../features/trash/presentation/screens/trash_screen.dart';
+import '../core/theme/app_theme.dart';
+import '../core/theme/theme_presets.dart';
+import 'app.dart';
 import 'routes.dart';
 
 /// Provider for application GoRouter instance.
@@ -436,6 +441,84 @@ GoRouter createRouter({String? initialLocation}) {
           initialState: state.uri.queryParameters['state'],
           initialQuery: state.uri.queryParameters['q'],
         ),
+      ),
+      // 18 Themes
+      GoRoute(
+        path: AppRoutes.themes,
+        builder: (context, state) {
+          final String? modeParam = state.uri.queryParameters['mode'];
+          final String? presetParam = state.uri.queryParameters['preset'];
+          final String? draftParam = state.uri.queryParameters['draft'];
+          final String? amoledParam = state.uri.queryParameters['amoled'];
+          final String? proParam = state.uri.queryParameters['pro'];
+
+          AccentPreset? findPreset(String? id) {
+            if (id == null) return null;
+            for (final AccentPreset p in AccentPresets.all) {
+              if (p.id.name == id) return p;
+            }
+            return null;
+          }
+
+          final AccentPreset? draftPreset = findPreset(draftParam);
+          final Widget screen = ThemesScreen(
+            initialDraftPresetId: draftPreset?.id,
+            initialDraftAmoled: amoledParam == null
+                ? null
+                : amoledParam == 'true',
+          );
+
+          final AccentPreset? activePreset = findPreset(presetParam);
+          final ThemeMode? modeOverride = modeParam == 'dark'
+              ? ThemeMode.dark
+              : (modeParam == 'light'
+                    ? ThemeMode.light
+                    : (modeParam == 'system' ? ThemeMode.system : null));
+
+          if (modeOverride != null ||
+              activePreset != null ||
+              amoledParam != null ||
+              proParam == 'true') {
+            return ProviderScope(
+              overrides: [
+                if (modeOverride != null)
+                  themeModeProvider.overrideWith(
+                    () => FixedThemeModeNotifier(modeOverride),
+                  ),
+                if (activePreset != null)
+                  accentPresetProvider.overrideWith(
+                    () => FixedAccentPresetNotifier(activePreset),
+                  ),
+                if (amoledParam != null)
+                  amoledProvider.overrideWith(
+                    () => FixedAmoledNotifier(amoledParam == 'true'),
+                  ),
+                if (proParam == 'true')
+                  isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
+              ],
+              child: Consumer(
+                builder: (BuildContext context, WidgetRef ref, _) {
+                  final ThemeMode mode = ref.watch(themeModeProvider);
+                  final AccentPreset preset = ref.watch(accentPresetProvider);
+                  final bool isAmoled = ref.watch(amoledProvider);
+                  final Brightness platform = MediaQuery.platformBrightnessOf(
+                    context,
+                  );
+                  final bool dark =
+                      mode == ThemeMode.dark ||
+                      (mode == ThemeMode.system && platform == Brightness.dark);
+                  return Theme(
+                    data: dark
+                        ? AppTheme.darkFor(preset, amoled: isAmoled)
+                        : AppTheme.lightFor(preset),
+                    child: screen,
+                  );
+                },
+              ),
+            );
+          }
+          return screen;
+        },
       ),
     ],
   );

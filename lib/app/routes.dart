@@ -30,6 +30,7 @@ class AppRoutes {
   static const String ocrLanguages = '/ocr/languages';
   static const String trash = '/trash';
   static const String settings = '/settings';
+  static const String themes = '/themes';
   static const String premium = '/premium';
   static const String export = '/export';
   static const String exportSuccess = '/export/success';
