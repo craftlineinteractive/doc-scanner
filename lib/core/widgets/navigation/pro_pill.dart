@@ -39,7 +39,7 @@ class ProPill extends StatelessWidget {
           Text(
             label,
             style: AppTypography.labelSm.copyWith(
-              color: const Color(0xFF783200),
+              color: docColors.goldText,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
             ),

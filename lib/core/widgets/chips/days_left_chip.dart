@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -18,7 +17,9 @@ class DaysLeftChip extends StatelessWidget {
     final Color bg = isCritical
         ? docColors.destructiveTint
         : docColors.goldTint;
-    final Color fg = isCritical ? docColors.destructive : AppColors.goldDark;
+    final Color fg = isCritical
+        ? docColors.destructiveText
+        : docColors.goldText;
 
     final String label = daysRemaining == 1
         ? '1 day left'

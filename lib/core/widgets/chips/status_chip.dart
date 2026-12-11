@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -28,11 +27,11 @@ class StatusChip extends StatelessWidget {
     switch (variant) {
       case StatusChipVariant.success:
         bg = docColors.successTint;
-        fg = docColors.success;
+        fg = docColors.successText;
         break;
       case StatusChipVariant.warning:
         bg = docColors.goldTint;
-        fg = AppColors.goldDark;
+        fg = docColors.goldText;
         break;
       case StatusChipVariant.primary:
         bg = docColors.primaryTint;
@@ -40,11 +39,11 @@ class StatusChip extends StatelessWidget {
         break;
       case StatusChipVariant.neutral:
         bg = docColors.surfaceSubdued;
-        fg = AppColors.textMuted;
+        fg = Theme.of(context).colorScheme.onSurfaceVariant;
         break;
       case StatusChipVariant.destructive:
         bg = docColors.destructiveTint;
-        fg = docColors.destructive;
+        fg = docColors.destructiveText;
         break;
     }
 

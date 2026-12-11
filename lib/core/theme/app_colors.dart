@@ -41,6 +41,7 @@ class AppColors {
 
   // Status & semantic
   static const Color destructive = Color(0xFFE5484D);
+  static const Color destructiveText = Color(0xFFB91C1C);
   static const Color darkDestructive = Color(0xFFFF7A7E);
   static const Color destructiveTint = Color(0xFFFEE2E2);
   static const Color gold = Color(0xFFF5B301);
@@ -48,6 +49,8 @@ class AppColors {
   static const Color goldMuted = Color(0xFF9A5B15);
   static const Color goldTint = Color(0xFFFFF6DD);
   static const Color success = Color(0xFF10B981);
+  static const Color successText = Color(0xFF047857);
+  static const Color darkSuccessText = Color(0xFF34D399);
   static const Color successTint = Color(0xFFECFDF5);
 
   // Category accents (Foreground / Pastel Container)

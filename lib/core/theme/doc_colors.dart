@@ -9,10 +9,13 @@ class DocColors extends ThemeExtension<DocColors> {
     this.accentButton = AppColors.primary,
     this.accentPressed = AppColors.primaryPressed,
     required this.gold,
+    this.goldText = AppColors.goldDark,
     required this.goldTint,
     required this.success,
+    this.successText = AppColors.successText,
     required this.successTint,
     required this.destructive,
+    this.destructiveText = AppColors.destructiveText,
     required this.destructiveTint,
     required this.categoryIndigo,
     required this.categoryIndigoTint,
@@ -41,10 +44,13 @@ class DocColors extends ThemeExtension<DocColors> {
   final Color accentButton;
   final Color accentPressed;
   final Color gold;
+  final Color goldText;
   final Color goldTint;
   final Color success;
+  final Color successText;
   final Color successTint;
   final Color destructive;
+  final Color destructiveText;
   final Color destructiveTint;
   final Color categoryIndigo;
   final Color categoryIndigoTint;
@@ -102,10 +108,13 @@ class DocColors extends ThemeExtension<DocColors> {
   static const DocColors dark = DocColors(
     primaryTint: Color(0xFF282B4A),
     gold: AppColors.gold,
+    goldText: AppColors.gold,
     goldTint: Color(0xFF382E10),
     success: AppColors.success,
+    successText: AppColors.darkSuccessText,
     successTint: Color(0xFF063826),
     destructive: AppColors.darkDestructive,
+    destructiveText: AppColors.darkDestructive,
     destructiveTint: Color(0xFF451518),
     categoryIndigo: AppColors.cameraAccent,
     categoryIndigoTint: Color(0xFF232644),
@@ -156,10 +165,13 @@ class DocColors extends ThemeExtension<DocColors> {
     Color? accentButton,
     Color? accentPressed,
     Color? gold,
+    Color? goldText,
     Color? goldTint,
     Color? success,
+    Color? successText,
     Color? successTint,
     Color? destructive,
+    Color? destructiveText,
     Color? destructiveTint,
     Color? categoryIndigo,
     Color? categoryIndigoTint,
@@ -187,10 +199,13 @@ class DocColors extends ThemeExtension<DocColors> {
     accentButton: accentButton ?? this.accentButton,
     accentPressed: accentPressed ?? this.accentPressed,
     gold: gold ?? this.gold,
+    goldText: goldText ?? this.goldText,
     goldTint: goldTint ?? this.goldTint,
     success: success ?? this.success,
+    successText: successText ?? this.successText,
     successTint: successTint ?? this.successTint,
     destructive: destructive ?? this.destructive,
+    destructiveText: destructiveText ?? this.destructiveText,
     destructiveTint: destructiveTint ?? this.destructiveTint,
     categoryIndigo: categoryIndigo ?? this.categoryIndigo,
     categoryIndigoTint: categoryIndigoTint ?? this.categoryIndigoTint,
@@ -223,10 +238,13 @@ class DocColors extends ThemeExtension<DocColors> {
       accentButton: Color.lerp(accentButton, other.accentButton, t)!,
       accentPressed: Color.lerp(accentPressed, other.accentPressed, t)!,
       gold: Color.lerp(gold, other.gold, t)!,
+      goldText: Color.lerp(goldText, other.goldText, t)!,
       goldTint: Color.lerp(goldTint, other.goldTint, t)!,
       success: Color.lerp(success, other.success, t)!,
+      successText: Color.lerp(successText, other.successText, t)!,
       successTint: Color.lerp(successTint, other.successTint, t)!,
       destructive: Color.lerp(destructive, other.destructive, t)!,
+      destructiveText: Color.lerp(destructiveText, other.destructiveText, t)!,
       destructiveTint: Color.lerp(destructiveTint, other.destructiveTint, t)!,
       categoryIndigo: Color.lerp(categoryIndigo, other.categoryIndigo, t)!,
       categoryIndigoTint: Color.lerp(categoryIndigoTint, other.categoryIndigoTint, t)!,
