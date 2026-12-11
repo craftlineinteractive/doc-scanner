@@ -17,10 +17,7 @@ import '../../domain/export_job.dart';
 
 /// Non-dismissable modal progress & error dialog tracking active export jobs.
 class ExportProgressDialog extends ConsumerWidget {
-  const ExportProgressDialog({
-    super.key,
-    this.navigateOnSuccess = true,
-  });
+  const ExportProgressDialog({super.key, this.navigateOnSuccess = true});
 
   final bool navigateOnSuccess;
 
@@ -53,7 +50,10 @@ class ExportProgressDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<ExportJobState>(exportControllerProvider, (_, ExportJobState next) {
+    ref.listen<ExportJobState>(exportControllerProvider, (
+      _,
+      ExportJobState next,
+    ) {
       if (next is ExportSuccess && navigateOnSuccess && context.mounted) {
         final NavigatorState nav = Navigator.of(context);
         nav.pop();
@@ -133,23 +133,29 @@ class ExportProgressDialog extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      'Page ${running.currentPage} of ${running.totalPages}',
-                      style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.textMuted,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      Text(
+                        'Page ${running.currentPage} of ${running.totalPages}',
+                        style: AppTypography.bodyMd.copyWith(
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: AppTypography.labelMd.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
+                      Text(
+                        '$percent%',
+                        style: AppTypography.labelMd.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -163,7 +169,10 @@ class ExportProgressDialog extends ConsumerWidget {
               ref.read(exportControllerProvider.notifier).cancel();
               final NavigatorState nav = Navigator.of(context);
               nav.pop();
-              showAppSnackbar(context: nav.context, message: 'Export cancelled');
+              showAppSnackbar(
+                context: nav.context,
+                message: 'Export cancelled',
+              );
             },
           ),
         ],

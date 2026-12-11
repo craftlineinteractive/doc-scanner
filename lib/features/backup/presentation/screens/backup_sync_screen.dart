@@ -10,8 +10,11 @@ import '../../../drawer/application/drawer_providers.dart';
 import '../../../drawer/domain/drawer_user.dart';
 import '../../application/backup_controller.dart';
 import '../../application/backup_settings_provider.dart';
+import '../../application/restore_controller.dart';
+import '../../data/mock_backup_snapshots.dart';
 import '../../domain/backup_settings.dart';
 import '../../domain/backup_status.dart';
+import '../dialogs/restore_progress_dialog.dart';
 import '../sheets/auto_backup_frequency_sheet.dart';
 import '../sheets/restore_sheet.dart';
 import '../widgets/backup_account_and_settings.dart';
@@ -20,19 +23,130 @@ import '../widgets/backup_status_card.dart';
 
 /// Backup and Sync screen rendering signed-out gate, progress, complete,
 /// paused, error banners, and Drive sync preferences.
-class BackupSyncScreen extends ConsumerWidget {
+class BackupSyncScreen extends ConsumerStatefulWidget {
   const BackupSyncScreen({
     super.key,
+    this.initialState,
     this.onOpenFrequencySheet,
     this.onOpenRestoreSheet,
   });
+
+  /// Optional query state used by gallery entries (`signedOut`, `ready`,
+  /// `running`, `paused`, `complete`, `waitingForWifi`, `driveFull`,
+  /// `signInExpired`, `unknown`, `restoreSheet`, `restoreProgress`,
+  /// `frequencySheet`).
+  final String? initialState;
 
   /// Optional test/gallery overrides for sheet actions.
   final VoidCallback? onOpenFrequencySheet;
   final VoidCallback? onOpenRestoreSheet;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BackupSyncScreen> createState() => _BackupSyncScreenState();
+}
+
+class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialState != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+    }
+  }
+
+  void _applyInitialState() {
+    if (!mounted) return;
+    final BackupController controller = ref.read(
+      backupControllerProvider.notifier,
+    );
+
+    switch (widget.initialState) {
+      case 'signedOut':
+        controller.freezeState(const BackupSignedOut());
+        break;
+      case 'ready':
+        controller.freezeState(const BackupNeverBackedUp());
+        break;
+      case 'running':
+        controller.freezeState(
+          const BackupRunning(
+            progress: 0.78,
+            done: 23,
+            total: 30,
+            overWifi: true,
+          ),
+        );
+        break;
+      case 'paused':
+        controller.freezeState(
+          const BackupPaused(done: 14, total: 30, overWifi: true),
+        );
+        break;
+      case 'complete':
+        controller.freezeState(
+          const BackupComplete(
+            lastBackupLabel: 'Today, 10:42 AM',
+            docCount: 42,
+            sizeLabel: '420 MB',
+          ),
+        );
+        break;
+      case 'waitingForWifi':
+        controller.freezeState(
+          const BackupError(BackupErrorKind.waitingForWifi),
+        );
+        break;
+      case 'driveFull':
+        controller.freezeState(const BackupError(BackupErrorKind.driveFull));
+        break;
+      case 'signInExpired':
+        controller.freezeState(
+          const BackupError(BackupErrorKind.signInExpired),
+        );
+        break;
+      case 'unknown':
+        controller.freezeState(const BackupError(BackupErrorKind.unknown));
+        break;
+      case 'restoreSheet':
+        controller.freezeState(
+          const BackupComplete(
+            lastBackupLabel: 'Today, 10:42 AM',
+            docCount: 42,
+            sizeLabel: '420 MB',
+          ),
+        );
+        RestoreSheet.show(context, snapshotsOverride: mockBackupSnapshots);
+        break;
+      case 'restoreProgress':
+        controller.freezeState(
+          const BackupComplete(
+            lastBackupLabel: 'Today, 10:42 AM',
+            docCount: 42,
+            sizeLabel: '420 MB',
+          ),
+        );
+        ref
+            .read(restoreControllerProvider.notifier)
+            .freezeState(
+              const RestoreRunning(
+                snapshotId: 'snap_pixel8_oct10',
+                done: 12,
+                total: 42,
+              ),
+            );
+        RestoreProgressDialog.show(context);
+        break;
+      case 'frequencySheet':
+        controller.freezeState(const BackupNeverBackedUp());
+        AutoBackupFrequencySheet.show(context);
+        break;
+      default:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final DrawerUser? user = ref.watch(drawerUserProvider);
     final BackupState state = ref.watch(backupControllerProvider);
     final BackupSettings settings = ref.watch(backupSettingsProvider);
@@ -91,7 +205,7 @@ class BackupSyncScreen extends ConsumerWidget {
                                 onCancel: () =>
                                     _confirmCancelBackup(context, ref),
                                 onRestoreFromDrive:
-                                    onOpenRestoreSheet ??
+                                    widget.onOpenRestoreSheet ??
                                     () => RestoreSheet.show(context),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -105,7 +219,7 @@ class BackupSyncScreen extends ConsumerWidget {
                               .read(backupSettingsProvider.notifier)
                               .setWifiOnly(value),
                           onFrequencyTap:
-                              onOpenFrequencySheet ??
+                              widget.onOpenFrequencySheet ??
                               () => AutoBackupFrequencySheet.show(context),
                         ),
                       ],

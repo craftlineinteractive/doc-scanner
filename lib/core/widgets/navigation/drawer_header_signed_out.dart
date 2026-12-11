@@ -10,9 +10,10 @@ import '../buttons/primary_button.dart';
 
 /// Navigation drawer header displayed when the user is signed out.
 class DrawerHeaderSignedOut extends StatelessWidget {
-  const DrawerHeaderSignedOut({super.key, this.onSignInTap});
+  const DrawerHeaderSignedOut({super.key, this.onSignInTap, this.onHeaderTap});
 
   final VoidCallback? onSignInTap;
+  final VoidCallback? onHeaderTap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,44 +34,48 @@ class DrawerHeaderSignedOut extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
+          InkWell(
+            onTap: onHeaderTap,
+            borderRadius: AppRadii.roundedInput,
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Symbols.cloud_off_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                 ),
-                child: const Icon(
-                  Symbols.cloud_off_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Back up your documents',
-                      style: AppTypography.headlineSm.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Back up your documents',
+                        style: AppTypography.headlineSm.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppStrings.signInSubtitle,
-                      style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                      const SizedBox(height: 2),
+                      Text(
+                        AppStrings.signInSubtitle,
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(

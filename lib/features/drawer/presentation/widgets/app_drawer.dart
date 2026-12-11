@@ -70,9 +70,17 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 avatarUrl: user.avatarUrl,
                 backupSize: '${user.backupSizeMb} MB',
                 isSynced: user.isSynced,
+                onTap: () => _onAction(
+                  'Backup and Sync',
+                  customAction: () => context.push(AppRoutes.backup),
+                ),
               )
             else
               DrawerHeaderSignedOut(
+                onHeaderTap: () => _onAction(
+                  'Backup and Sync',
+                  customAction: () => context.push(AppRoutes.backup),
+                ),
                 onSignInTap: () =>
                     ref.read(drawerUserProvider.notifier).signIn(),
               ),

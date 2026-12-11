@@ -32,6 +32,7 @@ class AppRoutes {
   static const String premium = '/premium';
   static const String export = '/export';
   static const String exportSuccess = '/export/success';
+  static const String backup = '/backup';
 
   // Developer & preview routes
   static const String gallery = '/dev/gallery';

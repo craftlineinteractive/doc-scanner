@@ -817,7 +817,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Onboarding 1',
-        subtitle: 'Scan Anything Instantly with smartphone edge-detection illustration',
+        subtitle:
+            'Scan Anything Instantly with smartphone edge-detection illustration',
         route: '${AppRoutes.onboarding}?page=1',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -827,7 +828,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Onboarding 2',
-        subtitle: 'Enhance and Organize with split filter card and pastel folders',
+        subtitle:
+            'Enhance and Organize with split filter card and pastel folders',
         route: '${AppRoutes.onboarding}?page=2',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -837,7 +839,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Onboarding 3',
-        subtitle: 'Backup to Your Own Google Drive with encrypted cloud illustration',
+        subtitle:
+            'Backup to Your Own Google Drive with encrypted cloud illustration',
         route: '${AppRoutes.onboarding}?page=3',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -847,7 +850,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Permissions: default',
-        subtitle: 'Camera (Required) and Photos and Files (Optional) permission cards',
+        subtitle:
+            'Camera (Required) and Photos and Files (Optional) permission cards',
         route: '${AppRoutes.permissions}?state=default',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -857,7 +861,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Permissions: denied',
-        subtitle: 'Denied camera status chip, warning banner, and Open Settings CTA',
+        subtitle:
+            'Denied camera status chip, warning banner, and Open Settings CTA',
         route: '${AppRoutes.permissions}?state=denied',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -867,7 +872,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Sign-in: idle',
-        subtitle: 'Google Drive backup sign-in with trust row and Continue with Google',
+        subtitle:
+            'Google Drive backup sign-in with trust row and Continue with Google',
         route: '${AppRoutes.signIn}?state=idle',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -913,7 +919,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '12_search',
         title: 'Search: results for "invoice"',
-        subtitle: '5 results (3 documents + 2 OCR snippets) with highlighted matches',
+        subtitle:
+            '5 results (3 documents + 2 OCR snippets) with highlighted matches',
         route: '${AppRoutes.search}?state=results&q=invoice',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -923,7 +930,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '12_search',
         title: 'Search: no results',
-        subtitle: 'Empty state for unmatched query "xyzabc" with Clear search button',
+        subtitle:
+            'Empty state for unmatched query "xyzabc" with Clear search button',
         route: '${AppRoutes.search}?state=noResults&q=xyzabc',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -933,7 +941,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '12_search',
         title: 'Search: filters sheet',
-        subtitle: 'Scrollable bottom sheet with Type, Folder, Date, and Sort options',
+        subtitle:
+            'Scrollable bottom sheet with Type, Folder, Date, and Sort options',
         route: '${AppRoutes.search}?state=filters&q=invoice',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -949,7 +958,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'New folder sheet (empty)',
-        subtitle: 'Create folder sheet with 8 colors, 8 icons, and live preview',
+        subtitle:
+            'Create folder sheet with 8 colors, 8 icons, and live preview',
         route: '${AppRoutes.home}?state=newFolder',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -959,7 +969,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'New folder sheet (duplicate name error, create disabled)',
-        subtitle: 'Duplicate validation error displayed in destructive helper text',
+        subtitle:
+            'Duplicate validation error displayed in destructive helper text',
         route: '${AppRoutes.home}?state=newFolderError',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -969,7 +980,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'Folder detail: list (Client Files, 4 items)',
-        subtitle: 'Client Files folder with color dot, item subtitle, and 4 docs',
+        subtitle:
+            'Client Files folder with color dot, item subtitle, and 4 docs',
         route: '/folders/folder_client_files',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -999,7 +1011,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'Folder options sheet',
-        subtitle: 'Rename, Change color and icon, Select items, and Delete folder',
+        subtitle:
+            'Rename, Change color and icon, Select items, and Delete folder',
         route: '/folders/folder_client_files?state=options',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -1029,7 +1042,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'Move to folder sheet',
-        subtitle: 'Searchable destination picker with New folder, Uncategorized, Current',
+        subtitle:
+            'Searchable destination picker with New folder, Uncategorized, Current',
         route: '${AppRoutes.home}?state=move',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -1055,7 +1069,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '14_home_selection',
         title: 'Home: selection mode (3 selected)',
-        subtitle: 'SelectionTopBar, circular checkboxes, and 5-action bottom bar',
+        subtitle:
+            'SelectionTopBar, circular checkboxes, and 5-action bottom bar',
         route: '${AppRoutes.home}?state=selecting',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -1065,7 +1080,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '14_home_selection',
         title: 'Home: merge dialog',
-        subtitle: 'ReorderableListView, merged name, total pages, keep originals toggle',
+        subtitle:
+            'ReorderableListView, merged name, total pages, keep originals toggle',
         route: '${AppRoutes.home}?state=merge',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -1095,7 +1111,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '14_home_selection',
         title: 'Home: document options sheet',
-        subtitle: 'Document summary header with Open, Rename, Move, Fav, Duplicate, Delete',
+        subtitle:
+            'Document summary header with Open, Rename, Move, Fav, Duplicate, Delete',
         route: '${AppRoutes.home}?state=docOptions',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -1111,6 +1128,230 @@ const List<GallerySection> kGallerySections = <GallerySection>[
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
         mockupFrame: 'Rename Document Dialog',
         badge: 'Dialog',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '15',
+    title: '15_export',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: PDF default',
+        subtitle: 'A4, High quality (3.4 MB), Auto orientation, Small margin',
+        route: '${AppRoutes.export}?format=pdf',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'Export Sheet (PDF)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: JPG',
+        subtitle: 'Resolution chips, quality slider 85, long-image switch',
+        route: '${AppRoutes.export}?format=jpg',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'Export Sheet (JPG)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: PNG',
+        subtitle: 'Lossless indicator with resolution and long-image options',
+        route: '${AppRoutes.export}?format=png',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'Export Sheet (PNG)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: TXT',
+        subtitle: 'OCR extraction info banner and page separator switch',
+        route: '${AppRoutes.export}?format=txt',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'Export Sheet (TXT)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Word (Pro gated)',
+        subtitle: 'Gold crown badge and OCR layout advisory banner',
+        route: '${AppRoutes.export}?format=word',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'Export Sheet (Word)',
+        badge: 'Pro',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Password dialog (empty)',
+        subtitle: 'Protect PDF fields with visibility toggles and strength bar',
+        route: '${AppRoutes.export}?state=passwordEmpty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'SetPasswordDialog (Empty)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Password dialog (mismatch error)',
+        subtitle: 'Confirm field showing Passwords don\'t match helper',
+        route: '${AppRoutes.export}?state=passwordMismatch',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'SetPasswordDialog (Mismatch)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Progress dialog (58%)',
+        subtitle: 'Non-dismissable progress bar for Page 7 of 12',
+        route: '${AppRoutes.export}?state=progress',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'ExportProgressDialog',
+        badge: 'Progress',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Failed dialog',
+        subtitle: 'Failure alert with Close and Try again actions',
+        route: '${AppRoutes.export}?state=failed',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'ExportFailedDialog',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '15_export',
+        title: 'Export: Success screen',
+        subtitle:
+            'Check badge, path copy pill, Open/Share, and Drive upload card',
+        route: AppRoutes.exportSuccess,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'ExportSuccessScreen',
+        badge: 'Success',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '16',
+    title: '16_backup_sync',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Signed-out gate',
+        subtitle: 'Cloud illustration, headline, Continue with Google button',
+        route: '${AppRoutes.backup}?state=signedOut',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupSignedOutGate',
+        badge: 'Gate',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Never backed up (ready)',
+        subtitle:
+            'Account card, 42 documents • 420 MB, Back up now primary CTA',
+        route: '${AppRoutes.backup}?state=ready',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupSyncScreen (Ready)',
+        badge: 'Ready',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Running (78%, 23 of 30 files)',
+        subtitle: 'Progress ring, Wi-Fi upload indicator, Pause and Cancel',
+        route: '${AppRoutes.backup}?state=running',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupSyncScreen (Running)',
+        badge: 'Running',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Paused',
+        subtitle: 'Amber pause ring with Resume and Cancel buttons',
+        route: '${AppRoutes.backup}?state=paused',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupSyncScreen (Paused)',
+        badge: 'Paused',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Complete',
+        subtitle: 'Green check card with Restore from Drive and Back up again',
+        route: '${AppRoutes.backup}?state=complete',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupSyncScreen (Complete)',
+        badge: 'Complete',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Error - Waiting for Wi-Fi',
+        subtitle: 'Amber warning banner with Use mobile data action',
+        route: '${AppRoutes.backup}?state=waitingForWifi',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupError (Wi-Fi)',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Error - Drive storage full',
+        subtitle: 'Destructive banner with Manage storage action',
+        route: '${AppRoutes.backup}?state=driveFull',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupError (Drive Full)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Error - Sign-in expired',
+        subtitle: 'Destructive banner with Sign in again action',
+        route: '${AppRoutes.backup}?state=signInExpired',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'BackupError (Auth)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Restore sheet',
+        subtitle: 'Pixel 8 snapshots radio list, advisory text, Restore CTA',
+        route: '${AppRoutes.backup}?state=restoreSheet',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'RestoreSheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Restore progress dialog',
+        subtitle: 'Non-dismissable Restoring 12 of 42 documents modal',
+        route: '${AppRoutes.backup}?state=restoreProgress',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'RestoreProgressDialog',
+        badge: 'Progress',
+      ),
+      GalleryEntry(
+        group: '16_backup_sync',
+        title: 'Backup: Auto backup frequency sheet',
+        subtitle: 'Daily, Weekly, Monthly, Manual only RadioTile options',
+        route: '${AppRoutes.backup}?state=frequencySheet',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M13_export_and_backup.md)',
+        mockupFrame: 'AutoBackupFrequencySheet',
+        badge: 'Sheet',
       ),
     ],
   ),

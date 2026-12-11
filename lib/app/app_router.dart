@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
 import '../features/camera/presentation/screens/camera_screen.dart';
+import '../features/backup/presentation/screens/backup_sync_screen.dart';
+import '../features/drawer/application/drawer_providers.dart';
 import '../features/drawer/presentation/screens/drawer_preview_screen.dart';
 import '../features/document_viewer/presentation/screens/post_scan_viewer_screen.dart';
 import '../features/document_viewer/presentation/screens/saved_document_viewer_screen.dart';
@@ -406,6 +408,25 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.exportSuccess,
         builder: (context, state) => const ExportSuccessScreen(),
+      ),
+      // 16 Backup & Sync
+      GoRoute(
+        path: AppRoutes.backup,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          final Widget screen = BackupSyncScreen(initialState: st);
+          if (st == 'signedOut') {
+            return ProviderScope(
+              overrides: [
+                drawerUserProvider.overrideWith(
+                  SignedOutDrawerUserNotifier.new,
+                ),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
+        },
       ),
     ],
   );

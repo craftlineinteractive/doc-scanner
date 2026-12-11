@@ -49,47 +49,57 @@ class BackupAccountCard extends StatelessWidget {
         border: Border.all(color: docColors.hairline),
         boxShadow: isDark ? null : AppShadows.level1,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: docColors.primaryTint,
-            child: Text(
-              _initials(user.name),
-              style: AppTypography.headlineSm.copyWith(
-                color: AppColors.primary,
+          Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: docColors.primaryTint,
+                child: Text(
+                  _initials(user.name),
+                  style: AppTypography.headlineSm.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  user.name,
-                  style: AppTypography.headlineSm.copyWith(color: onSurface),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      user.name,
+                      style: AppTypography.headlineSm.copyWith(
+                        color: onSurface,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      user.email,
+                      style: AppTypography.bodySm.copyWith(color: muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                Text(
-                  user.email,
-                  style: AppTypography.bodySm.copyWith(color: muted),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: onChangeAccountTap,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            ),
-            child: Text(
-              'Change account',
-              style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onChangeAccountTap,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              ),
+              child: Text(
+                'Change account',
+                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+              ),
             ),
           ),
         ],

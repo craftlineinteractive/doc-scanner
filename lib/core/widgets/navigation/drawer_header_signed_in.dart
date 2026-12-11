@@ -30,163 +30,169 @@ class DrawerHeaderSignedIn extends StatelessWidget {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: docColors.primaryTint,
-        borderRadius: AppRadii.headerBottomRadius,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.primary.withValues(alpha: 0.15),
-            width: 1,
+    return Material(
+      color: docColors.primaryTint,
+      borderRadius: AppRadii.headerBottomRadius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: AppColors.primary.withValues(alpha: 0.15),
+                width: 1,
+              ),
+            ),
           ),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Avatar with online status
-              Stack(
+              Row(
                 children: <Widget>[
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: avatarUrl != null
-                        ? Image.network(
-                            avatarUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(
-                                  Symbols.person_rounded,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
-                          )
-                        : const Icon(
-                            Symbols.person_rounded,
-                            color: Colors.white,
-                            size: 32,
-                          ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: docColors.success,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                  // Avatar with online status
+                  Stack(
+                    children: <Widget>[
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primary,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: avatarUrl != null
+                            ? Image.network(
+                                avatarUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const Icon(
+                                      Symbols.person_rounded,
+                                      color: Colors.white,
+                                      size: 32,
+                                    ),
+                              )
+                            : const Icon(
+                                Symbols.person_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
                       ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: docColors.success,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          name,
+                          style: AppTypography.headlineSm.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          email,
+                          style: AppTypography.bodySm.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: <Widget>[
+                            const Icon(
+                              Symbols.add_to_drive_rounded,
+                              color: AppColors.primary,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Google Drive',
+                              style: AppTypography.labelSm.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      name,
-                      style: AppTypography.headlineSm.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      email,
+              const SizedBox(height: AppSpacing.md),
+              // Divider
+              Container(
+                height: 1,
+                color: AppColors.primary.withValues(alpha: 0.12),
+              ),
+              const SizedBox(height: 10),
+              // Backup size text and Synced chip
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      '${AppStrings.backupSizePrefix}$backupSize',
                       style: AppTypography.bodySm.copyWith(
                         color: AppColors.textMuted,
+                        fontSize: 12,
                       ),
-                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: <Widget>[
-                        const Icon(
-                          Symbols.add_to_drive_rounded,
-                          color: AppColors.primary,
-                          size: 16,
+                  ),
+                  if (isSynced)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: docColors.successTint,
+                        borderRadius: AppRadii.roundedPill,
+                        border: Border.all(
+                          color: docColors.success.withValues(alpha: 0.2),
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Google Drive',
-                          style: AppTypography.labelSm.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      child: Text(
+                        AppStrings.synced,
+                        style: AppTypography.labelSm.copyWith(
+                          color: docColors.success,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11,
                         ),
-                      ],
+                      ),
                     ),
-                  ],
-                ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          // Divider
-          Container(
-            height: 1,
-            color: AppColors.primary.withValues(alpha: 0.12),
-          ),
-          const SizedBox(height: 10),
-          // Backup size text and Synced chip
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  '${AppStrings.backupSizePrefix}$backupSize',
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 12,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (isSynced)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: docColors.successTint,
-                    borderRadius: AppRadii.roundedPill,
-                    border: Border.all(
-                      color: docColors.success.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Text(
-                    AppStrings.synced,
-                    style: AppTypography.labelSm.copyWith(
-                      color: docColors.success,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

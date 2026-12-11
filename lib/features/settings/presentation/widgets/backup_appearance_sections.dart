@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
+import '../../../backup/application/backup_controller.dart';
+import '../../../backup/domain/backup_status.dart';
 import '../../application/settings_provider.dart';
 import '../../domain/app_settings.dart';
 import '../dialogs/date_format_dialog.dart';
@@ -21,6 +25,12 @@ class BackupAppearanceSections extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppSettings settings = ref.watch(settingsProvider);
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
+    final BackupState backupState = ref.watch(backupControllerProvider);
+    final bool isCloudOn =
+        settings.cloudSyncOn ||
+        backupState is BackupRunning ||
+        backupState is BackupComplete ||
+        backupState is BackupPaused;
 
     return Column(
       children: <Widget>[
@@ -40,11 +50,8 @@ class BackupAppearanceSections extends ConsumerWidget {
               title: 'Cloud Sync',
               subtitle: 'Back up documents to Google Drive',
               icon: const Icon(Symbols.cloud_sync_rounded),
-              valueText: settings.cloudSyncOn ? 'On' : 'Off',
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Cloud Sync is coming later',
-              ),
+              valueText: isCloudOn ? 'On' : 'Off',
+              onTap: () => context.push(AppRoutes.backup),
             ),
           ],
         ),
