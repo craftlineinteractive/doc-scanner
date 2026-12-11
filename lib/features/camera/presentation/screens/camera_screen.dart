@@ -15,6 +15,10 @@ import '../../application/flash_provider.dart';
 import '../../application/id_scan_sides.dart';
 import '../../application/id_scan_sides_provider.dart';
 import '../../application/photo_size_provider.dart';
+import '../../../qr/application/qr_history_provider.dart';
+import '../../../qr/data/mock_qr_history.dart';
+import '../../../qr/domain/qr_payload.dart';
+import '../../../qr/presentation/sheets/qr_result_sheet.dart';
 import '../dialogs/book_mode_dialog.dart';
 import '../dialogs/id_card_mode_dialog.dart';
 import '../dialogs/ocr_mode_dialog.dart';
@@ -32,12 +36,14 @@ class CameraScreen extends ConsumerStatefulWidget {
     this.initialPanel,
     this.initialDialog,
     this.initialFlash,
+    this.initialQrType,
   });
 
   final String? initialMode;
   final String? initialPanel;
   final String? initialDialog;
   final String? initialFlash;
+  final String? initialQrType;
 
   @override
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
@@ -46,6 +52,7 @@ class CameraScreen extends ConsumerStatefulWidget {
 class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _idCardFlipped = false;
   bool _isSettingsOpen = false;
+  int _qrMockIndex = 0;
 
   @override
   void initState() {
@@ -94,6 +101,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         _openDialogForMode(CameraMode.ocrText);
       }
     }
+    if (widget.initialQrType != null) {
+      final int idx = switch (widget.initialQrType) {
+        'url' => 0,
+        'wifi' => 1,
+        'contact' => 2,
+        'text' => 3,
+        _ => 0,
+      };
+      QrResultSheet.show(
+        context,
+        payload: parseQrPayload(kMockQrScannerPayloads[idx]),
+      );
+    }
   }
 
   void _openDialogForMode(CameraMode mode) {
@@ -139,6 +159,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   void _onShutterTap() {
     final mode = ref.read(cameraModeProvider);
     final idSides = ref.read(idScanSidesProvider);
+
+    if (mode == CameraMode.qrScanner) {
+      final String raw =
+          kMockQrScannerPayloads[_qrMockIndex % kMockQrScannerPayloads.length];
+      _qrMockIndex++;
+      ref.read(qrHistoryProvider.notifier).add(raw);
+      QrResultSheet.show(context, payload: parseQrPayload(raw));
+      return;
+    }
 
     if (mode == CameraMode.idCard &&
         idSides == IdScanSides.both &&
@@ -244,10 +273,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                     );
                   },
                   onOptionsTap: () {
-                    showAppSnackbar(
-                      context: context,
-                      message: '${mode.label} options are coming later',
-                    );
+                    if (mode == CameraMode.qrScanner) {
+                      context.push(AppRoutes.qrHistory);
+                    } else {
+                      showAppSnackbar(
+                        context: context,
+                        message: '${mode.label} options are coming later',
+                      );
+                    }
                   },
                 ),
               ),

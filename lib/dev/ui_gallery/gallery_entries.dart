@@ -1355,6 +1355,276 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '17',
+    title: '17_ocr_languages',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Language Picker Sheet',
+        subtitle: 'Search bar, Downloaded & Available language rows',
+        route: '${AppRoutes.ocrLanguages}?state=picker',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'LanguagePickerSheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Picker: Downloading',
+        subtitle: 'Progress ring and active download state inside picker',
+        route: '${AppRoutes.ocrLanguages}?state=pickerDownloading',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'LanguagePickerSheet (Downloading)',
+        badge: 'Downloading',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Manager: Downloaded Tab',
+        subtitle: 'English bundled + Hindi downloaded with Default badge',
+        route: AppRoutes.ocrLanguages,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'OcrLanguageManagerScreen (Downloaded)',
+        badge: 'Default',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Manager: Available States',
+        subtitle: 'Downloading bar, failed Retry, and notDownloaded buttons',
+        route: '${AppRoutes.ocrLanguages}?state=availableStates',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'OcrLanguageManagerScreen (Available)',
+        badge: 'States',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Manager: Update Available',
+        subtitle: 'Amber Update chip on Spanish pack in Downloaded tab',
+        route: '${AppRoutes.ocrLanguages}?state=updateAvailable',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'OcrLanguageManagerScreen (Update)',
+        badge: 'Update',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Languages: Empty Search',
+        subtitle: 'No languages found state for unmatched search query',
+        route: '${AppRoutes.ocrLanguages}?state=noResults&q=Klingon',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'OcrLanguageManagerScreen (Empty Search)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Dialog: Mobile Data Warning',
+        subtitle: 'Cancel, Wait for Wi-Fi, Download warning dialog',
+        route: '${AppRoutes.ocrLanguages}?state=mobileDataDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'MobileDataDownloadDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '17_ocr_languages',
+        title: 'OCR Dialog: Delete Language',
+        subtitle: 'Destructive confirm dialog for deleting downloaded pack',
+        route: '${AppRoutes.ocrLanguages}?state=deleteDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'DeleteLanguageDialog',
+        badge: 'Dialog',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '18',
+    title: '18_themes',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '18_themes',
+        title: 'Themes: Light Indigo (Default)',
+        subtitle: 'Light mode, 2-col preset grid, disabled AMOLED row',
+        route: '${AppRoutes.themes}?mode=light&preset=indigo',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'ThemesScreen (Light Indigo)',
+        badge: 'Default',
+      ),
+      GalleryEntry(
+        group: '18_themes',
+        title: 'Themes: Ocean Selected',
+        subtitle: 'Free Ocean preset selected in miniature Home preview',
+        route: '${AppRoutes.themes}?mode=light&preset=ocean&draft=ocean',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'ThemesScreen (Ocean)',
+        badge: 'Accent',
+      ),
+      GalleryEntry(
+        group: '18_themes',
+        title: 'Themes: Pro Preset Draft (Rose)',
+        subtitle: 'Premium Rose draft preview ready to gate to Paywall',
+        route: '${AppRoutes.themes}?mode=light&preset=indigo&draft=rose',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'ThemesScreen (Pro Gated)',
+        badge: 'PRO',
+      ),
+      GalleryEntry(
+        group: '18_themes',
+        title: 'Themes: Dark Rose AMOLED',
+        subtitle: 'Pure black #000000 canvas + Rose accent + AMOLED switch on',
+        route:
+            '${AppRoutes.themes}?mode=dark&preset=rose&draft=rose&amoled=true&pro=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'ThemesScreen (Dark AMOLED)',
+        badge: 'AMOLED',
+      ),
+      GalleryEntry(
+        group: '18_themes',
+        title: 'Themes: Dark Ocean Active',
+        subtitle: 'Derived dark surface #0F1220 with bright Ocean #38BDF8 accent',
+        route:
+            '${AppRoutes.themes}?mode=dark&preset=ocean&draft=ocean&amoled=false',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'ThemesScreen (Dark Ocean)',
+        badge: 'Dark',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '19',
+    title: '19_qr',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Result: Website URL',
+        subtitle: 'HTTPS chip, Open Link, Copy, Share actions over QR camera',
+        route: '${AppRoutes.camera}?mode=qrScanner&qr=url',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrResultSheet (URL)',
+        badge: 'URL',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Result: Wi-Fi Network',
+        subtitle: 'WPA2 chip, masked password toggle, Connect & Copy Password',
+        route: '${AppRoutes.camera}?mode=qrScanner&qr=wifi',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrResultSheet (Wi-Fi)',
+        badge: 'Wi-Fi',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Result: Contact vCard',
+        subtitle: 'Initials avatar, phone, email, Add Contact & Call',
+        route: '${AppRoutes.camera}?mode=qrScanner&qr=contact',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrResultSheet (Contact)',
+        badge: 'Contact',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Result: Plain Text',
+        subtitle: 'Scrollable text block with Copy and Share buttons',
+        route: '${AppRoutes.camera}?mode=qrScanner&qr=text',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrResultSheet (Text)',
+        badge: 'Text',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Scan History: Populated',
+        subtitle: '6 seeded scans across URL, Wi-Fi, Contact, and Text',
+        route: AppRoutes.qrHistory,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrHistoryScreen (List)',
+        badge: 'History',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Scan History: Empty',
+        subtitle: 'EmptyState with No scans yet and Scan a QR code CTA',
+        route: '${AppRoutes.qrHistory}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrHistoryScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR History: Clear All Dialog',
+        subtitle: 'Destructive ConfirmDialog for clearing scan history',
+        route: '${AppRoutes.qrHistory}?state=clearDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrHistoryScreen (Clear Dialog)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR History: Deleted + Undo Toast',
+        subtitle: 'Row deleted with floating Undo snackbar',
+        route: '${AppRoutes.qrHistory}?state=toastUndo',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrHistoryScreen (Undo Toast)',
+        badge: 'Toast',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Generator: Text (Valid)',
+        subtitle: 'Text form with 1000-char counter and active QR preview',
+        route: '${AppRoutes.qrGenerator}?type=text&prefill=valid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrGeneratorScreen (Text)',
+        badge: 'QR Gen',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Generator: URL Validation Error',
+        subtitle: 'Inline helper validation error and disabled Save/Share',
+        route: '${AppRoutes.qrGenerator}?type=url&prefill=invalid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrGeneratorScreen (URL Error)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Generator: Wi-Fi (Valid)',
+        subtitle: 'SSID, WPA/WPA2 security chips, password & preview matrix',
+        route: '${AppRoutes.qrGenerator}?type=wifi&prefill=valid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrGeneratorScreen (Wi-Fi)',
+        badge: 'Wi-Fi',
+      ),
+      GalleryEntry(
+        group: '19_qr',
+        title: 'QR Generator: Contact (Valid)',
+        subtitle: 'Full name, phone, email, organisation vCard QR preview',
+        route: '${AppRoutes.qrGenerator}?type=contact&prefill=valid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
+        mockupFrame: 'QrGeneratorScreen (Contact)',
+        badge: 'Contact',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

@@ -84,7 +84,12 @@ class LanguageRowTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    _buildTrailing(context, primary, docColors),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width * 0.48,
+                      ),
+                      child: _buildTrailing(context, primary, docColors),
+                    ),
                   ],
                 ),
                 if (language.status == LanguageStatus.downloading &&
@@ -183,6 +188,7 @@ class LanguageRowTile extends StatelessWidget {
         );
       case LanguageStatus.updateAvailable:
         return Wrap(
+          alignment: WrapAlignment.end,
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -210,13 +216,15 @@ class LanguageRowTile extends StatelessWidget {
         );
       case LanguageStatus.failed:
         return Wrap(
+          alignment: WrapAlignment.end,
           spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             Text(
               'Download failed',
               style: AppTypography.labelSm.copyWith(
-                color: docColors.destructive,
+                color: docColors.destructiveText,
               ),
             ),
             _ActionPillButton(label: 'Retry', onPressed: onRetry),
@@ -296,6 +304,8 @@ class _ActionPillButton extends StatelessWidget {
         child: Text(
           label,
           style: AppTypography.labelMd.copyWith(color: primary),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

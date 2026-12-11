@@ -31,6 +31,11 @@ import '../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/search/presentation/screens/search_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/qr/application/qr_history_provider.dart';
+import '../features/qr/data/mock_qr_history.dart';
+import '../features/qr/domain/qr_generator.dart';
+import '../features/qr/presentation/screens/qr_generator_screen.dart';
+import '../features/qr/presentation/screens/qr_history_screen.dart';
 import '../features/themes/application/theme_providers.dart';
 import '../features/themes/presentation/screens/themes_screen.dart';
 import '../features/trash/presentation/screens/trash_screen.dart';
@@ -167,11 +172,13 @@ GoRouter createRouter({String? initialLocation}) {
           final panel = state.uri.queryParameters['panel'];
           final dialog = state.uri.queryParameters['dialog'];
           final flash = state.uri.queryParameters['flash'];
+          final qr = state.uri.queryParameters['qr'];
           return CameraScreen(
             initialMode: mode,
             initialPanel: panel,
             initialDialog: dialog,
             initialFlash: flash,
+            initialQrType: qr,
           );
         },
       ),
@@ -518,6 +525,39 @@ GoRouter createRouter({String? initialLocation}) {
             );
           }
           return screen;
+        },
+      ),
+      // 19 QR History & Generator
+      GoRoute(
+        path: AppRoutes.qrHistory,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          final Widget screen = QrHistoryScreen(initialState: st);
+          if (st == 'empty') {
+            return ProviderScope(
+              overrides: [
+                qrHistoryRepositoryProvider.overrideWithValue(
+                  EmptyQrHistoryRepository(),
+                ),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.qrGenerator,
+        builder: (context, state) {
+          final String? typeParam = state.uri.queryParameters['type'];
+          final String? prefill = state.uri.queryParameters['prefill'];
+          final QrGenerateType? type = QrGenerateType.values
+              .cast<QrGenerateType?>()
+              .firstWhere((e) => e?.name == typeParam, orElse: () => null);
+          return QrGeneratorScreen(
+            initialType: type,
+            initialPrefill: prefill,
+          );
         },
       ),
     ],

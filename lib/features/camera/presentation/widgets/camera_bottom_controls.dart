@@ -122,36 +122,48 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
 
   Widget _buildCenterAction() {
     if (widget.selectedMode == CameraMode.qrScanner) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+      return Semantics(
+        button: true,
+        label: 'Scan QR code',
+        child: Material(
           color: Colors.white.withValues(alpha: 0.12),
           borderRadius: AppRadii.roundedPill,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.2),
-            width: 1,
+          child: InkWell(
+            onTap: widget.onShutterTap,
+            borderRadius: AppRadii.roundedPill,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: AppRadii.roundedPill,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF34D399), // emerald-400
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Auto Detect',
+                    style: AppTypography.labelMd.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: Color(0xFF34D399), // emerald-400
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Auto Detect',
-              style: AppTypography.labelMd.copyWith(
-                color: Colors.white.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
       );
     }
@@ -165,7 +177,9 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
       return _buildRoundIconButton(
         icon: Symbols.add_rounded,
         onTap: widget.onOptionsTap,
-        tooltip: 'More options',
+        tooltip: widget.selectedMode == CameraMode.qrScanner
+            ? 'Scan History'
+            : 'More options',
       );
     }
 

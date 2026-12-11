@@ -179,14 +179,21 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'QR Scanner',
                         iconColor: const Color(0xFF2563EB),
                         backgroundColor: const Color(0xFFEFF6FF),
-                        onTap: () => _onAction('QR Scanner'),
+                        onTap: () => _onAction(
+                          'QR Scanner',
+                          customAction: () =>
+                              context.push('${AppRoutes.camera}?mode=qrScanner'),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.qr_code_2_rounded),
                         label: 'QR Generator',
                         iconColor: const Color(0xFF0891B2),
                         backgroundColor: const Color(0xFFECFEFF),
-                        onTap: () => _onAction('QR Generator'),
+                        onTap: () => _onAction(
+                          'QR Generator',
+                          customAction: () => context.push(AppRoutes.qrGenerator),
+                        ),
                       ),
                     ],
                   ),
