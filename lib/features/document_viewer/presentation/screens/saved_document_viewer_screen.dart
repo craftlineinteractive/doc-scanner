@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../../scan_review/domain/crop_shape.dart';
@@ -112,10 +111,7 @@ class _SavedDocumentViewerScreenState
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Symbols.arrow_back_rounded,
-            color: onSurface,
-          ),
+          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
         ),
@@ -124,7 +120,7 @@ class _SavedDocumentViewerScreenState
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           overflow: TextOverflow.ellipsis,
         ),
@@ -134,8 +130,8 @@ class _SavedDocumentViewerScreenState
             child: Center(
               child: Text(
                 '${_currentPage + 1} / ${doc.pageCount}',
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),

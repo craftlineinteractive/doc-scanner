@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
 
@@ -67,105 +68,136 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Container(
-      height: 60,
-      color: surface,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            icon: const Icon(Symbols.arrow_back_rounded),
-            color: onSurface,
-            onPressed: widget.onClose,
-            tooltip: 'Leave search',
-          ),
-
-          // Search Input Well
-          Expanded(
-            child: Container(
-              height: 40,
-              decoration: BoxDecoration(
-                color: docColors.surfaceSubdued,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Container(
+        color: surface,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 60,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: Row(
                 children: <Widget>[
-                  Icon(
-                    Symbols.search_rounded,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.primary,
+                  IconButton(
+                    icon: const Icon(Symbols.arrow_back_rounded),
+                    color: onSurface,
+                    onPressed: widget.onClose,
+                    tooltip: 'Leave search',
                   ),
-                  const SizedBox(width: 8),
+
+                  // Search Input Well
                   Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      autofocus: widget.initialQuery.isEmpty,
-                      onChanged: widget.onQueryChanged,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                        hintText: 'Search...',
-                        hintStyle: TextStyle(color: muted),
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: docColors.surfaceSubdued,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: onSurface,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Symbols.search_rounded,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: _controller,
+                              autofocus: widget.initialQuery.isEmpty,
+                              onChanged: widget.onQueryChanged,
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                hintText: 'Search...',
+                                hintStyle: TextStyle(color: muted),
+                              ),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: onSurface,
+                              ),
+                            ),
+                          ),
+                          if (_controller.text.isNotEmpty)
+                            IconButton(
+                              icon: const Icon(Symbols.close_rounded, size: 16),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed: () {
+                                _controller.clear();
+                                widget.onQueryChanged('');
+                              },
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  if (_controller.text.isNotEmpty)
-                    IconButton(
-                      icon: const Icon(Symbols.close_rounded, size: 16),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: () {
-                        _controller.clear();
-                        widget.onQueryChanged('');
-                      },
+                  const SizedBox(width: 6),
+
+                  // Match Counter Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
                     ),
+                    decoration: BoxDecoration(
+                      color: context.docColors.primaryTint,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      counterText,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+
+                  // Up and Down Steppers
+                  IconButton(
+                    icon: const Icon(
+                      Symbols.keyboard_arrow_up_rounded,
+                      size: 20,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                    onPressed: widget.totalMatches > 0
+                        ? widget.onPreviousMatch
+                        : null,
+                    tooltip: 'Previous match',
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Symbols.keyboard_arrow_down_rounded,
+                      size: 20,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                    onPressed: widget.totalMatches > 0
+                        ? widget.onNextMatch
+                        : null,
+                    tooltip: 'Next match',
+                  ),
                 ],
               ),
             ),
           ),
-          const SizedBox(width: 6),
-
-          // Match Counter Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            decoration: BoxDecoration(
-              color: context.docColors.primaryTint,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              counterText,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 2),
-
-          // Up and Down Steppers
-          IconButton(
-            icon: const Icon(Symbols.keyboard_arrow_up_rounded, size: 20),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            onPressed: widget.totalMatches > 0 ? widget.onPreviousMatch : null,
-            tooltip: 'Previous match',
-          ),
-          IconButton(
-            icon: const Icon(Symbols.keyboard_arrow_down_rounded, size: 20),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            onPressed: widget.totalMatches > 0 ? widget.onNextMatch : null,
-            tooltip: 'Next match',
-          ),
-        ],
+        ),
       ),
     );
   }

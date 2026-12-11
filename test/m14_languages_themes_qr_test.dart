@@ -2,7 +2,12 @@ import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/theme/app_colors.dart';
+import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/theme/theme_presets.dart';
+import 'package:docscanner/features/document_viewer/presentation/screens/saved_document_viewer_screen.dart';
+import 'package:docscanner/features/document_viewer/presentation/widgets/post_scan_canvas.dart';
+import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
+import 'package:docscanner/features/pdf_tools/presentation/widgets/pdf_top_bar.dart';
 import 'package:docscanner/features/backup/application/backup_controller.dart';
 import 'package:docscanner/features/camera/application/camera_mode.dart';
 import 'package:docscanner/features/camera/application/camera_mode_provider.dart';
@@ -549,5 +554,53 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byType(QrHistoryScreen), findsOneWidget);
     });
+
+    testWidgets(
+      'Dark AMOLED regression: SavedDocumentViewer and PdfTopBar keep dark canvas, light title & SafeArea',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
+              home: const SavedDocumentViewerScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final Text titleWidget = tester.widget<Text>(
+          find.text('Doc Scanner 10 Oct 2026 7-52 pm'),
+        );
+        expect(titleWidget.style?.color, AppColors.darkTextPrimary);
+
+        final Container canvasContainer = tester.widget<Container>(
+          find
+              .descendant(
+                of: find.byType(PostScanCanvas),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        expect(canvasContainer.color, AppColors.amoledCanvas);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
+              home: const PdfViewerScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(PdfTopBar),
+            matching: find.byType(SafeArea),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }
