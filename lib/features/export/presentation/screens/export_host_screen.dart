@@ -34,7 +34,18 @@ class _ExportHostScreenState extends ConsumerState<ExportHostScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialFormat != widget.initialFormat ||
         oldWidget.initialState != widget.initialState) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _dismissHostedModals();
+        _applyInitialState();
+      });
+    }
+  }
+
+  void _dismissHostedModals() {
+    final ModalRoute<dynamic>? hostRoute = ModalRoute.of(context);
+    if (hostRoute != null && !hostRoute.isCurrent) {
+      Navigator.of(context).popUntil((Route<dynamic> r) => r == hostRoute);
     }
   }
 

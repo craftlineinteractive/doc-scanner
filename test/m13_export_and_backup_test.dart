@@ -29,9 +29,7 @@ void main() {
 
   group('M13 Pure Unit Tests — Export', () {
     test('estimateSizeMb & formatEstimatedSize return expected sizes', () {
-      const ExportOptions base = ExportOptions(
-        fileName: 'Rent_Agreement_2026',
-      );
+      const ExportOptions base = ExportOptions(fileName: 'Rent_Agreement_2026');
       expect(
         estimateSizeMb(12, base.copyWith(quality: ExportQuality.low)),
         closeTo(1.08, 0.001),
@@ -318,7 +316,10 @@ void main() {
     testWidgets(
       'ExportSheet JPG/PNG/TXT/Word options and long-image counter update live',
       (WidgetTester tester) async {
-        await pumpApp(tester, initialLocation: '${AppRoutes.export}?format=pdf');
+        await pumpApp(
+          tester,
+          initialLocation: '${AppRoutes.export}?format=pdf',
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Rent Agreement 2026 • 12 pages'), findsOneWidget);
@@ -362,7 +363,10 @@ void main() {
     testWidgets(
       'Password protect routes free users to Paywall and opens SetPasswordDialog for Pro users',
       (WidgetTester tester) async {
-        await pumpApp(tester, initialLocation: '${AppRoutes.export}?format=pdf');
+        await pumpApp(
+          tester,
+          initialLocation: '${AppRoutes.export}?format=pdf',
+        );
         await tester.pumpAndSettle();
 
         final Finder passRow = find.text('Password protect');
@@ -418,6 +422,152 @@ void main() {
         await tester.tap(find.text('Google Drive'));
         await tester.pumpAndSettle();
         expect(find.text('Backup and Sync'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Step 0 regression: SetPasswordDialog eye icon stays compact at trailing edge and query swaps replace modals cleanly',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.5;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final router = createRouter(
+          initialLocation: '${AppRoutes.export}?state=passwordEmpty',
+        );
+        final container = ProviderContainer(
+          overrides: [routerProvider.overrideWithValue(router)],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const DocScannerApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final Finder eyeIcon = find.byIcon(Symbols.visibility_rounded).first;
+        final Finder field = find.byType(TextField).first;
+        final Rect fieldRect = tester.getRect(field);
+        final Rect eyeRect = tester.getRect(eyeIcon);
+        // Eye icon must sit near the trailing edge rather than centered across the field.
+        expect(eyeRect.center.dx, greaterThan(fieldRect.center.dx + 60));
+
+        // Navigating to another query param replaces the modal without stacking.
+        router.go('${AppRoutes.export}?format=jpg');
+        await tester.pumpAndSettle();
+        expect(find.text('Protect PDF'), findsNothing);
+        expect(find.text('12 images will be created'), findsOneWidget);
+
+        router.go('${AppRoutes.export}?format=txt');
+        await tester.pumpAndSettle();
+        expect(find.text('12 images will be created'), findsNothing);
+        expect(
+          find.text('Text is extracted from the scanned pages using OCR.'),
+          findsOneWidget,
+        );
+
+        // Same query swap cleanly replaces modals on BackupSyncScreen.
+        router.go('${AppRoutes.backup}?state=restoreSheet');
+        await tester.pumpAndSettle();
+        expect(find.text('Pixel 8'), findsWidgets);
+
+        router.go('${AppRoutes.backup}?state=frequencySheet');
+        await tester.pumpAndSettle();
+        expect(find.text('Pixel 8'), findsNothing);
+        expect(find.text('Auto backup frequency'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Step 0 interactive checks: Export mid-cancel, Home DocOptions Export, Backup pause/cancel, Use mobile data, Restore cancel',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.5;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final router = createRouter(
+          initialLocation: '${AppRoutes.export}?format=pdf',
+        );
+        final container = ProviderContainer(
+          overrides: [
+            routerProvider.overrideWithValue(router),
+            exportStepDurationProvider.overrideWithValue(
+              const Duration(milliseconds: 250),
+            ),
+            backupStepDurationProvider.overrideWithValue(
+              const Duration(milliseconds: 250),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const DocScannerApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Start export and cancel mid-progress.
+        await tester.tap(find.text('Save to device'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.text('Creating PDF...'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.text('Creating PDF...'), findsNothing);
+        expect(find.text('Export cancelled'), findsOneWidget);
+        expect(find.text('Exported successfully'), findsNothing);
+
+        // Home DocumentOptionsSheet "Export" opens ExportSheet.
+        router.go('${AppRoutes.home}?state=docOptions');
+        await tester.pumpAndSettle();
+        final Finder exportRow = find.text('Export');
+        await tester.ensureVisible(exportRow);
+        await tester.tap(exportRow);
+        await tester.pumpAndSettle();
+        expect(find.text('Save to device'), findsOneWidget);
+        await tester.tap(find.byIcon(Symbols.close_rounded).last);
+        await tester.pumpAndSettle();
+
+        // Backup: Use mobile data -> starts running -> Pause -> Resume -> Cancel confirm.
+        router.go('${AppRoutes.backup}?state=waitingForWifi');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Use mobile data'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.text('Pause'), findsOneWidget);
+        await tester.tap(find.text('Pause'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.text('Paused'), findsOneWidget);
+        await tester.tap(find.text('Resume'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cancel backup?'), findsOneWidget);
+        await tester.tap(find.text('Cancel backup'));
+        await tester.pumpAndSettle();
+        expect(find.text('Back up now'), findsOneWidget);
+
+        // Restore sheet -> start Restore -> Cancel mid-progress.
+        router.go('${AppRoutes.backup}?state=restoreSheet');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Restore'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.text('Restoring backup...'), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(Dialog),
+            matching: find.text('Cancel'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Restoring backup...'), findsNothing);
+        expect(find.text('Restore cancelled'), findsOneWidget);
       },
     );
   });

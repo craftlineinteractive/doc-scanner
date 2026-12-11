@@ -43,7 +43,7 @@ class IconCircleButton extends StatelessWidget {
 
     final Widget paddedButton = ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      child: Center(child: button),
+      child: Center(widthFactor: 1.0, heightFactor: 1.0, child: button),
     );
 
     if (tooltip != null) {

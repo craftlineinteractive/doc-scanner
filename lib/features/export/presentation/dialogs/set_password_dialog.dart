@@ -191,6 +191,7 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
         ),
         TextActionButton(
           label: 'Set password',
+          color: canSet ? null : AppColors.textMuted.withValues(alpha: 0.45),
           onPressed: canSet ? () => Navigator.of(context).pop(pass) : null,
         ),
       ],

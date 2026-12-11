@@ -59,7 +59,18 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialState != widget.initialState &&
         widget.initialState != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _dismissHostedModals();
+        _applyInitialState();
+      });
+    }
+  }
+
+  void _dismissHostedModals() {
+    final ModalRoute<dynamic>? hostRoute = ModalRoute.of(context);
+    if (hostRoute != null && !hostRoute.isCurrent) {
+      Navigator.of(context).popUntil((Route<dynamic> r) => r == hostRoute);
     }
   }
 
