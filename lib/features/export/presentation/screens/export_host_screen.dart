@@ -13,11 +13,7 @@ import '../sheets/export_sheet.dart';
 /// Gallery host route displaying [ExportSheet] or export modal dialogs cleanly
 /// via query parameters (`format`, `state`) without altering other screens.
 class ExportHostScreen extends ConsumerStatefulWidget {
-  const ExportHostScreen({
-    super.key,
-    this.initialFormat,
-    this.initialState,
-  });
+  const ExportHostScreen({super.key, this.initialFormat, this.initialState});
 
   final ExportFormat? initialFormat;
   final String? initialState;
@@ -33,9 +29,20 @@ class _ExportHostScreenState extends ConsumerState<ExportHostScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
   }
 
+  @override
+  void didUpdateWidget(covariant ExportHostScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialFormat != widget.initialFormat ||
+        oldWidget.initialState != widget.initialState) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+    }
+  }
+
   void _applyInitialState() {
     if (!mounted) return;
-    ref.read(exportOptionsProvider.notifier).configure(
+    ref
+        .read(exportOptionsProvider.notifier)
+        .configure(
           title: 'Rent Agreement 2026',
           pageCount: 12,
           format: widget.initialFormat,
@@ -49,7 +56,9 @@ class _ExportHostScreenState extends ConsumerState<ExportHostScreen> {
         SetPasswordDialog.show(context, initialMismatchError: true);
         break;
       case 'progress':
-        ref.read(exportControllerProvider.notifier).freezeState(
+        ref
+            .read(exportControllerProvider.notifier)
+            .freezeState(
               const ExportRunning(
                 progress: 0.58,
                 currentPage: 7,
@@ -60,9 +69,9 @@ class _ExportHostScreenState extends ConsumerState<ExportHostScreen> {
         ExportProgressDialog.show(context, navigateOnSuccess: false);
         break;
       case 'failed':
-        ref.read(exportControllerProvider.notifier).freezeState(
-              const ExportFailed('Not enough storage space'),
-            );
+        ref
+            .read(exportControllerProvider.notifier)
+            .freezeState(const ExportFailed('Not enough storage space'));
         ExportProgressDialog.show(context, navigateOnSuccess: false);
         break;
       default:
@@ -81,10 +90,7 @@ class _ExportHostScreenState extends ConsumerState<ExportHostScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: const BackTitleBar(title: 'Export Preview'),
       body: Center(
-        child: Text(
-          'Export preview host',
-          style: AppTypography.bodyMd,
-        ),
+        child: Text('Export preview host', style: AppTypography.bodyMd),
       ),
     );
   }

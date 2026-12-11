@@ -54,6 +54,15 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant BackupSyncScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialState != widget.initialState &&
+        widget.initialState != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+    }
+  }
+
   void _applyInitialState() {
     if (!mounted) return;
     final BackupController controller = ref.read(
