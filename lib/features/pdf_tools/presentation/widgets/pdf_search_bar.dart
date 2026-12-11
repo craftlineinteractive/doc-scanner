@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Transformed in-document search top bar matching Frame 3.
@@ -61,15 +60,22 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
         ? '${widget.currentMatchIndex + 1} / ${widget.totalMatches}'
         : '0 / 0';
 
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       height: 60,
-      color: Colors.white,
+      color: surface,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       child: Row(
         children: <Widget>[
           IconButton(
             icon: const Icon(Symbols.arrow_back_rounded),
-            color: AppColors.textPrimary,
+            color: onSurface,
             onPressed: widget.onClose,
             tooltip: 'Leave search',
           ),
@@ -79,7 +85,7 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
             child: Container(
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.canvas,
+                color: docColors.surfaceSubdued,
                 borderRadius: BorderRadius.circular(12),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -96,16 +102,17 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
                       controller: _controller,
                       autofocus: widget.initialQuery.isEmpty,
                       onChanged: widget.onQueryChanged,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
                         hintText: 'Search...',
+                        hintStyle: TextStyle(color: muted),
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
+                        color: onSurface,
                       ),
                     ),
                   ),

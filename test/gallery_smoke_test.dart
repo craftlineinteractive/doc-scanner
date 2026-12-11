@@ -1,6 +1,8 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
+import 'package:docscanner/core/theme/theme_presets.dart';
 import 'package:docscanner/dev/ui_gallery/gallery_entries.dart';
+import 'package:docscanner/features/themes/application/theme_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,6 +146,78 @@ void main() {
                 'Smoke test exception on "${entry.title}" (${entry.route}) under configuration ${config.name}',
           );
         }
+      });
+    }
+  });
+
+  group('M14 Dark AMOLED Rose Group Smoke Pass', () {
+    final Map<String, GalleryEntry> firstPerGroup = <String, GalleryEntry>{};
+    for (final GalleryEntry entry in kGalleryEntries) {
+      firstPerGroup.putIfAbsent(entry.group, () => entry);
+    }
+
+    for (final GalleryEntry entry in firstPerGroup.values) {
+      testWidgets('AMOLED+Rose smoke: [${entry.group}] ${entry.title}', (
+        WidgetTester tester,
+      ) async {
+        FlutterErrorDetails? caughtDetails;
+        final void Function(FlutterErrorDetails)? originalOnError =
+            FlutterError.onError;
+        FlutterError.onError = (FlutterErrorDetails details) {
+          caughtDetails = details;
+          originalOnError?.call(details);
+        };
+
+        const Size size = Size(360, 800);
+        tester.view.physicalSize = Size(
+          size.width * tester.view.devicePixelRatio,
+          size.height * tester.view.devicePixelRatio,
+        );
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final router = createRouter(initialLocation: entry.route);
+        final container = ProviderContainer(
+          overrides: [
+            themeModeProvider.overrideWith(
+              () => FixedThemeModeNotifier(ThemeMode.dark),
+            ),
+            accentPresetProvider.overrideWith(
+              () => FixedAccentPresetNotifier(AccentPresets.rose),
+            ),
+            amoledProvider.overrideWith(() => FixedAmoledNotifier(true)),
+            routerProvider.overrideWithValue(router),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: TextScaler.linear(1.0),
+                platformBrightness: Brightness.dark,
+              ),
+              child: DocScannerApp(),
+            ),
+          ),
+        );
+
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final dynamic error = tester.takeException();
+        expect(
+          caughtDetails,
+          isNull,
+          reason: 'AMOLED+Rose layout error on "${entry.title}" (${entry.route})',
+        );
+        expect(
+          error,
+          isNull,
+          reason: 'AMOLED+Rose exception on "${entry.title}" (${entry.route})',
+        );
       });
     }
   });

@@ -26,10 +26,17 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.only(top: 12, bottom: 24),
       child: SingleChildScrollView(
@@ -41,7 +48,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.hairline,
+                color: docColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -56,7 +63,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: context.docColors.primaryTint,
+                      color: docColors.primaryTint,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -74,10 +81,10 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                       children: <Widget>[
                         Text(
                           document.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: onSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -85,10 +92,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • ${document.scannedLabel}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textMuted,
-                          ),
+                          style: TextStyle(fontSize: 12, color: muted),
                         ),
                       ],
                     ),
@@ -97,7 +101,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Divider(color: AppColors.hairline, height: 1),
+            Divider(color: docColors.hairline, height: 1),
 
             // Action rows
             _ActionRow(
@@ -165,8 +169,8 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
             ),
             _ActionRow(
               icon: Symbols.delete_rounded,
-              iconColor: AppColors.destructive,
-              labelColor: AppColors.destructive,
+              iconColor: docColors.destructive,
+              labelColor: docColors.destructiveText,
               label: 'Delete Document',
               onTap: () {
                 Navigator.of(context).pop();
@@ -200,13 +204,16 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Row(
           children: <Widget>[
-            Icon(icon, size: 20, color: iconColor ?? AppColors.textPrimary),
+            Icon(icon, size: 20, color: iconColor ?? onSurface),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -214,14 +221,14 @@ class _ActionRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: labelColor ?? AppColors.textPrimary,
+                  color: labelColor ?? onSurface,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Symbols.chevron_right_rounded,
               size: 18,
-              color: AppColors.textMuted,
+              color: muted,
             ),
           ],
         ),

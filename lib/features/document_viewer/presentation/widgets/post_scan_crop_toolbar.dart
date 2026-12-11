@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../scan_review/domain/crop_shape.dart';
 
@@ -25,11 +24,17 @@ class PostScanCropToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       height: 56,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.hairline)),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: docColors.hairline)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -67,7 +72,7 @@ class PostScanCropToolbar extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Symbols.close_rounded, color: AppColors.textMuted),
+            icon: Icon(Symbols.close_rounded, color: muted),
             onPressed: onCancel,
           ),
           IconButton(
@@ -117,7 +122,7 @@ class _AspectPill extends StatelessWidget {
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected
                     ? Theme.of(context).colorScheme.primary
-                    : AppColors.textPrimary,
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
@@ -140,6 +145,7 @@ class _ActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -150,14 +156,14 @@ class _ActionChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             child: Row(
               children: <Widget>[
-                Icon(icon, size: 14, color: AppColors.textPrimary),
+                Icon(icon, size: 14, color: onSurface),
                 const SizedBox(width: 4),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
               ],

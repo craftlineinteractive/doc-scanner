@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../data/mock_plans.dart';
 
 /// 2-column checklist card displaying 8 premium features with green check icons.
@@ -9,12 +9,17 @@ class PremiumFeaturesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final DocColors docColors = context.docColors;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF4FF),
+        color: isDark
+            ? docColors.primaryTint.withValues(alpha: 0.45)
+            : docColors.primaryTint,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDCE9FF)),
+        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         children: <Widget>[
@@ -69,10 +74,10 @@ class _FeatureItem extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             overflow: TextOverflow.ellipsis,
           ),

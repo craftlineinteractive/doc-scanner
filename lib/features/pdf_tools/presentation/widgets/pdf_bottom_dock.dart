@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// 68px persistent bottom dock for PDF actions matching Frame 1.
@@ -16,11 +15,17 @@ class PdfBottomDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final DocColors docColors = context.docColors;
+
     return Container(
       height: 68,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: <BoxShadow>[
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: docColors.hairline)),
+        boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color.fromRGBO(15, 23, 42, 0.06),
             blurRadius: 16,
@@ -148,6 +153,7 @@ class _DockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
       label: label,
@@ -163,14 +169,14 @@ class _DockItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Icon(icon, size: 20, color: AppColors.textMuted),
+                Icon(icon, size: 20, color: muted),
                 const SizedBox(height: 2),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                 ),
               ],

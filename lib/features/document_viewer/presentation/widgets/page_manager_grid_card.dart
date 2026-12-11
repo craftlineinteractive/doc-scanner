@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/viewer_page.dart';
 
@@ -21,19 +22,26 @@ class PageManagerGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     IconData filterIcon = Symbols.auto_fix_high_rounded;
     Color filterColor = Theme.of(context).colorScheme.primary;
 
     if (page.filterLabel == 'Original') {
       filterIcon = Symbols.contrast_rounded;
-      filterColor = AppColors.textMuted;
+      filterColor = muted;
     } else if (page.filterLabel == 'Vivid Light') {
       filterIcon = Symbols.filter_vintage_rounded;
-      filterColor = AppColors.textMuted;
+      filterColor = muted;
     }
 
     return Material(
-      color: Colors.white,
+      color: surface,
       borderRadius: BorderRadius.circular(16),
       elevation: 1,
       shadowColor: Colors.black12,
@@ -52,7 +60,7 @@ class PageManagerGridCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
-                        color: AppColors.canvas,
+                        color: docColors.surfaceSubdued,
                         width: double.infinity,
                         height: double.infinity,
                         alignment: Alignment.center,
@@ -146,10 +154,10 @@ class PageManagerGridCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           'Page $pageNumber',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: onSurface,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -173,10 +181,10 @@ class PageManagerGridCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Symbols.drag_indicator_rounded,
                     size: 18,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                 ],
               ),

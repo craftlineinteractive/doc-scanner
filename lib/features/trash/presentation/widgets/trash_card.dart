@@ -29,6 +29,10 @@ class TrashCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).colorScheme.primary;
     final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final BoxDecoration decoration = isSelected
         ? BoxDecoration(
             color: docColors.primaryTint.withValues(alpha: 0.45),
@@ -43,9 +47,9 @@ class TrashCard extends StatelessWidget {
             ],
           )
         : BoxDecoration(
-            color: Colors.white,
+            color: surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.hairline),
+            border: Border.all(color: docColors.hairline),
             boxShadow: const <BoxShadow>[
               BoxShadow(
                 color: Color.fromRGBO(30, 35, 64, 0.04),
@@ -74,15 +78,15 @@ class TrashCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: isSelecting
-                    ? _buildSelectingMetadata()
-                    : _buildDefaultMetadata(),
+                    ? _buildSelectingMetadata(context)
+                    : _buildDefaultMetadata(context),
               ),
               if (!isSelecting && onOptionsTap != null)
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Symbols.more_vert_rounded,
                     size: 18,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                   onPressed: onOptionsTap,
                   tooltip: 'Options',
@@ -153,16 +157,20 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultMetadata() {
+  Widget _buildDefaultMetadata(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final DocColors docColors = context.docColors;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
           item.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -172,7 +180,7 @@ class TrashCard extends StatelessWidget {
           item.isFolder
               ? 'Folder, ${item.itemCount ?? 0} items'
               : item.deletedLabel,
-          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          style: TextStyle(fontSize: 12, color: muted),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -186,25 +194,22 @@ class TrashCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: docColors.surfaceSubdued,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '${item.pageCount} ${item.pageCount == 1 ? "page" : "pages"}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                 ),
               )
             else if (item.isFolder)
               Text(
                 item.deletedLabel,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 11, color: muted),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -215,16 +220,19 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSelectingMetadata() {
+  Widget _buildSelectingMetadata(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
           item.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -234,7 +242,7 @@ class TrashCard extends StatelessWidget {
           item.isFolder
               ? 'Folder, ${item.itemCount ?? 0} items'
               : '${item.shortDeletedLabel}${item.pageCount != null ? " • ${item.pageCount} ${item.pageCount == 1 ? "page" : "pages"}" : ""}',
-          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          style: TextStyle(fontSize: 12, color: muted),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

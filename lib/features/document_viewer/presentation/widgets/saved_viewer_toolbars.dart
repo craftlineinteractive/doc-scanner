@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../domain/viewer_tool_tier.dart';
 
@@ -27,11 +26,15 @@ class SavedViewerMainToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+
     return Container(
       height: 68,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.hairline)),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: context.docColors.hairline)),
       ),
       child: ListView(
         scrollDirection: Axis.horizontal,
@@ -94,7 +97,7 @@ class _SavedToolItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color foreground = isActive
         ? Theme.of(context).colorScheme.primary
-        : AppColors.textPrimary;
+        : Theme.of(context).colorScheme.onSurface;
     final Color? background =
         isActive ? context.docColors.primaryTint : null;
 
@@ -154,13 +157,18 @@ class SavedViewerPdfSubToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+
     return Container(
       height: 60,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(top: BorderSide(color: AppColors.hairline)),
-        boxShadow: <BoxShadow>[
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(color: docColors.hairline)),
+        boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Colors.black12,
             blurRadius: 8,
@@ -221,6 +229,7 @@ class _PdfToolAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -229,14 +238,14 @@ class _PdfToolAction extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(icon, size: 20, color: AppColors.textPrimary),
+            Icon(icon, size: 20, color: onSurface),
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: onSurface,
               ),
             ),
           ],

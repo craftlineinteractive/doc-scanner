@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/drawer_header_signed_in.dart';
@@ -261,8 +261,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               ),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardTheme.color,
-                border: const Border(
-                  top: BorderSide(color: AppColors.hairline, width: 1),
+                border: Border(
+                  top: BorderSide(color: context.docColors.hairline, width: 1),
                 ),
               ),
               child: Row(
@@ -272,7 +272,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     child: Text(
                       'Doc Scanner v2.4.1',
                       style: AppTypography.labelSm.copyWith(
-                        color: AppColors.textMuted,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 11,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -281,7 +281,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   Text(
                     'Build 2026.09',
                     style: AppTypography.labelSm.copyWith(
-                      color: AppColors.textMuted,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 11,
                     ),
                   ),
@@ -295,12 +295,12 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   }
 
   Widget _buildDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(
+    return Padding(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      child: Divider(color: AppColors.hairline, height: 1),
+      child: Divider(color: context.docColors.hairline, height: 1),
     );
   }
 }

@@ -190,20 +190,22 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       title: 'Trash',
       actions: <Widget>[
         if (state.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Icon(
               Symbols.more_vert_rounded,
-              color: Color(0xFFCBD5E1),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
               size: 20,
             ),
           )
         else
           PopupMenuButton<String>(
             key: _menuKey,
-            icon: const Icon(
+            icon: Icon(
               Symbols.more_vert_rounded,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               size: 20,
             ),
             shape: RoundedRectangleBorder(
@@ -283,17 +285,22 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     TrashState state,
     TrashNotifier notifier,
   ) {
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       elevation: 0.5,
       leading: IconButton(
-        icon: const Icon(Symbols.close_rounded, color: AppColors.textPrimary),
+        icon: Icon(Symbols.close_rounded, color: onSurface),
         onPressed: notifier.clearSelection,
       ),
       title: Text(
         '${state.selectedIds.length} selected',
-        style: const TextStyle(
-          color: AppColors.textPrimary,
+        style: TextStyle(
+          color: onSurface,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
@@ -328,10 +335,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
               'FOLDERS (${folders.length})',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 0.8,
               ),
             ),
@@ -363,10 +370,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
               'DOCUMENTS (${docs.length})',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 0.8,
               ),
             ),

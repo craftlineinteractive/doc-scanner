@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Top bar for Post-Scan Viewer supporting normal, crop, and OCR modes.
 class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -38,22 +39,29 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     if (isCropMode) {
       return AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Symbols.close_rounded, color: AppColors.textPrimary),
+          icon: Icon(Symbols.close_rounded, color: onSurface),
           onPressed: onCropCancel,
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(
+            Text(
               'Crop & Perspective',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: onSurface,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -69,11 +77,11 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Flexible(
+                Flexible(
                   child: Text(
                     'Auto Edge Detection ON',
                     style: TextStyle(
-                      color: AppColors.textMuted,
+                      color: muted,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -98,13 +106,13 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     if (isOcrActive) {
       return AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Symbols.arrow_back_rounded,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           onPressed: onBack,
         ),
@@ -112,23 +120,23 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.successTint,
+            color: docColors.successTint,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
                 Symbols.verified_rounded,
                 size: 16,
-                color: AppColors.success,
+                color: docColors.successText,
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   'OCR Extracted • 98% accuracy',
                   style: TextStyle(
-                    color: AppColors.success,
+                    color: docColors.successText,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -142,9 +150,9 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         actions: <Widget>[
           IconButton(
             tooltip: 'More options',
-            icon: const Icon(
+            icon: Icon(
               Symbols.more_vert_rounded,
-              color: AppColors.textPrimary,
+              color: onSurface,
             ),
             onPressed: onMoreTap,
           ),
@@ -153,13 +161,13 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
     }
 
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const Icon(
+        icon: Icon(
           Symbols.arrow_back_rounded,
-          color: AppColors.textPrimary,
+          color: onSurface,
         ),
         onPressed: onBack,
       ),
@@ -175,8 +183,8 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
               Flexible(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -184,10 +192,10 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Symbols.edit_rounded,
                 size: 14,
-                color: AppColors.textMuted,
+                color: muted,
               ),
             ],
           ),
@@ -198,13 +206,13 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           margin: const EdgeInsets.only(right: 4),
           decoration: BoxDecoration(
-            color: AppColors.canvas,
+            color: docColors.surfaceSubdued,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             '$currentPage / $totalPages',
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: muted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -213,15 +221,15 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           icon: Icon(
             isFavorite ? Symbols.star_rounded : Symbols.star_outline_rounded,
-            color: isFavorite ? AppColors.gold : AppColors.textMuted,
+            color: isFavorite ? docColors.gold : muted,
           ),
           onPressed: onFavoriteToggle,
         ),
         IconButton(
           tooltip: 'More options',
-          icon: const Icon(
+          icon: Icon(
             Symbols.more_vert_rounded,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           onPressed: onMoreTap,
         ),

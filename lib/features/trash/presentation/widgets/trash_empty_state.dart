@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Empty state illustration and message displayed when the Trash container is empty.
@@ -9,6 +8,13 @@ class TrashEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
@@ -23,9 +29,9 @@ class TrashEmptyState extends StatelessWidget {
                   width: 128,
                   height: 128,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: surface,
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppColors.hairline),
+                    border: Border.all(color: docColors.hairline),
                     boxShadow: const <BoxShadow>[
                       BoxShadow(
                         color: Color.fromRGBO(30, 35, 64, 0.06),
@@ -39,8 +45,7 @@ class TrashEmptyState extends StatelessWidget {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(
-                        color:
-                            context.docColors.primaryTint.withValues(alpha: 0.6),
+                        color: docColors.primaryTint.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Center(
@@ -60,9 +65,9 @@ class TrashEmptyState extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: context.docColors.primaryTint,
+                      color: docColors.primaryTint,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: surface, width: 2),
                       boxShadow: const <BoxShadow>[
                         BoxShadow(
                           color: Color.fromRGBO(30, 35, 64, 0.08),
@@ -83,21 +88,21 @@ class TrashEmptyState extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Trash is empty',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: onSurface,
                 letterSpacing: -0.2,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Deleted documents appear here for 30 days.',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textMuted,
+                color: muted,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,

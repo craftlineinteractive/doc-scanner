@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../domain/saved_document.dart';
 
 /// Modal bottom sheet showing complete document metadata and file properties.
@@ -11,10 +11,16 @@ class DocumentDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.only(top: 12, bottom: 28),
       child: Column(
@@ -27,7 +33,7 @@ class DocumentDetailsSheet extends StatelessWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.hairline,
+                color: docColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -40,12 +46,12 @@ class DocumentDetailsSheet extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                const Text(
+                Text(
                   'Document Details',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
                 IconButton(
@@ -58,7 +64,7 @@ class DocumentDetailsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Divider(color: AppColors.hairline, height: 1),
+          Divider(color: docColors.hairline, height: 1),
           const SizedBox(height: 8),
 
           // Info rows
@@ -116,11 +122,14 @@ class _DetailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: Row(
         children: <Widget>[
-          Icon(icon, size: 20, color: AppColors.textMuted),
+          Icon(icon, size: 20, color: muted),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -128,18 +137,15 @@ class _DetailTile extends StatelessWidget {
               children: <Widget>[
                 Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: muted),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
               ],

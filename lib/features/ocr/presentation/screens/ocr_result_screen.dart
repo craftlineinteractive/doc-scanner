@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
@@ -45,27 +44,33 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
     final OcrState state = ref.watch(ocrProvider);
     final OcrLanguage selectedLanguage = ref.watch(selectedOcrLanguageProvider);
 
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final DocColors docColors = context.docColors;
+
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Symbols.arrow_back_rounded,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Extracted Text',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
         ),
         actions: <Widget>[
@@ -119,10 +124,10 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
 
             // Fixed Bottom Action Bar
             Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.hairline)),
-                boxShadow: <BoxShadow>[
+              decoration: BoxDecoration(
+                color: surface,
+                border: Border(top: BorderSide(color: docColors.hairline)),
+                boxShadow: const <BoxShadow>[
                   BoxShadow(
                     color: Color.fromRGBO(15, 23, 42, 0.04),
                     blurRadius: 8,

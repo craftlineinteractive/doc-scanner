@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/labelled_dual_pill_fab.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
@@ -124,16 +123,23 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
         .read(savedDocumentsProvider.notifier)
         .getDocument(widget.initialDocId);
 
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surface,
         elevation: 1,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Symbols.arrow_back_rounded,
-            color: AppColors.textPrimary,
+            color: onSurface,
           ),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
@@ -145,10 +151,10 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
           children: <Widget>[
             Text(
               doc.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: onSurface,
               ),
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
@@ -159,8 +165,8 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: AppColors.success,
+                  decoration: BoxDecoration(
+                    color: docColors.success,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -168,10 +174,10 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                 Flexible(
                   child: Text(
                     doc.isSynced ? 'Cloud Synced' : 'Local Only',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.success,
+                      color: docColors.successText,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -182,9 +188,9 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
         ),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Symbols.search_rounded,
-              color: AppColors.textPrimary,
+              color: onSurface,
             ),
             onPressed: () => setState(() => _isSearchActive = true),
             tooltip: 'Search document',
@@ -222,9 +228,9 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Symbols.more_vert_rounded,
-              color: AppColors.textPrimary,
+              color: onSurface,
             ),
             onPressed: _showActionDrawer,
             tooltip: 'More options',
@@ -242,7 +248,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  color: AppColors.surfaceSubdued,
+                  color: docColors.surfaceSubdued,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
@@ -258,9 +264,9 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                             Flexible(
                               child: Text(
                                 '${doc.pageCount} Pages • ${doc.sizeMb.toStringAsFixed(1)} MB • ${doc.scannedLabel}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textMuted,
+                                  color: muted,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -275,16 +281,16 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.hairline),
+                          border: Border.all(color: docColors.hairline),
                         ),
                         child: Text(
                           'Pg 1-${doc.pageCount}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: onSurface,
                           ),
                         ),
                       ),

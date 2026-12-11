@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Bottom OCR preview card with extracted text and export action chips.
@@ -24,12 +23,20 @@ class PostScanOcrPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: <BoxShadow>[
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: docColors.hairline)),
+        boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Colors.black12,
             blurRadius: 16,
@@ -44,7 +51,7 @@ class PostScanOcrPanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -53,7 +60,7 @@ class PostScanOcrPanel extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: onSurface,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -61,7 +68,7 @@ class PostScanOcrPanel extends StatelessWidget {
                       '84 words • 98% accuracy',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textMuted,
+                        color: muted,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -80,19 +87,19 @@ class PostScanOcrPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.canvas,
+              color: docColors.surfaceSubdued,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.hairline),
+              border: Border.all(color: docColors.hairline),
             ),
             constraints: const BoxConstraints(maxHeight: 110),
             child: SingleChildScrollView(
               child: Text(
                 extractedText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
                   height: 1.4,
-                  color: AppColors.textPrimary,
+                  color: onSurface,
                 ),
               ),
             ),
@@ -147,9 +154,12 @@ class _PanelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Expanded(
       child: Material(
-        color: isPrimary ? context.docColors.accentButton : AppColors.canvas,
+        color: isPrimary ? docColors.accentButton : docColors.surfaceSubdued,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: onTap,
@@ -162,7 +172,7 @@ class _PanelChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 13,
-                  color: isPrimary ? Colors.white : AppColors.textPrimary,
+                  color: isPrimary ? Colors.white : onSurface,
                 ),
                 const SizedBox(width: 3),
                 Flexible(
@@ -171,7 +181,7 @@ class _PanelChip extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: isPrimary ? Colors.white : AppColors.textPrimary,
+                      color: isPrimary ? Colors.white : onSurface,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

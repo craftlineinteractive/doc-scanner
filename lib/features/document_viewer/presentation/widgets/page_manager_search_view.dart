@@ -44,8 +44,15 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,13 +60,13 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
             // Top search bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: Colors.white,
+              color: surface,
               child: Column(
                 children: <Widget>[
                   Container(
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.canvas,
+                      color: docColors.surfaceSubdued,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -81,16 +88,17 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                         Expanded(
                           child: TextField(
                             controller: _controller,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               border: InputBorder.none,
                               isDense: true,
                               contentPadding: EdgeInsets.zero,
                               hintText: 'Search in document...',
+                              hintStyle: TextStyle(color: muted),
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: onSurface,
                             ),
                           ),
                         ),
@@ -344,10 +352,17 @@ class _SearchResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
@@ -378,10 +393,10 @@ class _SearchResultCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         pageLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: onSurface,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -393,15 +408,15 @@ class _SearchResultCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.successTint,
+                        color: docColors.successTint,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         matchBadge,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.success,
+                          color: docColors.successText,
                         ),
                       ),
                     ),
@@ -410,9 +425,9 @@ class _SearchResultCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtext,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -421,15 +436,15 @@ class _SearchResultCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.canvas,
+                    color: docColors.surfaceSubdued,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text.rich(
                     TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,
-                        color: AppColors.textPrimary,
+                        color: onSurface,
                       ),
                       children: <TextSpan>[
                         TextSpan(text: snippetPrefix),

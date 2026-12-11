@@ -49,10 +49,17 @@ class PageManagerActionDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
@@ -67,7 +74,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.hairline,
+                color: docColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -82,7 +89,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: context.docColors.primaryTint,
+                    color: docColors.primaryTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -100,10 +107,10 @@ class PageManagerActionDrawer extends ConsumerWidget {
                     children: <Widget>[
                       Text(
                         document.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: onSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -111,10 +118,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • PDF Ready',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: muted),
                       ),
                     ],
                   ),
@@ -131,7 +135,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
             ),
           ),
 
-          const Divider(color: AppColors.hairline, height: 1),
+          Divider(color: docColors.hairline, height: 1),
 
           // Scrollable content
           Flexible(
@@ -141,12 +145,12 @@ class PageManagerActionDrawer extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   // Document Actions Header
-                  const Text(
+                  Text(
                     'DOCUMENT ACTIONS',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textMuted,
+                      color: muted,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -236,9 +240,9 @@ class PageManagerActionDrawer extends ConsumerWidget {
                       _ActionTile(
                         icon: Symbols.delete_rounded,
                         label: 'Delete',
-                        iconColor: AppColors.destructive,
-                        iconBg: AppColors.destructiveTint,
-                        textColor: AppColors.destructive,
+                        iconColor: docColors.destructive,
+                        iconBg: docColors.destructiveTint,
+                        textColor: docColors.destructiveText,
                         onTap: () {
                           Navigator.of(context).pop();
                           onDeleteDoc();
@@ -367,17 +371,17 @@ class PageManagerActionDrawer extends ConsumerWidget {
           // Safe Footer
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: const BoxDecoration(
-              color: AppColors.canvas,
-              border: Border(top: BorderSide(color: AppColors.hairline)),
+            decoration: BoxDecoration(
+              color: docColors.surfaceSubdued,
+              border: Border(top: BorderSide(color: docColors.hairline)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Storage Location: Device Internal / Scans',
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 11, color: muted),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -385,22 +389,22 @@ class PageManagerActionDrawer extends ConsumerWidget {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: TextButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: AppColors.hairline),
+                      side: BorderSide(color: docColors.hairline),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 6,
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Done',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: onSurface,
                     ),
                   ),
                 ),
@@ -432,8 +436,14 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Material(
-      color: AppColors.canvas,
+      color: docColors.surfaceSubdued,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -447,14 +457,14 @@ class _ActionTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: iconBg ?? Colors.white,
+                  color: iconBg ?? surface,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Icon(
                     icon,
                     size: 20,
-                    color: iconColor ?? AppColors.textPrimary,
+                    color: iconColor ?? onSurface,
                   ),
                 ),
               ),
@@ -464,7 +474,7 @@ class _ActionTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: textColor ?? AppColors.textPrimary,
+                  color: textColor ?? onSurface,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -495,6 +505,9 @@ class _DrawerListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -502,25 +515,25 @@ class _DrawerListTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: Row(
           children: <Widget>[
-            Icon(icon, size: 20, color: iconColor ?? AppColors.textPrimary),
+            Icon(icon, size: 20, color: iconColor ?? onSurface),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary,
+                  color: onSurface,
                 ),
               ),
             ),
             if (trailing != null)
               trailing!
             else
-              const Icon(
+              Icon(
                 Symbols.chevron_right_rounded,
                 size: 18,
-                color: AppColors.textMuted,
+                color: muted,
               ),
           ],
         ),

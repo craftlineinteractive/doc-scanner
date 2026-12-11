@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/ocr_result.dart';
 
@@ -23,14 +23,21 @@ class OcrSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isExpanded
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)
-              : AppColors.hairline,
+              : docColors.hairline,
         ),
         boxShadow: const <BoxShadow>[
           BoxShadow(
@@ -54,9 +61,9 @@ class OcrSummaryCard extends StatelessWidget {
                     width: 48,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: AppColors.canvas,
+                      color: docColors.surfaceSubdued,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.hairline),
+                      border: Border.all(color: docColors.hairline),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
@@ -68,7 +75,7 @@ class OcrSummaryCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppColors.hairline),
+                            border: Border.all(color: docColors.hairline),
                           ),
                           padding: const EdgeInsets.all(4),
                           child: Column(
@@ -127,10 +134,10 @@ class OcrSummaryCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 result.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: onSurface,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -142,15 +149,15 @@ class OcrSummaryCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.successTint,
+                                color: docColors.successTint,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 result.accuracyLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.success,
+                                  color: docColors.successText,
                                 ),
                               ),
                             ),
@@ -162,9 +169,9 @@ class OcrSummaryCard extends StatelessWidget {
                           children: <Widget>[
                             Text(
                               '${result.pageCount} ${result.pageCount == 1 ? 'page' : 'pages'} • ',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: muted,
                               ),
                             ),
                             Semantics(
@@ -192,11 +199,11 @@ class OcrSummaryCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const Text(
+                            Text(
                               ' • Tap to preview original',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: muted,
                               ),
                             ),
                           ],
@@ -210,7 +217,7 @@ class OcrSummaryCard extends StatelessWidget {
                     isExpanded
                         ? Symbols.keyboard_arrow_up_rounded
                         : Symbols.keyboard_arrow_down_rounded,
-                    color: AppColors.textMuted,
+                    color: muted,
                     size: 20,
                   ),
                 ],

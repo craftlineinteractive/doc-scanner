@@ -30,8 +30,13 @@ class _EditVersionDialogState extends State<EditVersionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -41,12 +46,12 @@ class _EditVersionDialogState extends State<EditVersionDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Text(
+            Text(
               'Which version do you want to edit?',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: onSurface,
                 height: 1.25,
               ),
               textAlign: TextAlign.center,
@@ -192,7 +197,7 @@ class _VersionCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isSelected
                           ? Theme.of(context).colorScheme.primary
-                          : AppColors.textPrimary,
+                          : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),

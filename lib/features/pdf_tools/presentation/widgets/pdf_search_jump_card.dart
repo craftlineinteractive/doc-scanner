@@ -18,12 +18,16 @@ class PdfSearchJumpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final DocColors docColors = context.docColors;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        color: isDark ? docColors.surfaceSubdued : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(16),
+        border: isDark ? Border.all(color: docColors.hairline) : null,
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Colors.black26,
@@ -41,10 +45,12 @@ class PdfSearchJumpCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'Match ${match.matchIndex + 1} of $totalMatches (Page ${match.pageIndex + 1})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFC3C0FF),
+                    color: isDark
+                        ? Theme.of(context).colorScheme.primary
+                        : const Color(0xFFC3C0FF),
                   ),
                 ),
                 const SizedBox(height: 2),

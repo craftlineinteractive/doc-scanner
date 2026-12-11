@@ -11,6 +11,9 @@ class PermissionsHeaderIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color cardSurface = Theme.of(context).cardTheme.color ?? Colors.white;
+
     return SizedBox(
       width: 240,
       height: 240,
@@ -26,9 +29,9 @@ class PermissionsHeaderIllustration extends StatelessWidget {
               height: 138,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardSurface,
                 borderRadius: AppRadii.roundedCard,
-                border: Border.all(color: AppColors.hairline),
+                border: Border.all(color: docColors.hairline),
                 boxShadow: AppShadows.level1,
               ),
               child: Column(
@@ -38,7 +41,7 @@ class PermissionsHeaderIllustration extends StatelessWidget {
                     width: 44,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: context.docColors.primaryTint,
+                      color: docColors.primaryTint,
                       borderRadius: AppRadii.roundedPill,
                     ),
                   ),
@@ -48,7 +51,7 @@ class PermissionsHeaderIllustration extends StatelessWidget {
                       width: i == 3 ? 52 : double.infinity,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: AppColors.hairline,
+                        color: docColors.hairline,
                         borderRadius: AppRadii.roundedPill,
                       ),
                     ),

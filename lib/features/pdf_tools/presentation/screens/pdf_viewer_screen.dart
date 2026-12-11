@@ -177,7 +177,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE9ECF3),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : const Color(0xFFE9ECF3),
       appBar: topBar,
       body: SafeArea(
         child: Stack(

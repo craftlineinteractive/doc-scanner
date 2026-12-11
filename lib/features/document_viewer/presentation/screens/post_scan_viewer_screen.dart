@@ -129,7 +129,7 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
     final ViewerPage? currentPage = doc.getPage(_currentPage);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: PostScanTopBar(
         title: doc.title,
         currentPage: _currentPage + 1,

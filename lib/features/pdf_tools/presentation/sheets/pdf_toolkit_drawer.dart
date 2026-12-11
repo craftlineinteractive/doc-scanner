@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../data/mock_pdf_tools.dart';
 import '../../domain/pdf_tool.dart';
@@ -52,14 +51,21 @@ class PdfToolkitDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: <BoxShadow>[
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.22),
             blurRadius: 32,
@@ -76,7 +82,7 @@ class PdfToolkitDrawer extends StatelessWidget {
             width: 48,
             height: 5,
             decoration: BoxDecoration(
-              color: AppColors.hairline,
+              color: docColors.hairline,
               borderRadius: BorderRadius.circular(10),
             ),
           ),
@@ -98,12 +104,12 @@ class PdfToolkitDrawer extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 4,
                         children: <Widget>[
-                          const Text(
+                          Text(
                             'PDF Toolkit',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: onSurface,
                             ),
                           ),
                           Container(
@@ -112,7 +118,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: context.docColors.primaryTint,
+                              color: docColors.primaryTint,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -127,12 +133,9 @@ class PdfToolkitDrawer extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
-                      const Text(
+                      Text(
                         'Manage, convert, and secure your PDF documents',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: muted),
                       ),
                     ],
                   ),
@@ -140,7 +143,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Symbols.close_rounded, size: 20),
-                  color: AppColors.textMuted,
+                  color: muted,
                   onPressed: onClose,
                 ),
               ],
@@ -156,25 +159,22 @@ class PdfToolkitDrawer extends StatelessWidget {
                 // Section 1: PDF Document Tools (9 actions)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const <Widget>[
+                  children: <Widget>[
                     Expanded(
                       child: Text(
                         'PDF Document Tools',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: onSurface,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
                       '9 actions',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: muted),
                     ),
                   ],
                 ),
@@ -197,7 +197,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: AppColors.canvas,
+                          color: docColors.surfaceSubdued,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -207,7 +207,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: surface,
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: const <BoxShadow>[
                                   BoxShadow(
@@ -226,10 +226,10 @@ class PdfToolkitDrawer extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               tool.label,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
+                                color: onSurface,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -244,12 +244,12 @@ class PdfToolkitDrawer extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Section 2: PDF to Other Format (3 cols)
-                const Text(
+                Text(
                   'PDF to Other Format',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -267,7 +267,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.canvas,
+                              color: docColors.surfaceSubdued,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -276,7 +276,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                                   width: 32,
                                   height: 32,
                                   decoration: BoxDecoration(
-                                    color: context.docColors.primaryTint,
+                                    color: docColors.primaryTint,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
@@ -294,19 +294,19 @@ class PdfToolkitDrawer extends StatelessWidget {
                                     children: <Widget>[
                                       Text(
                                         tool.label,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: onSurface,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
                                         tool.subtitle ?? '',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 9,
-                                          color: AppColors.textMuted,
+                                          color: muted,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -325,12 +325,12 @@ class PdfToolkitDrawer extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Section 3: Other Format to PDF (2 cols)
-                const Text(
+                Text(
                   'Other Format to PDF',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -345,7 +345,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.canvas,
+                              color: docColors.surfaceSubdued,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -354,13 +354,13 @@ class PdfToolkitDrawer extends StatelessWidget {
                                   width: 36,
                                   height: 36,
                                   decoration: BoxDecoration(
-                                    color: AppColors.successTint,
+                                    color: docColors.successTint,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
                                     tool.icon,
                                     size: 20,
-                                    color: AppColors.success,
+                                    color: docColors.successText,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -371,19 +371,19 @@ class PdfToolkitDrawer extends StatelessWidget {
                                     children: <Widget>[
                                       Text(
                                         tool.label,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                          color: onSurface,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
                                         tool.subtitle ?? '',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
-                                          color: AppColors.textMuted,
+                                          color: muted,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -402,12 +402,12 @@ class PdfToolkitDrawer extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Section 4: More Options (2 list rows)
-                const Text(
+                Text(
                   'More Options',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -431,17 +431,17 @@ class PdfToolkitDrawer extends StatelessWidget {
                           Expanded(
                             child: Text(
                               tool.label,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
+                                color: onSurface,
                               ),
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Symbols.chevron_right_rounded,
                             size: 18,
-                            color: AppColors.textMuted,
+                            color: muted,
                           ),
                         ],
                       ),

@@ -41,9 +41,9 @@ class OnboardingEnhanceIllustration extends StatelessWidget {
             right: 12,
             child: _FilterChipBadge(
               label: 'Vivid Light',
-              background: Colors.white,
+              background: Theme.of(context).cardTheme.color ?? Colors.white,
               foreground: primary,
-              borderColor: AppColors.hairline,
+              borderColor: docColors.hairline,
             ),
           ),
         ],

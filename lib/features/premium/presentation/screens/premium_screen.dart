@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/premium_provider.dart';
@@ -39,9 +38,15 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
   @override
   Widget build(BuildContext context) {
     final PremiumPlan activePlan = ref.watch(premiumPlanProvider);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color pageBg = isDark
+        ? Theme.of(context).scaffoldBackgroundColor
+        : const Color(0xFFF8F9FF);
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: pageBg,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(56),
         child: SafeArea(
@@ -49,9 +54,9 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
           child: Container(
             height: 56,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8F9FF),
-              boxShadow: <BoxShadow>[
+            decoration: BoxDecoration(
+              color: pageBg,
+              boxShadow: const <BoxShadow>[
                 BoxShadow(
                   color: Color(0x0A000000),
                   offset: Offset(0, 1),
@@ -65,10 +70,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 // Close button
                 IconButton(
                   tooltip: 'Close paywall',
-                  icon: const Icon(
+                  icon: Icon(
                     Symbols.close_rounded,
                     size: 24,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                   onPressed: () {
                     if (context.canPop()) {
@@ -200,10 +205,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               // Subtext Fine Print
               Text(
                 activePlan.finePrint,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: muted),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -238,29 +240,20 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                       context: context,
                       message: 'Terms of Service is coming later',
                     ),
-                    child: const Text(
+                    child: Text(
                       'Terms of Service',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: muted),
                     ),
                   ),
-                  const Text(
-                    '•',
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-                  ),
+                  Text('•', style: TextStyle(fontSize: 11, color: muted)),
                   InkWell(
                     onTap: () => showAppSnackbar(
                       context: context,
                       message: 'Privacy Policy is coming later',
                     ),
-                    child: const Text(
+                    child: Text(
                       'Privacy Policy',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: muted),
                     ),
                   ),
                 ],

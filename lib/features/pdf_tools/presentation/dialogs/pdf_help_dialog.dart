@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Contextual Help Modal explaining key PDF tool operations matching Frame 4.
@@ -27,8 +26,15 @@ class PdfHelpDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
@@ -43,7 +49,7 @@ class PdfHelpDialog extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: context.docColors.primaryTint,
+                  color: docColors.primaryTint,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
@@ -55,19 +61,19 @@ class PdfHelpDialog extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Title & Subtitle
-              const Text(
+              Text(
                 'How to Use PDF Tools',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Master key operations in your Doc Scanner mobile suite',
-                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 12, color: muted),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -153,6 +159,10 @@ class _HelpItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
@@ -162,8 +172,8 @@ class _HelpItem extends StatelessWidget {
             width: 22,
             height: 22,
             margin: const EdgeInsets.only(top: 2),
-            decoration: const BoxDecoration(
-              color: AppColors.canvas,
+            decoration: BoxDecoration(
+              color: docColors.primaryTint,
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -184,19 +194,19 @@ class _HelpItem extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   desc,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     height: 1.4,
-                    color: AppColors.textMuted,
+                    color: muted,
                   ),
                 ),
               ],

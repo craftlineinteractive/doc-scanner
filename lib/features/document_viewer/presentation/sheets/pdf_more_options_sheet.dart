@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 
@@ -19,10 +18,16 @@ class PdfMoreOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.only(top: 12, bottom: 28),
       child: Column(
@@ -35,7 +40,7 @@ class PdfMoreOptionsSheet extends StatelessWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.hairline,
+                color: docColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -48,13 +53,13 @@ class PdfMoreOptionsSheet extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Text(
                     'More PDF options',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: onSurface,
                     ),
                   ),
                 ),
@@ -68,11 +73,11 @@ class PdfMoreOptionsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Divider(color: AppColors.hairline, height: 1),
+          Divider(color: docColors.hairline, height: 1),
 
           _PdfOptionRow(
             icon: Symbols.view_headline_rounded,
-            iconBg: context.docColors.primaryTint,
+            iconBg: docColors.primaryTint,
             iconColor: Theme.of(context).colorScheme.primary,
             label: 'Header and footer',
             onTap: () {
@@ -85,8 +90,8 @@ class PdfMoreOptionsSheet extends StatelessWidget {
           ),
           _PdfOptionRow(
             icon: Symbols.open_in_new_rounded,
-            iconBg: AppColors.canvas,
-            iconColor: AppColors.textPrimary,
+            iconBg: docColors.surfaceSubdued,
+            iconColor: onSurface,
             label: 'Open with...',
             onTap: () {
               Navigator.of(context).pop();
@@ -98,8 +103,8 @@ class PdfMoreOptionsSheet extends StatelessWidget {
           ),
           _PdfOptionRow(
             icon: Symbols.format_color_fill_rounded,
-            iconBg: AppColors.canvas,
-            iconColor: AppColors.textPrimary,
+            iconBg: docColors.surfaceSubdued,
+            iconColor: onSurface,
             label: 'PDF background color',
             onTap: () {
               Navigator.of(context).pop();
@@ -111,8 +116,8 @@ class PdfMoreOptionsSheet extends StatelessWidget {
           ),
           _PdfOptionRow(
             icon: Symbols.photo_size_select_small_rounded,
-            iconBg: AppColors.canvas,
-            iconColor: AppColors.textPrimary,
+            iconBg: docColors.surfaceSubdued,
+            iconColor: onSurface,
             label: 'Resize',
             onTap: () {
               Navigator.of(context).pop();
@@ -164,17 +169,17 @@ class _PdfOptionRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Symbols.chevron_right_rounded,
               size: 18,
-              color: AppColors.textMuted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         ),

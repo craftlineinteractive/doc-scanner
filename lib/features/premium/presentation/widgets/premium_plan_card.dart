@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../domain/premium_plan.dart';
 
 /// Selectable subscription plan card with pricing, badges, and radio indicator.
@@ -20,6 +20,9 @@ class PremiumPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).colorScheme.primary;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final DocColors docColors = context.docColors;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color unselectedBg = isDark
         ? Theme.of(context).colorScheme.surfaceContainerLow
@@ -90,10 +93,10 @@ class PremiumPlanCard extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             plan.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: onSurface,
                             ),
                           ),
                           if (plan.trialChip != null)
@@ -103,7 +106,7 @@ class PremiumPlanCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE5EEFF),
+                                color: docColors.primaryTint,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -120,10 +123,7 @@ class PremiumPlanCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         plan.description,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: muted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -144,29 +144,26 @@ class PremiumPlanCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           plan.price,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: onSurface,
                           ),
                         ),
                         if (plan.periodLabel.isNotEmpty)
                           Text(
                             plan.periodLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w400,
-                              color: AppColors.textMuted,
+                              color: muted,
                             ),
                           ),
                       ],
                     ),
                     Text(
                       plan.subtext,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: muted),
                     ),
                   ],
                 ),
@@ -183,8 +180,11 @@ class PremiumPlanCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFDBCA),
+                color: isDark ? docColors.goldTint : const Color(0xFFFFDBCA),
                 borderRadius: BorderRadius.circular(999),
+                border: isDark
+                    ? Border.all(color: docColors.gold.withValues(alpha: 0.4))
+                    : null,
                 boxShadow: const <BoxShadow>[
                   BoxShadow(
                     color: Color(0x1F000000),
@@ -196,20 +196,20 @@ class PremiumPlanCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Symbols.stars_rounded,
                     fill: 1.0,
                     size: 13,
-                    color: Color(0xFF783200),
+                    color: docColors.goldText,
                   ),
                   const SizedBox(width: 3),
                   Text(
                     plan.badgeLabel!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.3,
-                      color: Color(0xFF783200),
+                      color: docColors.goldText,
                     ),
                   ),
                 ],

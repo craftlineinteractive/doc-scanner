@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Content card rendering recognized text with interactive edit/done toggle.
 class OcrContentCard extends StatefulWidget {
@@ -47,12 +47,18 @@ class _OcrContentCardState extends State<OcrContentCard> {
   @override
   Widget build(BuildContext context) {
     final List<String> paragraphs = widget.text.split('\n\n');
+    final DocColors docColors = context.docColors;
+    final Color surface =
+        Theme.of(context).cardTheme.color ??
+        Theme.of(context).colorScheme.surface;
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
+        border: Border.all(color: docColors.hairline),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color.fromRGBO(15, 23, 42, 0.04),
@@ -69,13 +75,13 @@ class _OcrContentCardState extends State<OcrContentCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: Text(
                   'RECOGNIZED TEXT CONTENT',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
+                    color: muted,
                     letterSpacing: 0.8,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -136,10 +142,10 @@ class _OcrContentCardState extends State<OcrContentCard> {
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.6,
-                      color: AppColors.textPrimary,
+                      color: onSurface,
                     ),
                   )
                 : SingleChildScrollView(
@@ -151,10 +157,10 @@ class _OcrContentCardState extends State<OcrContentCard> {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
                               paragraphs.first,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: onSurface,
                                 height: 1.4,
                               ),
                             ),
@@ -166,10 +172,10 @@ class _OcrContentCardState extends State<OcrContentCard> {
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: Text(
                                   p,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     height: 1.6,
-                                    color: AppColors.textPrimary,
+                                    color: onSurface,
                                   ),
                                 ),
                               ),
