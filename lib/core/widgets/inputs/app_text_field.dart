@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -18,6 +17,8 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType,
     this.autofocus = false,
+    this.errorText,
+    this.maxLines = 1,
   });
 
   final TextEditingController? controller;
@@ -29,6 +30,8 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final bool autofocus;
+  final String? errorText;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -54,14 +57,17 @@ class AppTextField extends StatelessWidget {
           obscureText: obscureText,
           keyboardType: keyboardType,
           autofocus: autofocus,
+          maxLines: obscureText ? 1 : maxLines,
           style: AppTypography.bodyMd.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: AppTypography.bodyMd.copyWith(
-              color: AppColors.textMuted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
+            errorText: errorText,
+            errorMaxLines: 2,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             filled: true,
