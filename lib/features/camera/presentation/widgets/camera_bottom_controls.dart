@@ -195,16 +195,27 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
     required VoidCallback onTap,
     required String tooltip,
   }) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.12),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
         onTap: onTap,
+        radius: 24,
         child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, size: 22, color: Colors.white),
+          width: 48,
+          height: 48,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(icon, size: 22, color: Colors.white),
+              ),
+            ),
+          ),
         ),
       ),
     );
