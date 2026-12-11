@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -56,7 +55,7 @@ class _DateFormatDialogState extends State<DateFormatDialog> {
             child: Text(
               'FORMAT',
               style: AppTypography.labelSm.copyWith(
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w700,
                 fontSize: 10,
                 letterSpacing: 0.8,

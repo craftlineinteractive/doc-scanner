@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -60,7 +59,7 @@ class BackupAccountCard extends StatelessWidget {
                 child: Text(
                   _initials(user.name),
                   style: AppTypography.headlineSm.copyWith(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
@@ -98,7 +97,9 @@ class BackupAccountCard extends StatelessWidget {
               ),
               child: Text(
                 'Change account',
-                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+                style: AppTypography.labelMd.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
           ),
@@ -178,8 +179,6 @@ class BackupInfoAndSettings extends StatelessWidget {
               onTap: () => onToggleWifiOnly(!settings.wifiOnly),
               trailing: Switch.adaptive(
                 value: settings.wifiOnly,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: onToggleWifiOnly,
               ),
             ),

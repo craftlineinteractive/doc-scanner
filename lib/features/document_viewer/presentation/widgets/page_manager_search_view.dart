@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/labelled_dual_pill_fab.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 
@@ -71,10 +72,10 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                           ),
                           onPressed: widget.onClose,
                         ),
-                        const Icon(
+                        Icon(
                           Symbols.search_rounded,
                           size: 18,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -153,7 +154,7 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
+                      color: context.docColors.primaryTint,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
@@ -161,8 +162,8 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                         Container(
                           width: 32,
                           height: 32,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
+                          decoration: BoxDecoration(
+                            color: context.docColors.accentButton,
                             shape: BoxShape.circle,
                           ),
                           child: const Center(
@@ -174,7 +175,7 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -183,10 +184,10 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
-                              Text(
+                              const Text(
                                 'Standard ISO-32000 PDF/A-1b',
                                 style: TextStyle(
                                   fontSize: 10,
@@ -199,7 +200,7 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                         ElevatedButton(
                           onPressed: widget.onOpenPdf,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: context.docColors.accentButton,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
@@ -217,10 +218,10 @@ class _PageManagerSearchViewState extends State<PageManagerSearchView> {
                         ),
                         const SizedBox(width: 4),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Symbols.share_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                           onPressed: () => showAppSnackbar(
                             context: context,
@@ -298,7 +299,9 @@ class _SearchChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.canvas,
+          color: isSelected
+              ? context.docColors.accentButton
+              : AppColors.canvas,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -346,7 +349,9 @@ class _SearchResultCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+        ),
         boxShadow: const <BoxShadow>[
           BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
         ],
@@ -450,7 +455,7 @@ class _SearchResultCard extends StatelessWidget {
                     Flexible(
                       child: InkWell(
                         onTap: onJump,
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Flexible(
@@ -459,16 +464,16 @@ class _SearchResultCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Icon(
                               Symbols.arrow_forward_rounded,
                               size: 14,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ],
                         ),
@@ -584,10 +589,10 @@ class _ThumbnailPreview extends StatelessWidget {
                 if (bottomText != null)
                   Text(
                     bottomText!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
               ],

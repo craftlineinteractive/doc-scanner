@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'theme_presets.dart';
 
 /// ThemeExtension providing custom brand tokens that don't fit default ColorScheme.
 class DocColors extends ThemeExtension<DocColors> {
   const DocColors({
     required this.primaryTint,
+    this.accentButton = AppColors.primary,
+    this.accentPressed = AppColors.primaryPressed,
     required this.gold,
     required this.goldTint,
     required this.success,
@@ -35,6 +38,8 @@ class DocColors extends ThemeExtension<DocColors> {
   });
 
   final Color primaryTint;
+  final Color accentButton;
+  final Color accentPressed;
   final Color gold;
   final Color goldTint;
   final Color success;
@@ -125,9 +130,31 @@ class DocColors extends ThemeExtension<DocColors> {
     surfaceSubdued: Color(0xFF1E2235),
   );
 
+  /// Derives a [DocColors] palette parameterized by [preset], [isDark], and [amoled].
+  static DocColors fromAccent(
+    AccentPreset preset, {
+    required bool isDark,
+    bool amoled = false,
+  }) {
+    final DocColors base = isDark ? dark : light;
+    return base.copyWith(
+      primaryTint: isDark ? preset.tintDark : preset.primaryTint,
+      accentButton: preset.primary,
+      accentPressed: preset.primaryPressed,
+      hairline: isDark
+          ? (amoled ? AppColors.amoledHairline : AppColors.darkHairline)
+          : AppColors.hairline,
+      surfaceSubdued: isDark
+          ? (amoled ? AppColors.amoledSurfaceSubdued : const Color(0xFF1E2235))
+          : AppColors.surfaceSubdued,
+    );
+  }
+
   @override
   DocColors copyWith({
     Color? primaryTint,
+    Color? accentButton,
+    Color? accentPressed,
     Color? gold,
     Color? goldTint,
     Color? success,
@@ -157,6 +184,8 @@ class DocColors extends ThemeExtension<DocColors> {
     Color? surfaceSubdued,
   }) => DocColors(
     primaryTint: primaryTint ?? this.primaryTint,
+    accentButton: accentButton ?? this.accentButton,
+    accentPressed: accentPressed ?? this.accentPressed,
     gold: gold ?? this.gold,
     goldTint: goldTint ?? this.goldTint,
     success: success ?? this.success,
@@ -191,6 +220,8 @@ class DocColors extends ThemeExtension<DocColors> {
     if (other is! DocColors) return this;
     return DocColors(
       primaryTint: Color.lerp(primaryTint, other.primaryTint, t)!,
+      accentButton: Color.lerp(accentButton, other.accentButton, t)!,
+      accentPressed: Color.lerp(accentPressed, other.accentPressed, t)!,
       gold: Color.lerp(gold, other.gold, t)!,
       goldTint: Color.lerp(goldTint, other.goldTint, t)!,
       success: Color.lerp(success, other.success, t)!,

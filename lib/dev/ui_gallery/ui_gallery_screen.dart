@@ -40,7 +40,7 @@ class UiGalleryScreen extends StatelessWidget {
               child: Text(
                 'DEBUG ONLY',
                 style: AppTypography.labelSm.copyWith(
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -71,7 +71,7 @@ class UiGalleryScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: section.number == '00'
                             ? AppColors.gold
-                            : AppColors.primary,
+                            : docColors.accentButton,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -142,7 +142,7 @@ class UiGalleryScreen extends StatelessWidget {
                               child: Text(
                                 item.badge!,
                                 style: AppTypography.labelSm.copyWith(
-                                  color: AppColors.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             ),

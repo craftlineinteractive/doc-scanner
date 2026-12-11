@@ -47,7 +47,7 @@ class TrashSelectionBottomBar extends StatelessWidget {
                         Icon(
                           Symbols.restore_from_trash_rounded,
                           color: hasSelection
-                              ? AppColors.primary
+                              ? Theme.of(context).colorScheme.primary
                               : AppColors.textMuted.withValues(alpha: 0.5),
                           size: 20,
                         ),
@@ -58,7 +58,7 @@ class TrashSelectionBottomBar extends StatelessWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: hasSelection
-                                ? AppColors.primary
+                                ? Theme.of(context).colorScheme.primary
                                 : AppColors.textMuted.withValues(alpha: 0.5),
                           ),
                         ),

@@ -24,10 +24,7 @@ class ExportSelectableChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color selectedFg = isDark
-        ? AppColors.cameraAccentLight
-        : AppColors.primary;
+    final Color selectedFg = Theme.of(context).colorScheme.primary;
 
     return Semantics(
       selected: isSelected,
@@ -41,7 +38,9 @@ class ExportSelectableChip extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: AppRadii.roundedInput,
           side: BorderSide(
-            color: isSelected ? AppColors.primary : docColors.hairline,
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : docColors.hairline,
             width: isSelected ? 1.5 : 1,
           ),
         ),

@@ -54,7 +54,9 @@ class DocumentListCard extends StatelessWidget {
             : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
         border: Border.all(
-          color: isSelected ? AppColors.primary : docColors.hairline,
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : docColors.hairline,
           width: isSelected ? 2 : 1,
         ),
         boxShadow: AppShadows.level1,
@@ -118,7 +120,7 @@ class DocumentListCard extends StatelessWidget {
                             child: Text(
                               '$pageCount ${pageCount == 1 ? 'page' : 'pages'}',
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),

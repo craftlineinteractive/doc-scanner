@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
 import '../../../ocr_languages/domain/ocr_language.dart';
@@ -69,9 +70,9 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
         ),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Symbols.content_copy_rounded,
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
               size: 20,
             ),
             onPressed: _copyToClipboard,
@@ -132,13 +133,15 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: <Widget>[
-                  // Copy (Outlined Indigo)
+                  // Copy (Outlined Accent)
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _copyToClipboard,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary),
+                        foregroundColor: Theme.of(context).colorScheme.primary,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -156,7 +159,7 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
                   ),
                   const SizedBox(width: 12),
 
-                  // Share (Filled Indigo)
+                  // Share (Filled Accent)
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
@@ -166,7 +169,7 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.docColors.accentButton,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 12),

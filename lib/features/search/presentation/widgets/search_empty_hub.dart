@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -123,12 +122,16 @@ class SearchEmptyHub extends StatelessWidget {
                 ),
               ].map((_QuickFilterSpec spec) {
                 return ActionChip(
-                  avatar: Icon(spec.icon, size: 16, color: AppColors.primary),
+                  avatar: Icon(
+                    spec.icon,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   label: Text(spec.label),
                   backgroundColor: docColors.primaryTint,
                   side: BorderSide.none,
                   labelStyle: AppTypography.labelMd.copyWith(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
                   ),
                   shape: const RoundedRectangleBorder(
@@ -156,7 +159,7 @@ class SearchEmptyHub extends StatelessWidget {
             trailing: Switch.adaptive(
               value: includeOcrText,
               activeThumbColor: Colors.white,
-              activeTrackColor: AppColors.primary,
+              activeTrackColor: docColors.accentButton,
               onChanged: onToggleOcr,
             ),
           ),

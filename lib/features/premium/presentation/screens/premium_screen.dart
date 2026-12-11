@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/premium_provider.dart';
 import '../../data/mock_plans.dart';
@@ -79,23 +80,23 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 ),
 
                 // Center title
-                const Flexible(
+                Flexible(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Icon(
                         Symbols.workspace_premium_rounded,
                         size: 20,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           'Premium Paywall',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -108,8 +109,8 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: context.docColors.accentButton,
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
@@ -162,7 +163,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                     message: 'Purchases are coming later',
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.docColors.accentButton,
                     foregroundColor: Colors.white,
                     elevation: 2,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -214,12 +215,12 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                     context: context,
                     message: 'Purchases are coming later',
                   ),
-                  child: const Text(
+                  child: Text(
                     'Restore Purchase',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),

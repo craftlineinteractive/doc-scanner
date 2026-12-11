@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Empty state illustration and message displayed when the Trash container is empty.
 class TrashEmptyState extends StatelessWidget {
@@ -38,13 +39,14 @@ class TrashEmptyState extends StatelessWidget {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryTint.withValues(alpha: 0.6),
+                        color:
+                            context.docColors.primaryTint.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Symbols.delete_outline_rounded,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 48,
                         ),
                       ),
@@ -58,7 +60,7 @@ class TrashEmptyState extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
+                      color: context.docColors.primaryTint,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                       boxShadow: const <BoxShadow>[
@@ -69,10 +71,10 @@ class TrashEmptyState extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Icon(
                         Symbols.auto_awesome_rounded,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 14,
                       ),
                     ),

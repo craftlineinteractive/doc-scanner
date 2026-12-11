@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
+import '../../theme/doc_colors.dart';
 
 /// Preset variants for simulated document mockups.
 enum MockDocumentVariant { invoice, idCard, contract, receipt }
@@ -24,6 +25,8 @@ class MockDocumentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accentColor = context.docColors.accentButton;
+
     return AspectRatio(
       aspectRatio: aspectRatio,
       child: Container(
@@ -45,7 +48,12 @@ class MockDocumentPage extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            CustomPaint(painter: _DocumentPagePainter(variant: variant)),
+            CustomPaint(
+              painter: _DocumentPagePainter(
+                variant: variant,
+                accentColor: accentColor,
+              ),
+            ),
             if (showPdfBadge)
               Positioned(
                 bottom: 2,
@@ -55,7 +63,7 @@ class MockDocumentPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: accentColor,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -68,9 +76,13 @@ class MockDocumentPage extends StatelessWidget {
 }
 
 class _DocumentPagePainter extends CustomPainter {
-  const _DocumentPagePainter({required this.variant});
+  const _DocumentPagePainter({
+    required this.variant,
+    required this.accentColor,
+  });
 
   final MockDocumentVariant variant;
+  final Color accentColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -80,7 +92,7 @@ class _DocumentPagePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final Paint accentPaint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.7)
+      ..color = accentColor.withValues(alpha: 0.7)
       ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round;
 
@@ -180,5 +192,5 @@ class _DocumentPagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DocumentPagePainter oldDelegate) =>
-      oldDelegate.variant != variant;
+      oldDelegate.variant != variant || oldDelegate.accentColor != accentColor;
 }

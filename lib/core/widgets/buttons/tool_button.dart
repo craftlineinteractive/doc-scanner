@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -25,7 +24,7 @@ class ToolButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color activeColor = color ?? AppColors.primary;
+    final Color activeColor = color ?? Theme.of(context).colorScheme.primary;
     final Color inactiveColor = Theme.of(context).colorScheme.onSurface;
 
     final Color fgColor = isSelected ? activeColor : inactiveColor;

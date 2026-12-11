@@ -143,16 +143,16 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
                   color: docColors.primaryTint,
                   borderRadius: AppRadii.roundedInput,
                 ),
-                child: const Icon(
+                child: Icon(
                   Symbols.add_rounded,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               title: Text(
                 'New folder',
                 style: AppTypography.bodyLg.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               onTap: _openNewFolder,

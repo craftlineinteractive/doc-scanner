@@ -44,8 +44,10 @@ class SettingsTile extends StatelessWidget {
         : (isEnabled ? docColors.primaryTint : docColors.surfaceSubdued);
 
     final Color iconColor = isDestructive
-        ? AppColors.destructive
-        : (isEnabled ? AppColors.primary : AppColors.textMuted);
+        ? docColors.destructive
+        : (isEnabled
+              ? Theme.of(context).colorScheme.primary
+              : AppColors.textMuted);
 
     return Opacity(
       opacity: isEnabled ? 1.0 : 0.6,
@@ -112,7 +114,7 @@ class SettingsTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
                       style: AppTypography.labelMd.copyWith(
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -362,7 +362,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
           style: AppTypography.labelSm.copyWith(
             fontWeight: FontWeight.w500,
             color: isPrimary
-                ? AppColors.primary
+                ? Theme.of(context).colorScheme.primary
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),

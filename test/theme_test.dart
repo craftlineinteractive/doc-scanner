@@ -1,6 +1,7 @@
 import 'package:docscanner/core/theme/app_colors.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/theme/doc_colors.dart';
+import 'package:docscanner/core/theme/theme_presets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,7 +40,7 @@ void main() {
     test('Dark theme builds correctly with derived camera tokens', () {
       final ThemeData darkTheme = AppTheme.dark;
 
-      expect(darkTheme.colorScheme.primary, equals(AppColors.cameraAccent));
+      expect(darkTheme.colorScheme.primary, equals(AccentPresets.indigo.primaryDark));
       expect(darkTheme.scaffoldBackgroundColor, equals(AppColors.darkCanvas));
 
       final DocColors? docColors = darkTheme.extension<DocColors>();

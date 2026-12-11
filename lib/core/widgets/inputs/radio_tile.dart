@@ -47,7 +47,7 @@ class RadioTile<T> extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: _isSelected
-                        ? AppColors.primary
+                        ? Theme.of(context).colorScheme.primary
                         : AppColors.textMuted,
                     width: 2.0,
                   ),
@@ -57,9 +57,9 @@ class RadioTile<T> extends StatelessWidget {
                     ? Container(
                         width: 10,
                         height: 10,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       )
                     : null,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_durations.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_shadows.dart';
+import '../../theme/doc_colors.dart';
 
 /// Signature floating dual action capsule (56px high) housing Camera scan and Plus import actions.
 class DualPillFab extends StatefulWidget {
@@ -34,8 +34,8 @@ class _DualPillFabState extends State<DualPillFab> {
       curve: Curves.easeOutCubic,
       child: Container(
         height: 56,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: context.docColors.accentButton,
           borderRadius: AppRadii.roundedPill,
           boxShadow: AppShadows.level3,
         ),

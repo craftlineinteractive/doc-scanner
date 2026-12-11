@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Secondary action toolbar displayed when Crop sub-mode is active in Scan Review.
 class ReviewCropBar extends StatelessWidget {
@@ -85,9 +85,9 @@ class ReviewCropBar extends StatelessWidget {
                 child: Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary,
+                    color: context.docColors.accentButton,
                   ),
                   child: const Icon(
                     Icons.check_rounded,
@@ -120,7 +120,7 @@ class _SubToolItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = isSelected
-        ? AppColors.primary
+        ? Theme.of(context).colorScheme.primary
         : const Color(0xFF1E2340);
 
     return InkWell(

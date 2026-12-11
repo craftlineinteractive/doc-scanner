@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -40,7 +39,9 @@ class FilterPresetThumb extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: AppRadii.roundedInput,
                   border: Border.all(
-                    color: isSelected ? AppColors.primary : docColors.hairline,
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : docColors.hairline,
                     width: isSelected ? 2.5 : 1.0,
                   ),
                 ),
@@ -59,8 +60,8 @@ class FilterPresetThumb extends StatelessWidget {
                   child: Container(
                     width: 20,
                     height: 20,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                    decoration: BoxDecoration(
+                      color: docColors.accentButton,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -80,7 +81,7 @@ class FilterPresetThumb extends StatelessWidget {
               name,
               style: AppTypography.labelSm.copyWith(
                 color: isSelected
-                    ? AppColors.primary
+                    ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.onSurface,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),

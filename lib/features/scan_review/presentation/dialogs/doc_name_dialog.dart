@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/name_validator.dart';
@@ -175,11 +174,12 @@ class _DocNameDialogState extends State<DocNameDialog> {
                   ElevatedButton(
                     onPressed: _validation.isValid ? _submit : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.docColors.accentButton,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppColors.primary.withValues(
-                        alpha: 0.5,
-                      ),
+                      disabledBackgroundColor: context
+                          .docColors
+                          .accentButton
+                          .withValues(alpha: 0.5),
                       disabledForegroundColor: Colors.white70,
                       elevation: 2,
                       padding: const EdgeInsets.symmetric(

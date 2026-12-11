@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Transformed in-document search top bar matching Frame 3.
 class PdfSearchBar extends StatefulWidget implements PreferredSizeWidget {
@@ -84,10 +85,10 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Symbols.search_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -128,15 +129,15 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.primaryTint,
+              color: context.docColors.primaryTint,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               counterText,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ),

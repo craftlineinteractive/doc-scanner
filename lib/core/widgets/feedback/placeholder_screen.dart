@@ -48,9 +48,9 @@ class PlaceholderScreen extends StatelessWidget {
                     color: context.docColors.primaryTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Symbols.construction_rounded,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 28,
                   ),
                 ),

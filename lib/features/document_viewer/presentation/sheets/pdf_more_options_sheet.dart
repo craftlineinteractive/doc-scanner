@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 
 /// More PDF options bottom sheet matching Frame 5 of Saved Document Viewer suite.
@@ -71,8 +72,8 @@ class PdfMoreOptionsSheet extends StatelessWidget {
 
           _PdfOptionRow(
             icon: Symbols.view_headline_rounded,
-            iconBg: AppColors.primaryTint,
-            iconColor: AppColors.primary,
+            iconBg: context.docColors.primaryTint,
+            iconColor: Theme.of(context).colorScheme.primary,
             label: 'Header and footer',
             onTap: () {
               Navigator.of(context).pop();

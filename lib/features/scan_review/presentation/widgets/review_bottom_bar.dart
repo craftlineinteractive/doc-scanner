@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../application/review_ui_provider.dart';
 
 /// Main bottom action bar for Scan Review offering 6 editing tools and document finalize action.
@@ -109,11 +109,12 @@ class ReviewBottomBar extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onTapSave,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.docColors.accentButton,
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.zero,
                 elevation: 2,
-                shadowColor: AppColors.primary.withValues(alpha: 0.3),
+                shadowColor:
+                    context.docColors.accentButton.withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -155,8 +156,8 @@ class _ReviewToolButton extends StatelessWidget {
       textColor = const Color(0xFFE5484D);
       iconColor = const Color(0xFFE5484D);
     } else if (isSelected) {
-      textColor = AppColors.primary;
-      iconColor = AppColors.primary;
+      textColor = Theme.of(context).colorScheme.primary;
+      iconColor = Theme.of(context).colorScheme.primary;
     }
 
     return Semantics(

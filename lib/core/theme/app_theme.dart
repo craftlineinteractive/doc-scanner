@@ -4,18 +4,22 @@ import 'app_radii.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'doc_colors.dart';
+import 'theme_presets.dart';
 
 /// Application theme configurations for light, dark, and specialized camera viewports.
 class AppTheme {
   AppTheme._();
 
   /// Light theme matching the primary mockup designs.
-  static ThemeData get light {
-    final ColorScheme colorScheme = const ColorScheme.light(
-      primary: AppColors.primary,
+  static ThemeData get light => lightFor(AccentPresets.indigo);
+
+  /// Light theme parameterized by [preset].
+  static ThemeData lightFor(AccentPreset preset) {
+    final ColorScheme colorScheme = ColorScheme.light(
+      primary: preset.primary,
       onPrimary: Colors.white,
-      primaryContainer: AppColors.primaryTint,
-      onPrimaryContainer: AppColors.primary,
+      primaryContainer: preset.primaryTint,
+      onPrimaryContainer: preset.primary,
       secondary: AppColors.categoryEmerald,
       onSecondary: Colors.white,
       secondaryContainer: AppColors.categoryEmeraldTint,
@@ -23,11 +27,12 @@ class AppTheme {
       tertiary: AppColors.gold,
       onTertiary: Colors.white,
       tertiaryContainer: AppColors.goldTint,
-      onTertiaryContainer: Color(0xFF783200),
+      onTertiaryContainer: AppColors.goldDark,
       error: AppColors.destructive,
       onError: Colors.white,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
+      onSurfaceVariant: AppColors.textMuted,
       outline: AppColors.textMuted,
       outlineVariant: AppColors.hairline,
     );
@@ -39,43 +44,52 @@ class AppTheme {
       mutedTextColor: AppColors.textMuted,
       surfaceColor: AppColors.surface,
       borderColor: AppColors.hairline,
-      docColors: DocColors.light,
+      docColors: DocColors.fromAccent(preset, isDark: false),
     );
   }
 
   /// Dark theme derived from camera UI tokens.
-  /// TODO: Dark theme for normal screens is NOT designed in mockups.
-  /// Derived from camera colours (bg #0F1220, surface #1A1D2E, text #E6E8F2, muted #9AA0B8, primary #6366F1).
-  static ThemeData get dark {
-    final ColorScheme colorScheme = const ColorScheme.dark(
-      primary: AppColors.cameraAccent,
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xFF282B4A),
-      onPrimaryContainer: AppColors.cameraAccentLight,
+  static ThemeData get dark => darkFor(AccentPresets.indigo);
+
+  /// Dark theme parameterized by [preset] and optional [amoled] pure black mode.
+  static ThemeData darkFor(AccentPreset preset, {bool amoled = false}) {
+    final Color scaffoldBg =
+        amoled ? AppColors.amoledCanvas : AppColors.darkCanvas;
+    final Color surfaceBg =
+        amoled ? AppColors.amoledSurface : AppColors.darkSurface;
+    final Color borderColor =
+        amoled ? AppColors.amoledHairline : AppColors.darkHairline;
+
+    final ColorScheme colorScheme = ColorScheme.dark(
+      primary: preset.primaryDark,
+      onPrimary: AppColors.amoledCanvas,
+      primaryContainer: preset.tintDark,
+      onPrimaryContainer: preset.primaryDark,
       secondary: AppColors.categoryEmerald,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFF083222),
-      onSecondaryContainer: Color(0xFF4EDE93),
+      secondaryContainer: const Color(0xFF083222),
+      onSecondaryContainer: const Color(0xFF4EDE93),
       tertiary: AppColors.gold,
       onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFF382E10),
+      tertiaryContainer: const Color(0xFF382E10),
       onTertiaryContainer: AppColors.gold,
-      error: AppColors.destructive,
+      error: AppColors.darkDestructive,
       onError: Colors.white,
-      surface: AppColors.darkSurface,
+      surface: surfaceBg,
       onSurface: AppColors.darkTextPrimary,
+      onSurfaceVariant: AppColors.darkTextMuted,
       outline: AppColors.darkTextMuted,
-      outlineVariant: AppColors.darkHairline,
+      outlineVariant: borderColor,
     );
 
     return _buildTheme(
       colorScheme: colorScheme,
-      scaffoldBg: AppColors.darkCanvas,
+      scaffoldBg: scaffoldBg,
       textColor: AppColors.darkTextPrimary,
       mutedTextColor: AppColors.darkTextMuted,
-      surfaceColor: AppColors.darkSurface,
-      borderColor: AppColors.darkHairline,
-      docColors: DocColors.dark,
+      surfaceColor: surfaceBg,
+      borderColor: borderColor,
+      docColors: DocColors.fromAccent(preset, isDark: true, amoled: amoled),
     );
   }
 
@@ -157,16 +171,15 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(0, 52),
           elevation: 0,
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          disabledBackgroundColor: colorScheme.primary.withValues(alpha: 0.4),
+          backgroundColor: docColors.accentButton,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor:
+              docColors.accentButton.withValues(alpha: 0.4),
           disabledForegroundColor: Colors.white70,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadii.roundedInput,
           ),
-          textStyle: AppTypography.headlineSm.copyWith(
-            color: colorScheme.onPrimary,
-          ),
+          textStyle: AppTypography.headlineSm.copyWith(color: Colors.white),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -174,14 +187,12 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 52),
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: docColors.accentButton,
+          foregroundColor: Colors.white,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadii.roundedInput,
           ),
-          textStyle: AppTypography.headlineSm.copyWith(
-            color: colorScheme.onPrimary,
-          ),
+          textStyle: AppTypography.headlineSm.copyWith(color: Colors.white),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -284,7 +295,7 @@ class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return colorScheme.primary;
+            return docColors.accentButton;
           }
           return docColors.surfaceSubdued;
         }),

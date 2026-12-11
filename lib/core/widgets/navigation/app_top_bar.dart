@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
 import 'pro_pill.dart';
 
@@ -87,8 +87,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                   child: Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                    decoration: BoxDecoration(
+                      color: context.docColors.accentButton,
                       shape: BoxShape.circle,
                     ),
                     clipBehavior: Clip.antiAlias,

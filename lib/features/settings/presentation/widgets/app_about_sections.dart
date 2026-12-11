@@ -42,8 +42,6 @@ class AppAboutSections extends ConsumerWidget {
               onTap: () => notifier.setAnalytics(!settings.analytics),
               trailing: Switch.adaptive(
                 value: settings.analytics,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setAnalytics,
               ),
             ),
@@ -65,8 +63,6 @@ class AppAboutSections extends ConsumerWidget {
               ),
               trailing: Switch.adaptive(
                 value: settings.enableSystemGallery,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setEnableSystemGallery,
               ),
             ),
@@ -79,8 +75,6 @@ class AppAboutSections extends ConsumerWidget {
               ),
               trailing: Switch.adaptive(
                 value: settings.folderNavigationPath,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setFolderNavigationPath,
               ),
             ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../domain/crop_shape.dart';
 
 /// Modal bottom sheet for choosing crop aspect ratio shapes (Free, Original, A4, Letter, Square).
@@ -120,7 +119,7 @@ class CropShapeSheet extends StatelessWidget {
                               _iconForShape(shape),
                               size: 20,
                               color: isSelected
-                                  ? AppColors.primary
+                                  ? Theme.of(context).colorScheme.primary
                                   : const Color(0xFF8A90A6),
                             ),
                             const SizedBox(width: 12),
@@ -132,7 +131,7 @@ class CropShapeSheet extends StatelessWidget {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? AppColors.primary
+                                    ? Theme.of(context).colorScheme.primary
                                     : const Color(0xFF1E2340),
                               ),
                             ),
@@ -146,7 +145,7 @@ class CropShapeSheet extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: isSelected
-                                  ? AppColors.primary
+                                  ? Theme.of(context).colorScheme.primary
                                   : const Color(0xFFD1D5DB),
                               width: 2,
                             ),
@@ -156,8 +155,9 @@ class CropShapeSheet extends StatelessWidget {
                               ? Container(
                                   width: 10,
                                   height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
+                                  decoration: BoxDecoration(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
                                     shape: BoxShape.circle,
                                   ),
                                 )

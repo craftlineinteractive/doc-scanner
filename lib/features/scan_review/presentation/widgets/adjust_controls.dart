@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/scan_filter.dart';
 
@@ -161,7 +160,7 @@ class AdjustControls extends StatelessWidget {
                 child: Switch(
                   value: showCropAfterCapture,
                   onChanged: onToggleCropAfterCapture,
-                  activeTrackColor: AppColors.primary,
+                  activeTrackColor: Theme.of(context).colorScheme.primary,
                   inactiveThumbColor: Colors.white,
                   inactiveTrackColor: Colors.white24,
                 ),
@@ -205,10 +204,12 @@ class AdjustControls extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onContinue,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                       elevation: 4,
-                      shadowColor: AppColors.primary.withValues(alpha: 0.4),
+                      shadowColor: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

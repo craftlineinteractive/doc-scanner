@@ -49,7 +49,7 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             // Vector illustration or custom illustration
-            illustration ?? _buildDefaultIllustration(docColors),
+            illustration ?? _buildDefaultIllustration(context, docColors),
             const SizedBox(height: AppSpacing.xl),
 
             // Title & description
@@ -80,7 +80,7 @@ class EmptyState extends StatelessWidget {
               _buildHintChip(
                 context: context,
                 icon: Symbols.photo_camera_rounded,
-                iconColor: AppColors.primary,
+                iconColor: Theme.of(context).colorScheme.primary,
                 iconBg: docColors.primaryTint,
                 label: AppStrings.hintCamera,
                 onTap: onCameraHintTap,
@@ -132,7 +132,7 @@ class EmptyState extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultIllustration(DocColors docColors) {
+  Widget _buildDefaultIllustration(BuildContext context, DocColors docColors) {
     return SizedBox(
       width: 176,
       height: 176,
@@ -187,9 +187,9 @@ class EmptyState extends StatelessWidget {
                         color: docColors.primaryTint,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Symbols.description_rounded,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 14,
                       ),
                     ),
@@ -233,7 +233,7 @@ class EmptyState extends StatelessWidget {
                   width: double.infinity,
                   height: 2,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: AppRadii.roundedPill,
                   ),
                 ),
@@ -279,9 +279,9 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: AppShadows.level2,
               ),
-              child: const Icon(
+              child: Icon(
                 Symbols.auto_awesome_rounded,
-                color: AppColors.primary,
+                color: docColors.accentButton,
                 size: 18,
               ),
             ),

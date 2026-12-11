@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radii.dart';
 import '../../../../../core/theme/app_shadows.dart';
+import '../../../../../core/theme/doc_colors.dart';
 
 /// Header illustration depicting a camera scanner hovering over a document page.
 class PermissionsHeaderIllustration extends StatelessWidget {
@@ -37,7 +38,7 @@ class PermissionsHeaderIllustration extends StatelessWidget {
                     width: 44,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
+                      color: context.docColors.primaryTint,
                       borderRadius: AppRadii.roundedPill,
                     ),
                   ),
@@ -66,7 +67,7 @@ class PermissionsHeaderIllustration extends StatelessWidget {
               width: 84,
               height: 84,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: context.docColors.accentButton,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 4),
                 boxShadow: AppShadows.level2,

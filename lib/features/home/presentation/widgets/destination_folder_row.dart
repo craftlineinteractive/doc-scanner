@@ -77,7 +77,9 @@ class DestinationFolderRow extends StatelessWidget {
           isSelected
               ? Symbols.radio_button_checked_rounded
               : Symbols.radio_button_unchecked_rounded,
-          color: isSelected ? AppColors.primary : AppColors.textMuted,
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : AppColors.textMuted,
         ),
         onTap: onTap,
       ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/icon_circle_button.dart';
@@ -64,7 +63,7 @@ class SelectionTopBar extends StatelessWidget implements PreferredSizeWidget {
                       ? Symbols.deselect_rounded
                       : Symbols.select_all_rounded,
                 ),
-                iconColor: AppColors.primary,
+                iconColor: Theme.of(context).colorScheme.primary,
                 onPressed: onSelectAll,
                 tooltip: allSelected ? 'Deselect all' : 'Select all',
               ),

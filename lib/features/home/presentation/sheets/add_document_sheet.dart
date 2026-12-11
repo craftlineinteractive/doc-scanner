@@ -47,7 +47,7 @@ class AddDocumentSheet extends StatelessWidget {
             tag: 'Fast',
             tagColor: docColors.success,
             icon: const Icon(Symbols.photo_library_rounded),
-            iconColor: AppColors.primary,
+            iconColor: Theme.of(context).colorScheme.primary,
             iconBackgroundColor: docColors.primaryTint,
             onTap: () => _onOptionTap(context, 'From Gallery'),
           ),
@@ -85,9 +85,9 @@ class AddDocumentSheet extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: <Widget>[
-                    const Icon(
+                    Icon(
                       Symbols.auto_awesome_rounded,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 16,
                     ),
                     const SizedBox(width: AppSpacing.xs),

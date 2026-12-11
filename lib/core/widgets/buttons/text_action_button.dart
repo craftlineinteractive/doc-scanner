@@ -25,7 +25,7 @@ class TextActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color effectiveColor = isDestructive
         ? AppColors.destructive
-        : (color ?? AppColors.primary);
+        : (color ?? Theme.of(context).colorScheme.primary);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),

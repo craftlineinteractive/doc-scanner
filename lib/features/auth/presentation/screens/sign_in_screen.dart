@@ -209,7 +209,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           TextSpan(
                             text: 'Terms of Service',
                             style: AppTypography.bodySm.copyWith(
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
                             ),
                             recognizer: _termsRecognizer,
@@ -218,7 +218,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           TextSpan(
                             text: 'Privacy Policy',
                             style: AppTypography.bodySm.copyWith(
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
                             ),
                             recognizer: _privacyRecognizer,

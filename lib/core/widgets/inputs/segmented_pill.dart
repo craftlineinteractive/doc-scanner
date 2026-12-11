@@ -46,7 +46,9 @@ class SegmentedPill<T> extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                color: isSelected
+                    ? context.docColors.accentButton
+                    : Colors.transparent,
                 borderRadius: AppRadii.roundedPill,
                 boxShadow: isSelected
                     ? const <BoxShadow>[

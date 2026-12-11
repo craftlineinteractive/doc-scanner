@@ -3,6 +3,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radii.dart';
 import '../../../../../core/theme/app_shadows.dart';
 import '../../../../../core/theme/app_typography.dart';
+import '../../../../../core/theme/doc_colors.dart';
 
 /// Page 2 illustration: split-enhanced document card (dull shadow left vs crisp
 /// clean right), two floating filter chips, and a stack of 3 pastel folders.
@@ -11,6 +12,9 @@ class OnboardingEnhanceIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).colorScheme.primary;
+    final DocColors docColors = context.docColors;
+
     return SizedBox(
       width: 240,
       height: 240,
@@ -19,26 +23,26 @@ class OnboardingEnhanceIllustration extends StatelessWidget {
         children: <Widget>[
           CustomPaint(
             size: const Size(240, 240),
-            painter: _OnboardingEnhancePainter(),
+            painter: _OnboardingEnhancePainter(accent: primary),
           ),
           // Floating filter chip 1 (Auto Enhance)
-          const Positioned(
+          Positioned(
             top: 28,
             left: 16,
             child: _FilterChipBadge(
               label: 'Auto Enhance',
-              background: AppColors.primary,
+              background: docColors.accentButton,
               foreground: Colors.white,
             ),
           ),
           // Floating filter chip 2 (Vivid Light)
-          const Positioned(
+          Positioned(
             top: 56,
             right: 12,
             child: _FilterChipBadge(
               label: 'Vivid Light',
               background: Colors.white,
-              foreground: AppColors.primary,
+              foreground: primary,
               borderColor: AppColors.hairline,
             ),
           ),
@@ -83,6 +87,9 @@ class _FilterChipBadge extends StatelessWidget {
 }
 
 class _OnboardingEnhancePainter extends CustomPainter {
+  const _OnboardingEnhancePainter({required this.accent});
+
+  final Color accent;
   @override
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
@@ -135,7 +142,7 @@ class _OnboardingEnhancePainter extends CustomPainter {
       Offset(midX, h * 0.24),
       Offset(midX, h * 0.84),
       Paint()
-        ..color = AppColors.primary
+        ..color = accent
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round,
     );
@@ -172,5 +179,6 @@ class _OnboardingEnhancePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _OnboardingEnhancePainter oldDelegate) =>
+      oldDelegate.accent != accent;
 }

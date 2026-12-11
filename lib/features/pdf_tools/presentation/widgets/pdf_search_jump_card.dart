@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../domain/pdf_search_match.dart';
 
 /// Floating snippet action card with Jump button matching Frame 3.
@@ -63,7 +64,7 @@ class PdfSearchJumpCard extends StatelessWidget {
           ElevatedButton(
             onPressed: onJump,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.docColors.accentButton,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

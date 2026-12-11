@@ -131,8 +131,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.settings_rounded),
                         label: AppStrings.settings,
-                        iconColor: AppColors.primary,
-                        backgroundColor: const Color(0xFFEEF0FF),
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.12),
                         onTap: () => _onAction(
                           AppStrings.settings,
                           customAction: () => context.push(AppRoutes.settings),
@@ -204,8 +207,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.mail_rounded),
                         label: 'Contact Us',
-                        iconColor: AppColors.primary,
-                        backgroundColor: const Color(0xFFEEF0FF),
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.12),
                         onTap: () => _onAction('Contact Us'),
                       ),
                     ],

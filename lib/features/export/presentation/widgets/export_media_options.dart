@@ -58,7 +58,7 @@ class ImageExportOptionsSection extends StatelessWidget {
               Text(
                 '${options.imageQuality}%',
                 style: AppTypography.labelMd.copyWith(
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

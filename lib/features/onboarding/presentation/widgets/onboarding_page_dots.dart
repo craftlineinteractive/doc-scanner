@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_durations.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/doc_colors.dart';
 
@@ -36,7 +35,9 @@ class OnboardingPageDots extends StatelessWidget {
             width: isActive ? 24 : 8,
             height: 8,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : docColors.hairline,
+              color: isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : docColors.hairline,
               borderRadius: AppRadii.roundedPill,
             ),
           );

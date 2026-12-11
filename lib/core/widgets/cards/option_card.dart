@@ -32,7 +32,8 @@ class OptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color effectiveIconColor = iconColor ?? AppColors.primary;
+    final Color effectiveIconColor =
+        iconColor ?? Theme.of(context).colorScheme.primary;
     final Color effectiveIconBg = iconBackgroundColor ?? docColors.primaryTint;
 
     return Material(

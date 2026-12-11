@@ -40,7 +40,10 @@ class DrawerHeaderSignedIn extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: AppColors.primary.withValues(alpha: 0.15),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.15),
                 width: 1,
               ),
             ),
@@ -62,9 +65,9 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.primary,
+                          color: docColors.accentButton,
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: avatarUrl != null
@@ -125,16 +128,16 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                         const SizedBox(height: 6),
                         Row(
                           children: <Widget>[
-                            const Icon(
+                            Icon(
                               Symbols.add_to_drive_rounded,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               size: 16,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'Google Drive',
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -149,7 +152,10 @@ class DrawerHeaderSignedIn extends StatelessWidget {
               // Divider
               Container(
                 height: 1,
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.12),
               ),
               const SizedBox(height: 10),
               // Backup size text and Synced chip

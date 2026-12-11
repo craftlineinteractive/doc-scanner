@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../scan_review/domain/crop_shape.dart';
 
 /// 3rd-tier elevated crop toolbar with aspect ratios, auto detect, flip, and apply.
@@ -70,7 +71,10 @@ class PostScanCropToolbar extends StatelessWidget {
             onPressed: onCancel,
           ),
           IconButton(
-            icon: const Icon(Symbols.check_rounded, color: AppColors.primary),
+            icon: Icon(
+              Symbols.check_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             onPressed: onApply,
           ),
         ],
@@ -101,7 +105,9 @@ class _AspectPill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primaryTint : Colors.transparent,
+              color: isSelected
+                  ? context.docColors.primaryTint
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
@@ -109,7 +115,9 @@ class _AspectPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : AppColors.textPrimary,
               ),
             ),
           ),

@@ -4,7 +4,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -54,7 +53,7 @@ class HomeFoldersSection extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Symbols.create_new_folder_rounded, size: 20),
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
               tooltip: 'New Folder',
               onPressed: () => NewFolderSheet.show(context),
             ),

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
@@ -96,8 +95,6 @@ class BackupAppearanceSections extends ConsumerWidget {
               onTap: () => notifier.setToolsShortcut(!settings.toolsShortcut),
               trailing: Switch.adaptive(
                 value: settings.toolsShortcut,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setToolsShortcut,
               ),
             ),
@@ -108,8 +105,6 @@ class BackupAppearanceSections extends ConsumerWidget {
               onTap: () => notifier.setTags(!settings.tags),
               trailing: Switch.adaptive(
                 value: settings.tags,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setTags,
               ),
             ),
@@ -128,8 +123,6 @@ class BackupAppearanceSections extends ConsumerWidget {
                 ignoring: !settings.tags,
                 child: Switch.adaptive(
                   value: settings.favouriteDocuments,
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: AppColors.primary,
                   onChanged: settings.tags
                       ? notifier.setFavouriteDocuments
                       : null,
@@ -144,8 +137,6 @@ class BackupAppearanceSections extends ConsumerWidget {
                   notifier.setRecentDocuments(!settings.recentDocuments),
               trailing: Switch.adaptive(
                 value: settings.recentDocuments,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setRecentDocuments,
               ),
             ),

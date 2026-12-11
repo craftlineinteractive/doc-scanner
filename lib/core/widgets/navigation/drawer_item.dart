@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -27,7 +26,7 @@ class DrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color fg = iconColor ?? AppColors.primary;
+    final Color fg = iconColor ?? Theme.of(context).colorScheme.primary;
     final Color bg = backgroundColor ?? docColors.primaryTint;
 
     return ConstrainedBox(

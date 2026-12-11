@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
@@ -56,7 +56,7 @@ class ArrangePagesScreen extends ConsumerWidget {
                     TextButton(
                       onPressed: () => context.pop(),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: Theme.of(context).colorScheme.primary,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                       ),
                       child: const Text(
@@ -79,16 +79,16 @@ class ArrangePagesScreen extends ConsumerWidget {
                   color: Color(0xFFEEF0FF),
                   border: Border(bottom: BorderSide(color: Color(0xFFD8DEFE))),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     Icon(
                       Icons.touch_app_outlined,
                       size: 16,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                    SizedBox(width: 6),
-                    Flexible(
+                    const SizedBox(width: 6),
+                    const Flexible(
                       child: Text(
                         'Long press, then drag to reorder',
                         style: TextStyle(
@@ -145,7 +145,8 @@ class ArrangePagesScreen extends ConsumerWidget {
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: AppColors.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       width: 2,
                                     ),
                                   ),
@@ -170,7 +171,8 @@ class ArrangePagesScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                               border: isTarget
                                   ? Border.all(
-                                      color: AppColors.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       width: 2,
                                     )
                                   : null,
@@ -222,7 +224,9 @@ class _ArrangeThumbnailCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isActive ? AppColors.primary : const Color(0xFFE2E5EE),
+          color: isActive
+              ? Theme.of(context).colorScheme.primary
+              : const Color(0xFFE2E5EE),
           width: isActive ? 2 : 1,
         ),
         boxShadow: const <BoxShadow>[
@@ -253,7 +257,9 @@ class _ArrangeThumbnailCard extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : const Color(0xFF1E2340),
+              color: isActive
+                  ? context.docColors.accentButton
+                  : const Color(0xFF1E2340),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,

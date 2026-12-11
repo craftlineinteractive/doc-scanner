@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../../theme/doc_colors.dart';
 
 /// Primary action button (52px height, 12px corner radius) with loading state and press feedback.
 class PrimaryButton extends StatelessWidget {
@@ -25,7 +25,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = backgroundColor ?? AppColors.primary;
+    final Color bg = backgroundColor ?? context.docColors.accentButton;
     final Color fg = foregroundColor ?? Colors.white;
 
     return SizedBox(

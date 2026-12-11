@@ -102,15 +102,15 @@ class _OcrContentCardState extends State<OcrContentCard> {
                             ? Symbols.check_rounded
                             : Symbols.edit_rounded,
                         size: 15,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         widget.isEditing ? 'Done' : 'Edit',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],

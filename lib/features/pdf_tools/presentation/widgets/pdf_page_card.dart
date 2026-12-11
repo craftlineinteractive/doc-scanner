@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/text_highlight.dart';
 import '../../domain/pdf_page_content.dart';
 import '../../domain/pdf_search_match.dart';
@@ -49,7 +50,7 @@ class PdfPageCard extends StatelessWidget {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: context.docColors.accentButton,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(
@@ -145,13 +146,16 @@ class PdfPageCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const SizedBox(
+                  SizedBox(
                     height: 56,
                     width: double.infinity,
                     child: CustomPaint(
                       painter: PdfChartPainter(
-                        lineColor: AppColors.primary,
-                        fillColor: Color(0x144F46E5),
+                        lineColor: Theme.of(context).colorScheme.primary,
+                        fillColor: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.08),
                       ),
                     ),
                   ),

@@ -300,9 +300,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       ),
       actions: <Widget>[
         IconButton(
-          icon: const Icon(
+          icon: Icon(
             Symbols.select_all_rounded,
-            color: AppColors.primary,
+            color: Theme.of(context).colorScheme.primary,
           ),
           tooltip: 'Select all',
           onPressed: notifier.selectAll,

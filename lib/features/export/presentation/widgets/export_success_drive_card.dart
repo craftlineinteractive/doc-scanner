@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -45,9 +44,9 @@ class ExportSuccessDriveCard extends StatelessWidget {
                     color: docColors.primaryTint,
                     borderRadius: AppRadii.roundedInput,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Symbols.cloud_upload_rounded,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 20,
                   ),
                 ),

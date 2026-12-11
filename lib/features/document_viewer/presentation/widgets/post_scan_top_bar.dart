@@ -86,7 +86,10 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(Symbols.check_rounded, color: AppColors.primary),
+            icon: Icon(
+              Symbols.check_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             onPressed: onCropApply,
           ),
         ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
 /// Builds a list of [TextSpan]s highlighting every case-insensitive occurrence
 /// of [query] inside [text].
@@ -61,9 +60,7 @@ class HighlightedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = Theme.of(context).brightness == Brightness.dark
-        ? AppColors.cameraAccentLight
-        : AppColors.primary;
+    final Color accent = Theme.of(context).colorScheme.primary;
     final TextStyle effectiveHighlight =
         highlightStyle ??
         baseStyle.copyWith(color: accent, fontWeight: FontWeight.w700);

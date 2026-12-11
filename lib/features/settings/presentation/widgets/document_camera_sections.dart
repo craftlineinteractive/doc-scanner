@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
@@ -113,8 +112,6 @@ class DocumentCameraSections extends ConsumerWidget {
                   notifier.setAutoSaveToGallery(!settings.autoSaveToGallery),
               trailing: Switch.adaptive(
                 value: settings.autoSaveToGallery,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setAutoSaveToGallery,
               ),
             ),
@@ -142,8 +139,6 @@ class DocumentCameraSections extends ConsumerWidget {
               onTap: () => notifier.setSystemCamera(!settings.systemCamera),
               trailing: Switch.adaptive(
                 value: settings.systemCamera,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setSystemCamera,
               ),
             ),
@@ -154,8 +149,6 @@ class DocumentCameraSections extends ConsumerWidget {
               onTap: () => notifier.setCameraAsHome(!settings.cameraAsHome),
               trailing: Switch.adaptive(
                 value: settings.cameraAsHome,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setCameraAsHome,
               ),
             ),
@@ -166,8 +159,6 @@ class DocumentCameraSections extends ConsumerWidget {
               onTap: () => notifier.setCaptureSound(!settings.captureSound),
               trailing: Switch.adaptive(
                 value: settings.captureSound,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setCaptureSound,
               ),
             ),
@@ -180,8 +171,6 @@ class DocumentCameraSections extends ConsumerWidget {
               ),
               trailing: Switch.adaptive(
                 value: settings.volumeButtonsCapture,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
                 onChanged: notifier.setVolumeButtonsCapture,
               ),
             ),

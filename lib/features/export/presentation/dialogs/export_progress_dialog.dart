@@ -127,8 +127,8 @@ class ExportProgressDialog extends ConsumerWidget {
                     value: running.progress,
                     minHeight: 8,
                     backgroundColor: context.docColors.hairline,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -150,7 +150,7 @@ class ExportProgressDialog extends ConsumerWidget {
                       Text(
                         '$percent%',
                         style: AppTypography.labelMd.copyWith(
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

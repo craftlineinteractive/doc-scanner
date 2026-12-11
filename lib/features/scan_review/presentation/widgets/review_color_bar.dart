@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/scan_filter.dart';
@@ -87,12 +86,12 @@ class ReviewColorBar extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: applyToAll
-                            ? AppColors.primary
+                            ? Theme.of(context).colorScheme.primary
                             : const Color(0xFF8A90A6),
                         width: 1.5,
                       ),
                       color: applyToAll
-                          ? AppColors.primary
+                          ? Theme.of(context).colorScheme.primary
                           : Colors.transparent,
                     ),
                     alignment: Alignment.center,
@@ -111,7 +110,7 @@ class ReviewColorBar extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: applyToAll
-                          ? AppColors.primary
+                          ? Theme.of(context).colorScheme.primary
                           : const Color(0xFF1E2340),
                     ),
                   ),

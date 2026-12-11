@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../domain/viewer_tool_tier.dart';
 
 /// Main 6-tool bottom bar for Saved Document Viewer matching Frame 1.
@@ -92,9 +93,10 @@ class _SavedToolItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color foreground = isActive
-        ? AppColors.primary
+        ? Theme.of(context).colorScheme.primary
         : AppColors.textPrimary;
-    final Color? background = isActive ? AppColors.primaryTint : null;
+    final Color? background =
+        isActive ? context.docColors.primaryTint : null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),

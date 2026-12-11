@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/scan_filter.dart';
@@ -137,10 +137,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(_selected),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.docColors.accentButton,
                   foregroundColor: Colors.white,
                   elevation: 2,
-                  shadowColor: AppColors.primary.withValues(alpha: 0.3),
+                  shadowColor:
+                      context.docColors.accentButton.withValues(alpha: 0.3),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),

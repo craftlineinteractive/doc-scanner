@@ -25,7 +25,10 @@ class DrawerHeaderSignedOut extends StatelessWidget {
         borderRadius: AppRadii.headerBottomRadius,
         border: Border(
           bottom: BorderSide(
-            color: AppColors.primary.withValues(alpha: 0.15),
+            color: Theme.of(context)
+                .colorScheme
+                .primary
+                .withValues(alpha: 0.15),
             width: 1,
           ),
         ),
@@ -42,8 +45,8 @@ class DrawerHeaderSignedOut extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: docColors.accentButton,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

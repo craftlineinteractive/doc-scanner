@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Bottom OCR preview card with extracted text and export action chips.
 class PostScanOcrPanel extends StatelessWidget {
@@ -148,7 +149,7 @@ class _PanelChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: isPrimary ? AppColors.primary : AppColors.canvas,
+        color: isPrimary ? context.docColors.accentButton : AppColors.canvas,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: onTap,

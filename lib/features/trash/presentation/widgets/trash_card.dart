@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/chips/days_left_chip.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/trash_item.dart';
@@ -26,15 +27,17 @@ class TrashCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).colorScheme.primary;
+    final DocColors docColors = context.docColors;
     final BoxDecoration decoration = isSelected
         ? BoxDecoration(
-            color: const Color(0xFFF8F9FF),
+            color: docColors.primaryTint.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary, width: 2),
-            boxShadow: const <BoxShadow>[
+            border: Border.all(color: primary, width: 2),
+            boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Color.fromRGBO(79, 70, 229, 0.08),
-                offset: Offset(0, 2),
+                color: primary.withValues(alpha: 0.08),
+                offset: const Offset(0, 2),
                 blurRadius: 12,
               ),
             ],
@@ -67,7 +70,7 @@ class TrashCard extends StatelessWidget {
                 _SelectionIndicator(isSelected: isSelected),
                 const SizedBox(width: 12),
               ],
-              _buildThumbnail(),
+              _buildThumbnail(context),
               const SizedBox(width: 12),
               Expanded(
                 child: isSelecting
@@ -92,19 +95,19 @@ class TrashCard extends StatelessWidget {
     );
   }
 
-  Widget _buildThumbnail() {
+  Widget _buildThumbnail(BuildContext context) {
     if (item.isFolder) {
       return Container(
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.primaryTint,
+          color: context.docColors.primaryTint,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Center(
+        child: Center(
           child: Icon(
             Symbols.folder_rounded,
-            color: AppColors.primary,
+            color: Theme.of(context).colorScheme.primary,
             size: 28,
           ),
         ),
@@ -253,8 +256,8 @@ class _SelectionIndicator extends StatelessWidget {
       return Container(
         width: 20,
         height: 20,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: context.docColors.accentButton,
           shape: BoxShape.circle,
         ),
         child: const Center(

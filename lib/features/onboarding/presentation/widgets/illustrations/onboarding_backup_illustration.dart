@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/doc_colors.dart';
 
 /// Page 3 illustration: cloud with padlock, Drive-style folder, connected
 /// smartphone over a dotted path, and emerald shield with checkmark.
@@ -10,12 +11,22 @@ class OnboardingBackupIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: const Size(240, 240),
-      painter: _OnboardingBackupPainter(),
+      painter: _OnboardingBackupPainter(
+        accent: Theme.of(context).colorScheme.primary,
+        accentTint: context.docColors.primaryTint,
+      ),
     );
   }
 }
 
 class _OnboardingBackupPainter extends CustomPainter {
+  const _OnboardingBackupPainter({
+    required this.accent,
+    required this.accentTint,
+  });
+
+  final Color accent;
+  final Color accentTint;
   @override
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
@@ -49,7 +60,7 @@ class _OnboardingBackupPainter extends CustomPainter {
       ),
       const Radius.circular(4),
     );
-    canvas.drawRRect(lockBody, Paint()..color = AppColors.primary);
+    canvas.drawRRect(lockBody, Paint()..color = accent);
     canvas.drawArc(
       Rect.fromCenter(
         center: Offset(w * 0.48, h * 0.29),
@@ -60,7 +71,7 @@ class _OnboardingBackupPainter extends CustomPainter {
       3.14159,
       false,
       Paint()
-        ..color = AppColors.primary
+        ..color = accent
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.8,
     );
@@ -101,7 +112,7 @@ class _OnboardingBackupPainter extends CustomPainter {
     );
 
     // Dotted sync path from phone (bottom left) to cloud (top center).
-    final Paint dotPaint = Paint()..color = AppColors.primary;
+    final Paint dotPaint = Paint()..color = accent;
     for (int i = 0; i < 6; i++) {
       final double t = i / 5.0;
       final double dx = w * (0.34 + 0.14 * t);
@@ -120,7 +131,7 @@ class _OnboardingBackupPainter extends CustomPainter {
         Rect.fromLTWH(w * 0.20 + 4, h * 0.56 + 6, 38, 66),
         const Radius.circular(6),
       ),
-      Paint()..color = AppColors.primaryTint,
+      Paint()..color = accentTint,
     );
 
     // Drive-style folder bottom-right.
@@ -142,7 +153,7 @@ class _OnboardingBackupPainter extends CustomPainter {
         Rect.fromLTWH(w * 0.54 + 10, h * 0.58 + 14, 48, 8),
         const Radius.circular(4),
       ),
-      Paint()..color = AppColors.primaryTint,
+      Paint()..color = accentTint,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -154,5 +165,7 @@ class _OnboardingBackupPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _OnboardingBackupPainter oldDelegate) {
+    return oldDelegate.accent != accent || oldDelegate.accentTint != accentTint;
+  }
 }

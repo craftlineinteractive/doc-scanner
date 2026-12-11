@@ -29,7 +29,7 @@ class OcrSummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isExpanded
-              ? AppColors.primary.withValues(alpha: 0.4)
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)
               : AppColors.hairline,
         ),
         boxShadow: const <BoxShadow>[
@@ -181,10 +181,11 @@ class OcrSummaryCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     languageName ?? result.language,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       decoration: TextDecoration.underline,
                                     ),
                                   ),

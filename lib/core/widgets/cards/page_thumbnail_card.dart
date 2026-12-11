@@ -43,7 +43,9 @@ class PageThumbnailCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: AppRadii.roundedInput,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : docColors.hairline,
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primary
+                      : docColors.hairline,
                   width: isSelected ? 2.0 : 1.0,
                 ),
                 boxShadow: const <BoxShadow>[
@@ -96,11 +98,11 @@ class PageThumbnailCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isSelected
-                              ? AppColors.primary
+                              ? docColors.accentButton
                               : Colors.white.withValues(alpha: 0.8),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
+                                ? docColors.accentButton
                                 : AppColors.textMuted,
                             width: 1.5,
                           ),

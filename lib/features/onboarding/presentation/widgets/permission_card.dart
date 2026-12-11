@@ -82,7 +82,7 @@ class PermissionCard extends StatelessWidget {
                 icon,
                 color: status == PermissionStatus.denied
                     ? docColors.destructive
-                    : AppColors.primary,
+                    : Theme.of(context).colorScheme.primary,
                 size: 22,
               ),
             ),

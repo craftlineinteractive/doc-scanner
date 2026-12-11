@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/domain/export_options.dart';
@@ -81,13 +82,13 @@ class PageManagerActionDrawer extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryTint,
+                    color: context.docColors.primaryTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Symbols.description_rounded,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 22,
                     ),
                   ),
@@ -119,9 +120,9 @@ class PageManagerActionDrawer extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Symbols.edit_rounded,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   onPressed: onRenameTap,
                   tooltip: 'Quick Rename',
@@ -163,8 +164,8 @@ class PageManagerActionDrawer extends ConsumerWidget {
                       _ActionTile(
                         icon: Symbols.picture_as_pdf_rounded,
                         label: 'PDF / JPG',
-                        iconColor: AppColors.primary,
-                        iconBg: AppColors.primaryTint,
+                        iconColor: Theme.of(context).colorScheme.primary,
+                        iconBg: context.docColors.primaryTint,
                         onTap: () {
                           final NavigatorState nav = Navigator.of(context);
                           nav.pop();
@@ -322,14 +323,14 @@ class PageManagerActionDrawer extends ConsumerWidget {
                           : Symbols.check_box_outline_blank_rounded,
                       size: 20,
                       color: document.isFavorite
-                          ? AppColors.primary
+                          ? Theme.of(context).colorScheme.primary
                           : AppColors.textMuted,
                     ),
                     onTap: onFavoriteToggle,
                   ),
                   _DrawerListTile(
                     icon: Symbols.text_fields_rounded,
-                    iconColor: AppColors.primary,
+                    iconColor: Theme.of(context).colorScheme.primary,
                     label: 'OCR Extract All Text',
                     onTap: () {
                       Navigator.of(context).pop();

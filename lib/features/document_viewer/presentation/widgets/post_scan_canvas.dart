@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../scan_review/domain/crop_quad.dart';
@@ -80,9 +81,9 @@ class PostScanCanvas extends StatelessWidget {
                               margin: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 border: Border.all(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.4,
-                                  ),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.4),
                                   width: 1.5,
                                 ),
                                 borderRadius: BorderRadius.circular(4),
@@ -175,7 +176,7 @@ class PostScanCanvas extends StatelessWidget {
                   horizontal: 14,
                   vertical: 8,
                 ),
-                color: AppColors.primary,
+                color: context.docColors.accentButton,
                 child: const Row(
                   children: <Widget>[
                     Icon(Symbols.info_rounded, color: Colors.white, size: 16),

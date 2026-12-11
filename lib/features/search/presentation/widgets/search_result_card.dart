@@ -75,9 +75,9 @@ class SearchResultCard extends StatelessWidget {
                           borderRadius: AppRadii.roundedMd,
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Symbols.folder_rounded,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 24,
                         ),
                       )
@@ -141,11 +141,7 @@ class SearchResultCard extends StatelessWidget {
                               height: 1.4,
                             ),
                             highlightStyle: AppTypography.bodySm.copyWith(
-                              color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? AppColors.cameraAccentLight
-                                  : AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
                               height: 1.4,
                             ),

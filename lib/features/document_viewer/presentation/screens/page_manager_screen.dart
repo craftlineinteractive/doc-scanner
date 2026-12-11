@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/labelled_dual_pill_fab.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/viewer_providers.dart';
@@ -196,24 +197,24 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.primaryTint,
+                color: context.docColors.primaryTint,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Icon(
                     Symbols.picture_as_pdf_rounded,
                     size: 16,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text(
                     'PDF',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
@@ -248,10 +249,10 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                       Expanded(
                         child: Row(
                           children: <Widget>[
-                            const Icon(
+                            Icon(
                               Symbols.folder_open_rounded,
                               size: 16,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             const SizedBox(width: 6),
                             Flexible(

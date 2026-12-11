@@ -18,6 +18,13 @@ class PremiumPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).colorScheme.primary;
+    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color unselectedBg = isDark
+        ? Theme.of(context).colorScheme.surfaceContainerLow
+        : Theme.of(context).colorScheme.primary.withValues(alpha: 0.06);
+
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
@@ -29,16 +36,18 @@ class PremiumPlanCard extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.white : const Color(0xFFEFF4FF),
+              color: isSelected ? surface : unselectedBg,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isSelected ? AppColors.primary : const Color(0xFFDCE9FF),
+                color: isSelected
+                    ? primary
+                    : primary.withValues(alpha: 0.22),
                 width: isSelected ? 1.8 : 1.0,
               ),
               boxShadow: isSelected
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.12),
+                        color: primary.withValues(alpha: 0.12),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -53,17 +62,15 @@ class PremiumPlanCard extends StatelessWidget {
                   height: 22,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primary
-                        : const Color(0xFFD3E4FE),
+                        ? primary
+                        : primary.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: Icon(
                       Symbols.check_rounded,
                       size: 15,
-                      color: isSelected
-                          ? Colors.white
-                          : const Color(0xFFEFF4FF),
+                      color: isSelected ? Colors.white : unselectedBg,
                       weight: 700,
                     ),
                   ),
@@ -101,10 +108,10 @@ class PremiumPlanCard extends StatelessWidget {
                               ),
                               child: Text(
                                 plan.trialChip!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             ),

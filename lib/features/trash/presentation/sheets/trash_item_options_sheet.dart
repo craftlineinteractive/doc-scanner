@@ -58,9 +58,9 @@ class TrashItemOptionsSheet extends StatelessWidget {
             ),
             const Divider(height: 1, color: AppColors.hairline),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Symbols.restore_from_trash_rounded,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 size: 22,
               ),
               title: const Text(

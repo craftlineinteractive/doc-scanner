@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/doc_colors.dart';
 
 /// Doc Scanner brand emblem rendered with a rounded indigo gradient tile,
 /// folded-corner document sheet, four corner brackets, and cyan-white scan line.
@@ -77,6 +77,7 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final DocColors docColors = context.docColors;
 
     return Semantics(
       image: true,
@@ -89,12 +90,20 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
                 animation: _scanAnimation!,
                 builder: (BuildContext context, Widget? child) {
                   return CustomPaint(
-                    painter: _AppLogoPainter(scanFraction: _scanAnimation!.value),
+                    painter: _AppLogoPainter(
+                      scanFraction: _scanAnimation!.value,
+                      primaryColor: docColors.accentButton,
+                      pressedColor: docColors.accentPressed,
+                    ),
                   );
                 },
               )
             : CustomPaint(
-                painter: const _AppLogoPainter(scanFraction: 0.50),
+                painter: _AppLogoPainter(
+                  scanFraction: 0.50,
+                  primaryColor: docColors.accentButton,
+                  pressedColor: docColors.accentPressed,
+                ),
               ),
       ),
     );
@@ -102,9 +111,15 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
 }
 
 class _AppLogoPainter extends CustomPainter {
-  const _AppLogoPainter({required this.scanFraction});
+  const _AppLogoPainter({
+    required this.scanFraction,
+    required this.primaryColor,
+    required this.pressedColor,
+  });
 
   final double scanFraction;
+  final Color primaryColor;
+  final Color pressedColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -112,16 +127,16 @@ class _AppLogoPainter extends CustomPainter {
     final double h = size.height;
     final Rect fullRect = Offset.zero & size;
 
-    // Outer rounded square with indigo gradient.
+    // Outer rounded square with active accent gradient.
     final RRect tileRRect = RRect.fromRectAndRadius(
       fullRect,
       Radius.circular(w * 0.24),
     );
     final Paint bgPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: <Color>[AppColors.primary, AppColors.primaryPressed],
+        colors: <Color>[primaryColor, pressedColor],
       ).createShader(fullRect);
     canvas.drawRRect(tileRRect, bgPaint);
 
@@ -256,6 +271,8 @@ class _AppLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AppLogoPainter oldDelegate) {
-    return oldDelegate.scanFraction != scanFraction;
+    return oldDelegate.scanFraction != scanFraction ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.pressedColor != pressedColor;
   }
 }

@@ -128,7 +128,7 @@ class _ExportSuccessScreenState extends ConsumerState<ExportSuccessScreen>
                   Text(
                     result.fileName,
                     style: AppTypography.headlineSm.copyWith(
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     textAlign: TextAlign.center,
                   ),

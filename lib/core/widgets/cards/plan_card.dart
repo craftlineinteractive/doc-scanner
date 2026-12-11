@@ -40,7 +40,9 @@ class PlanCard extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: AppRadii.roundedCard,
             side: BorderSide(
-              color: isSelected ? AppColors.primary : docColors.hairline,
+              color: isSelected
+                  ? Theme.of(context).colorScheme.primary
+                  : docColors.hairline,
               width: isSelected ? 2.0 : 1.0,
             ),
           ),
@@ -59,7 +61,7 @@ class PlanCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.primary
+                            ? Theme.of(context).colorScheme.primary
                             : AppColors.textMuted,
                         width: 2.0,
                       ),
@@ -69,9 +71,9 @@ class PlanCard extends StatelessWidget {
                         ? Container(
                             width: 10,
                             height: 10,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           )
                         : null,
@@ -109,7 +111,7 @@ class PlanCard extends StatelessWidget {
                         style: AppTypography.headlineSm.copyWith(
                           fontWeight: FontWeight.w700,
                           color: isSelected
-                              ? AppColors.primary
+                              ? Theme.of(context).colorScheme.primary
                               : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),

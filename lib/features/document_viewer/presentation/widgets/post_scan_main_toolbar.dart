@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// 9-tool horizontal scroll bottom bar for Post-Scan Viewer.
 class PostScanMainToolbar extends StatelessWidget {
@@ -109,9 +110,10 @@ class _ToolbarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color foreground = isActive
-        ? AppColors.primary
+        ? Theme.of(context).colorScheme.primary
         : AppColors.textPrimary;
-    final Color? background = isActive ? AppColors.primaryTint : null;
+    final Color? background =
+        isActive ? context.docColors.primaryTint : null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),

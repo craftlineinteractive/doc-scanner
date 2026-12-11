@@ -35,6 +35,7 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final Color primary = Theme.of(context).colorScheme.primary;
     final Color bg = isDestructive
         ? docColors.destructiveTint.withValues(alpha: 0.7)
         : isWarning
@@ -44,17 +45,17 @@ class InfoBanner extends StatelessWidget {
         ? docColors.destructive.withValues(alpha: 0.25)
         : isWarning
         ? docColors.categoryAmber.withValues(alpha: 0.35)
-        : AppColors.primary.withValues(alpha: 0.12);
+        : primary.withValues(alpha: 0.12);
     final Color iconBoxColor = isDestructive
         ? docColors.destructive
         : isWarning
         ? docColors.categoryAmber
-        : AppColors.primary;
+        : docColors.accentButton;
     final Color actionColor = isDestructive
         ? docColors.destructive
         : isWarning
         ? docColors.categoryAmber
-        : AppColors.primary;
+        : primary;
 
     return Material(
       color: bg,

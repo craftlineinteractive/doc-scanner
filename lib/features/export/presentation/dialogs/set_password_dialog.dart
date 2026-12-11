@@ -66,7 +66,7 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
       case PasswordStrengthLevel.weak:
         return docColors.categoryOrange;
       case PasswordStrengthLevel.good:
-        return AppColors.primary;
+        return Theme.of(context).colorScheme.primary;
       case PasswordStrengthLevel.strong:
         return docColors.success;
     }

@@ -123,8 +123,8 @@ class _SplashProgressBar extends StatelessWidget {
       child: Container(
         width: animateMotion ? 140 : 96,
         height: 3,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: docColors.accentButton,
           borderRadius: AppRadii.roundedPill,
         ),
       ),

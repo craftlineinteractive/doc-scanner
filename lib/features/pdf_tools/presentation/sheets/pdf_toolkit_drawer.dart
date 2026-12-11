@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 import '../../data/mock_pdf_tools.dart';
 import '../../domain/pdf_tool.dart';
 
@@ -111,15 +112,15 @@ class PdfToolkitDrawer extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryTint,
+                              color: context.docColors.primaryTint,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Text(
+                            child: Text(
                               '14 TOOLS',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                           ),
@@ -219,7 +220,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                               child: Icon(
                                 tool.icon,
                                 size: 20,
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -275,13 +276,14 @@ class PdfToolkitDrawer extends StatelessWidget {
                                   width: 32,
                                   height: 32,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primaryTint,
+                                    color: context.docColors.primaryTint,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
                                     tool.icon,
                                     size: 18,
-                                    color: AppColors.primary,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -420,7 +422,11 @@ class PdfToolkitDrawer extends StatelessWidget {
                       ),
                       child: Row(
                         children: <Widget>[
-                          Icon(tool.icon, size: 20, color: AppColors.primary),
+                          Icon(
+                            tool.icon,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(

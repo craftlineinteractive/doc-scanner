@@ -102,9 +102,7 @@ class SearchResultsView extends StatelessWidget {
                         ),
                         labelStyle: AppTypography.labelMd.copyWith(
                           color: selected
-                              ? (Theme.of(context).brightness == Brightness.dark
-                                    ? AppColors.cameraAccentLight
-                                    : AppColors.primary)
+                              ? Theme.of(context).colorScheme.primary
                               : Theme.of(context).colorScheme.onSurface,
                           fontWeight: selected
                               ? FontWeight.w600

@@ -41,14 +41,14 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
       children: <Widget>[
         Text('Brand & Illustrations', style: AppTypography.headlineSm),
         const SizedBox(height: AppSpacing.md),
-        const Wrap(
+        Wrap(
           spacing: AppSpacing.lg,
           runSpacing: AppSpacing.md,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            AppLogo(size: 96),
-            AppLogo(size: 72),
-            AppLogo(size: 48),
+            const AppLogo(size: 96),
+            const AppLogo(size: 72),
+            const AppLogo(size: 48),
             SizedBox(
               width: 110,
               height: 110,
@@ -58,7 +58,7 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
                 child: Icon(
                   Symbols.document_scanner_rounded,
                   size: 88,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),

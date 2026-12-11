@@ -33,6 +33,12 @@ class AppColors {
   static const Color darkTextMuted = Color(0xFF9AA0B8);
   static const Color darkHairline = Color(0xFF2A2E44);
 
+  // Neutral - AMOLED pure black
+  static const Color amoledCanvas = Color(0xFF000000);
+  static const Color amoledSurface = Color(0xFF0B0B0F);
+  static const Color amoledHairline = Color(0xFF1F2230);
+  static const Color amoledSurfaceSubdued = Color(0xFF14161D);
+
   // Status & semantic
   static const Color destructive = Color(0xFFE5484D);
   static const Color darkDestructive = Color(0xFFFF7A7E);

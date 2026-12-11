@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Enum representing version selection when editing a saved document.
 enum EditDocumentVersion { original, lastEdited }
@@ -92,7 +93,7 @@ class _EditVersionDialogState extends State<EditVersionDialog> {
                 ElevatedButton(
                   onPressed: () => widget.onContinue(_selected),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.docColors.accentButton,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -139,11 +140,13 @@ class _VersionCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryTint.withValues(alpha: 0.5)
-              : Colors.white,
+              ? context.docColors.primaryTint.withValues(alpha: 0.5)
+              : (Theme.of(context).cardTheme.color ?? Colors.white),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.hairline,
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : context.docColors.hairline,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -155,10 +158,14 @@ class _VersionCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.textMuted,
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primary
+                      : AppColors.textMuted,
                   width: 2,
                 ),
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                color: isSelected
+                    ? context.docColors.accentButton
+                    : Colors.transparent,
               ),
               child: isSelected
                   ? Center(
@@ -184,7 +191,7 @@ class _VersionCard extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: isSelected
-                          ? AppColors.primary
+                          ? Theme.of(context).colorScheme.primary
                           : AppColors.textPrimary,
                     ),
                   ),

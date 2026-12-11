@@ -22,7 +22,7 @@ class PageManagerGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     IconData filterIcon = Symbols.auto_fix_high_rounded;
-    Color filterColor = AppColors.primary;
+    Color filterColor = Theme.of(context).colorScheme.primary;
 
     if (page.filterLabel == 'Original') {
       filterIcon = Symbols.contrast_rounded;

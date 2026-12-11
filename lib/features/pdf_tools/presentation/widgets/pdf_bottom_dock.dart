@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// 68px persistent bottom dock for PDF actions matching Frame 1.
 class PdfBottomDock extends StatelessWidget {
@@ -45,24 +46,24 @@ class PdfBottomDock extends StatelessWidget {
                   height: 56,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryTint,
+                    color: context.docColors.primaryTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Column(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       Icon(
                         Symbols.home_repair_service_rounded,
                         size: 20,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Toolkit',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],

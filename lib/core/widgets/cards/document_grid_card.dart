@@ -48,7 +48,9 @@ class DocumentGridCard extends StatelessWidget {
             : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
         border: Border.all(
-          color: isSelected ? AppColors.primary : docColors.hairline,
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : docColors.hairline,
           width: isSelected ? 2 : 1,
         ),
         boxShadow: AppShadows.level1,
