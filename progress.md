@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M13 (Export & Backup and Sync) Complete
-- **Status**: M13 complete, all 213 unit/widget/smoke tests passing (`dart analyze`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across light mode, dark mode, and 1.3x text scale
+- **Current Milestone**: M14 (OCR Languages, Accent Themes & Dark-Mode Audit, QR Result/History/Generator) Complete
+- **Status**: M14 complete, all 295 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Light, Dark, AMOLED Rose, Ocean, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -137,10 +137,21 @@ Every task must tick:
   - [x] Step 9: `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet` (`408f884`)
   - [x] Step 10: Connected Drawer & Settings Backup entry points + 21 M13 gallery entries (`d563baa`, `6537628`)
   - [x] Step 11: Unit & widget tests in `test/m13_export_and_backup_test.dart` (`fe54981`)
+- [x] **M14: OCR Languages, Accent Themes, Dark-Mode Audit & QR** (tagged `m14-languages-themes-qr`)
+  - [x] Step 0: M13 password eye icon & query-change modal fixes (`40acd99`)
+  - [x] Step 1: Design spec `docs/design_specs/M14_ocr_languages_themes_qr.md` (`7ced19b`)
+  - [x] Step 2: OCR Languages catalog (16 packs), `filterLanguages`, `LanguageRules`, `OcrLanguagesNotifier` (`e4771dd`), `LanguagePickerSheet`, `OcrLanguageManagerScreen`, dialogs (`aab8865`), entry points synced to `ocrDefaultLanguageProvider` (`2b11ea2`)
+  - [x] Step 3: `AccentPreset` (7 presets), `AppTheme.lightFor` / `AppTheme.darkFor` + AMOLED `#000000`, `AppColors` -> theme migration (`fb05ecf`), `ThemesScreen`, `ThemePresetCard`, Settings `"Accent Theme"` (`5aca641`)
+  - [x] Step 4: WCAG AA contrast test `test/theme_contrast_test.dart` (`a7913da`) & full non-camera dark/AMOLED token audit + gallery pass (`db42481`)
+  - [x] Step 5: QR payload parser, validators & 100-cap `QrHistoryNotifier` (`8908e24`), `QrResultSheet`, `QrHistoryScreen`, `QrGeneratorScreen`, `QrPlaceholderPainter` (`bd880c6`), Drawer/Camera QR entry points & 25 gallery entries (`74cc06c`)
+  - [x] Step 6: Unit & widget tests `test/m14_languages_themes_qr_test.dart` (`9b41c16`), emulator visual polish fixes (`000da5e`), docs & verification (`m14-languages-themes-qr`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M14 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, theme tokens, and tests |
+| M14 | `flutter test` | 295/295 passed | 147 gallery entries (1..4 configs) + 20 Dark AMOLED Rose checks + 22 contrast tests + 12 M14 tests + M0–M13 suites |
+| M14 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); all 25 M14 gallery entries, keyboard open, and 1.3x text scale verified visually via screenshots |
 | M13 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 14 features and tests |
 | M13 | `flutter test` | 213/213 passed | 122 gallery entries (1..4 configs) + 9 M13 tests + M0–M12 tests |
 | M13 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Export & Backup states, dark mode, and 1.3x text scale verified visually via screenshots |

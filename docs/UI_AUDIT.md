@@ -126,24 +126,54 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 120 | 16 16_backup_sync | Backup: Restore sheet | `docs/design_specs/M13_export_and_backup.md` (RestoreSheet) | Spec Match | Pixel 8 snapshots radio list, additive restore notice, Cancel and Restore CTAs. |
 | 121 | 16 16_backup_sync | Backup: Restore progress dialog | `docs/design_specs/M13_export_and_backup.md` (RestoreProgressDialog) | Spec Match | Non-dismissable modal showing Restoring 12 of 42 documents... and Cancel button. |
 | 122 | 16 16_backup_sync | Backup: Auto backup frequency sheet | `docs/design_specs/M13_export_and_backup.md` (AutoBackupFrequencySheet) | Spec Match | Daily, Weekly, Monthly, Manual only RadioTiles with Cancel and OK buttons. |
+| 123 | 17 17_ocr_languages | OCR Language Picker Sheet | `docs/design_specs/M14_ocr_languages_themes_qr.md` (LanguagePickerSheet) | Spec Match | Search field, Downloaded & Available native-script rows, Manage languages link. |
+| 124 | 17 17_ocr_languages | OCR Picker: Downloading | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Picker Downloading) | Spec Match | Circular progress ring and cancel button on active Gujarati pack download. |
+| 125 | 17 17_ocr_languages | OCR Manager: Downloaded Tab | `docs/design_specs/M14_ocr_languages_themes_qr.md` (OcrLanguageManagerScreen) | Spec Match | Bundled English Default chip, Hindi delete action, Wi-Fi-only footer & storage summary. |
+| 126 | 17 17_ocr_languages | OCR Manager: Available States | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Manager Available) | Spec Match | Linear progress bar 62% (Gujarati), Download failed + Retry (Marathi), 1.3x scale clean. |
+| 127 | 17 17_ocr_languages | OCR Manager: Update Available | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Manager Update) | Spec Match | Amber Update chip beside Update · 11 MB action on Spanish pack. |
+| 128 | 17 17_ocr_languages | OCR Languages: Empty Search | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Empty Search) | Spec Match | Unmatched search query displays centred "No languages found" empty state. |
+| 129 | 17 17_ocr_languages | OCR Dialog: Mobile Data Warning | `docs/design_specs/M14_ocr_languages_themes_qr.md` (MobileDataDownloadDialog) | Spec Match | Cancel, Wait for Wi-Fi, Download options for 14 MB Gujarati pack. |
+| 130 | 17 17_ocr_languages | OCR Dialog: Delete Language | `docs/design_specs/M14_ocr_languages_themes_qr.md` (DeleteLanguageDialog) | Spec Match | Destructive ConfirmDialog preserving extracted scans after pack deletion. |
+| 131 | 18 18_themes | Themes: Light Indigo (Default) | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Themes Light Indigo) | Spec Match | Segmented mode control, 2-col miniature Home previews, PRO pills, full-width Apply CTA. |
+| 132 | 18 18_themes | Themes: Ocean Selected | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Themes Ocean) | Spec Match | Free Ocean preset selected live across control bar, miniature preview, and Apply CTA. |
+| 133 | 18 18_themes | Themes: Pro Preset Draft (Rose) | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Themes Pro Gated) | Spec Match | Draft Rose card selected visually while active app chrome remains Indigo until Paywall gate. |
+| 134 | 18 18_themes | Themes: Dark Rose AMOLED | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Themes Dark AMOLED) | Spec Match | Pure #000000 canvas, #0B0B0F cards, Rose #FB7185 border, legible white status bar icons. |
+| 135 | 18 18_themes | Themes: Dark Ocean Active | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Themes Dark Ocean) | Spec Match | Derived #0F1220 dark surface with #38BDF8 Ocean border and accessible dark button contrast. |
+| 136 | 19 19_qr | QR Result: Website URL | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrResultSheet URL) | Spec Match | HTTPS Secure green badge, full URL box, Open Link, Copy, Share actions over QR camera. |
+| 137 | 19 19_qr | QR Result: Wi-Fi Network | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrResultSheet Wi-Fi) | Spec Match | WPA/WPA2 chip, SSID, masked password eye toggle, Connect to Wi-Fi & Copy Password. |
+| 138 | 19 19_qr | QR Result: Contact vCard | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrResultSheet Contact) | Spec Match | AM initials avatar, organisation, phone, email, Add Contact & Call buttons. |
+| 139 | 19 19_qr | QR Result: Plain Text | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrResultSheet Text) | Spec Match | Scrollable invoice text box with Copy and Share buttons. |
+| 140 | 19 19_qr | QR Scan History: Populated | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrHistoryScreen List) | Spec Match | 6 seeded scan cards across URL, Wi-Fi, Contact, and Text; Clear all & 1.3x clean. |
+| 141 | 19 19_qr | QR Scan History: Empty | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrHistoryScreen Empty) | Spec Match | QR icon badge, "No scans yet", and "Scan a QR code" primary CTA. |
+| 142 | 19 19_qr | QR History: Clear All Dialog | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Clear All Dialog) | Spec Match | Destructive ConfirmDialog "Clear scan history?" with Cancel and Clear. |
+| 143 | 19 19_qr | QR History: Deleted + Undo Toast | `docs/design_specs/M14_ocr_languages_themes_qr.md` (Undo Toast) | Spec Match | Dismissed top item cleanly with floating dark "Deleted" snackbar and Undo action. |
+| 144 | 19 19_qr | QR Generator: Text (Valid) | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrGenerator Text) | Spec Match | Multi-line text card with 33/1000 counter, Ready badge, active finder QR matrix. |
+| 145 | 19 19_qr | QR Generator: URL Validation Error | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrGenerator Error) | Spec Match | Destructive inline helper text, muted placeholder matrix, disabled Save & Share buttons. |
+| 146 | 19 19_qr | QR Generator: Wi-Fi (Valid) | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrGenerator Wi-Fi) | Spec Match | SSID, WPA/WPA2 chips, obscured password toggle, Hidden network switch, WIFI payload. |
+| 147 | 19 19_qr | QR Generator: Contact (Valid) | `docs/design_specs/M14_ocr_languages_themes_qr.md` (QrGenerator Contact) | Spec Match | Full name, phone, email, optional organisation fields with live vCard QR preview. |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 122 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 design-spec screens)
+- **Total Gallery Entries Audited**: 147 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 + 25 M14 design-spec screens)
 - **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
+- **M14 Polish & Constraints Resolved**: Bounded trailing `Wrap` width in `LanguageRowTile` at 1.3x scale; widened `ThemesScreen` sticky `Apply` bar to full width; updated disabled `SecondaryButton` alpha (`0.38`); added `AnnotatedRegion<SystemUiOverlayStyle>` on `BackTitleBar` + `AppBarTheme` for white status bar icons in dark/AMOLED modes; keyed route-scoped `ProviderScope` widgets and dismissed stale modals on query parameter updates.
 - **Brand Copy Verified**: 100% compliance with "Doc Scanner" branding (0 occurrences of placeholder strings).
 - **PDF Viewer Dock**: Verified exact 9 tools in specified sequence (Toolkit, Share, Save, Watermark, Compress, Adjust, Edit, Open In, Print).
 - **OCR Result**: Verified thumbnail container tag ("IMG_08") and metadata typography match HTML/CSS specifications.
-- **Dark Theme**: Camera view retains native dark viewfinder; global app supports dark theme token mapping.
+- **Dark Theme**: Camera view retains native dark viewfinder; global app supports dark & AMOLED theme token mapping across all 7 accent presets.
 
 ## Dark Theme Audit & Contrast Verification
 - **Dark Background Tokens**:
   - `AppColors.darkCanvas` (`#0B0E14`) paired with `AppColors.darkTextPrimary` (`#F1F5F9`): contrast ratio 16.2:1 (exceeds WCAG AAA requirement of 7:1).
+  - `AppColors.amoledCanvas` (`#000000`) & `AppColors.amoledSurface` (`#0B0B0F`) with hairline `#1F2230`: verified across all 20 gallery groups in `test/gallery_smoke_test.dart`.
   - `AppColors.darkSurface` (`#151922`) paired with `AppColors.darkTextMuted` (`#94A3B8`): contrast ratio 5.8:1 (exceeds WCAG AA requirement of 4.5:1).
   - Accent Color `AppColors.cameraAccent` (`#6366F1`) on dark surfaces provides high-contrast interactive focus (contrast ratio 4.8:1).
+- **WCAG AA Preset & Semantic Token Audit (M14)**:
+  - Verified all 7 `AccentPresets` (`indigo`, `ocean`, `emerald`, `sunset`, `violet`, `rose`, `graphite`) across `light`, `dark`, and `amoled` in `test/theme_contrast_test.dart` (`>= 4.5:1` for text, `>= 3.0:1` for interactive graphics).
+  - Introduced high-contrast semantic text tokens (`destructiveText`, `successText`, `goldText`) in `AppColors`/`DocColors` so tinted badges (`StatusChip`, `DaysLeftChip`, `ProPill`) pass AA text contrast in both Light and Dark/AMOLED modes.
 - **Viewfinder & Media Viewers**:
   - Dedicated `AppTheme.camera` retains fixed high-contrast dark palette (`#000000` / `#0A0D14` / `#1E2340`) across both light and dark system settings, matching physical camera viewfinder standards.
 - **Automated Validation**:
-  - Every gallery entry is executed against dark theme configuration in `test/gallery_smoke_test.dart` (configuration 4), ensuring zero unhandled color clashes or missing text styles.
+  - Every gallery entry is executed against light/dark/large/1.3x configurations and 20 representative groups under Dark AMOLED + Rose in `test/gallery_smoke_test.dart`, ensuring zero overflows or unhandled exceptions.
 
 

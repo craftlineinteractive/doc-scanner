@@ -220,6 +220,14 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/backup/` (`BackupState`, `BackupErrorKind`, `BackupSettings`, `BackupSnapshot`, `BackupRepository`, `MockBackupRepository`, `BackupController`, `RestoreController`, `BackupSyncScreen`, `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet`)
 - `test/m13_export_and_backup_test.dart`
 
+### [x] M14: OCR Languages, Accent Themes, Dark-Mode Audit & QR (tagged `m14-languages-themes-qr`)
+- `docs/design_specs/M14_ocr_languages_themes_qr.md`
+- `lib/features/ocr_languages/` (`OcrLanguage`, `LanguageStatus`, `filterLanguages`, `LanguageRules`, `mockLanguageCatalog`, `OcrLanguagesNotifier`, `ocrDefaultLanguageProvider`, `LanguagePickerSheet`, `OcrLanguageManagerScreen`, `MobileDataDownloadDialog`, `DeleteLanguageDialog`)
+- `lib/features/themes/` + `lib/core/theme/` (`AccentPreset`, `AccentPresets`, `AppTheme.lightFor`, `AppTheme.darkFor`, `themeModeProvider`, `accentPresetProvider`, `amoledProvider`, `ThemesScreen`, `ThemePresetCard`)
+- `lib/features/qr/` (`QrPayload`, `parseQrPayload`, `QrGenerator`, `QrHistoryEntry`, `QrHistoryRepository`, `MockQrHistoryRepository`, `QrHistoryNotifier`, `QrResultSheet`, `QrHistoryScreen`, `QrGeneratorScreen`, `QrPlaceholderPainter`)
+- `test/theme_contrast_test.dart`, `test/m14_languages_themes_qr_test.dart`
+
+
 
 
 

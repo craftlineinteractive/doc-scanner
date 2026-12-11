@@ -1,6 +1,6 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M13). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, and **Export & Backup and Sync UI** were completed in M13.
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M14). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, and **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14.
 
 ---
 
@@ -39,18 +39,21 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 
 ---
 
-## 4. OCR & Global Search
+## 4. OCR, Global Search & QR Tools
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
 | Text Recognition Engine | Scan Review & OCR Result (`/ocr-result`) | Mock pre-parsed text from legal consulting agreement | Google ML Kit Text Recognition (`google_mlkit_text_recognition`) |
+| OCR Language Packs | OCR Language Picker & Manager (`/ocr/languages`) | 16-language catalog (`OcrLanguagesNotifier`) with simulated timer downloads, update/retry/delete, Wi-Fi gate dialog & synced `ocrDefaultLanguageProvider` | Google ML Kit on-device language model downloader (`nl-lang` / `text-recognition-*`) |
 | Search within Scanned Text & Global Search | Global Search (`/search`) & Page Manager | Pure Dart `search()` over mock index & OCR snippets; highlights matched tokens | Full-text SQLite FTS5 / inverted search index |
 | Voice Search | Global Search (`/search`) | Mic icon shows `"Voice search is coming later"` | Speech-to-text (`speech_to_text`) |
 | Copy Scanned Text | OCR Result Screen | Floating `"Copied to Clipboard!"` toast | `flutter/services` `Clipboard.setData` |
+| QR Scanner Result, History & Generator | Camera QR mode, `/qr/history`, `/qr/generator` | Interactive `Auto Detect` cycles mock URL/Wi-Fi/Contact/Text payloads (`QrResultSheet`), swipe-to-delete `QrHistoryScreen` with Undo, and validated deterministic-matrix `QrGeneratorScreen`; device intents (`Connect to Wi-Fi`, `Add Contact`, `Call`, `Open Link`, `Save image`, `Share`, `Copy`) show simulated snackbars | Mobile Scanner live camera barcode stream, OS Wi-Fi suggestion/contact/dialer intents, `url_launcher`, and PNG/SVG QR image saver |
 
 ---
 
-## 5. Monetization & Security
+## 5. Monetization, Themes & Security
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
-| In-App Purchases | Premium Paywall (`/premium`) | Plan selection, terms links, simulated purchase snackbars | Google Play Billing (`in_app_purchase` package) |
+| In-App Purchases & Pro Theme Gating | Premium Paywall (`/premium`), Themes (`/themes`) & Export (`/export`) | Plan selection, Pro theme gating (Emerald, Sunset, Violet, Rose, Graphite) & `isPremiumProvider` state | Google Play Billing (`in_app_purchase` package) |
+| App Themes & AMOLED Dark Mode | Themes (`/themes`), Settings (`Theme`, `Accent Theme`) | Live in-memory `themeModeProvider`, `accentPresetProvider` (7 WCAG-verified presets), and `amoledProvider` (`#000000` canvas) | `SharedPreferences` local theme persistence |
 | App Lock / Protect Document | Settings (`/settings`) | Settings tile with `"Protect Document is coming later"` toast | `local_auth` biometric (fingerprint/Face ID/PIN) prompt |
