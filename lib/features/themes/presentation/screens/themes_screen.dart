@@ -226,6 +226,7 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
               ),
             ),
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenMargin,
                 AppSpacing.md,
@@ -236,7 +237,10 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
                 color: surface,
                 border: Border(top: BorderSide(color: docColors.hairline)),
               ),
-              child: PrimaryButton(label: 'Apply', onPressed: _applyTheme),
+              child: SizedBox(
+                width: double.infinity,
+                child: PrimaryButton(label: 'Apply', onPressed: _applyTheme),
+              ),
             ),
           ],
         ),

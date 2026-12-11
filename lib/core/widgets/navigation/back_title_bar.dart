@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -37,66 +38,71 @@ class BackTitleBar extends StatelessWidget implements PreferredSizeWidget {
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
 
-    return Container(
-      color: bg,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: <Widget>[
-              IconCircleButton(
-                icon: const Icon(Symbols.arrow_back_rounded),
-                iconColor: fg,
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                tooltip: 'Back',
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (titleLeading != null) ...<Widget>[
-                          titleLeading!,
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: subtitle == null
-                                ? AppTypography.headlineMd.copyWith(
-                                    color: fg,
-                                    fontWeight: FontWeight.w600,
-                                  )
-                                : AppTypography.headlineSm.copyWith(
-                                    color: fg,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                      ),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Container(
+        color: bg,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: <Widget>[
+                IconCircleButton(
+                  icon: const Icon(Symbols.arrow_back_rounded),
+                  iconColor: fg,
+                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  tooltip: 'Back',
                 ),
-              ),
-              ...?actions,
-              const SizedBox(width: AppSpacing.xs),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (titleLeading != null) ...<Widget>[
+                            titleLeading!,
+                            const SizedBox(width: AppSpacing.xs),
+                          ],
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: subtitle == null
+                                  ? AppTypography.headlineMd.copyWith(
+                                      color: fg,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : AppTypography.headlineSm.copyWith(
+                                      color: fg,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: AppTypography.bodySm.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                    ],
+                  ),
+                ),
+                ...?actions,
+                const SizedBox(width: AppSpacing.xs),
+              ],
+            ),
           ),
         ),
       ),

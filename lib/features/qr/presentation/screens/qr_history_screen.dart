@@ -41,7 +41,15 @@ class _QrHistoryScreenState extends ConsumerState<QrHistoryScreen> {
   void didUpdateWidget(covariant QrHistoryScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialState != widget.initialState) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (oldWidget.initialState == 'clearDialog' &&
+            Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        ScaffoldMessenger.of(context).clearSnackBars();
+        _applyInitialState();
+      });
     }
   }
 

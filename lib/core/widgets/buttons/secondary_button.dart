@@ -24,7 +24,8 @@ class SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color border = borderColor ?? context.docColors.hairline;
-    final Color fg = textColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color baseFg = textColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color fg = onPressed == null ? baseFg.withValues(alpha: 0.38) : baseFg;
 
     return SizedBox(
       height: 52,

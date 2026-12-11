@@ -52,6 +52,7 @@ class CameraScreen extends ConsumerStatefulWidget {
 class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _idCardFlipped = false;
   bool _isSettingsOpen = false;
+  bool _showingQrModal = false;
   int _qrMockIndex = 0;
 
   @override
@@ -60,6 +61,24 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _applyInitialParams();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant CameraScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialMode != widget.initialMode ||
+        oldWidget.initialPanel != widget.initialPanel ||
+        oldWidget.initialDialog != widget.initialDialog ||
+        oldWidget.initialFlash != widget.initialFlash ||
+        oldWidget.initialQrType != widget.initialQrType) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_showingQrModal && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        _applyInitialParams();
+      });
+    }
   }
 
   void _applyInitialParams() {
@@ -109,10 +128,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         'text' => 3,
         _ => 0,
       };
+      _showingQrModal = true;
       QrResultSheet.show(
         context,
         payload: parseQrPayload(kMockQrScannerPayloads[idx]),
-      );
+      ).whenComplete(() {
+        if (mounted) {
+          _showingQrModal = false;
+        }
+      });
     }
   }
 

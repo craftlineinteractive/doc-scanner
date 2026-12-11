@@ -102,6 +102,7 @@ GoRouter createRouter({String? initialLocation}) {
           final String? st = state.uri.queryParameters['state'];
 
           return ProviderScope(
+            key: ValueKey<String>(state.uri.toString()),
             overrides: [
               if (mode == 'grid')
                 homeViewModeProvider.overrideWith(GridHomeViewModeNotifier.new),
@@ -118,6 +119,7 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.homeEmpty,
         builder: (context, state) => ProviderScope(
+          key: ValueKey<String>(state.uri.toString()),
           overrides: [
             homeRepositoryProvider.overrideWith(
               EmptyHomeRepositoryNotifier.new,
@@ -138,6 +140,7 @@ GoRouter createRouter({String? initialLocation}) {
           );
           if (view == 'grid') {
             return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
               overrides: [
                 homeViewModeProvider.overrideWith(GridHomeViewModeNotifier.new),
               ],
@@ -409,6 +412,7 @@ GoRouter createRouter({String? initialLocation}) {
           );
           if (unlockPro) {
             return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
               overrides: [
                 isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
               ],
@@ -430,6 +434,7 @@ GoRouter createRouter({String? initialLocation}) {
           final Widget screen = BackupSyncScreen(initialState: st);
           if (st == 'signedOut') {
             return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
               overrides: [
                 drawerUserProvider.overrideWith(
                   SignedOutDrawerUserNotifier.new,
@@ -469,6 +474,7 @@ GoRouter createRouter({String? initialLocation}) {
 
           final AccentPreset? draftPreset = findPreset(draftParam);
           final Widget screen = ThemesScreen(
+            key: ValueKey<String>(state.uri.toString()),
             initialDraftPresetId: draftPreset?.id,
             initialDraftAmoled: amoledParam == null
                 ? null
@@ -487,6 +493,7 @@ GoRouter createRouter({String? initialLocation}) {
               amoledParam != null ||
               proParam == 'true') {
             return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
               overrides: [
                 if (modeOverride != null)
                   themeModeProvider.overrideWith(
@@ -535,10 +542,12 @@ GoRouter createRouter({String? initialLocation}) {
           final Widget screen = QrHistoryScreen(initialState: st);
           if (st == 'empty') {
             return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
               overrides: [
                 qrHistoryRepositoryProvider.overrideWithValue(
                   EmptyQrHistoryRepository(),
                 ),
+                qrHistoryProvider.overrideWith(QrHistoryNotifier.new),
               ],
               child: screen,
             );
