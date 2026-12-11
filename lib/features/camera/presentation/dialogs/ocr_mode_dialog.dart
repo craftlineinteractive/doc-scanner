@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../ocr_languages/application/ocr_language_providers.dart';
+import '../../../ocr_languages/domain/ocr_language.dart';
+import '../../../ocr_languages/presentation/sheets/language_picker_sheet.dart';
 
 /// Modal dialog introducing OCR text recognition mode.
-class OcrModeDialog extends StatelessWidget {
+class OcrModeDialog extends ConsumerWidget {
   const OcrModeDialog({super.key, this.onContinue});
 
   final VoidCallback? onContinue;
@@ -20,7 +23,9 @@ class OcrModeDialog extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final OcrLanguage selectedLanguage = ref.watch(selectedOcrLanguageProvider);
+
     return Dialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -99,12 +104,7 @@ class OcrModeDialog extends StatelessWidget {
 
             // Tappable Row: OCR Language
             InkWell(
-              onTap: () {
-                showAppSnackbar(
-                  context: context,
-                  message: 'Language picker is coming later',
-                );
-              },
+              onTap: () => LanguagePickerSheet.show(context),
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 padding: const EdgeInsets.all(12),
@@ -144,7 +144,7 @@ class OcrModeDialog extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'English',
+                            selectedLanguage.englishName,
                             style: AppTypography.labelSm.copyWith(
                               color: const Color(0xFF1E2340),
                               fontWeight: FontWeight.w700,

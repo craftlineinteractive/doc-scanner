@@ -15,6 +15,7 @@ import '../../domain/language_rules.dart';
 import '../../domain/language_search.dart';
 import '../../domain/ocr_language.dart';
 import '../dialogs/language_dialogs.dart';
+import '../sheets/language_picker_sheet.dart';
 import '../widgets/language_manager_widgets.dart';
 import '../widgets/language_row_tile.dart';
 
@@ -90,6 +91,21 @@ class _OcrLanguageManagerScreenState
       ocrLanguagesProvider.notifier,
     );
     switch (widget.initialState) {
+      case 'picker':
+        controller.freezeState(mockLanguageCatalog);
+        LanguagePickerSheet.show(context);
+      case 'pickerDownloading':
+        controller.freezeState(<OcrLanguage>[
+          for (final OcrLanguage lang in mockLanguageCatalog)
+            if (lang.code == 'gu')
+              lang.copyWith(
+                status: LanguageStatus.downloading,
+                downloadProgress: 0.62,
+              )
+            else
+              lang,
+        ]);
+        LanguagePickerSheet.show(context);
       case 'availableStates':
         controller.freezeState(<OcrLanguage>[
           for (final OcrLanguage lang in mockLanguageCatalog)

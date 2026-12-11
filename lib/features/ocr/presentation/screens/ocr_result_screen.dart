@@ -5,6 +5,9 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../ocr_languages/application/ocr_language_providers.dart';
+import '../../../ocr_languages/domain/ocr_language.dart';
+import '../../../ocr_languages/presentation/sheets/language_picker_sheet.dart';
 import '../../application/ocr_providers.dart';
 import '../widgets/ocr_content_card.dart';
 import '../widgets/ocr_summary_card.dart';
@@ -39,6 +42,7 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
   @override
   Widget build(BuildContext context) {
     final OcrState state = ref.watch(ocrProvider);
+    final OcrLanguage selectedLanguage = ref.watch(selectedOcrLanguageProvider);
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -88,6 +92,8 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
                     OcrSummaryCard(
                       result: state.result,
                       isExpanded: state.originalPreviewOpen,
+                      languageName: selectedLanguage.englishName,
+                      onLanguageTap: () => LanguagePickerSheet.show(context),
                       onToggleExpand: () {
                         ref.read(ocrProvider.notifier).toggleOriginalPreview();
                       },

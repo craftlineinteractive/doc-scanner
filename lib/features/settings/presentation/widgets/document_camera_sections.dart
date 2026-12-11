@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
+import '../../../ocr_languages/application/ocr_language_providers.dart';
+import '../../../ocr_languages/domain/ocr_language.dart';
 import '../../application/settings_provider.dart';
 import '../../domain/app_settings.dart';
 import '../dialogs/color_filter_dialog.dart';
@@ -19,6 +23,7 @@ class DocumentCameraSections extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppSettings settings = ref.watch(settingsProvider);
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
+    final OcrLanguage selectedOcrLang = ref.watch(selectedOcrLanguageProvider);
 
     return Column(
       children: <Widget>[
@@ -122,11 +127,8 @@ class DocumentCameraSections extends ConsumerWidget {
               title: 'OCR Settings',
               subtitle: 'Language and text recognition',
               icon: const Icon(Symbols.document_scanner_rounded),
-              valueText: settings.ocrLanguage,
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'OCR Settings is coming later',
-              ),
+              valueText: selectedOcrLang.englishName,
+              onTap: () => context.push(AppRoutes.ocrLanguages),
             ),
           ],
         ),

@@ -11,6 +11,7 @@ import '../features/drawer/presentation/screens/drawer_preview_screen.dart';
 import '../features/document_viewer/presentation/screens/post_scan_viewer_screen.dart';
 import '../features/document_viewer/presentation/screens/saved_document_viewer_screen.dart';
 import '../features/ocr/presentation/screens/ocr_result_screen.dart';
+import '../features/ocr_languages/presentation/screens/ocr_language_manager_screen.dart';
 import '../features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import '../features/document_viewer/presentation/screens/page_manager_screen.dart';
 import '../features/export/application/export_options_provider.dart';
@@ -427,6 +428,14 @@ GoRouter createRouter({String? initialLocation}) {
           }
           return screen;
         },
+      ),
+      // 17 OCR Languages
+      GoRoute(
+        path: AppRoutes.ocrLanguages,
+        builder: (context, state) => OcrLanguageManagerScreen(
+          initialState: state.uri.queryParameters['state'],
+          initialQuery: state.uri.queryParameters['q'],
+        ),
       ),
     ],
   );

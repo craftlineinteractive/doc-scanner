@@ -11,11 +11,15 @@ class OcrSummaryCard extends StatelessWidget {
     required this.result,
     required this.isExpanded,
     required this.onToggleExpand,
+    this.languageName,
+    this.onLanguageTap,
   });
 
   final OcrResult result;
   final bool isExpanded;
   final VoidCallback onToggleExpand;
+  final String? languageName;
+  final VoidCallback? onLanguageTap;
 
   @override
   Widget build(BuildContext context) {
@@ -153,14 +157,48 @@ class OcrSummaryCard extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 3),
-                        Text(
-                          result.summarySubtitle,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            Text(
+                              '${result.pageCount} ${result.pageCount == 1 ? 'page' : 'pages'} • ',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                            Semantics(
+                              button: true,
+                              label:
+                                  'OCR language ${languageName ?? result.language}, tap to change',
+                              child: InkWell(
+                                onTap: onLanguageTap,
+                                borderRadius: BorderRadius.circular(4),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 2,
+                                  ),
+                                  child: Text(
+                                    languageName ?? result.language,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const Text(
+                              ' • Tap to preview original',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
