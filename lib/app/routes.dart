@@ -27,6 +27,7 @@ class AppRoutes {
   static const String pageManagerShort = '/page-manager';
   static const String pdfViewer = '/pdf/viewer';
   static const String ocrResult = '/ocr/result';
+  static const String ocrLanguages = '/ocr/languages';
   static const String trash = '/trash';
   static const String settings = '/settings';
   static const String premium = '/premium';
