@@ -234,6 +234,13 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/watermark/` (`WatermarkSpec`, `PageNumberSpec`, `watermarkProvider`, `pageNumbersProvider`, `WatermarkOverlay`, `WatermarkControlsCard`, `PageNumberControlsCard`, `WatermarkScreen`)
 - `test/m15_signature_annotation_watermark_test.dart`
 
+### [x] M16: PDF Tools Suite & Hub (tagged `m16-pdf-tools`)
+- `docs/design_specs/M16_pdf_tools.md`
+- `lib/dev/frame_timing_logger.dart`
+- `lib/core/widgets/dialogs/job_progress_dialog.dart`, `lib/core/widgets/feedback/tool_result_view.dart`
+- `lib/features/pdf_tools/` (pure domain for ranges, merge, split, compress, page size, page edits, images, text, zip, password checker, repository; `ToolJobController`; `PdfToolsHubScreen`, `MergePdfScreen`, `SplitPdfScreen`, `CompressPdfScreen`, `PageSizeScreen`, `RotateDeletePagesScreen`, `ImagesToPdfScreen`, `TextToPdfScreen`, `ToolResultScreen`, pickers, dialogs, sheets, flows)
+- `test/m16_pdf_tools_test.dart`
+
 
 
 

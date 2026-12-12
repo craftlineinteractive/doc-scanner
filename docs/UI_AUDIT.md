@@ -173,9 +173,45 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 167 | 22 22_watermark | Watermark: Invalid Start Number | `docs/design_specs/M15_signature_annotation_watermark.md` (WatermarkScreen Validation) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 168 | 22 22_watermark | Watermark: Applied (Remove) | `docs/design_specs/M15_signature_annotation_watermark.md` (WatermarkScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 169 | 22 22_watermark | Watermark: Remove Dialog | `docs/design_specs/M15_signature_annotation_watermark.md` (ConfirmDialog) | Not visually compared | Covered by `gallery_smoke_test.dart` and M15 widget tests. |
+| 170 | 23 23_pdf_hub | PDF Tools Hub: Default | `docs/design_specs/M16_pdf_tools.md` (PdfToolsHubScreen) | Spec Match | Verified on emulator at 1.0x and 1.3x scale; search bar & 5 categorized sections clean. |
+| 171 | 23 23_pdf_hub | PDF Tools Hub: Search Result | `docs/design_specs/M16_pdf_tools.md` (PdfToolsHubScreen Search) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 172 | 23 23_pdf_hub | PDF Tools Hub: No Results | `docs/design_specs/M16_pdf_tools.md` (EmptyState) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 173 | 24 24_pdf_organize | Merge PDFs: 3 Files (Valid) | `docs/design_specs/M16_pdf_tools.md` (MergePdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 174 | 24 24_pdf_organize | Merge PDFs: 1 File (Disabled) | `docs/design_specs/M16_pdf_tools.md` (MergePdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 175 | 24 24_pdf_organize | Merge PDFs: Locked File | `docs/design_specs/M16_pdf_tools.md` (MergePdfScreen Locked) | Spec Match | Verified on emulator: Locked chip, unlock warning above disabled Merge CTA. |
+| 176 | 24 24_pdf_organize | Split PDF: Ranges (Valid) | `docs/design_specs/M16_pdf_tools.md` (SplitPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 177 | 24 24_pdf_organize | Split PDF: Ranges Error | `docs/design_specs/M16_pdf_tools.md` (SplitPdfScreen Error) | Spec Match | Verified on emulator: "Page 15 is out of range (1-12)" inline & footer error. |
+| 178 | 24 24_pdf_organize | Split PDF: Every N Pages | `docs/design_specs/M16_pdf_tools.md` (SplitPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 179 | 24 24_pdf_organize | Split PDF: Pick Pages | `docs/design_specs/M16_pdf_tools.md` (SplitPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 180 | 24 24_pdf_organize | Rotate / Delete: 2 Selected, 1 Deleted | `docs/design_specs/M16_pdf_tools.md` (RotateDeletePagesScreen) | Spec Match | Verified on emulator: 90-degree rotated pages, dimmed deleted card with Restore. |
+| 181 | 24 24_pdf_organize | Rotate / Delete: Delete All Guard | `docs/design_specs/M16_pdf_tools.md` (RotateDeletePagesScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 182 | 24 24_pdf_organize | Rotate / Delete: Discard Dialog | `docs/design_specs/M16_pdf_tools.md` (ConfirmDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 183 | 25 25_pdf_optimize | Compress PDF: Recommended | `docs/design_specs/M16_pdf_tools.md` (CompressPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 184 | 25 25_pdf_optimize | Compress PDF: Maximum Warning | `docs/design_specs/M16_pdf_tools.md` (CompressPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 185 | 25 25_pdf_optimize | Compress PDF: Already Optimised | `docs/design_specs/M16_pdf_tools.md` (CompressPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 186 | 25 25_pdf_optimize | Page Size: A4 Default | `docs/design_specs/M16_pdf_tools.md` (PageSizeScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 187 | 25 25_pdf_optimize | Page Size: Custom Validation Error | `docs/design_specs/M16_pdf_tools.md` (PageSizeScreen Error) | Spec Match | Verified on emulator: Custom 20mm width error, live vector preview, disabled CTA. |
+| 188 | 25 25_pdf_optimize | Add Password: SetPasswordDialog | `docs/design_specs/M16_pdf_tools.md` (SetPasswordDialog) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 189 | 25 25_pdf_optimize | Unlock PDF: Empty Dialog | `docs/design_specs/M16_pdf_tools.md` (UnlockDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 190 | 25 25_pdf_optimize | Unlock PDF: Wrong Password Error | `docs/design_specs/M16_pdf_tools.md` (UnlockDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 191 | 25 25_pdf_optimize | Unlock PDF: Not Protected Info | `docs/design_specs/M16_pdf_tools.md` (AppDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 192 | 26 26_pdf_create | Images to PDF: 6 Images | `docs/design_specs/M16_pdf_tools.md` (ImagesToPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 193 | 26 26_pdf_create | Images to PDF: Empty (Disabled) | `docs/design_specs/M16_pdf_tools.md` (ImagesToPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 194 | 26 26_pdf_create | Image Picker Sheet: 4 Selected | `docs/design_specs/M16_pdf_tools.md` (ImagePickerSheet) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 195 | 26 26_pdf_create | Text to PDF: About 3 Pages | `docs/design_specs/M16_pdf_tools.md` (TextToPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 196 | 26 26_pdf_create | Text to PDF: Empty (Disabled) | `docs/design_specs/M16_pdf_tools.md` (TextToPdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
+| 197 | 26 26_pdf_create | ZIP Export Sheet | `docs/design_specs/M16_pdf_tools.md` (ZipExportSheet) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 198 | 26 26_pdf_create | Add Images: Insert Dialog (Error) | `docs/design_specs/M16_pdf_tools.md` (InsertImagesDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 199 | 26 26_pdf_create | PDF Source Picker: Single | `docs/design_specs/M16_pdf_tools.md` (PdfSourcePickerSheet) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 200 | 26 26_pdf_create | PDF Source Picker: Multi (Add More) | `docs/design_specs/M16_pdf_tools.md` (PdfSourcePickerSheet) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 201 | 26 26_pdf_create | Share via Google Drive Link Sheet | `docs/design_specs/M16_pdf_tools.md` (GoogleDriveLinkSheet) | Spec Match | Verified on emulator at 1.0x and 1.3x scale: privacy-first Drive sheet clean. |
+| 202 | 26 26_pdf_create | Tool Result: Split (3 Files) | `docs/design_specs/M16_pdf_tools.md` (ToolResultScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 203 | 26 26_pdf_create | Tool Result: Compress (Saved 44%) | `docs/design_specs/M16_pdf_tools.md` (ToolResultScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 204 | 26 26_pdf_create | Job Failure Dialog | `docs/design_specs/M16_pdf_tools.md` (JobFailedDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 205 | 26 26_pdf_create | Job Progress Dialog (62%) | `docs/design_specs/M16_pdf_tools.md` (JobProgressDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 169 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 + 25 M14 + 22 M15 design-spec screens)
+- **Total Gallery Entries Audited**: 205 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 + 25 M14 + 22 M15 + 36 M16 design-spec screens)
 - **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
 - **M14 Polish & Constraints Resolved**: Bounded trailing `Wrap` width in `LanguageRowTile` at 1.3x scale; widened `ThemesScreen` sticky `Apply` bar to full width; updated disabled `SecondaryButton` alpha (`0.38`); added `AnnotatedRegion<SystemUiOverlayStyle>` on `BackTitleBar` + `AppBarTheme` for white status bar icons in dark/AMOLED modes; keyed route-scoped `ProviderScope` widgets and dismissed stale modals on query parameter updates.

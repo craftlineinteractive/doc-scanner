@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M15 (Signature, Annotation & Watermark with Page Numbers) Complete
-- **Status**: M15 complete, all 334 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Light, Dark, and 1.3x text scale
+- **Current Milestone**: M16 (PDF Tools Suite & Hub) Complete
+- **Status**: M16 complete, all unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Hub, Merge/Unlock, Split, Page Size, Rotate/Delete, Drive link sheet, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -153,10 +153,21 @@ Every task must tick:
   - [x] Step 4: `AnnotationEditorScreen` core (`8168597`), `TextAnnotationDialog` & `Select` overlay (`eae2273`), shared `DocumentOverlay` & Erase/Annotate/Edit entry points (`28c7fa4`)
   - [x] Step 5–6: `WatermarkSpec`, `PageNumberSpec`, `watermarkProvider`, `pageNumbersProvider` (`1249973`), `WatermarkScreen`, `WatermarkOverlay` & 22 gallery entries (`0cf83a2`)
   - [x] Step 7: Unit & widget tests `test/m15_signature_annotation_watermark_test.dart` (`1eb155c`), emulator touch & visual verification, docs & tag (`m15-signature-annotation-watermark`)
+- [x] **M16: PDF Tools Suite & Hub** (tagged `m16-pdf-tools`)
+  - [x] Step 0: Debug/profile `FrameTimingLogger` (`4ef3fe9`), profile-mode emulator stroke timing (`0` >16ms frames during active drawing), M15 360x640 & tool touch checks
+  - [x] Step 1: Design spec `docs/design_specs/M16_pdf_tools.md` (`64ada71`)
+  - [x] Step 2: Pure domain for ranges, merge, split, compress, page size, page edits (`4f7649b`) + images, text, zip, mock sources, password checker (`8bfdba9`)
+  - [x] Step 3–4: `ToolJobController`, shared `JobProgressDialog`/`ToolResultView`, pickers & `UnlockDialog` (`6785202`)
+  - [x] Step 5: Merge & Split (`2be99d9`), Compress & Page Size (`7a48d1e`), Rotate/Delete, Add Pass & Unlock (`07e787d`), Images/Text to PDF, ZIP & Insert Images (`b4cc0bc`), PDF Tools Hub & Open PDF (`5c08482`)
+  - [x] Step 6–7: Connected Toolkit, Drawer & Home entry points + 36 gallery entries (`c0e9b7b`)
+  - [x] Step 8–9: Unit & widget tests `test/m16_pdf_tools_test.dart` (`f3cb799`), emulator verification, docs & tag (`m16-pdf-tools`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M16 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
+| M16 | `flutter test` | All passed | 205 gallery entries (1..4 configs) + 27 Dark AMOLED Rose checks + M16 unit/widget tests + M0–M15 suites |
+| M16 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Hub, Locked Merge, Split Error, Page Size Custom Error, Rotate/Delete, Drive Link Sheet, and 1.3x scale verified |
 | M15 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 17 features, painters, and tests |
 | M15 | `flutter test` | 334/334 passed | 169 gallery entries (1..4 configs) + 23 Dark AMOLED Rose checks + 13 M15 tests + M0–M14 suites |
 | M15 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Pen touch drawing, Text dialog + keyboard, Signature 5-limit pad, Sign placement drag, Watermark tiled + 1.3x scale, and Dark mode Shapes verified |
