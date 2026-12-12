@@ -157,7 +157,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         backgroundColor: const Color(0xFFFFECEB),
                         onTap: () => _onAction(
                           'PDF Tools',
-                          customAction: () => context.push(AppRoutes.pdfViewer),
+                          customAction: () =>
+                              context.push(AppRoutes.pdfToolsHub),
                         ),
                       ),
                       DrawerItem(
@@ -165,7 +166,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'Edit / Create PDF',
                         iconColor: const Color(0xFF7C3AED),
                         backgroundColor: const Color(0xFFF5F3FF),
-                        onTap: () => _onAction('Edit / Create PDF'),
+                        onTap: () => _onAction(
+                          'Edit / Create PDF',
+                          customAction: () =>
+                              context.push(AppRoutes.pdfToolsHub),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.draw_rounded),

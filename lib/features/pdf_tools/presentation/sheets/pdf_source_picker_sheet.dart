@@ -150,7 +150,11 @@ class _PdfSourcePickerSheetState extends ConsumerState<PdfSourcePickerSheet> {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: <Widget>[
               TextActionButton(
                 label: 'Browse files',
@@ -159,10 +163,9 @@ class _PdfSourcePickerSheetState extends ConsumerState<PdfSourcePickerSheet> {
                   message: 'Browsing files is coming later',
                 ),
               ),
-              const Spacer(),
               if (widget.multiSelect)
                 SizedBox(
-                  width: 140,
+                  width: 150,
                   child: PrimaryButton(
                     label: 'Add (${_pickedIds.length})',
                     onPressed: _pickedIds.isEmpty

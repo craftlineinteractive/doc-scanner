@@ -18,7 +18,17 @@ import '../features/document_viewer/presentation/screens/post_scan_viewer_screen
 import '../features/document_viewer/presentation/screens/saved_document_viewer_screen.dart';
 import '../features/ocr/presentation/screens/ocr_result_screen.dart';
 import '../features/ocr_languages/presentation/screens/ocr_language_manager_screen.dart';
+import '../features/pdf_tools/domain/compression_estimator.dart';
+import '../features/pdf_tools/presentation/screens/compress_pdf_screen.dart';
+import '../features/pdf_tools/presentation/screens/images_to_pdf_screen.dart';
+import '../features/pdf_tools/presentation/screens/merge_pdf_screen.dart';
+import '../features/pdf_tools/presentation/screens/page_size_screen.dart';
+import '../features/pdf_tools/presentation/screens/pdf_tool_gallery_host.dart';
+import '../features/pdf_tools/presentation/screens/pdf_tools_hub_screen.dart';
 import '../features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
+import '../features/pdf_tools/presentation/screens/rotate_delete_pages_screen.dart';
+import '../features/pdf_tools/presentation/screens/split_pdf_screen.dart';
+import '../features/pdf_tools/presentation/screens/text_to_pdf_screen.dart';
 import '../features/document_viewer/presentation/screens/page_manager_screen.dart';
 import '../features/export/application/export_options_provider.dart';
 import '../features/export/domain/export_format.dart';
@@ -334,12 +344,86 @@ GoRouter createRouter({String? initialLocation}) {
           final String q = state.uri.queryParameters['q'] ?? 'Financial';
           final int page =
               int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
+          final String? title = state.uri.queryParameters['title'];
           return PdfViewerScreen(
             initialState: st,
             initialQuery: q,
             initialPage: page,
+            title: title,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.pdfToolsHub,
+        builder: (context, state) {
+          final String? gallery = state.uri.queryParameters['gallery'];
+          if (gallery != null && gallery.isNotEmpty) {
+            return PdfToolGalleryHost(
+              key: ValueKey<String>(state.uri.toString()),
+              galleryState: gallery,
+            );
+          }
+          return PdfToolsHubScreen(
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.mergePdf,
+        builder: (context, state) => MergePdfScreen(
+          initialSourceId: state.uri.queryParameters['source'],
+          initialState: state.uri.queryParameters['state'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.splitPdf,
+        builder: (context, state) => SplitPdfScreen(
+          initialSourceId: state.uri.queryParameters['source'],
+          initialState: state.uri.queryParameters['state'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.compressPdf,
+        builder: (context, state) {
+          final String? lvl = state.uri.queryParameters['level'];
+          final CompressionLevel? parsedLevel = lvl == null
+              ? null
+              : CompressionLevel.values.firstWhere(
+                  (CompressionLevel l) => l.name == lvl,
+                  orElse: () => CompressionLevel.recommended,
+                );
+          return CompressPdfScreen(
+            initialSourceId: state.uri.queryParameters['source'],
+            initialLevel: parsedLevel,
+            initialState: state.uri.queryParameters['state'],
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.pdfPageSize,
+        builder: (context, state) => PageSizeScreen(
+          initialSourceId: state.uri.queryParameters['source'],
+          initialState: state.uri.queryParameters['state'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.pdfPages,
+        builder: (context, state) => RotateDeletePagesScreen(
+          initialSourceId: state.uri.queryParameters['source'],
+          initialState: state.uri.queryParameters['state'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.imagesToPdf,
+        builder: (context, state) => ImagesToPdfScreen(
+          initialState: state.uri.queryParameters['state'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.textToPdf,
+        builder: (context, state) => TextToPdfScreen(
+          initialState: state.uri.queryParameters['state'],
+        ),
       ),
 
       // 07 OCR

@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
-import '../../../export/domain/export_format.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../application/pdf_viewer_providers.dart';
+import '../../application/tool_source_providers.dart';
 import '../../data/mock_pdf_document.dart';
+import '../../domain/pdf_source.dart';
 import '../dialogs/add_password_dialog.dart';
 import '../dialogs/pdf_help_dialog.dart';
+import '../flows/pdf_tool_dispatcher.dart';
 import '../sheets/pdf_toolkit_drawer.dart';
 import '../widgets/pdf_bottom_dock.dart';
 import '../widgets/pdf_page_card.dart';
@@ -24,11 +26,13 @@ class PdfViewerScreen extends ConsumerStatefulWidget {
     this.initialState = 'default',
     this.initialQuery = 'Financial',
     this.initialPage = 0,
+    this.title,
   });
 
   final String initialState;
   final String initialQuery;
   final int initialPage;
+  final String? title;
 
   @override
   ConsumerState<PdfViewerScreen> createState() => _PdfViewerScreenState();
@@ -83,33 +87,25 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   }
 
   void _openToolkitDrawer() {
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
+    final PdfSource currentSource = sources.firstWhere(
+      (PdfSource s) => s.name == (widget.title ?? MockPdfDocument.fileName),
+      orElse: () => sources.first,
+    );
     PdfToolkitDrawer.show(
       context,
       onToolSelected: (String tool) {
-        if (tool == 'To Image') {
-          ExportSheet.openForDocument(
-            context,
-            ref,
-            title: 'Annual_Report_2026_Q3',
-            pageCount: MockPdfDocument.pages.length,
-            format: ExportFormat.jpg,
-          );
-          return;
-        }
-        if (tool == 'Signature') {
-          context.push(
-            '${AppRoutes.signPlacement}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}',
-          );
-          return;
-        }
         showAppSnackbar(context: context, message: '$tool is coming later');
       },
-      onNavigateToOcr: () {
-        context.push(AppRoutes.ocrResult);
-      },
-      onShowAddPassword: () {
-        AddPasswordDialog.show(context);
-      },
+      onNavigateToOcr: () => context.push(AppRoutes.ocrResult),
+      onShowAddPassword: () => AddPasswordDialog.show(context),
+      onToolIdSelected: (String toolId) => dispatchPdfTool(
+        context,
+        ref,
+        toolId,
+        currentSource: currentSource,
+      ),
     );
   }
 
@@ -161,7 +157,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             },
           )
         : PdfTopBar(
-            fileName: MockPdfDocument.fileName,
+            fileName: widget.title ?? MockPdfDocument.fileName,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go(AppRoutes.home),
             onSearchTap: () {

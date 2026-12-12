@@ -86,13 +86,17 @@ class _ImagesToPdfScreenState extends ConsumerState<ImagesToPdfScreen> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Text(
-                      'Images (${_images.length})',
-                      style: AppTypography.headlineSm.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        'Images (${_images.length})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.headlineSm.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: AppSpacing.sm),
                     SizedBox(
                       width: 150,
                       child: SecondaryButton(

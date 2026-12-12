@@ -150,7 +150,7 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
                                     crossAxisCount: 3,
                                     mainAxisSpacing: AppSpacing.sm,
                                     crossAxisSpacing: AppSpacing.sm,
-                                    childAspectRatio: 0.96,
+                                    childAspectRatio: 0.78,
                                   ),
                               itemCount: sec.tools.length,
                               itemBuilder: (BuildContext context, int tIdx) {
@@ -198,6 +198,7 @@ class _HubToolTile extends StatelessWidget {
             border: Border.all(color: docColors.hairline),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Container(

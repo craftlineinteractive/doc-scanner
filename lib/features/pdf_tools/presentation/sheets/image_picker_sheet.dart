@@ -124,7 +124,11 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: <Widget>[
               TextActionButton(
                 label: 'Take photo',
@@ -133,9 +137,8 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
                   GoRouter.maybeOf(context)?.push(AppRoutes.camera);
                 },
               ),
-              const Spacer(),
               SizedBox(
-                width: 140,
+                width: 150,
                 child: PrimaryButton(
                   label: 'Add (${_orderedIds.length})',
                   onPressed: _orderedIds.isEmpty

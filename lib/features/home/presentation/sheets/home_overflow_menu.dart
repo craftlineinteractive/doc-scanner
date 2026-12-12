@@ -217,7 +217,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             ),
             onTap: () {
               Navigator.of(context).pop();
-              context.push(AppRoutes.pdfViewer);
+              context.push(AppRoutes.pdfToolsHub);
             },
           ),
           _buildDivider(),

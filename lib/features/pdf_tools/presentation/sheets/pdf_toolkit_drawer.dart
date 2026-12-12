@@ -12,18 +12,21 @@ class PdfToolkitDrawer extends StatelessWidget {
     required this.onToolSelected,
     required this.onNavigateToOcr,
     required this.onShowAddPassword,
+    this.onToolIdSelected,
   });
 
   final VoidCallback onClose;
   final ValueChanged<String> onToolSelected;
   final VoidCallback onNavigateToOcr;
   final VoidCallback onShowAddPassword;
+  final ValueChanged<String>? onToolIdSelected;
 
   static Future<void> show(
     BuildContext context, {
     required ValueChanged<String> onToolSelected,
     required VoidCallback onNavigateToOcr,
     required VoidCallback onShowAddPassword,
+    ValueChanged<String>? onToolIdSelected,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -34,12 +37,17 @@ class PdfToolkitDrawer extends StatelessWidget {
         onToolSelected: onToolSelected,
         onNavigateToOcr: onNavigateToOcr,
         onShowAddPassword: onShowAddPassword,
+        onToolIdSelected: onToolIdSelected,
       ),
     );
   }
 
   void _handleToolTap(BuildContext context, PdfTool tool) {
     Navigator.of(context).pop();
+    if (onToolIdSelected != null) {
+      onToolIdSelected!(tool.id);
+      return;
+    }
     if (tool.id == 'to_text') {
       onNavigateToOcr();
     } else if (tool.id == 'add_pass') {
@@ -282,8 +290,9 @@ class PdfToolkitDrawer extends StatelessWidget {
                                   child: Icon(
                                     tool.icon,
                                     size: 18,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
                                 ),
                                 const SizedBox(width: 6),

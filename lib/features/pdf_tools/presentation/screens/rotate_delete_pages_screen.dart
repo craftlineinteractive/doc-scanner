@@ -180,11 +180,16 @@ class _RotateDeletePagesScreenState
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    _editState.summaryText,
-                    style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      _editState.summaryText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   ),
                 ],

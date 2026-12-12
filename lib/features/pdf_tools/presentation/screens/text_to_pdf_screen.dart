@@ -97,15 +97,19 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Text(
-                      '${rawText.length}/${PdfToolLimits.maxTextChars}',
-                      style: AppTypography.labelSm.copyWith(
-                        color: rawText.length > PdfToolLimits.maxTextChars
-                            ? docColors.destructiveText
-                            : AppColors.textMuted,
+                    Expanded(
+                      child: Text(
+                        '${rawText.length}/${PdfToolLimits.maxTextChars}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSm.copyWith(
+                          color: rawText.length > PdfToolLimits.maxTextChars
+                              ? docColors.destructiveText
+                              : AppColors.textMuted,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: AppSpacing.sm),
                     TextActionButton(
                       label: 'Import .txt',
                       onPressed: () => showAppSnackbar(
