@@ -31,6 +31,11 @@ import '../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/search/presentation/screens/search_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/signature/application/saved_signatures_provider.dart';
+import '../features/signature/data/mock_signatures.dart';
+import '../features/signature/domain/saved_signature.dart';
+import '../features/signature/presentation/screens/sign_placement_screen.dart';
+import '../features/signature/presentation/screens/signature_manager_screen.dart';
 import '../features/qr/application/qr_history_provider.dart';
 import '../features/qr/data/mock_qr_history.dart';
 import '../features/qr/domain/qr_generator.dart';
@@ -563,12 +568,86 @@ GoRouter createRouter({String? initialLocation}) {
           final QrGenerateType? type = QrGenerateType.values
               .cast<QrGenerateType?>()
               .firstWhere((e) => e?.name == typeParam, orElse: () => null);
-          return QrGeneratorScreen(
-            initialType: type,
-            initialPrefill: prefill,
+          return QrGeneratorScreen(initialType: type, initialPrefill: prefill);
+        },
+      ),
+      // 20 Signature Manager & Placement
+      GoRoute(
+        path: AppRoutes.signatures,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          final Widget screen = SignatureManagerScreen(initialState: st);
+          if (st == 'empty') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                signatureRepositoryProvider.overrideWithValue(
+                  EmptySignatureRepository(),
+                ),
+                savedSignaturesProvider.overrideWith(
+                  SavedSignaturesNotifier.new,
+                ),
+              ],
+              child: screen,
+            );
+          }
+          if (st == 'padLimit') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                signatureRepositoryProvider.overrideWithValue(
+                  _FiveSignatureRepository(),
+                ),
+                savedSignaturesProvider.overrideWith(
+                  SavedSignaturesNotifier.new,
+                ),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.signPlacement,
+        builder: (context, state) {
+          final String docId =
+              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
+          final int page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
+          final int pageCount =
+              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
+          final String? st = state.uri.queryParameters['state'];
+          return SignPlacementScreen(
+            docId: docId,
+            pageIndex: page,
+            pageCount: pageCount,
+            initialState: st,
           );
         },
       ),
     ],
   );
+}
+
+class _FiveSignatureRepository implements SignatureRepository {
+  @override
+  List<SavedSignature> loadInitial() =>
+      <SavedSignature>[
+        ...kMockSavedSignatures,
+        kMockSavedSignatures[0].copyWith(name: 'Legal Full'),
+        kMockSavedSignatures[1].copyWith(name: 'Approval'),
+        kMockSavedSignatures[0].copyWith(name: 'Witness'),
+      ].asMap().entries.map((e) {
+        final SavedSignature s = e.value;
+        return SavedSignature(
+          id: 'sig_limit_${e.key}',
+          name: s.name,
+          strokes: s.strokes,
+          aspectRatio: s.aspectRatio,
+          colorKey: s.colorKey,
+          widthNorm: s.widthNorm,
+          createdLabel: s.createdLabel,
+        );
+      }).toList();
 }

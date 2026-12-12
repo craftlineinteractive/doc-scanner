@@ -172,7 +172,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'Signature',
                         iconColor: const Color(0xFF059669),
                         backgroundColor: const Color(0xFFECFDF5),
-                        onTap: () => _onAction('Signature'),
+                        onTap: () => _onAction(
+                          'Signature',
+                          customAction: () => context.push(AppRoutes.signatures),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.qr_code_scanner_rounded),

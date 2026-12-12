@@ -252,9 +252,8 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                 context: context,
                 message: 'Erase annotation tool active',
               ),
-              onSignTap: () => showAppSnackbar(
-                context: context,
-                message: 'Tap page to position signature',
+              onSignTap: () => context.push(
+                '${AppRoutes.signPlacement}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',
               ),
               onWatermarkTap: () => showAppSnackbar(
                 context: context,

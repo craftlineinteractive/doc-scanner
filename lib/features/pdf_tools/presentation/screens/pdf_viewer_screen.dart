@@ -96,6 +96,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           );
           return;
         }
+        if (tool == 'Signature') {
+          context.push(
+            '${AppRoutes.signPlacement}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}',
+          );
+          return;
+        }
         showAppSnackbar(context: context, message: '$tool is coming later');
       },
       onNavigateToOcr: () {

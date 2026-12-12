@@ -37,6 +37,10 @@ class AppRoutes {
   static const String backup = '/backup';
   static const String qrHistory = '/qr/history';
   static const String qrGenerator = '/qr/generator';
+  static const String signatures = '/signatures';
+  static const String signPlacement = '/signatures/place';
+  static const String annotate = '/annotate';
+  static const String watermark = '/watermark';
 
   // Developer & preview routes
   static const String gallery = '/dev/gallery';

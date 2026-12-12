@@ -214,9 +214,8 @@ class _SavedDocumentViewerScreenState
                 context: context,
                 message: 'Erase tool activated',
               ),
-              onSignTap: () => showAppSnackbar(
-                context: context,
-                message: 'Tap document to place signature',
+              onSignTap: () => context.push(
+                '${AppRoutes.signPlacement}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',
               ),
               onWatermarkTap: () => showAppSnackbar(
                 context: context,
