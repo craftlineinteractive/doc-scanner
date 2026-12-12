@@ -112,7 +112,7 @@ class MockPdfTools {
     ),
     PdfTool(
       id: 'share_secure_link',
-      label: 'Share via Secure Doc Scanner Link',
+      label: 'Share via Google Drive link',
       icon: Symbols.cloud_sync_rounded,
       group: PdfToolGroup.moreOptions,
     ),

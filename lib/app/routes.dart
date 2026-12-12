@@ -41,6 +41,14 @@ class AppRoutes {
   static const String signPlacement = '/signatures/place';
   static const String annotate = '/annotate';
   static const String watermark = '/watermark';
+  static const String pdfToolsHub = '/pdf-tools';
+  static const String mergePdf = '/pdf-tools/merge';
+  static const String splitPdf = '/pdf-tools/split';
+  static const String compressPdf = '/pdf-tools/compress';
+  static const String pdfPageSize = '/pdf-tools/page-size';
+  static const String pdfPages = '/pdf-tools/pages';
+  static const String imagesToPdf = '/pdf-tools/images-to-pdf';
+  static const String textToPdf = '/pdf-tools/text-to-pdf';
 
   // Developer & preview routes
   static const String gallery = '/dev/gallery';
