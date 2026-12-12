@@ -116,10 +116,13 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
       message: 'Signature added to $count ${count == 1 ? 'page' : 'pages'}',
       onUndo: () => notifier.restoreSnapshot(snapshot),
     );
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.home);
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go(AppRoutes.home);
+      }
     }
   }
 

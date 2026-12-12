@@ -205,10 +205,13 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
       },
     );
 
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.home);
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go(AppRoutes.home);
+      }
     }
   }
 

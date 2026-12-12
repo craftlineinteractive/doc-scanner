@@ -32,11 +32,18 @@ class SignaturePadSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     bool initialDrawn = false,
   }) {
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     return AppBottomSheet.show<SavedSignature>(
       context: context,
       title: 'Create signature',
       isScrollControlled: true,
-      child: SignaturePadSheet(initialDrawn: initialDrawn),
+      child: UncontrolledProviderScope(
+        container: container,
+        child: SignaturePadSheet(initialDrawn: initialDrawn),
+      ),
     );
   }
 
