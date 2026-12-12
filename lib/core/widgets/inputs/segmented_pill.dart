@@ -13,12 +13,14 @@ class SegmentedPill<T> extends StatelessWidget {
     required this.selectedItem,
     required this.onSelected,
     this.itemLabels,
+    this.expandItems = false,
   });
 
   final List<T> items;
   final T selectedItem;
   final ValueChanged<T> onSelected;
   final Map<T, String>? itemLabels;
+  final bool expandItems;
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +35,12 @@ class SegmentedPill<T> extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(2.0),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expandItems ? MainAxisSize.max : MainAxisSize.min,
         children: items.map((T item) {
           final bool isSelected = item == selectedItem;
           final String label = itemLabels?[item] ?? item.toString();
 
-          return GestureDetector(
+          final Widget chip = GestureDetector(
             onTap: () => onSelected(item),
             child: AnimatedContainer(
               duration: AppDurations.fast,
@@ -62,6 +64,8 @@ class SegmentedPill<T> extends StatelessWidget {
               ),
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.labelSm.copyWith(
                   color: isSelected ? Colors.white : AppColors.textMuted,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -69,6 +73,8 @@ class SegmentedPill<T> extends StatelessWidget {
               ),
             ),
           );
+
+          return expandItems ? Expanded(child: chip) : chip;
         }).toList(),
       ),
     );

@@ -42,6 +42,7 @@ import '../features/signature/data/mock_signatures.dart';
 import '../features/signature/domain/saved_signature.dart';
 import '../features/signature/presentation/screens/sign_placement_screen.dart';
 import '../features/signature/presentation/screens/signature_manager_screen.dart';
+import '../features/watermark/presentation/screens/watermark_screen.dart';
 import '../features/qr/application/qr_history_provider.dart';
 import '../features/qr/data/mock_qr_history.dart';
 import '../features/qr/domain/qr_generator.dart';
@@ -694,6 +695,25 @@ GoRouter createRouter({String? initialLocation}) {
             initialState: st,
             seededAnnotations: seeded,
             seededSelectedId: selectedId,
+          );
+        },
+      ),
+      // 22 Watermark & Page Numbers
+      GoRoute(
+        path: AppRoutes.watermark,
+        builder: (context, state) {
+          final String docId =
+              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
+          final int page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
+          final int pageCount =
+              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
+          final String? st = state.uri.queryParameters['state'];
+          return WatermarkScreen(
+            docId: docId,
+            initialPage: page,
+            pageCount: pageCount,
+            initialState: st,
           );
         },
       ),

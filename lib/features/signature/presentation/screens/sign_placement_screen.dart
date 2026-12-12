@@ -253,6 +253,7 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   SegmentedPill<SignatureTargetMode>(
+                    expandItems: true,
                     items: SignatureTargetMode.values,
                     selectedItem: _targetMode,
                     itemLabels: <SignatureTargetMode, String>{

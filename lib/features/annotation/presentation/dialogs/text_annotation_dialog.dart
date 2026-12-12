@@ -211,26 +211,21 @@ class _TextAnnotationDialogState extends State<TextAnnotationDialog> {
         ),
       ),
       actions: <Widget>[
-        Expanded(
-          child: SecondaryButton(
-            label: 'Cancel',
-            onPressed: () => Navigator.of(context).pop(),
-          ),
+        SecondaryButton(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: PrimaryButton(
-            label: widget.isEditing ? 'Save' : 'Add',
-            onPressed: canSubmit
-                ? () => Navigator.of(context).pop(
-                    TextAnnotationInput(
-                      text: trimmed,
-                      colorKey: _colorKey,
-                      sizeNorm: _sizeNorm,
-                    ),
-                  )
-                : null,
-          ),
+        PrimaryButton(
+          label: widget.isEditing ? 'Save' : 'Add',
+          onPressed: canSubmit
+              ? () => Navigator.of(context).pop(
+                  TextAnnotationInput(
+                    text: trimmed,
+                    colorKey: _colorKey,
+                    sizeNorm: _sizeNorm,
+                  ),
+                )
+              : null,
         ),
       ],
     );

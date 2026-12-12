@@ -154,150 +154,158 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
           final bool canSubmit = drawable && nameError == null && !limitBlocked;
           final bool hasInk = strokes.isNotEmpty;
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (limitBlocked) ...<Widget>[
-                const InfoBanner(
-                  title: 'Signature limit reached',
-                  subtitle:
-                      'You can save up to 5 signatures. Delete one to add another.',
-                  icon: Icon(Symbols.warning_rounded),
-                  isWarning: true,
-                  subtitleMaxLines: 2,
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Semantics(
-                label: 'Signature drawing pad',
-                hint:
-                    'Drawing needs touch input; you can scan a signature instead',
-                child: AspectRatio(
-                  aspectRatio: 1.9,
-                  child: LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints box) {
-                      final Size padSize = box.biggest;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onPanStart: (DragStartDetails d) =>
-                            _onPanStart(d, padSize),
-                        onPanUpdate: (DragUpdateDetails d) =>
-                            _onPanUpdate(d, padSize),
-                        onPanEnd: (_) => _onPanEnd(),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            // Paper drawing pad stays white for realistic ink preview.
-                            color: AnnotationPalette.paperWhite,
-                            borderRadius: AppRadii.roundedCard,
-                            border: Border.all(color: docColors.hairline),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: RepaintBoundary(
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: <Widget>[
-                                ValueListenableBuilder<List<NormalizedPoint>?>(
-                                  valueListenable: _activeStroke,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        List<NormalizedPoint>? active,
-                                        _,
-                                      ) {
-                                        return CustomPaint(
-                                          painter: SignatureStrokesPainter(
-                                            strokes: strokes,
-                                            activeStroke: active,
-                                            colorKey: _colorKey,
-                                            widthNorm: _thickness.widthNorm,
-                                            showBaseline: true,
-                                          ),
-                                        );
-                                      },
-                                ),
-                                if (!hasInk)
-                                  Center(
-                                    child: Text(
-                                      'Sign here',
-                                      style: AppTypography.headlineSm.copyWith(
-                                        // Soft placeholder on white paper pad.
-                                        color: const Color(0xFF94A3B8),
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (limitBlocked) ...<Widget>[
+                  const InfoBanner(
+                    title: 'Signature limit reached',
+                    subtitle:
+                        'You can save up to 5 signatures. Delete one to add another.',
+                    icon: Icon(Symbols.warning_rounded),
+                    isWarning: true,
+                    subtitleMaxLines: 2,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                Semantics(
+                  label: 'Signature drawing pad',
+                  hint:
+                      'Drawing needs touch input; you can scan a signature instead',
+                  child: AspectRatio(
+                    aspectRatio: 1.9,
+                    child: LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints box) {
+                        final Size padSize = box.biggest;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onPanStart: (DragStartDetails d) =>
+                              _onPanStart(d, padSize),
+                          onPanUpdate: (DragUpdateDetails d) =>
+                              _onPanUpdate(d, padSize),
+                          onPanEnd: (_) => _onPanEnd(),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              // Paper drawing pad stays white for realistic ink preview.
+                              color: AnnotationPalette.paperWhite,
+                              borderRadius: AppRadii.roundedCard,
+                              border: Border.all(color: docColors.hairline),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: RepaintBoundary(
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: <Widget>[
+                                  ValueListenableBuilder<
+                                    List<NormalizedPoint>?
+                                  >(
+                                    valueListenable: _activeStroke,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          List<NormalizedPoint>? active,
+                                          _,
+                                        ) {
+                                          return CustomPaint(
+                                            painter: SignatureStrokesPainter(
+                                              strokes: strokes,
+                                              activeStroke: active,
+                                              colorKey: _colorKey,
+                                              widthNorm: _thickness.widthNorm,
+                                              showBaseline: true,
+                                            ),
+                                          );
+                                        },
+                                  ),
+                                  if (!hasInk)
+                                    Center(
+                                      child: Text(
+                                        'Sign here',
+                                        style: AppTypography.headlineSm.copyWith(
+                                          // Soft placeholder on white paper pad.
+                                          color: const Color(0xFF94A3B8),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                drawable
-                    ? 'Drawing needs touch input; you can scan a signature instead'
-                    : 'Draw your signature to continue',
-                style: AppTypography.bodySm.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SignaturePadControls(
-                selectedColorKey: _colorKey,
-                selectedThickness: _thickness,
-                canUndo: hasInk,
-                onColorChanged: (String key) => setState(() => _colorKey = key),
-                onThicknessChanged: (SignatureThickness t) =>
-                    setState(() => _thickness = t),
-                onUndo: () {
-                  if (_strokes.value.isEmpty) return;
-                  _strokes.value = _strokes.value.sublist(
-                    0,
-                    _strokes.value.length - 1,
-                  );
-                },
-                onClear: () => _strokes.value = const <List<NormalizedPoint>>[],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                controller: _nameController,
-                label: 'Signature name',
-                hintText: 'e.g. Signature 1',
-                maxLength: 24,
-                errorText: nameError,
-                inputFormatters: <TextInputFormatter>[
-                  LengthLimitingTextInputFormatter(24),
-                ],
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppSwitch(
-                title: 'Save for later',
-                value: _saveForLater,
-                onChanged: (bool val) => setState(() => _saveForLater = val),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Cancel',
-                      onPressed: () => Navigator.of(context).pop(),
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: PrimaryButton(
-                      label: _saveForLater ? 'Save signature' : 'Use once',
-                      onPressed: canSubmit ? () => _save(sigState.items) : null,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  drawable
+                      ? 'Drawing needs touch input; you can scan a signature instead'
+                      : 'Draw your signature to continue',
+                  style: AppTypography.bodySm.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SignaturePadControls(
+                  selectedColorKey: _colorKey,
+                  selectedThickness: _thickness,
+                  canUndo: hasInk,
+                  onColorChanged: (String key) =>
+                      setState(() => _colorKey = key),
+                  onThicknessChanged: (SignatureThickness t) =>
+                      setState(() => _thickness = t),
+                  onUndo: () {
+                    if (_strokes.value.isEmpty) return;
+                    _strokes.value = _strokes.value.sublist(
+                      0,
+                      _strokes.value.length - 1,
+                    );
+                  },
+                  onClear: () =>
+                      _strokes.value = const <List<NormalizedPoint>>[],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _nameController,
+                  label: 'Signature name',
+                  hintText: 'e.g. Signature 1',
+                  maxLength: 24,
+                  errorText: nameError,
+                  inputFormatters: <TextInputFormatter>[
+                    LengthLimitingTextInputFormatter(24),
+                  ],
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppSwitch(
+                  title: 'Save for later',
+                  value: _saveForLater,
+                  onChanged: (bool val) => setState(() => _saveForLater = val),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: SecondaryButton(
+                        label: 'Cancel',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: PrimaryButton(
+                        label: _saveForLater ? 'Save signature' : 'Use once',
+                        onPressed: canSubmit
+                            ? () => _save(sigState.items)
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),

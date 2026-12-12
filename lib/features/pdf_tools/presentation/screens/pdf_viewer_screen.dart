@@ -274,6 +274,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           );
                           return;
                         }
+                        if (tool == 'Watermark') {
+                          context.push(
+                            '${AppRoutes.watermark}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}',
+                          );
+                          return;
+                        }
                         showAppSnackbar(
                           context: context,
                           message: '$tool is coming later',

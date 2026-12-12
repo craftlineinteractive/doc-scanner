@@ -1489,7 +1489,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '18_themes',
         title: 'Themes: Dark Ocean Active',
-        subtitle: 'Derived dark surface #0F1220 with bright Ocean #38BDF8 accent',
+        subtitle:
+            'Derived dark surface #0F1220 with bright Ocean #38BDF8 accent',
         route:
             '${AppRoutes.themes}?mode=dark&preset=ocean&draft=ocean&amoled=false',
         mockupFolder:
@@ -1622,6 +1623,244 @@ const List<GallerySection> kGallerySections = <GallerySection>[
             'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
         mockupFrame: 'QrGeneratorScreen (Contact)',
         badge: 'Contact',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '20',
+    title: '20_signature',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Signature Manager (2 Saved)',
+        subtitle: '2 seeded vector signatures with Create & Scan actions',
+        route: AppRoutes.signatures,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignatureManagerScreen (List)',
+        badge: '2 Saved',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Signature Manager (Empty)',
+        subtitle: 'EmptyState with Create signature action',
+        route: '${AppRoutes.signatures}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignatureManagerScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Create Signature Sheet (Empty)',
+        subtitle: 'White pad with baseline, Sign here hint, Save disabled',
+        route: '${AppRoutes.signatures}?state=padEmpty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignaturePadSheet (Empty)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Create Signature Sheet (Drawn)',
+        subtitle: 'Drawn cursive signature, Save enabled with default name',
+        route: '${AppRoutes.signatures}?state=padDrawn',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignaturePadSheet (Drawn)',
+        badge: 'Valid',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Create Signature Sheet (5-Limit)',
+        subtitle: 'Warning InfoBanner when 5 signatures already saved',
+        route: '${AppRoutes.signatures}?state=padLimit',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignaturePadSheet (Limit)',
+        badge: 'Limit',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Sign Placement (This page)',
+        subtitle: 'Draggable dashed box with corner resize handle',
+        route: '${AppRoutes.signPlacement}?state=thisPage',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignPlacementScreen (This page)',
+        badge: 'Place',
+      ),
+      GalleryEntry(
+        group: '20_signature',
+        title: 'Sign Placement (All pages edge)',
+        subtitle: 'All pages mode with signature near bottom-right edge',
+        route: '${AppRoutes.signPlacement}?state=allPagesEdge',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'SignPlacementScreen (All pages)',
+        badge: 'Edge',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '21',
+    title: '21_annotation',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Pen Tool',
+        subtitle: 'Pen tool active with ink palette, slider & sample strokes',
+        route: '${AppRoutes.annotate}?tool=pen&state=pen',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Pen)',
+        badge: 'Pen',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Highlighter Tool',
+        subtitle: 'Yellow default highlighter at 0.35 opacity',
+        route: '${AppRoutes.annotate}?tool=highlighter&state=highlighter',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Highlighter)',
+        badge: 'Highlight',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Text Dialog',
+        subtitle: 'Keyboard-safe TextAnnotationDialog with 0/200 counter',
+        route: '${AppRoutes.annotate}?tool=text&state=textDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'TextAnnotationDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Shapes Tool',
+        subtitle: 'Rectangle, Ellipse, Line, Arrow chips with vector shapes',
+        route: '${AppRoutes.annotate}?tool=shapes&state=shapes',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Shapes)',
+        badge: 'Shapes',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Whiteout Tool',
+        subtitle: 'Paper-white scan clean-up stroke over existing ink',
+        route: '${AppRoutes.annotate}?tool=whiteout&state=whiteout',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Whiteout)',
+        badge: 'Whiteout',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Eraser Tool',
+        subtitle: 'Eraser size slider removing hit strokes in one step',
+        route: '${AppRoutes.annotate}?tool=eraser&state=eraser',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Eraser)',
+        badge: 'Eraser',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Select Text',
+        subtitle: 'Dashed bounding box, delete & resize handle around text',
+        route: '${AppRoutes.annotate}?tool=select&state=selectText',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Select)',
+        badge: 'Select',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Annotate: Discard Dialog',
+        subtitle: 'Destructive ConfirmDialog guarding unsaved edits',
+        route: '${AppRoutes.annotate}?tool=pen&state=discardDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'AnnotationEditorScreen (Discard)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '21_annotation',
+        title: 'Viewer: Read-Only Overlay',
+        subtitle: 'Saved viewer showing strokes, text & signature overlay',
+        route: '${AppRoutes.savedViewer}?overlay=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'DocumentOverlay (Viewer)',
+        badge: 'Overlay',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '22',
+    title: '22_watermark',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Default (CONFIDENTIAL)',
+        subtitle: 'Diagonal watermark at 30% opacity, page numbers off',
+        route: AppRoutes.watermark,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Default)',
+        badge: 'Default',
+      ),
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Tiled + Page Numbers',
+        subtitle: 'Tiled watermark with "Page 3 of 5" bottom-center preview',
+        route: '${AppRoutes.watermark}?state=tiledNumbers',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Tiled + Numbers)',
+        badge: 'Tiled',
+      ),
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Invalid Text',
+        subtitle: 'Empty watermark text disables Apply with helper error',
+        route: '${AppRoutes.watermark}?state=invalidText',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Invalid Text)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Invalid Start Number',
+        subtitle: 'Start number 0 disables Apply with range helper error',
+        route: '${AppRoutes.watermark}?state=invalidStart',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Invalid Start)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Applied (Remove)',
+        subtitle: 'Previously applied state showing Remove watermark button',
+        route: '${AppRoutes.watermark}?state=applied',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Applied)',
+        badge: 'Applied',
+      ),
+      GalleryEntry(
+        group: '22_watermark',
+        title: 'Watermark: Remove Dialog',
+        subtitle: 'Destructive ConfirmDialog confirming watermark removal',
+        route: '${AppRoutes.watermark}?state=removeDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M15_signature_annotation_watermark.md)',
+        mockupFrame: 'WatermarkScreen (Remove Dialog)',
+        badge: 'Dialog',
       ),
     ],
   ),

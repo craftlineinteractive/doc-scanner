@@ -255,9 +255,8 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
               onSignTap: () => context.push(
                 '${AppRoutes.signPlacement}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',
               ),
-              onWatermarkTap: () => showAppSnackbar(
-                context: context,
-                message: 'Watermark applied: CONFIDENTIAL',
+              onWatermarkTap: () => context.push(
+                '${AppRoutes.watermark}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',
               ),
               onCloseTap: () => setState(() => _toolTier = ViewerToolTier.main),
             ),
