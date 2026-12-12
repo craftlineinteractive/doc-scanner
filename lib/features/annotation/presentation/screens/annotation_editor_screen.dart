@@ -18,8 +18,10 @@ import '../../domain/annotation.dart';
 import '../../domain/annotation_palette.dart';
 import '../../domain/geometry.dart';
 import '../../domain/normalized_point.dart';
+import '../dialogs/text_annotation_dialog.dart';
 import '../widgets/annotation_context_bar.dart';
 import '../widgets/annotation_painter.dart';
+import '../widgets/annotation_selection_overlay.dart';
 import '../widgets/annotation_tool_row.dart';
 
 /// Fullscreen vector annotation editor for Pen, Highlighter, Text, Shapes, Whiteout & Eraser.
@@ -86,6 +88,33 @@ class _AnnotationEditorScreenState
         );
     if (widget.initialState == 'discardDialog') {
       _confirmDiscard();
+    } else if (widget.initialState == 'textDialog') {
+      _openTextDialog(const NormalizedPoint(0.5, 0.45));
+    }
+  }
+
+  Future<void> _openTextDialog(
+    NormalizedPoint center, {
+    TextAnnotation? editing,
+  }) async {
+    final AnnotationEditorState editor = ref.read(annotationEditorProvider);
+    final TextAnnotationInput? result = await TextAnnotationDialog.show(
+      context,
+      initialText: editing?.text ?? '',
+      initialColorKey: editing?.colorKey ?? editor.currentColorKey,
+      initialSizeNorm: editing?.sizeNorm ?? 0.044,
+      isEditing: editing != null,
+    );
+    if (result != null && mounted) {
+      ref
+          .read(annotationEditorProvider.notifier)
+          .commitText(
+            center: editing?.center ?? center,
+            text: result.text,
+            colorKey: result.colorKey,
+            sizeNorm: result.sizeNorm,
+            editingId: editing?.id,
+          );
     }
   }
 
@@ -266,6 +295,20 @@ class _AnnotationEditorScreenState
     final AnnotationEditorNotifier notifier = ref.read(
       annotationEditorProvider.notifier,
     );
+    if (editor.activeTool == AnnotationTool.text) {
+      _openTextDialog(p);
+      return;
+    }
+    if (editor.activeTool == AnnotationTool.select) {
+      final List<Annotation> hits = hitTestAnnotations(
+        p,
+        0.02,
+        editor.currentAnnotations,
+        pageAspect: 0.707,
+      );
+      notifier.select(hits.isNotEmpty ? hits.last.id : null);
+      return;
+    }
     if (editor.activeTool == AnnotationTool.pen ||
         editor.activeTool == AnnotationTool.highlighter ||
         editor.activeTool == AnnotationTool.whiteout) {
@@ -450,6 +493,35 @@ class _AnnotationEditorScreenState
                                                   notifier: _liveNotifier,
                                                 ),
                                               ),
+                                              if (state.activeTool ==
+                                                      AnnotationTool.select &&
+                                                  state.selectedAnnotation !=
+                                                      null)
+                                                AnnotationSelectionOverlay(
+                                                  selected:
+                                                      state.selectedAnnotation!,
+                                                  pageAspect: 0.707,
+                                                  pageSize: pageSize,
+                                                  onCommitUpdated:
+                                                      (Annotation u) => ref
+                                                          .read(
+                                                            annotationEditorProvider
+                                                                .notifier,
+                                                          )
+                                                          .updateAnnotation(u),
+                                                  onDelete: () => ref
+                                                      .read(
+                                                        annotationEditorProvider
+                                                            .notifier,
+                                                      )
+                                                      .deleteSelected(),
+                                                  onDoubleTapText:
+                                                      (TextAnnotation t) =>
+                                                          _openTextDialog(
+                                                            t.center,
+                                                            editing: t,
+                                                          ),
+                                                ),
                                             ],
                                           ),
                                         ),
