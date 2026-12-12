@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../core/theme/app_colors.dart';
@@ -7,14 +8,15 @@ import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/doc_colors.dart';
+import '../frame_timing_logger.dart';
 import 'gallery_entries.dart';
 
 /// Debug-only gallery listing every screen and modal grouped by numbered mockup folder.
-class UiGalleryScreen extends StatelessWidget {
+class UiGalleryScreen extends ConsumerWidget {
   const UiGalleryScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (!kDebugMode) {
       return const Scaffold(
         body: Center(
@@ -24,11 +26,26 @@ class UiGalleryScreen extends StatelessWidget {
     }
 
     final DocColors docColors = context.docColors;
+    final bool frameTimingOn = ref.watch(frameTimingEnabledProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('UI Gallery'),
         actions: <Widget>[
+          IconButton(
+            tooltip: frameTimingOn
+                ? 'Disable frame timing logger'
+                : 'Enable frame timing logger',
+            onPressed: () => ref
+                .read(frameTimingEnabledProvider.notifier)
+                .toggle(!frameTimingOn),
+            icon: Icon(
+              Symbols.speed_rounded,
+              color: frameTimingOn
+                  ? Theme.of(context).colorScheme.primary
+                  : AppColors.textMuted,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.screenMargin),
             child: Container(
