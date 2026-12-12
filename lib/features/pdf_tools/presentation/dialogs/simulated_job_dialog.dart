@@ -7,8 +7,17 @@ import '../../domain/tool_job.dart';
 import '../screens/tool_result_screen.dart';
 
 /// Modal progress and error dialog driven by [toolJobControllerProvider].
-class SimulatedJobDialog extends ConsumerWidget {
-  const SimulatedJobDialog({super.key});
+class SimulatedJobDialog extends ConsumerStatefulWidget {
+  const SimulatedJobDialog({
+    super.key,
+    required this.label,
+    required this.result,
+    required this.pageCount,
+  });
+
+  final String label;
+  final ToolResult result;
+  final int pageCount;
 
   /// Starts [toolJobControllerProvider] and presents progress until completion.
   static Future<void> run(
@@ -22,32 +31,52 @@ class SimulatedJobDialog extends ConsumerWidget {
       context,
       listen: false,
     );
-    ref.read(toolJobControllerProvider.notifier).start(
-          label: label,
-          result: result,
-          pageCount: pageCount,
-        );
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => UncontrolledProviderScope(
         container: container,
-        child: const SimulatedJobDialog(),
+        child: SimulatedJobDialog(
+          label: label,
+          result: result,
+          pageCount: pageCount,
+        ),
       ),
     );
+    if (!context.mounted) return;
+    final ToolJobState finalState = ref.read(toolJobControllerProvider);
+    if (finalState is ToolJobSuccess) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ToolResultScreen(result: finalState.result),
+        ),
+      );
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SimulatedJobDialog> createState() => _SimulatedJobDialogState();
+}
+
+class _SimulatedJobDialogState extends ConsumerState<SimulatedJobDialog> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(toolJobControllerProvider.notifier).start(
+            label: widget.label,
+            result: widget.result,
+            pageCount: widget.pageCount,
+          );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.listen<ToolJobState>(toolJobControllerProvider, (_, ToolJobState next) {
-      if (next is ToolJobSuccess && context.mounted) {
-        final NavigatorState nav = Navigator.of(context);
-        nav.pop();
-        Navigator.of(nav.context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ToolResultScreen(result: next.result),
-          ),
-        );
+      if (next is ToolJobSuccess && mounted) {
+        Navigator.of(context).pop();
       }
     });
 
@@ -67,7 +96,7 @@ class SimulatedJobDialog extends ConsumerWidget {
 
     final ToolJobRunning running = job is ToolJobRunning
         ? job
-        : const ToolJobRunning(progress: 0.0, label: 'Processing...');
+        : ToolJobRunning(progress: 0.0, label: widget.label);
     final int percent = (running.progress * 100).round().clamp(0, 100);
 
     return JobProgressDialog(

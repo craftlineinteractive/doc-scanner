@@ -5,6 +5,7 @@ import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart'
 import 'package:docscanner/features/ocr/presentation/screens/ocr_result_screen.dart';
 import 'package:docscanner/features/pdf_tools/data/mock_pdf_document.dart';
 import 'package:docscanner/features/pdf_tools/domain/pdf_search_match.dart';
+import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_tools_hub_screen.dart';
 import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -234,8 +235,8 @@ void main() {
       await tester.tap(pdfToolsFinder);
       await tester.pumpAndSettle();
 
-      expect(find.byType(PdfViewerScreen), findsOneWidget);
-      expect(find.text('Annual_Report_2026_Q3.pdf'), findsOneWidget);
+      expect(find.byType(PdfToolsHubScreen), findsOneWidget);
+      expect(find.text('Organise'), findsOneWidget);
     });
   });
 }
