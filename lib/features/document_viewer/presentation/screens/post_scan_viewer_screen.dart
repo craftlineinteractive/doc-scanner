@@ -160,6 +160,7 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
           // Interactive Canvas
           Expanded(
             child: PostScanCanvas(
+              documentId: widget.initialDocId,
               pages: doc.pages,
               currentIndex: _currentPage,
               pageController: _pageController,
@@ -248,9 +249,8 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                     .read(savedDocumentsProvider.notifier)
                     .rotatePage(widget.initialDocId, _currentPage);
               },
-              onEraseTap: () => showAppSnackbar(
-                context: context,
-                message: 'Erase annotation tool active',
+              onEraseTap: () => context.push(
+                '${AppRoutes.annotate}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}&tool=whiteout',
               ),
               onSignTap: () => context.push(
                 '${AppRoutes.signPlacement}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',

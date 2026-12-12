@@ -268,6 +268,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           );
                           return;
                         }
+                        if (tool == 'Edit') {
+                          context.push(
+                            '${AppRoutes.annotate}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}&tool=pen',
+                          );
+                          return;
+                        }
                         showAppSnackbar(
                           context: context,
                           message: '$tool is coming later',

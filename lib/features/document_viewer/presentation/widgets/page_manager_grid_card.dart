@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../domain/viewer_page.dart';
 
 /// 2-column grid card displaying document page thumbnail with badge, caption, and filter label.
@@ -13,12 +14,16 @@ class PageManagerGridCard extends StatelessWidget {
     required this.pageNumber,
     required this.onTap,
     required this.onMoreTap,
+    this.documentId = 'doc_multi_4',
+    this.totalPages = 1,
   });
 
   final ViewerPage page;
   final int pageNumber;
   final VoidCallback onTap;
   final VoidCallback onMoreTap;
+  final String documentId;
+  final int totalPages;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +78,22 @@ class PageManagerGridCard extends StatelessWidget {
                                   Colors.transparent,
                                   BlendMode.dst,
                                 ),
-                            child: MockDocumentPage(
-                              variant: page.variant,
-                              aspectRatio: 0.707,
-                              showBorder: false,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: <Widget>[
+                                MockDocumentPage(
+                                  variant: page.variant,
+                                  aspectRatio: 0.707,
+                                  showBorder: false,
+                                ),
+                                Positioned.fill(
+                                  child: DocumentOverlay(
+                                    documentId: documentId,
+                                    pageIndex: pageNumber - 1,
+                                    totalPages: totalPages,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -181,11 +198,7 @@ class PageManagerGridCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    Symbols.drag_indicator_rounded,
-                    size: 18,
-                    color: muted,
-                  ),
+                  Icon(Symbols.drag_indicator_rounded, size: 18, color: muted),
                 ],
               ),
             ],

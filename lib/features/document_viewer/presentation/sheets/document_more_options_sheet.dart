@@ -225,11 +225,7 @@ class _ActionRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              Symbols.chevron_right_rounded,
-              size: 18,
-              color: muted,
-            ),
+            Icon(Symbols.chevron_right_rounded, size: 18, color: muted),
           ],
         ),
       ),

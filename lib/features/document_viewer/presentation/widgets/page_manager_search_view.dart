@@ -307,9 +307,7 @@ class _SearchChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: isSelected
-              ? context.docColors.accentButton
-              : AppColors.canvas,
+          color: isSelected ? context.docColors.accentButton : AppColors.canvas,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -423,13 +421,7 @@ class _SearchResultCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  subtext,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: muted,
-                  ),
-                ),
+                Text(subtext, style: TextStyle(fontSize: 11, color: muted)),
                 const SizedBox(height: 6),
 
                 // Highlight snippet pill

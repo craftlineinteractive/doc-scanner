@@ -13,6 +13,7 @@ class PostScanEditToolbar extends StatelessWidget {
     required this.onSignTap,
     required this.onWatermarkTap,
     required this.onCloseTap,
+    this.onAnnotateTap,
   });
 
   final VoidCallback onCropTap;
@@ -22,6 +23,7 @@ class PostScanEditToolbar extends StatelessWidget {
   final VoidCallback onSignTap;
   final VoidCallback onWatermarkTap;
   final VoidCallback onCloseTap;
+  final VoidCallback? onAnnotateTap;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +74,12 @@ class PostScanEditToolbar extends StatelessWidget {
                   label: 'Erase',
                   onTap: onEraseTap,
                 ),
+                if (onAnnotateTap != null)
+                  _SubToolItem(
+                    icon: Symbols.edit_note_rounded,
+                    label: 'Annotate',
+                    onTap: onAnnotateTap!,
+                  ),
                 _SubToolItem(
                   icon: Symbols.draw_rounded,
                   label: 'Sign',

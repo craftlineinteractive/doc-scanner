@@ -66,10 +66,7 @@ class PostScanOcrPanel extends StatelessWidget {
                     ),
                     Text(
                       '84 words • 98% accuracy',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: muted,
-                      ),
+                      style: TextStyle(fontSize: 11, color: muted),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],

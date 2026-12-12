@@ -137,10 +137,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
         elevation: 1,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: Icon(
-            Symbols.arrow_back_rounded,
-            color: onSurface,
-          ),
+          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
         ),
@@ -188,10 +185,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
         ),
         actions: <Widget>[
           IconButton(
-            icon: Icon(
-              Symbols.search_rounded,
-              color: onSurface,
-            ),
+            icon: Icon(Symbols.search_rounded, color: onSurface),
             onPressed: () => setState(() => _isSearchActive = true),
             tooltip: 'Search document',
           ),
@@ -228,10 +222,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(
-              Symbols.more_vert_rounded,
-              color: onSurface,
-            ),
+            icon: Icon(Symbols.more_vert_rounded, color: onSurface),
             onPressed: _showActionDrawer,
             tooltip: 'More options',
           ),
@@ -264,10 +255,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                             Flexible(
                               child: Text(
                                 '${doc.pageCount} Pages • ${doc.sizeMb.toStringAsFixed(1)} MB • ${doc.scannedLabel}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: muted,
-                                ),
+                                style: TextStyle(fontSize: 12, color: muted),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -314,6 +302,8 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                       return PageManagerGridCard(
                         page: doc.pages[index],
                         pageNumber: index + 1,
+                        documentId: widget.initialDocId,
+                        totalPages: doc.pageCount,
                         onTap: () {
                           context.push(
                             '${AppRoutes.savedViewer}?id=${widget.initialDocId}&page=$index',

@@ -135,10 +135,7 @@ class _DetailTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 11, color: muted),
-                ),
+                Text(label, style: TextStyle(fontSize: 11, color: muted)),
                 const SizedBox(height: 2),
                 Text(
                   value,

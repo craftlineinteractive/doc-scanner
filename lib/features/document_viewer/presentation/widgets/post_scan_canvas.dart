@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../domain/viewer_page.dart';
 import '../../domain/viewer_tool_tier.dart';
@@ -19,6 +20,7 @@ class PostScanCanvas extends StatelessWidget {
     required this.isOcrActive,
     required this.onPageChanged,
     required this.onCropChanged,
+    this.documentId = 'doc_post_scan',
   });
 
   final List<ViewerPage> pages;
@@ -28,6 +30,7 @@ class PostScanCanvas extends StatelessWidget {
   final bool isOcrActive;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<CropQuad> onCropChanged;
+  final String documentId;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +77,14 @@ class PostScanCanvas extends StatelessWidget {
                                 backgroundColor: Colors.white,
                               ),
                             ),
+                          ),
+                        ),
+
+                        Positioned.fill(
+                          child: DocumentOverlay(
+                            documentId: documentId,
+                            pageIndex: index,
+                            totalPages: pages.length,
                           ),
                         ),
 

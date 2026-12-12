@@ -145,6 +145,7 @@ class _SavedDocumentViewerScreenState
           // Page View Canvas
           Expanded(
             child: PostScanCanvas(
+              documentId: widget.initialDocId,
               pages: doc.pages,
               currentIndex: _currentPage,
               pageController: _pageController,
@@ -210,9 +211,11 @@ class _SavedDocumentViewerScreenState
                     .read(savedDocumentsProvider.notifier)
                     .rotatePage(widget.initialDocId, _currentPage);
               },
-              onEraseTap: () => showAppSnackbar(
-                context: context,
-                message: 'Erase tool activated',
+              onEraseTap: () => context.push(
+                '${AppRoutes.annotate}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}&tool=whiteout',
+              ),
+              onAnnotateTap: () => context.push(
+                '${AppRoutes.annotate}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}&tool=pen',
               ),
               onSignTap: () => context.push(
                 '${AppRoutes.signPlacement}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',

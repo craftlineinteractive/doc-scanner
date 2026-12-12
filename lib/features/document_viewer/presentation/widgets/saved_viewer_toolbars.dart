@@ -98,8 +98,7 @@ class _SavedToolItem extends StatelessWidget {
     final Color foreground = isActive
         ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.onSurface;
-    final Color? background =
-        isActive ? context.docColors.primaryTint : null;
+    final Color? background = isActive ? context.docColors.primaryTint : null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),

@@ -4,6 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
+import '../features/annotation/application/annotation_editor_provider.dart';
+import '../features/annotation/application/page_annotations_provider.dart';
+import '../features/annotation/data/mock_annotations.dart';
+import '../features/annotation/domain/annotation.dart';
+import '../features/annotation/domain/annotation_repository.dart';
+import '../features/annotation/presentation/screens/annotation_editor_screen.dart';
 import '../features/camera/presentation/screens/camera_screen.dart';
 import '../features/backup/presentation/screens/backup_sync_screen.dart';
 import '../features/drawer/application/drawer_providers.dart';
@@ -270,11 +276,34 @@ GoRouter createRouter({String? initialLocation}) {
           );
           final int page =
               int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
-          return SavedDocumentViewerScreen(
+          final bool showOverlay =
+              state.uri.queryParameters['overlay'] == 'true';
+          final Widget screen = SavedDocumentViewerScreen(
             initialDocId: docId,
             initialFrame: frame,
             initialPageIndex: page,
           );
+          if (showOverlay) {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                annotationRepositoryProvider.overrideWithValue(
+                  InMemoryAnnotationRepository(
+                    initial: <String, Map<int, List<Annotation>>>{
+                      docId: <int, List<Annotation>>{
+                        page: MockAnnotations.viewerOverlayPreview,
+                      },
+                    },
+                  ),
+                ),
+                pageAnnotationsProvider.overrideWith(
+                  PageAnnotationsNotifier.new,
+                ),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
         },
       ),
       GoRoute(
@@ -623,6 +652,48 @@ GoRouter createRouter({String? initialLocation}) {
             pageIndex: page,
             pageCount: pageCount,
             initialState: st,
+          );
+        },
+      ),
+      // 21 Annotation Editor
+      GoRoute(
+        path: AppRoutes.annotate,
+        builder: (context, state) {
+          final String docId =
+              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
+          final int page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
+          final int pageCount =
+              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
+          final String? toolParam = state.uri.queryParameters['tool'];
+          final String? st = state.uri.queryParameters['state'];
+          final AnnotationTool tool = AnnotationTool.values.firstWhere(
+            (AnnotationTool t) => t.name == toolParam,
+            orElse: () => AnnotationTool.pen,
+          );
+
+          final (List<Annotation>? seeded, String? selectedId) = switch (st) {
+            'pen' => (MockAnnotations.penPreview, null),
+            'highlighter' => (MockAnnotations.highlighterPreview, null),
+            'shapes' => (MockAnnotations.shapesPreview, null),
+            'whiteout' => (MockAnnotations.whiteoutPreview, null),
+            'eraser' => (MockAnnotations.penPreview, null),
+            'selectText' => (
+              MockAnnotations.selectTextPreview,
+              MockAnnotations.sampleText.id,
+            ),
+            'discardDialog' => (MockAnnotations.penPreview, null),
+            _ => (null, null),
+          };
+
+          return AnnotationEditorScreen(
+            docId: docId,
+            pageIndex: page,
+            pageCount: pageCount,
+            initialTool: tool,
+            initialState: st,
+            seededAnnotations: seeded,
+            seededSelectedId: selectedId,
           );
         },
       ),

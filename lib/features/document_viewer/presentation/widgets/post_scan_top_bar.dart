@@ -110,10 +110,7 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Symbols.arrow_back_rounded,
-            color: onSurface,
-          ),
+          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
           onPressed: onBack,
         ),
         centerTitle: true,
@@ -150,10 +147,7 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         actions: <Widget>[
           IconButton(
             tooltip: 'More options',
-            icon: Icon(
-              Symbols.more_vert_rounded,
-              color: onSurface,
-            ),
+            icon: Icon(Symbols.more_vert_rounded, color: onSurface),
             onPressed: onMoreTap,
           ),
         ],
@@ -165,10 +159,7 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: Icon(
-          Symbols.arrow_back_rounded,
-          color: onSurface,
-        ),
+        icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
         onPressed: onBack,
       ),
       titleSpacing: 0,
@@ -192,11 +183,7 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(
-                Symbols.edit_rounded,
-                size: 14,
-                color: muted,
-              ),
+              Icon(Symbols.edit_rounded, size: 14, color: muted),
             ],
           ),
         ),
@@ -227,10 +214,7 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         IconButton(
           tooltip: 'More options',
-          icon: Icon(
-            Symbols.more_vert_rounded,
-            color: onSurface,
-          ),
+          icon: Icon(Symbols.more_vert_rounded, color: onSurface),
           onPressed: onMoreTap,
         ),
       ],

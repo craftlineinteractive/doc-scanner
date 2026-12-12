@@ -461,11 +461,7 @@ class _ActionTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: Icon(
-                    icon,
-                    size: 20,
-                    color: iconColor ?? onSurface,
-                  ),
+                  child: Icon(icon, size: 20, color: iconColor ?? onSurface),
                 ),
               ),
               const SizedBox(height: 6),
@@ -530,11 +526,7 @@ class _DrawerListTile extends StatelessWidget {
             if (trailing != null)
               trailing!
             else
-              Icon(
-                Symbols.chevron_right_rounded,
-                size: 18,
-                color: muted,
-              ),
+              Icon(Symbols.chevron_right_rounded, size: 18, color: muted),
           ],
         ),
       ),
