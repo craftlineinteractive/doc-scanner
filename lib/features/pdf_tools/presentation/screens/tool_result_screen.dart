@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/widgets/feedback/tool_result_view.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../application/tool_job_controller.dart';
+import '../../domain/tool_job.dart';
+
+/// Confirmation screen shown after a simulated PDF tool operation succeeds.
+class ToolResultScreen extends ConsumerWidget {
+  const ToolResultScreen({super.key, required this.result});
+
+  final ToolResult result;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: BackTitleBar(
+        title: 'PDF Tools',
+        onBack: () {
+          ref.read(toolJobControllerProvider.notifier).reset();
+          if (GoRouter.maybeOf(context)?.canPop() == true) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.home);
+          }
+        },
+      ),
+      body: ToolResultView(
+        heading: result.title,
+        fileNames: result.fileNames,
+        sizeLabel: result.sizeLabel,
+        pageCount: result.pageCount,
+        locationLabel: result.locationLabel,
+        extraLine: result.extraLine,
+        onBackToHome: () {
+          ref.read(toolJobControllerProvider.notifier).reset();
+          context.go(AppRoutes.home);
+        },
+      ),
+    );
+  }
+}
