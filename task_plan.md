@@ -227,6 +227,13 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/qr/` (`QrPayload`, `parseQrPayload`, `QrGenerator`, `QrHistoryEntry`, `QrHistoryRepository`, `MockQrHistoryRepository`, `QrHistoryNotifier`, `QrResultSheet`, `QrHistoryScreen`, `QrGeneratorScreen`, `QrPlaceholderPainter`)
 - `test/theme_contrast_test.dart`, `test/m14_languages_themes_qr_test.dart`
 
+### [x] M15: Signature, Annotation & Watermark with Page Numbers (tagged `m15-signature-annotation-watermark`)
+- `docs/design_specs/M15_signature_annotation_watermark.md`
+- `lib/features/annotation/` (`NormalizedPoint`, `Annotation`, `geometry.dart`, `AnnotationHistory`, `AnnotationPalette`, `AnnotationRepository`, `MockAnnotations`, `PageAnnotationsNotifier`, `AnnotationEditorNotifier`, `AnnotationEditorScreen`, `AnnotationPainter`, `AnnotationContextBar`, `AnnotationToolRow`, `TextAnnotationDialog`, `AnnotationSelectionOverlay`, `DocumentOverlay`)
+- `lib/features/signature/` (`SavedSignature`, `mock_signatures.dart`, `SavedSignaturesNotifier`, `SignatureStrokesPainter`, `SignaturePadControls`, `SignaturePadSheet`, `SignatureManagerScreen`, `SignPlacementOverlay`, `SignPlacementScreen`)
+- `lib/features/watermark/` (`WatermarkSpec`, `PageNumberSpec`, `watermarkProvider`, `pageNumbersProvider`, `WatermarkOverlay`, `WatermarkControlsCard`, `PageNumberControlsCard`, `WatermarkScreen`)
+- `test/m15_signature_annotation_watermark_test.dart`
+
 
 
 

@@ -1,6 +1,6 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M14). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, and **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14.
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M15). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14, and **Signature, Annotation (Pen, Highlighter, Text, Shapes, Whiteout, Eraser), and Watermark with Page Numbers UI** were completed in M15.
 
 ---
 
@@ -57,3 +57,12 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | In-App Purchases & Pro Theme Gating | Premium Paywall (`/premium`), Themes (`/themes`) & Export (`/export`) | Plan selection, Pro theme gating (Emerald, Sunset, Violet, Rose, Graphite) & `isPremiumProvider` state | Google Play Billing (`in_app_purchase` package) |
 | App Themes & AMOLED Dark Mode | Themes (`/themes`), Settings (`Theme`, `Accent Theme`) | Live in-memory `themeModeProvider`, `accentPresetProvider` (7 WCAG-verified presets), and `amoledProvider` (`#000000` canvas) | `SharedPreferences` local theme persistence |
 | App Lock / Protect Document | Settings (`/settings`) | Settings tile with `"Protect Document is coming later"` toast | `local_auth` biometric (fingerprint/Face ID/PIN) prompt |
+
+---
+
+## 6. Signature, Annotation & Watermark Persistence
+| Feature | Location | Current Simulation | Planned Real Integration |
+|---|---|---|---|
+| Handwritten Signatures | `/signatures`, `/signatures/place`, Viewer, PDF Toolkit | Full in-memory `SavedSignaturesNotifier` (5-cap, Undo, `SignaturePadSheet`, `SignPlacementScreen`) painting normalized strokes via `CustomPainter` | Local encrypted SQLite/file persistence + PDF/PNG vector/raster flattening on export |
+| Page Annotations | `/annotate`, Viewer, Page Manager | Full in-memory `AnnotationEditorNotifier` (50-step Undo/Redo, Pen/Highlighter/Text/Shapes/Whiteout/Eraser/Select) & shared `DocumentOverlay` | Persistent annotation storage per document/page + PDF/image flattening on export |
+| Watermark & Page Numbers | `/watermark`, Viewer, PDF Viewer | Live in-memory `watermarkProvider` & `pageNumbersProvider` rendered in `DocumentOverlay` across viewers and PDF pages | Flattening watermark & page-number layers into exported PDF/image files |

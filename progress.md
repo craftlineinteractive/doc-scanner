@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M14 (OCR Languages, Accent Themes & Dark-Mode Audit, QR Result/History/Generator) Complete
-- **Status**: M14 complete, all 295 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Light, Dark, AMOLED Rose, Ocean, and 1.3x text scale
+- **Current Milestone**: M15 (Signature, Annotation & Watermark with Page Numbers) Complete
+- **Status**: M15 complete, all 334 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Light, Dark, and 1.3x text scale
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -145,10 +145,21 @@ Every task must tick:
   - [x] Step 4: WCAG AA contrast test `test/theme_contrast_test.dart` (`a7913da`) & full non-camera dark/AMOLED token audit + gallery pass (`db42481`)
   - [x] Step 5: QR payload parser, validators & 100-cap `QrHistoryNotifier` (`8908e24`), `QrResultSheet`, `QrHistoryScreen`, `QrGeneratorScreen`, `QrPlaceholderPainter` (`bd880c6`), Drawer/Camera QR entry points & 25 gallery entries (`74cc06c`)
   - [x] Step 6: Unit & widget tests `test/m14_languages_themes_qr_test.dart` (`9b41c16`), emulator visual polish fixes (`000da5e`), docs & verification (`m14-languages-themes-qr`)
+- [x] **M15: Signature, Annotation & Watermark with Page Numbers** (tagged `m15-signature-annotation-watermark`)
+  - [x] Step 0: M14 test timing (`41.12s` full / `32.43s` smoke), touch walkthrough & dark/AMOLED fixes (`e095881`)
+  - [x] Step 1: Design spec `docs/design_specs/M15_signature_annotation_watermark.md` (`90c7654`)
+  - [x] Step 2: Normalized geometry, `Annotation` sealed hierarchy, `simplifyPoints`, `hitTestAnnotations`, `AnnotationHistory` (50-step), `PageAnnotationsNotifier`, `AnnotationEditorNotifier` (`71c33bc`)
+  - [x] Step 3: `SavedSignature`, `SignaturePadSheet`, `SignatureManagerScreen` (`dc20876`), `SignPlacementScreen` & Drawer/Viewer/PDF entry points (`2341364`)
+  - [x] Step 4: `AnnotationEditorScreen` core (`8168597`), `TextAnnotationDialog` & `Select` overlay (`eae2273`), shared `DocumentOverlay` & Erase/Annotate/Edit entry points (`28c7fa4`)
+  - [x] Step 5–6: `WatermarkSpec`, `PageNumberSpec`, `watermarkProvider`, `pageNumbersProvider` (`1249973`), `WatermarkScreen`, `WatermarkOverlay` & 22 gallery entries (`0cf83a2`)
+  - [x] Step 7: Unit & widget tests `test/m15_signature_annotation_watermark_test.dart` (`1eb155c`), emulator touch & visual verification, docs & tag (`m15-signature-annotation-watermark`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M15 | `dart analyze lib test` | 0 issues found | Clean static analysis across all 17 features, painters, and tests |
+| M15 | `flutter test` | 334/334 passed | 169 gallery entries (1..4 configs) + 23 Dark AMOLED Rose checks + 13 M15 tests + M0–M14 suites |
+| M15 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Pen touch drawing, Text dialog + keyboard, Signature 5-limit pad, Sign placement drag, Watermark tiled + 1.3x scale, and Dark mode Shapes verified |
 | M14 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, theme tokens, and tests |
 | M14 | `flutter test` | 295/295 passed | 147 gallery entries (1..4 configs) + 20 Dark AMOLED Rose checks + 22 contrast tests + 12 M14 tests + M0–M13 suites |
 | M14 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); all 25 M14 gallery entries, keyboard open, and 1.3x text scale verified visually via screenshots |
