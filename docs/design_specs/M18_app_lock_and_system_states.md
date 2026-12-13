@@ -45,6 +45,7 @@
 
 ## 4. Logic Phase Notes (Future Native/Backend)
 1. **PIN Storage**: Replace `InMemoryPinVault` with salted Argon2id/PBKDF2 hash stored in `flutter_secure_storage`; never store raw PIN.
+2. **Persistent Lockout & Monotonic Clock**: The failed-attempt counter and lockout expiration timestamp must be saved to disk (not only memory) and measured with a monotonic clock (e.g. `SystemClock.elapsedRealtime()`), so restarting the app or changing the phone wall-clock time cannot bypass the lockout.
 2. **Android Recents Privacy**: `PrivacyCover` alone is insufficient against Android OS task snapshots; Phase 2 must toggle `WindowManager.LayoutParams.FLAG_SECURE` natively.
 3. **Forgot PIN Recovery Risk**: Current `"Confirm with Google"` uses cached mock sign-in; owner must confirm risk and Phase 2 must require fresh OAuth re-authentication (`reauthenticateWithCredential`).
 4. **3s Grace Period & Fixtures**: Keep 3s background grace period in `auto_lock_policy.dart`. Delete `kGalleryFixtureDocIds` in `document_resolver.dart` and seeded lock flag on `Rent_Agreement_2026` when real local DB lands.
