@@ -19,6 +19,13 @@ import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
 import '../../../drawer/presentation/widgets/app_drawer.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
+import '../../../library/domain/favourites_rules.dart';
+import '../../../library/domain/home_sections.dart';
+import '../../../settings/application/settings_provider.dart';
+import '../../../settings/domain/app_settings.dart';
+import '../../../tags/application/tags_store.dart';
+import '../../../tags/domain/tag.dart';
+import '../../../tags/domain/tag_rules.dart';
 import '../../application/home_providers.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
@@ -32,7 +39,10 @@ import '../sheets/home_overflow_menu.dart';
 import '../sheets/move_to_folder_sheet.dart';
 import '../sheets/sort_sheet.dart';
 import '../widgets/home_documents_section.dart';
+import '../widgets/home_favourites_row.dart';
 import '../widgets/home_folders_section.dart';
+import '../widgets/home_tags_row.dart';
+import '../widgets/home_tools_row.dart';
 import '../widgets/library_selection_bar.dart';
 
 /// Primary landing screen featuring folder categories, document collection,
@@ -134,17 +144,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(
+      settingsProvider.select((AppSettings s) => s.tags),
+      (bool? prev, bool next) {
+        if (prev == true && !next && ref.read(homeTagFilterProvider) != null) {
+          ref.read(homeTagFilterProvider.notifier).clear();
+        }
+      },
+    );
+
     final LibraryState library = ref.watch(libraryStoreProvider);
     final SortOption sortOption = ref.watch(homeSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
+    final AppSettings settings = ref.watch(settingsProvider);
+    final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
+    final String? activeTagId = settings.tags
+        ? ref.watch(homeTagFilterProvider)
+        : null;
     final DocColors docColors = context.docColors;
     final List<ScanFolder> folders = library.foldersWithDerivedCounts;
-    final List<ScanDocument> documents = sortDocuments(
+    final List<ScanDocument> sortedRoot = sortDocuments(
       library.rootDocuments,
       sortOption,
     );
-    final bool isEmpty = folders.isEmpty && documents.isEmpty;
+    final Map<String, Tag> tagsById = <String, Tag>{
+      for (final Tag t in allTags) t.id: t,
+    };
+    final Tag? activeTag = activeTagId == null ? null : tagsById[activeTagId];
+    final List<ScanDocument> filteredDocs = activeTag == null
+        ? sortedRoot
+        : filterByTag<ScanDocument>(
+            library.documents,
+            (ScanDocument d) => d.tagIds,
+            activeTag.id,
+          );
+    final HomeSectionConfig sectionConfig = HomeSectionConfig(
+      toolsShortcut: settings.toolsShortcut,
+      tags: settings.tags,
+      favouriteDocuments: settings.favouriteDocuments,
+      recentDocuments: settings.recentDocuments,
+      recentOnHomeCount: settings.recentOnHomeCount,
+    );
+    final List<ScanDocument> favs = favouriteDocuments<ScanDocument>(
+      library.documents,
+      isFavorite: (ScanDocument d) => d.isFavorite,
+      modifiedAt: (ScanDocument d) => d.modifiedAt,
+    );
+    final HomeDocumentsSlice docSlice = computeHomeDocumentsSlice(
+      config: sectionConfig,
+      totalCount: filteredDocs.length,
+    );
+    final List<ScanDocument> documents = docSlice.hidden
+        ? const <ScanDocument>[]
+        : filteredDocs.take(docSlice.visibleCount).toList();
+    final List<HomeSectionType> sections = buildHomeSections(
+      config: sectionConfig,
+      favouriteCount: favs.length,
+    );
+    final bool isEmpty = folders.isEmpty && library.rootDocuments.isEmpty;
     final bool isSelecting = selection.isSelecting && documents.isNotEmpty;
     final bool allSelected =
         documents.isNotEmpty &&
@@ -206,41 +264,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 context.push('${AppRoutes.search}?state=filters'),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          InfoBanner(
-                            title: AppStrings.edgeOcrActive,
-                            subtitle: AppStrings.edgeOcrSubtitle,
-                            icon: const Icon(
-                              Symbols.auto_read_play_rounded,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            trailingChip: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: docColors.successTint,
-                                borderRadius: AppRadii.roundedPill,
-                              ),
-                              child: Text(
-                                AppStrings.onDeviceBadge,
-                                style: AppTypography.labelSm.copyWith(
-                                  color: docColors.success,
-                                  fontWeight: FontWeight.w600,
+                          for (final HomeSectionType sec
+                              in sections) ...<Widget>[
+                            if (sec == HomeSectionType.banner) ...<Widget>[
+                              InfoBanner(
+                                title: AppStrings.edgeOcrActive,
+                                subtitle: AppStrings.edgeOcrSubtitle,
+                                icon: const Icon(
+                                  Symbols.auto_read_play_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                trailingChip: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: docColors.successTint,
+                                    borderRadius: AppRadii.roundedPill,
+                                  ),
+                                  child: Text(
+                                    AppStrings.onDeviceBadge,
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: docColors.success,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          HomeFoldersSection(folders: folders),
-                          const SizedBox(height: AppSpacing.lg),
+                              const SizedBox(height: AppSpacing.lg),
+                            ] else if (sec == HomeSectionType.tools) ...<Widget>[
+                              const HomeToolsRow(),
+                              const SizedBox(height: AppSpacing.lg),
+                            ] else if (sec == HomeSectionType.tags) ...<Widget>[
+                              const HomeTagsRow(),
+                              const SizedBox(height: AppSpacing.lg),
+                            ] else if (sec ==
+                                HomeSectionType.favourites) ...<Widget>[
+                              HomeFavouritesRow(favourites: favs),
+                              const SizedBox(height: AppSpacing.lg),
+                            ] else if (sec ==
+                                HomeSectionType.folders) ...<Widget>[
+                              HomeFoldersSection(folders: folders),
+                              const SizedBox(height: AppSpacing.lg),
+                            ],
+                          ],
                         ],
                         HomeDocumentsSection(
                           documents: documents,
                           viewMode: viewMode,
                           isSelecting: isSelecting,
                           selectedIds: selection.selectedIds,
+                          showTags: settings.tags,
+                          tagsById: tagsById,
+                          activeTag: activeTag,
+                          onClearTagFilter: () =>
+                              ref.read(homeTagFilterProvider.notifier).clear(),
+                          recentHidden: docSlice.hidden,
+                          onShowRecent: () => ref
+                              .read(settingsProvider.notifier)
+                              .setRecentDocuments(true),
+                          totalCount: filteredDocs.length,
+                          onViewAll: () =>
+                              context.push(AppRoutes.allDocuments),
                           onToggleSelectDoc: (doc) =>
                               ref.read(selectionProvider.notifier).toggle(doc.id),
                           onLongPressDoc: (doc) =>

@@ -49,6 +49,12 @@ class AppRoutes {
   static const String pdfPages = '/pdf-tools/pages';
   static const String imagesToPdf = '/pdf-tools/images-to-pdf';
   static const String textToPdf = '/pdf-tools/text-to-pdf';
+  static const String manageTags = '/tags';
+  static const String favourites = '/favourites';
+  static const String allDocuments = '/documents';
+  static const String pdfSettings = '/settings/pdf';
+  static const String savedEmails = '/settings/emails';
+  static const String appLanguage = '/settings/language';
 
   // Developer & preview routes
   static const String gallery = '/dev/gallery';

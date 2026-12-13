@@ -10,10 +10,14 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/document_grid_card.dart';
 import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../tags/domain/tag.dart';
 import '../../application/home_providers.dart';
 import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
@@ -31,6 +35,14 @@ class HomeDocumentsSection extends ConsumerWidget {
     this.onToggleSelectDoc,
     this.onLongPressDoc,
     this.onMoreTapDoc,
+    this.showTags = false,
+    this.tagsById = const <String, Tag>{},
+    this.activeTag,
+    this.onClearTagFilter,
+    this.recentHidden = false,
+    this.onShowRecent,
+    this.totalCount,
+    this.onViewAll,
   });
 
   final List<ScanDocument> documents;
@@ -40,13 +52,61 @@ class HomeDocumentsSection extends ConsumerWidget {
   final ValueChanged<ScanDocument>? onToggleSelectDoc;
   final ValueChanged<ScanDocument>? onLongPressDoc;
   final ValueChanged<ScanDocument>? onMoreTapDoc;
+  final bool showTags;
+  final Map<String, Tag> tagsById;
+  final Tag? activeTag;
+  final VoidCallback? onClearTagFilter;
+  final bool recentHidden;
+  final VoidCallback? onShowRecent;
+  final int? totalCount;
+  final VoidCallback? onViewAll;
+
+  List<Tag> _docTags(ScanDocument doc) {
+    if (!showTags || doc.tagIds.isEmpty) return const <Tag>[];
+    return doc.tagIds
+        .map((String id) => tagsById[id])
+        .whereType<Tag>()
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (documents.isEmpty) return const SizedBox.shrink();
-
     final DocColors docColors = context.docColors;
+
+    if (recentHidden) {
+      return Container(
+        padding: AppSpacing.cardPadding,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: AppRadii.roundedCard,
+          border: Border.all(color: docColors.hairline),
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                'Recent documents are hidden',
+                style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+              ),
+            ),
+            TextActionButton(
+              label: 'Show recent documents',
+              onPressed: onShowRecent ?? () {},
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (documents.isEmpty && activeTag == null) return const SizedBox.shrink();
+
     final SortOption sortOption = ref.watch(homeSortProvider);
+    final String headerTitle = activeTag != null
+        ? '${AppStrings.documents} · ${activeTag!.name}'
+        : AppStrings.documents;
+    final int allCount = totalCount ?? documents.length;
+    final bool showFooter =
+        activeTag == null && allCount > documents.length && onViewAll != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,18 +115,30 @@ class HomeDocumentsSection extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Text(
-                  AppStrings.documents,
-                  style: AppTypography.headlineSm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
+            Expanded(
+              child: Row(
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      headerTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.headlineSm.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                CountBadge(count: documents.length),
-              ],
+                  const SizedBox(width: AppSpacing.xs),
+                  CountBadge(count: documents.length),
+                  if (activeTag != null && onClearTagFilter != null)
+                    IconButton(
+                      tooltip: 'Clear tag filter',
+                      onPressed: onClearTagFilter,
+                      icon: const Icon(Symbols.close_rounded, size: 18),
+                    ),
+                ],
+              ),
             ),
             // Date sort chip
             Material(
@@ -109,7 +181,25 @@ class HomeDocumentsSection extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
 
         // Collection representation
-        if (viewMode == HomeViewMode.list)
+        if (documents.isEmpty && activeTag != null)
+          EmptyState(
+            illustration: const Icon(
+              Symbols.label_off_rounded,
+              size: 48,
+              color: AppColors.textMuted,
+            ),
+            title: 'No documents with this tag',
+            description: 'Try clearing the filter or tagging more scans.',
+            showScanHints: false,
+            action: SizedBox(
+              width: 160,
+              child: PrimaryButton(
+                label: 'Clear filter',
+                onPressed: onClearTagFilter,
+              ),
+            ),
+          )
+        else if (viewMode == HomeViewMode.list)
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -127,6 +217,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                 isSynced: doc.isSynced,
                 isSelecting: isSelecting,
                 isSelected: isSelected,
+                tags: _docTags(doc),
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
@@ -174,6 +265,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                 isSelecting: isSelecting,
                 isSelected: isSelected,
                 variant: doc.thumbnailVariant,
+                tags: _docTags(doc),
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
@@ -200,6 +292,16 @@ class HomeDocumentsSection extends ConsumerWidget {
               );
             },
           ),
+        if (showFooter) ...<Widget>[
+          const SizedBox(height: AppSpacing.sm),
+          Center(
+            child: TextActionButton(
+              label:
+                  'Showing ${documents.length} of $allCount documents · View all',
+              onPressed: onViewAll!,
+            ),
+          ),
+        ],
       ],
     );
   }
