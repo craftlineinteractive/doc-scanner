@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M17 (Library Organisation & Settings Sub-Screens) Complete
-- **Status**: M17 complete, all 434 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Manage Tags, Home Sections (1.0x, 1.3x, Dark), Favourites, Document Details, PDF Settings, Saved Emails, To Email (>20 MB), and App Language
+- **Current Milestone**: M18 (App Lock & System States) Complete
+- **Status**: M18 complete, all 482 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across App Lock (Off/On/Dark), Lock Screen (Lockout/1.3x scale), PIN Setup weak-PIN rejection, Document Unlock Gate, Home Locked Doc, Offline Banner, Camera Denied (+ Allow Camera touch), Low Storage Dialog, Home Skeleton, and 404 Not Found
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -171,10 +171,23 @@ Every task must tick:
   - [x] Step 8: `PdfSettingsScreen`, `SavedEmailsScreen`, `ToEmailSheet`, `AppLanguageScreen` & `pdfDefaultsProvider` wired to Export/Page Size + `resetSettings` (`3c48135`)
   - [x] Step 9: Connected Drawer, Settings & Document Options entry points + 36 gallery entries (`9c6e09d`)
   - [x] Step 10: Unit & widget tests `test/m17_library_and_settings_test.dart` (`e69688e`), emulator verification, docs & tag (`m17-library-organisation`)
+- [x] **M18: App Lock & System States** (tagged `m18-app-lock-system-states`)
+  - [x] Step 0: M17 test timing (`60.58s` smoke / `102.71s` full < 6 min, kept untiered)
+  - [x] Step 1: Design spec `docs/design_specs/M18_app_lock_and_system_states.md` (`47bee88`)
+  - [x] Step 2: Pure domain for PIN, lockout, auto-lock, biometric, document lock, storage check, connectivity, permissions, document resolver (`afa5265`)
+  - [x] Step 3: `InMemoryPinVault`, `MockBiometricAuthenticator`, `AppLockNotifier`, `PinSetupController`, `LibraryStore` lock/unlock + Undo, `system_state_providers` (`e78e05a`)
+  - [x] Step 4: `PinDots`, `PinKeypad`, `PinSetupScreen`, `LockScreen`, `ForgotPinSheet` (`a8ebd76`)
+  - [x] Step 5–6: `AppLockSettingsScreen`, `PinVerifyScreen`, `PrivacyCover`, `AppLockGate` (`f0d6e70`) & `LockedDocumentPlaceholder`, `DocumentUnlockGate`, Search/Merge lock rules (`d9387b8`)
+  - [x] Step 7–8: `ConnectivityBanner`, `NoInternetView`, `AppErrorView`, `DocumentNotFoundView`, `NotFoundScreen` (`c7e9801`) & `PermissionDeniedView`, `LowStorageDialog`, `HomeSkeleton`/`DocumentListSkeleton`/`PageGridSkeleton` (`140b129`)
+  - [x] Step 9: Connected Settings, Camera, Add Document, Backup, Restore, OCR Languages, Sign In, Export, Page Manager, Viewers, Router `errorBuilder`, `main.dart` `ReleaseErrorFallback`, and 34 gallery entries (`b5e9448`)
+  - [x] Step 10: Unit & widget tests `test/m18_app_lock_and_system_states_test.dart` (`cdb2633`), emulator visual + touch verification, docs & tag (`m18-app-lock-system-states`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M18 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
+| M18 | `flutter test` | 482/482 passed | 275 gallery entries (1..4 configs) + 33 Dark AMOLED Rose checks + M18 unit/widget tests + M0–M17 suites |
+| M18 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); App Lock Off/On/Dark, Lockout, Lock 1.3x, PIN setup weak-PIN touch, Doc Unlock Gate, Home Locked Doc, Offline Banner, Camera Denied + Allow Camera touch, Low Storage, Skeleton, 404 Not Found |
 | M17 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
 | M17 | `flutter test` | 434/434 passed | 241 gallery entries (1..4 configs) + 31 Dark AMOLED Rose checks + M17 unit/widget tests + M0–M16 suites |
 | M17 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Manage Tags, Home Sections (1.0x, 1.3x, Dark), Favourites, Details Sheet, PDF Settings, Saved Emails, To Email (>20 MB), App Language verified |

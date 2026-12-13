@@ -250,6 +250,13 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/settings/` (`email_rules.dart`, `pdf_defaults.dart`, `app_language.dart`, `settings_sub_providers.dart`, `PdfSettingsScreen`, `SavedEmailsScreen`, `ToEmailSheet`, `AppLanguageScreen`)
 - `test/m17_library_and_settings_test.dart`
 
+### [x] M18: App Lock & System States (tagged `m18-app-lock-system-states`)
+- `docs/design_specs/M18_app_lock_and_system_states.md`
+- `lib/core/widgets/inputs/` (`PinDots`, `PinKeypad`)
+- `lib/features/app_lock/` (`pin_rules.dart`, `lockout_policy.dart`, `auto_lock_policy.dart`, `biometric_policy.dart`, `app_lock_settings.dart`, `document_lock_rules.dart`, `PinVault`/`InMemoryPinVault`, `BiometricAuthenticator`/`MockBiometricAuthenticator`, `AppLockNotifier`, `PinSetupController`, `PinSetupScreen`, `LockScreen`, `ForgotPinSheet`, `AppLockSettingsScreen`, `PinVerifyScreen`, `PrivacyCover`, `LockedDocumentPlaceholder`, `DocumentUnlockGate`) + `lib/app/app_lock_gate.dart`
+- `lib/features/system_states/` (`storage_check.dart`, `connectivity_status.dart`, `permission_service.dart`, `document_resolver.dart`, `system_state_providers.dart`, `ConnectivityBanner`, `NoInternetView`, `AppErrorView`, `DocumentNotFoundView`, `NotFoundScreen`, `PermissionDeniedView`, `LowStorageDialog`, `HomeSkeleton`, `DocumentListSkeleton`, `PageGridSkeleton`)
+- `test/m18_app_lock_and_system_states_test.dart`
+
 
 
 

@@ -1,6 +1,6 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M16). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14, **Signature, Annotation, and Watermark with Page Numbers UI** were completed in M15, and the **PDF Tools Hub & Tool Screens (Merge, Split, Compress, Page Size, Rotate/Delete, Password/Unlock, Images/Text to PDF, ZIP, Pickers)** were completed in M16, and **Tags, Favourites, All Documents, Document Details, Home Sections Driven by Settings, PDF Settings, Send to Email, and App Language** were completed in M17.
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M18). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14, **Signature, Annotation, and Watermark with Page Numbers UI** were completed in M15, the **PDF Tools Hub & Tool Screens (Merge, Split, Compress, Page Size, Rotate/Delete, Password/Unlock, Images/Text to PDF, ZIP, Pickers)** were completed in M16, **Tags, Favourites, All Documents, Document Details, Home Sections Driven by Settings, PDF Settings, Send to Email, and App Language** were completed in M17, and **App Lock (PIN & Biometric), Locked Documents, Privacy Cover, and System States** were completed in M18.
 
 ---
 
@@ -56,7 +56,7 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 |---|---|---|---|
 | In-App Purchases & Pro Theme Gating | Premium Paywall (`/premium`), Themes (`/themes`) & Export (`/export`) | Plan selection, Pro theme gating (Emerald, Sunset, Violet, Rose, Graphite) & `isPremiumProvider` state | Google Play Billing (`in_app_purchase` package) |
 | App Themes & AMOLED Dark Mode | Themes (`/themes`), Settings (`Theme`, `Accent Theme`) | Live in-memory `themeModeProvider`, `accentPresetProvider` (7 WCAG-verified presets), and `amoledProvider` (`#000000` canvas) | `SharedPreferences` local theme persistence |
-| App Lock / Protect Document | Settings (`/settings`) | Settings tile with `"Protect Document is coming later"` toast | `local_auth` biometric (fingerprint/Face ID/PIN) prompt |
+| App Lock / Protect Document | Settings (`/settings`), `/app-lock`, `/app-lock/setup`, `/app-lock/lock` | In-memory `InMemoryPinVault` (constant-time verify), `MockBiometricAuthenticator`, `AppLockGate` with `PrivacyCover`, exponential lockout countdown, and `ForgotPinSheet` (cached Google sign-in mock); `Open system settings` in permanently denied dialog shows snackbar | `flutter_secure_storage` salted slow hash (Argon2id/PBKDF2), `local_auth` biometric prompt, `FLAG_SECURE` / iOS snapshot blur, and fresh OAuth re-authentication for PIN recovery |
 
 ---
 
@@ -77,3 +77,13 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Document Details & Path Copy | `LibraryDocumentDetailsSheet` (Home `DocumentOptionsSheet`) | Deterministic `buildDocumentDetails` metadata rows & `"Path copied"` snackbar | Real filesystem metadata + `Clipboard.setData` |
 | Send to Email & Saved Recipients | `/settings/emails`, `ToEmailSheet` | In-memory `SavedEmailsNotifier` (10-cap, default promotion, >20 MB banner) & `"Sent PDF/JPG to ... (simulated)"` | OS mail composer intent / SMTP share sheet |
 | PDF Settings & App Language | `/settings/pdf`, `/settings/language` | `pdfDefaultsProvider` wired to `ExportOptionsNotifier` & `PageSizeScreen`; `appLanguageProvider` preview-only (app stays English) | `SharedPreferences` + `flutter_localizations` / `intl` ARB bundles |
+
+---
+
+## 8. App Lock, Document Locking & System States (M18)
+| Feature | Location | Current Simulation | Planned Real Integration |
+|---|---|---|---|
+| Document Locking & Unlock Gate | `DocumentOptionsSheet`, `SelectionMoreSheet`, `DocumentUnlockGate`, `SearchScreen`, `MergePdfScreen` | `isLocked` flag in `LibraryStoreNotifier` + session-unlocked IDs; `LockedDocumentPlaceholder` hides thumbnails and search suppresses OCR snippets until unlocked | Encrypted local document storage / key wrapping tied to user auth & vault |
+| Connectivity & Offline Gates | `ConnectivityBanner`, `NoInternetView`, `HomeScreen`, `BackupSyncScreen`, `SignInScreen`, `OcrLanguageManagerScreen` | In-memory `connectionStatusProvider` (`wifi`, `mobile`, `offline`) + gallery overrides | `connectivity_plus` live network reachability & reachability probes |
+| Storage Space & Permissions | `LowStorageDialog`, `PermissionDeniedView`, `ExportSheet`, `RestoreSheet` | In-memory `freeStorageMbProvider` & `PermissionsNotifier` (`granted`, `denied`, `permanentlyDenied`); `"Manage storage"` / `"Open Settings"` show snackbars | Native disk-space query (`disk_space_plus` / platform channel) & `permission_handler` `openAppSettings()` |
+| Loading Skeletons & Error Fallbacks | `HomeSkeleton`, `DocumentListSkeleton`, `PageGridSkeleton`, `AppErrorView`, `DocumentNotFoundView`, `NotFoundScreen`, `main.dart` | In-memory `homeLoadingProvider` / `documentLoadErrorProvider`, `resolveDocument` with `kGalleryFixtureDocIds` fallback, and `ReleaseErrorFallback` (`kReleaseMode`) | Real async repository loading states, structured error reporting, and removal of `kGalleryFixtureDocIds` |
