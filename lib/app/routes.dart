@@ -58,6 +58,14 @@ class AppRoutes {
   static const String appLockSettings = '/settings/app-lock';
   static const String pinSetup = '/app-lock/setup';
   static const String lock = '/app-lock/lock';
+  static const String help = '/help';
+  static const String feedback = '/feedback';
+  static const String about = '/about';
+  static const String privacy = '/legal/privacy';
+  static const String terms = '/legal/terms';
+  static const String storage = '/storage';
+  static const String account = '/account';
+  static const String deleteAccount = '/account/delete';
   static const String pinVerify = '/app-lock/verify';
 
   // Developer & preview routes
