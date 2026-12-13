@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Mock permission states for first-run onboarding UI.
-enum PermissionStatus { notAsked, granted, denied }
+enum PermissionStatus { notAsked, granted, denied, permanentlyDenied }
 
 /// Immutable state holding simulated runtime permission statuses.
 class PermissionsState {
@@ -13,7 +13,18 @@ class PermissionsState {
   final PermissionStatus camera;
   final PermissionStatus photosFiles;
 
-  bool get isCameraDenied => camera == PermissionStatus.denied;
+  bool get isCameraDenied =>
+      camera == PermissionStatus.denied ||
+      camera == PermissionStatus.permanentlyDenied;
+  bool get isCameraGranted => camera == PermissionStatus.granted;
+  bool get isCameraPermanentlyDenied =>
+      camera == PermissionStatus.permanentlyDenied;
+  bool get isPhotosGranted => photosFiles == PermissionStatus.granted;
+  bool get isPhotosDenied =>
+      photosFiles == PermissionStatus.denied ||
+      photosFiles == PermissionStatus.permanentlyDenied;
+  bool get isPhotosPermanentlyDenied =>
+      photosFiles == PermissionStatus.permanentlyDenied;
 
   PermissionsState copyWith({
     PermissionStatus? camera,
@@ -44,6 +55,30 @@ class PermissionsNotifier extends Notifier<PermissionsState> {
     state = const PermissionsState(
       camera: PermissionStatus.denied,
       photosFiles: PermissionStatus.notAsked,
+    );
+  }
+
+  void grantCamera() {
+    state = state.copyWith(camera: PermissionStatus.granted);
+  }
+
+  void grantPhotos() {
+    state = state.copyWith(photosFiles: PermissionStatus.granted);
+  }
+
+  void denyCamera({bool permanent = false}) {
+    state = state.copyWith(
+      camera: permanent
+          ? PermissionStatus.permanentlyDenied
+          : PermissionStatus.denied,
+    );
+  }
+
+  void denyPhotos({bool permanent = false}) {
+    state = state.copyWith(
+      photosFiles: permanent
+          ? PermissionStatus.permanentlyDenied
+          : PermissionStatus.denied,
     );
   }
 

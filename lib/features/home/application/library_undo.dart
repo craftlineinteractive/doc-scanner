@@ -61,3 +61,10 @@ class AssignTagsUndo extends LibraryUndoAction {
 
   final Map<String, Set<String>> previousTagIdsByDocId;
 }
+
+/// Undo state for locking or unlocking documents.
+class LockDocumentsUndo extends LibraryUndoAction {
+  const LockDocumentsUndo({required this.previousLockedByDocId});
+
+  final Map<String, bool> previousLockedByDocId;
+}

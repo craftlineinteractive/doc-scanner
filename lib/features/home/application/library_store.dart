@@ -235,6 +235,22 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
     return result.merged;
   }
 
+  /// Locks or unlocks all documents in [ids], recording single-step Undo.
+  void setDocumentLocked(Set<String> ids, bool locked) {
+    if (ids.isEmpty) return;
+    final Map<String, bool> previous = <String, bool>{};
+    final List<ScanDocument> nextDocs = state.documents.map((ScanDocument d) {
+      if (!ids.contains(d.id)) return d;
+      previous[d.id] = d.isLocked;
+      return d.copyWith(isLocked: locked);
+    }).toList();
+    if (previous.isEmpty) return;
+    state = state.copyWith(
+      documents: nextDocs,
+      lastUndo: LockDocumentsUndo(previousLockedByDocId: previous),
+    );
+  }
+
   void undoLastAction() {
     final LibraryUndoAction? action = state.lastUndo;
     if (action == null) return;

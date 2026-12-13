@@ -146,6 +146,17 @@ computeMergeState(
         ),
         trashIdsToRemove: const <String>{},
       );
+    case LockDocumentsUndo():
+      return (
+        state: current.copyWith(
+          documents: current.documents.map((d) {
+            if (!action.previousLockedByDocId.containsKey(d.id)) return d;
+            return d.copyWith(isLocked: action.previousLockedByDocId[d.id]);
+          }).toList(),
+          clearUndo: true,
+        ),
+        trashIdsToRemove: const <String>{},
+      );
     case DeleteDocumentsUndo():
       return (
         state: current.copyWith(

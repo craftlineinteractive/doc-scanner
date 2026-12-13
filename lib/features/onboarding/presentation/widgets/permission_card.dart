@@ -39,6 +39,7 @@ class PermissionCard extends StatelessWidget {
         chipVariant = StatusChipVariant.success;
         break;
       case PermissionStatus.denied:
+      case PermissionStatus.permanentlyDenied:
         chipLabel = 'Denied';
         chipVariant = StatusChipVariant.destructive;
         break;
