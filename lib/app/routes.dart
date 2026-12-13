@@ -55,6 +55,10 @@ class AppRoutes {
   static const String pdfSettings = '/settings/pdf';
   static const String savedEmails = '/settings/emails';
   static const String appLanguage = '/settings/language';
+  static const String appLockSettings = '/settings/app-lock';
+  static const String pinSetup = '/app-lock/setup';
+  static const String lock = '/app-lock/lock';
+  static const String pinVerify = '/app-lock/verify';
 
   // Developer & preview routes
   static const String gallery = '/dev/gallery';

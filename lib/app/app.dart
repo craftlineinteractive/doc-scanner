@@ -4,6 +4,7 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import '../features/themes/application/theme_providers.dart';
+import 'app_lock_gate.dart';
 import 'app_router.dart';
 
 /// State notifier managing the application's active ThemeMode.
@@ -47,6 +48,10 @@ class DocScannerApp extends ConsumerWidget {
       darkTheme: AppTheme.darkFor(accent, amoled: amoled),
       themeMode: themeMode,
       routerConfig: router,
+      builder: (BuildContext context, Widget? child) => AppLockGate(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
