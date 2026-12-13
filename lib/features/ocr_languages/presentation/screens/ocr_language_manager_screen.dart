@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/ocr_language_providers.dart';
@@ -196,6 +197,7 @@ class _OcrLanguageManagerScreenState
                 ),
               ],
             ),
+            const ConnectivityBanner(),
             if (_searchOpen)
               Padding(
                 padding: const EdgeInsets.fromLTRB(

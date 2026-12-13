@@ -3,7 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/models/scan_document.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/document_not_found_view.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../home/application/library_store.dart';
+import '../../../system_states/domain/document_resolver.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../../scan_review/domain/crop_shape.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
@@ -27,11 +37,13 @@ class SavedDocumentViewerScreen extends ConsumerStatefulWidget {
     this.initialDocId = 'doc_saved_5',
     this.initialFrame,
     this.initialPageIndex = 0,
+    this.initialState,
   });
 
   final String initialDocId;
   final int? initialFrame;
   final int initialPageIndex;
+  final String? initialState;
 
   @override
   ConsumerState<SavedDocumentViewerScreen> createState() =>
@@ -92,6 +104,75 @@ class _SavedDocumentViewerScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (widget.initialState == 'loadError') {
+      final DocColors docColors = context.docColors;
+      return Scaffold(
+        appBar: const BackTitleBar(title: 'Document'),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: docColors.destructiveTint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Symbols.broken_image_rounded,
+                    size: 36,
+                    color: docColors.destructive,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  "Couldn't open this document. It may be damaged.",
+                  style: AppTypography.bodyLg.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Try importing the file again.',
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: 180,
+                  child: PrimaryButton(
+                    label: 'Close',
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go(AppRoutes.home),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final List<ScanDocument> libraryDocs = ref
+        .watch(libraryStoreProvider)
+        .documents;
+    final DocumentResolution<ScanDocument> resolved =
+        resolveDocument<ScanDocument>(
+          widget.initialDocId,
+          libraryDocs,
+          (ScanDocument d) => d.id,
+        );
+    if (resolved is DocumentNotFound<ScanDocument>) {
+      return const DocumentNotFoundView();
+    }
+
     ref.watch(savedDocumentsProvider);
     final SavedDocument doc = ref
         .read(savedDocumentsProvider.notifier)

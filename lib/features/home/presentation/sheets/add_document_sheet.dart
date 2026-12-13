@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,12 +7,14 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
+import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/cards/option_card.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../onboarding/application/permissions_provider.dart';
 
 /// Bottom modal sheet providing ingestion actions (Gallery, PDF as Image, Files).
-class AddDocumentSheet extends StatelessWidget {
+class AddDocumentSheet extends ConsumerWidget {
   const AddDocumentSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -30,8 +33,9 @@ class AddDocumentSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
+    final bool photosDenied = ref.watch(permissionsProvider).isPhotosDenied;
 
     return AppBottomSheet(
       title: 'Add Document',
@@ -51,6 +55,16 @@ class AddDocumentSheet extends StatelessWidget {
             iconBackgroundColor: docColors.primaryTint,
             onTap: () => _onOptionTap(context, 'From Gallery'),
           ),
+          if (photosDenied) ...<Widget>[
+            const SizedBox(height: AppSpacing.xs),
+            const InfoBanner(
+              icon: Icon(Symbols.photo_library_rounded),
+              isWarning: true,
+              title: 'Photo access is off',
+              subtitle: 'Photo access is off. Allow access to import images.',
+              subtitleMaxLines: 2,
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
 
           // Option 2: PDF as Image

@@ -5,8 +5,13 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
+import '../../../../core/widgets/dialogs/low_storage_dialog.dart';
+import '../../../../core/widgets/feedback/no_internet_view.dart';
 import '../../../../core/widgets/inputs/radio_tile.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../system_states/application/system_state_providers.dart';
+import '../../../system_states/domain/connectivity_status.dart';
+import '../../../system_states/domain/storage_check.dart';
 import '../../application/backup_controller.dart';
 import '../../domain/backup_snapshot.dart';
 import '../dialogs/restore_progress_dialog.dart';
@@ -44,6 +49,15 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final ConnectionStatus conn = ref.watch(connectionStatusProvider);
+    if (conn == ConnectionStatus.offline) {
+      return NoInternetView(
+        onRetry: () async {
+          ref.invalidate(connectionStatusProvider);
+        },
+      );
+    }
+
     final List<BackupSnapshot> snapshots =
         widget.snapshotsOverride ??
         ref.read(backupControllerProvider.notifier).availableSnapshots();
@@ -123,7 +137,23 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
                 child: PrimaryButton(
                   label: 'Restore',
                   onPressed: () {
+                    final BackupSnapshot chosen = snapshots.firstWhere(
+                      (BackupSnapshot s) => s.id == effectiveId,
+                      orElse: () => snapshots.first,
+                    );
+                    final double requiredMb =
+                        double.tryParse(chosen.sizeLabel.split(' ').first) ??
+                        150.0;
+                    final double freeMb = ref.read(storageFreeMbProvider);
                     final NavigatorState nav = Navigator.of(context);
+                    if (!hasEnoughSpace(requiredMb, freeMb)) {
+                      nav.pop();
+                      LowStorageDialog.show(
+                        nav.context,
+                        shortfall: shortfallMb(requiredMb, freeMb),
+                      );
+                      return;
+                    }
                     nav.pop();
                     ref
                         .read(backupControllerProvider.notifier)

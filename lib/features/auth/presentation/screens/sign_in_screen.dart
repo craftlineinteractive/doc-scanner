@@ -12,6 +12,9 @@ import '../../../../core/widgets/brand/app_logo.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/no_internet_view.dart';
+import '../../../system_states/application/system_state_providers.dart';
+import '../../../system_states/domain/connectivity_status.dart';
 import '../../application/sign_in_provider.dart';
 import '../widgets/sign_in_components.dart';
 
@@ -87,11 +90,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ConnectionStatus conn = ref.watch(connectionStatusProvider);
     final SignInUiState uiState = ref.watch(signInProvider);
     final DocColors docColors = context.docColors;
     final Color canvasBg = Theme.of(context).scaffoldBackgroundColor;
     final bool isLoading = uiState == SignInUiState.loading;
     final bool isError = uiState == SignInUiState.error;
+
+    if (conn == ConnectionStatus.offline) {
+      return Scaffold(
+        backgroundColor: canvasBg,
+        body: SafeArea(
+          child: NoInternetView(
+            onRetry: () async {
+              ref.invalidate(connectionStatusProvider);
+            },
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: canvasBg,

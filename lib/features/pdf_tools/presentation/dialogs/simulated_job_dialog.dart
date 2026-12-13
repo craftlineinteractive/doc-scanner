@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/dialogs/job_progress_dialog.dart';
+import '../../../../core/widgets/dialogs/low_storage_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../system_states/application/system_state_providers.dart';
+import '../../../system_states/domain/storage_check.dart';
 import '../../application/tool_job_controller.dart';
 import '../../domain/tool_job.dart';
 import '../screens/tool_result_screen.dart';
@@ -27,6 +30,15 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
     required ToolResult result,
     int pageCount = 6,
   }) async {
+    final double requiredMb = pageCount * 0.5;
+    final double freeMb = ref.read(storageFreeMbProvider);
+    if (!hasEnoughSpace(requiredMb, freeMb)) {
+      await LowStorageDialog.show(
+        context,
+        shortfall: shortfallMb(requiredMb, freeMb),
+      );
+      return;
+    }
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,

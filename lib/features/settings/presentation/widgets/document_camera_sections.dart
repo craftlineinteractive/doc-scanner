@@ -6,6 +6,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
 import '../../../ocr_languages/domain/ocr_language.dart';
 import '../../application/settings_provider.dart';
@@ -97,12 +98,12 @@ class DocumentCameraSections extends ConsumerWidget {
             ),
             SettingsTile(
               title: 'Protect Document',
-              subtitle: 'App lock with PIN or fingerprint',
+              subtitle: 'PIN and fingerprint lock',
               icon: const Icon(Symbols.lock_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Protect Document is coming later',
-              ),
+              valueText: ref.watch(appLockSettingsProvider).enabled
+                  ? 'On'
+                  : 'Off',
+              onTap: () => context.push(AppRoutes.appLockSettings),
             ),
             SettingsTile(
               title: 'Auto Save to Gallery',

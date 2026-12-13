@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/models/scan_document.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/document_not_found_view.dart';
+import '../../../home/application/library_store.dart';
+import '../../../system_states/domain/document_resolver.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/domain/crop_quad.dart';
@@ -121,6 +125,19 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final List<ScanDocument> libraryDocs = ref
+        .watch(libraryStoreProvider)
+        .documents;
+    final DocumentResolution<ScanDocument> resolved =
+        resolveDocument<ScanDocument>(
+          widget.initialDocId,
+          libraryDocs,
+          (ScanDocument d) => d.id,
+        );
+    if (resolved is DocumentNotFound<ScanDocument>) {
+      return const DocumentNotFoundView();
+    }
+
     ref.watch(savedDocumentsProvider);
     final SavedDocument doc = ref
         .read(savedDocumentsProvider.notifier)

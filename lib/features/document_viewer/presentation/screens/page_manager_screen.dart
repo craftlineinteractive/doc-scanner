@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/labelled_dual_pill_fab.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/document_not_found_view.dart';
+import '../../../home/application/library_store.dart';
+import '../../../system_states/domain/document_resolver.dart';
 import '../../application/viewer_providers.dart';
 import '../../domain/saved_document.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
@@ -116,6 +120,19 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
           message: 'Opening PDF document...',
         ),
       );
+    }
+
+    final List<ScanDocument> libraryDocs = ref
+        .watch(libraryStoreProvider)
+        .documents;
+    final DocumentResolution<ScanDocument> resolved =
+        resolveDocument<ScanDocument>(
+          widget.initialDocId,
+          libraryDocs,
+          (ScanDocument d) => d.id,
+        );
+    if (resolved is DocumentNotFound<ScanDocument>) {
+      return const DocumentNotFoundView();
     }
 
     ref.watch(savedDocumentsProvider);

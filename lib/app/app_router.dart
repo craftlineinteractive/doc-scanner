@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../dev/ui_gallery/components_page.dart';
@@ -11,7 +11,21 @@ import '../features/annotation/domain/annotation.dart';
 import '../features/annotation/domain/annotation_repository.dart';
 import '../features/annotation/presentation/screens/annotation_editor_screen.dart';
 import '../features/camera/presentation/screens/camera_screen.dart';
+import '../features/app_lock/application/app_lock_providers.dart';
+import '../features/app_lock/application/pin_setup_controller.dart';
+import '../features/app_lock/domain/app_lock_settings.dart';
+import '../features/app_lock/domain/biometric_policy.dart';
+import '../features/app_lock/presentation/screens/app_lock_settings_screen.dart';
+import '../features/app_lock/presentation/screens/lock_screen.dart';
+import '../features/app_lock/presentation/screens/pin_setup_screen.dart';
+import '../features/app_lock/presentation/screens/pin_verify_screen.dart';
+import '../features/app_lock/presentation/widgets/privacy_cover.dart';
 import '../features/backup/presentation/screens/backup_sync_screen.dart';
+import '../features/onboarding/application/permissions_provider.dart';
+import '../features/system_states/application/system_state_providers.dart';
+import '../features/system_states/domain/connectivity_status.dart';
+import '../features/system_states/presentation/screens/not_found_screen.dart';
+import '../features/system_states/presentation/screens/system_gallery_preview_screen.dart';
 import '../features/drawer/application/drawer_providers.dart';
 import '../features/drawer/presentation/screens/drawer_preview_screen.dart';
 import '../features/document_viewer/presentation/screens/post_scan_viewer_screen.dart';
@@ -88,6 +102,8 @@ GoRouter createRouter({String? initialLocation}) {
   return GoRouter(
     initialLocation:
         initialLocation ?? (kDebugMode ? AppRoutes.gallery : AppRoutes.splash),
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        const NotFoundScreen(),
     redirect: (BuildContext context, GoRouterState state) {
       final Uri uri = state.uri;
       if (uri.scheme == 'docscanner') {
@@ -97,6 +113,9 @@ GoRouter createRouter({String? initialLocation}) {
                   ? '/'
                   : (uri.path.startsWith('/') ? uri.path : '/${uri.path}'));
         final String query = uri.hasQuery ? '?${uri.query}' : '';
+        if (kReleaseMode && rawPath == AppRoutes.lock) {
+          return AppRoutes.home;
+        }
         if (rawPath == AppRoutes.pageManagerShort) {
           return '${AppRoutes.pageManager}$query';
         }
@@ -151,6 +170,10 @@ GoRouter createRouter({String? initialLocation}) {
             state.uri.queryParameters['limit'] ?? '',
           );
           final String? filterTag = state.uri.queryParameters['filterTag'];
+          final bool offline = state.uri.queryParameters['offline'] == 'true';
+          final bool loading = state.uri.queryParameters['loading'] == 'true';
+          final bool lockPreview =
+              state.uri.queryParameters['lockPreview'] == 'true';
           final bool hasSettingsOverride =
               tagsParam != null ||
               favsParam != null ||
@@ -163,6 +186,16 @@ GoRouter createRouter({String? initialLocation}) {
             overrides: [
               if (mode == 'grid')
                 homeViewModeProvider.overrideWith(GridHomeViewModeNotifier.new),
+              if (offline)
+                connectionStatusProvider.overrideWith(
+                  _OfflineConnectionNotifier.new,
+                ),
+              if (loading)
+                homeLoadingProvider.overrideWith(_HomeLoadingTrueNotifier.new),
+              if (lockPreview)
+                pinVaultProvider.overrideWithValue(
+                  InMemoryPinVault(initialPin: '2468'),
+                ),
               if (hasSettingsOverride)
                 settingsProvider.overrideWith(
                   () => _GallerySettingsNotifier(
@@ -249,13 +282,30 @@ GoRouter createRouter({String? initialLocation}) {
           final dialog = state.uri.queryParameters['dialog'];
           final flash = state.uri.queryParameters['flash'];
           final qr = state.uri.queryParameters['qr'];
-          return CameraScreen(
+          final perm = state.uri.queryParameters['perm'];
+          final screen = CameraScreen(
             initialMode: mode,
             initialPanel: panel,
             initialDialog: dialog,
             initialFlash: flash,
             initialQrType: qr,
           );
+          if (perm == 'denied' || perm == 'permanent') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                permissionsProvider.overrideWith(
+                  () => _GalleryPermissionsNotifier(
+                    perm == 'permanent'
+                        ? PermissionStatus.permanentlyDenied
+                        : PermissionStatus.denied,
+                  ),
+                ),
+              ],
+              child: screen,
+            );
+          }
+          return screen;
         },
       ),
 
@@ -340,10 +390,12 @@ GoRouter createRouter({String? initialLocation}) {
               int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
           final bool showOverlay =
               state.uri.queryParameters['overlay'] == 'true';
+          final String? st = state.uri.queryParameters['state'];
           final Widget screen = SavedDocumentViewerScreen(
             initialDocId: docId,
             initialFrame: frame,
             initialPageIndex: page,
+            initialState: st,
           );
           if (showOverlay) {
             return ProviderScope(
@@ -918,6 +970,174 @@ GoRouter createRouter({String? initialLocation}) {
           return AppLanguageScreen(initialQuery: q);
         },
       ),
+
+      // 28 App Lock & System States (M18)
+      GoRoute(
+        path: AppRoutes.appLockSettings,
+        builder: (context, state) {
+          final String? gallery = state.uri.queryParameters['gallery'];
+          final String? st = state.uri.queryParameters['state'];
+          final bool enabled =
+              gallery == 'enabled' ||
+              gallery == 'bioUnavailable' ||
+              st == 'turnOffDialog' ||
+              st == 'timeoutDialog';
+          return ProviderScope(
+            key: ValueKey<String>(state.uri.toString()),
+            overrides: [
+              if (enabled) ...[
+                pinVaultProvider.overrideWithValue(
+                  InMemoryPinVault(initialPin: '2468'),
+                ),
+                appLockSettingsProvider.overrideWith(
+                  () => _GalleryAppLockSettingsNotifier(
+                    AppLockSettings(
+                      enabled: true,
+                      biometricEnabled: gallery == 'enabled',
+                    ),
+                  ),
+                ),
+              ],
+              if (gallery == 'bioUnavailable')
+                biometricProvider.overrideWithValue(
+                  const MockBiometricAuthenticator(
+                    mockAvailability: BiometricAvailability.notEnrolled,
+                  ),
+                ),
+            ],
+            child: AppLockSettingsScreen(initialState: st),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.pinSetup,
+        builder: (context, state) {
+          final bool isChange = state.uri.queryParameters['change'] == 'true';
+          final String? gallery = state.uri.queryParameters['gallery'];
+          if (gallery != null) {
+            final PinSetupState seeded = switch (gallery) {
+              'create3' => const PinSetupState(
+                step: PinSetupStep.create,
+                enteredDigits: '246',
+              ),
+              'confirm' => const PinSetupState(
+                step: PinSetupStep.confirm,
+                firstEntry: '2468',
+              ),
+              'mismatch' => const PinSetupState(
+                step: PinSetupStep.confirm,
+                firstEntry: '2468',
+                mismatchCount: 1,
+                error: "PINs don't match",
+              ),
+              'tooEasy' => const PinSetupState(
+                step: PinSetupStep.create,
+                error: 'That PIN is too easy to guess',
+              ),
+              _ => const PinSetupState(),
+            };
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                pinSetupProvider.overrideWith(
+                  () => _GalleryPinSetupController(seeded),
+                ),
+              ],
+              child: PinSetupScreen(isChangePin: isChange),
+            );
+          }
+          return PinSetupScreen(isChangePin: isChange);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.lock,
+        builder: (context, state) {
+          final String? gallery = state.uri.queryParameters['gallery'];
+          if (gallery == 'privacyCover') {
+            return const PrivacyCover();
+          }
+          final DateTime fixedNow = DateTime(2026, 11, 4, 12, 0, 0);
+          final bool docGate = gallery == 'docGate';
+          final bool bio = gallery == 'biometric';
+          final bool lockout = gallery == 'lockout';
+          final bool wrong = gallery == 'wrongAttempt';
+          final int seededDigits = gallery == 'twoDigits' ? 2 : 0;
+
+          return ProviderScope(
+            key: ValueKey<String>(state.uri.toString()),
+            overrides: [
+              clockProvider.overrideWithValue(() => fixedNow),
+              pinVaultProvider.overrideWithValue(
+                InMemoryPinVault(initialPin: '2468'),
+              ),
+              appLockSettingsProvider.overrideWith(
+                () => _GalleryAppLockSettingsNotifier(
+                  AppLockSettings(enabled: true, biometricEnabled: bio),
+                ),
+              ),
+              lockStateProvider.overrideWith(
+                () => _GalleryLockStateNotifier(
+                  LockState(
+                    locked: true,
+                    failedAttempts: lockout ? 5 : (wrong ? 3 : 0),
+                    lockedUntil: lockout
+                        ? fixedNow.add(const Duration(seconds: 30))
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+            child: LockScreen(
+              mode: docGate
+                  ? LockScreenMode.documentGate
+                  : LockScreenMode.appLock,
+              documentTitle: docGate ? 'Rent_Agreement_2026' : null,
+              seededEnteredCount: seededDigits,
+              seededErrorMessage: wrong
+                  ? 'Incorrect PIN · 2 attempts left before a temporary lock'
+                  : null,
+              freezeCountdown: lockout,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.pinVerify,
+        builder: (context, state) {
+          final String? purpose = state.uri.queryParameters['purpose'];
+          return PinVerifyScreen(purpose: purpose);
+        },
+      ),
+      GoRoute(
+        path: '/dev/system-preview',
+        builder: (context, state) {
+          final String preview =
+              state.uri.queryParameters['type'] ?? 'noInternet';
+          if (preview == 'offlineBackup') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                connectionStatusProvider.overrideWith(
+                  _OfflineConnectionNotifier.new,
+                ),
+              ],
+              child: const BackupSyncScreen(initialState: 'ready'),
+            );
+          }
+          if (preview == 'offlineOcr') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                connectionStatusProvider.overrideWith(
+                  _OfflineConnectionNotifier.new,
+                ),
+              ],
+              child: const OcrLanguageManagerScreen(),
+            );
+          }
+          return SystemGalleryPreviewScreen(preview: preview);
+        },
+      ),
     ],
   );
 }
@@ -982,4 +1202,46 @@ class _FullSavedEmailsRepository implements SavedEmailsRepository {
         isDefault: i == 0,
       ),
   ];
+}
+
+class _OfflineConnectionNotifier extends ConnectionStatusNotifier {
+  @override
+  ConnectionStatus build() => ConnectionStatus.offline;
+}
+
+class _HomeLoadingTrueNotifier extends HomeLoadingNotifier {
+  @override
+  bool build() => true;
+}
+
+class _GalleryPermissionsNotifier extends PermissionsNotifier {
+  _GalleryPermissionsNotifier(this._camStatus);
+  final PermissionStatus _camStatus;
+
+  @override
+  PermissionsState build() => PermissionsState(camera: _camStatus);
+}
+
+class _GalleryAppLockSettingsNotifier extends AppLockSettingsNotifier {
+  _GalleryAppLockSettingsNotifier(this._initial);
+  final AppLockSettings _initial;
+
+  @override
+  AppLockSettings build() => _initial;
+}
+
+class _GalleryLockStateNotifier extends LockStateNotifier {
+  _GalleryLockStateNotifier(this._initial);
+  final LockState _initial;
+
+  @override
+  LockState build() => _initial;
+}
+
+class _GalleryPinSetupController extends PinSetupController {
+  _GalleryPinSetupController(this._initial);
+  final PinSetupState _initial;
+
+  @override
+  PinSetupState build() => _initial;
 }

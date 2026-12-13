@@ -25,10 +25,13 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   bool _isInactiveOrPaused = false;
   bool _coldStartApplied = false;
+  bool _lastWasDev = false;
 
   @override
   void initState() {
     super.initState();
+    _lastWasDev = widget.router.routerDelegate.currentConfiguration.uri.path
+        .startsWith('/dev');
     WidgetsBinding.instance.addObserver(this);
     widget.router.routerDelegate.addListener(_onRouteChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeColdStartLock());
@@ -42,7 +45,18 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   void _onRouteChanged() {
-    if (mounted) setState(() {});
+    final bool nowDev = widget
+        .router
+        .routerDelegate
+        .currentConfiguration
+        .uri
+        .path
+        .startsWith('/dev');
+    if (nowDev == _lastWasDev) return;
+    _lastWasDev = nowDev;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _maybeColdStartLock() {

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../drawer/application/drawer_providers.dart';
 import '../../../drawer/domain/drawer_user.dart';
@@ -176,6 +177,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
         child: Column(
           children: <Widget>[
             const BackTitleBar(title: 'Backup and Sync'),
+            const ConnectivityBanner(),
             Expanded(
               child: user == null || state is BackupSignedOut
                   ? const Center(child: BackupSignedOutGate())

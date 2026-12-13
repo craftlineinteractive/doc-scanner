@@ -6,6 +6,10 @@ import '../../../../app/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/camera/camera_top_bar.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/permission_denied_view.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../home/presentation/sheets/add_document_sheet.dart';
+import '../../../onboarding/application/permissions_provider.dart';
 import '../../application/book_scan_type_provider.dart';
 import '../../application/camera_mode.dart';
 import '../../application/camera_mode_provider.dart';
@@ -217,6 +221,29 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final PermissionsState perms = ref.watch(permissionsProvider);
+    if (perms.isCameraDenied) {
+      return Scaffold(
+        appBar: BackTitleBar(
+          title: 'Camera',
+          onBack: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.home);
+            }
+          },
+        ),
+        body: PermissionDeniedView(
+          permission: AppPermissionType.camera,
+          permanentlyDenied: perms.isCameraPermanentlyDenied,
+          onAllowPressed: () =>
+              ref.read(permissionsProvider.notifier).grantCamera(),
+          onImportGallery: () => AddDocumentSheet.show(context),
+        ),
+      );
+    }
+
     final mode = ref.watch(cameraModeProvider);
     final flash = ref.watch(flashModeProvider);
     final settings = ref.watch(cameraSettingsProvider);

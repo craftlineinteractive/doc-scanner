@@ -6,7 +6,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/name_validator.dart';
+import '../../../../core/widgets/dialogs/low_storage_dialog.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../system_states/application/system_state_providers.dart';
+import '../../../system_states/domain/storage_check.dart';
 import '../../application/export_controller.dart';
 import '../../application/export_options_provider.dart';
 import '../../domain/export_estimator.dart';
@@ -142,7 +145,18 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       context.push(AppRoutes.premium);
       return;
     }
+    final ExportDraftState draft = ref.read(exportOptionsProvider);
+    final double requiredMb = estimateSizeMb(draft.document.pageCount, opts);
+    final double freeMb = ref.read(storageFreeMbProvider);
     final NavigatorState nav = Navigator.of(context);
+    if (!hasEnoughSpace(requiredMb, freeMb)) {
+      nav.pop();
+      LowStorageDialog.show(
+        nav.context,
+        shortfall: shortfallMb(requiredMb, freeMb),
+      );
+      return;
+    }
     nav.pop();
     if (widget.onStartExport != null) {
       widget.onStartExport!(nav.context, dest);

@@ -2596,6 +2596,358 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '31',
+    title: '31_app_lock',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'App Lock Settings (Off)',
+        subtitle: 'Hero card explaining device-only PIN + App lock switch',
+        route: AppRoutes.appLockSettings,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'AppLockSettingsScreen (Off)',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'App Lock Settings (On & Biometric)',
+        subtitle: 'Enabled switches, Change PIN, timeout, privacy preview, count',
+        route: '${AppRoutes.appLockSettings}?gallery=enabled',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'AppLockSettingsScreen (Enabled)',
+        badge: 'Enabled',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'App Lock Settings (Biometric Unavailable)',
+        subtitle: 'Disabled biometric switch showing enrollment hint message',
+        route: '${AppRoutes.appLockSettings}?gallery=bioUnavailable',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'AppLockSettingsScreen (No Biometric)',
+        badge: 'Disabled',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'PIN Setup: Create (3 Digits)',
+        subtitle: '3 filled dots and disabled Continue button',
+        route: '${AppRoutes.pinSetup}?gallery=create3',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PinSetupScreen (Create)',
+        badge: 'Setup',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'PIN Setup: Confirm',
+        subtitle: 'Second-step confirmation prompt with Confirm CTA',
+        route: '${AppRoutes.pinSetup}?gallery=confirm',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PinSetupScreen (Confirm)',
+        badge: 'Setup',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'PIN Setup: Mismatch Error',
+        subtitle: 'Destructive mismatch helper text on confirm step',
+        route: '${AppRoutes.pinSetup}?gallery=mismatch',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PinSetupScreen (Mismatch)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'PIN Setup: Too Easy Error',
+        subtitle: 'Guessability rule error for common/sequential PINs',
+        route: '${AppRoutes.pinSetup}?gallery=tooEasy',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PinSetupScreen (Too Easy)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Lock Screen (2 Digits Entered)',
+        subtitle: 'Doc Scanner locked with 2 filled PIN dots',
+        route: '${AppRoutes.lock}?gallery=twoDigits',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LockScreen (Default)',
+        badge: 'Lock',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Lock Screen (2 Attempts Left)',
+        subtitle: 'Wrong PIN warning with remaining attempts counter',
+        route: '${AppRoutes.lock}?gallery=wrongAttempt',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LockScreen (Attempts Warning)',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Lock Screen (Lockout 0:30)',
+        subtitle: 'Keypad disabled with frozen 0:30 countdown message',
+        route: '${AppRoutes.lock}?gallery=lockout',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LockScreen (Lockout)',
+        badge: 'Lockout',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Lock Screen (With Biometric)',
+        subtitle: 'Fingerprint button shown in bottom-left keypad slot',
+        route: '${AppRoutes.lock}?gallery=biometric',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LockScreen (Biometric)',
+        badge: 'Biometric',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Forgot PIN Sheet (Signed In)',
+        subtitle: 'Confirm with Google recovery option when signed in',
+        route: '/dev/system-preview?type=forgotSignedIn',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'ForgotPinSheet (Signed In)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Forgot PIN Sheet (Signed Out)',
+        subtitle: 'Warning banner about device reinstall when signed out',
+        route: '/dev/system-preview?type=forgotSignedOut',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'ForgotPinSheet (Signed Out)',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Turn Off App Lock Dialog',
+        subtitle: 'Destructive confirm dialog explaining locked docs stay locked',
+        route: '${AppRoutes.appLockSettings}?state=turnOffDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'ConfirmDialog (Turn Off)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Auto-Lock Timeout Dialog',
+        subtitle: 'RadioDialog with Immediately, 1m, 5m, and 15m options',
+        route: '${AppRoutes.appLockSettings}?state=timeoutDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'RadioDialog (Timeout)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Home with Locked Document Placeholder',
+        subtitle: 'Locked document card hiding page thumbnail when PIN is set',
+        route: '${AppRoutes.home}?lockPreview=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'HomeScreen (Locked Doc)',
+        badge: 'Locked',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Document Options Sheet (Unlock)',
+        subtitle: 'Options sheet showing Unlock document row for locked scan',
+        route: '/dev/system-preview?type=unlockDocOptions',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'DocumentOptionsSheet (Unlock)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Set Up App Lock First Dialog',
+        subtitle: 'Prompt shown when locking a document without a PIN',
+        route: '/dev/system-preview?type=setAppLockDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'ConfirmDialog (Setup Required)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Document Unlock Gate',
+        subtitle: 'Document-specific PIN prompt showing target document title',
+        route: '${AppRoutes.lock}?gallery=docGate',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LockScreen (Document Gate)',
+        badge: 'Gate',
+      ),
+      GalleryEntry(
+        group: '31_app_lock',
+        title: 'Privacy Cover',
+        subtitle: 'Blank canvas with AppLogo shown in recent apps switcher',
+        route: '${AppRoutes.lock}?gallery=privacyCover',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PrivacyCover',
+        badge: 'Cover',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '32',
+    title: '32_system_states',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Home Offline Banner',
+        subtitle: 'Slim warning ConnectivityBanner shown under Home top bar',
+        route: '${AppRoutes.home}?offline=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'HomeScreen (Offline)',
+        badge: 'Offline',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'No Internet View',
+        subtitle: 'Full-page offline state with Try again spinner CTA',
+        route: '/dev/system-preview?type=noInternet',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'NoInternetView',
+        badge: 'Offline',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Generic Error View',
+        subtitle: 'AppErrorView with error code, Try again, and Copy details',
+        route: '/dev/system-preview?type=error',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'AppErrorView',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Not Found Screen',
+        subtitle: 'Router errorBuilder fallback for unknown links',
+        route: '/unknown-link-preview',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'NotFoundScreen',
+        badge: '404',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Document Not Found View',
+        subtitle: 'Missing document view returned by resolveDocument',
+        route: '${AppRoutes.pageManager}?id=missing_doc_999',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'DocumentNotFoundView',
+        badge: 'Missing',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Camera Permission Denied',
+        subtitle: 'Allow camera CTA and Import from gallery fallback',
+        route: '${AppRoutes.camera}?perm=denied',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PermissionDeniedView (Camera)',
+        badge: 'Permission',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Camera Permission Permanently Denied',
+        subtitle: 'Open Settings CTA for permanently denied camera permission',
+        route: '${AppRoutes.camera}?perm=permanent',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PermissionDeniedView (Permanent)',
+        badge: 'Permission',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Low Storage Dialog (120 MB Shortfall)',
+        subtitle: 'Insufficient storage dialog blocking export/job/restore',
+        route: '/dev/system-preview?type=lowStorage',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'LowStorageDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Home Skeleton',
+        subtitle: 'Shimmer placeholder matching Home search, banner, folders, docs',
+        route: '${AppRoutes.home}?loading=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'HomeSkeleton',
+        badge: 'Loading',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Document List Skeleton',
+        subtitle: 'Shimmer placeholder list of document cards',
+        route: '/dev/system-preview?type=docListSkeleton',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'DocumentListSkeleton',
+        badge: 'Loading',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Page Grid Skeleton',
+        subtitle: 'Shimmer placeholder grid for multi-page managers',
+        route: '/dev/system-preview?type=pageGridSkeleton',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'PageGridSkeleton',
+        badge: 'Loading',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Backup and Sync Offline',
+        subtitle: 'ConnectivityBanner visible under Backup & Sync top bar',
+        route: '/dev/system-preview?type=offlineBackup',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'BackupSyncScreen (Offline)',
+        badge: 'Offline',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'OCR Language Manager Offline',
+        subtitle: 'ConnectivityBanner visible under OCR Languages top bar',
+        route: '/dev/system-preview?type=offlineOcr',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'OcrLanguageManagerScreen (Offline)',
+        badge: 'Offline',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
+        title: 'Document Load Error',
+        subtitle: 'Saved viewer damaged-file state with Close action',
+        route: '${AppRoutes.savedViewer}?state=loadError',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'SavedDocumentViewerScreen (Error)',
+        badge: 'Error',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

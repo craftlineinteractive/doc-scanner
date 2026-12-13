@@ -13,7 +13,9 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/dual_pill_fab.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
+import '../../../../core/widgets/feedback/skeletons.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
@@ -25,6 +27,7 @@ import '../../../library/presentation/sheets/document_details_sheet.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/app_settings.dart';
 import '../../../settings/presentation/sheets/to_email_sheet.dart';
+import '../../../system_states/application/system_state_providers.dart';
 import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
 import '../../../tags/domain/tag_rules.dart';
@@ -251,6 +254,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         documents.isNotEmpty &&
         documents.every((d) => selection.selectedIds.contains(d.id));
 
+    final bool isHomeLoading = ref.watch(homeLoadingProvider);
+
     return PopScope(
       canPop: !isSelecting,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -279,10 +284,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onSearchTap: () => context.push(AppRoutes.search),
                 onMoreTap: () => HomeOverflowMenu.show(context: context),
               ),
-        body: Stack(
+        body: Column(
           children: <Widget>[
-            Positioned.fill(
-              child: isEmpty
+            if (!isSelecting) const ConnectivityBanner(),
+            Expanded(
+              child: isHomeLoading
+                  ? const HomeSkeleton()
+                  : Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: isEmpty
                   ? EmptyState(
                       title: AppStrings.scanFirstDoc,
                       description:
@@ -395,6 +406,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onPlusTap: () => AddDocumentSheet.show(context),
                 ),
               ),
+          ],
+        ),
+            ),
           ],
         ),
       ),
