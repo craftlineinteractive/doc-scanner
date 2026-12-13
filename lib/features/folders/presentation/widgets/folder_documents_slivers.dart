@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../features/tags/domain/tag.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -99,6 +100,9 @@ class FolderDocumentsSliver extends StatelessWidget {
     this.selectedIds = const <String>{},
     this.onLongPressDoc,
     this.onToggleSelectDoc,
+    this.onFavoriteTap,
+    this.tagsById = const <String, Tag>{},
+    this.showTags = false,
   });
 
   final List<ScanDocument> docs;
@@ -108,6 +112,9 @@ class FolderDocumentsSliver extends StatelessWidget {
   final Set<String> selectedIds;
   final ValueChanged<ScanDocument>? onLongPressDoc;
   final ValueChanged<ScanDocument>? onToggleSelectDoc;
+  final ValueChanged<ScanDocument>? onFavoriteTap;
+  final Map<String, Tag> tagsById;
+  final bool showTags;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +131,12 @@ class FolderDocumentsSliver extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (BuildContext context, int index) {
             final ScanDocument doc = docs[index];
+            final List<Tag> docTags = showTags
+                ? <Tag>[
+                    for (final String id in doc.tagIds)
+                      if (tagsById.containsKey(id)) tagsById[id]!,
+                  ]
+                : const <Tag>[];
             return DocumentListCard(
               title: doc.title,
               dateText: doc.relativeDateText(),
@@ -133,6 +146,10 @@ class FolderDocumentsSliver extends StatelessWidget {
               isSynced: doc.isSynced,
               isSelecting: isSelecting,
               isSelected: selectedIds.contains(doc.id),
+              tags: docTags,
+              onFavoriteTap: onFavoriteTap == null
+                  ? null
+                  : () => onFavoriteTap!(doc),
               thumbnail: MockDocumentPage(
                 variant: doc.thumbnailVariant,
                 showPdfBadge: true,
@@ -171,6 +188,12 @@ class FolderDocumentsSliver extends StatelessWidget {
         itemCount: docs.length,
         itemBuilder: (BuildContext context, int index) {
           final ScanDocument doc = docs[index];
+          final List<Tag> docTags = showTags
+              ? <Tag>[
+                  for (final String id in doc.tagIds)
+                    if (tagsById.containsKey(id)) tagsById[id]!,
+                ]
+              : const <Tag>[];
           return DocumentGridCard(
             title: doc.title,
             dateText: doc.relativeDateText(),
@@ -178,6 +201,7 @@ class FolderDocumentsSliver extends StatelessWidget {
             isSelecting: isSelecting,
             isSelected: selectedIds.contains(doc.id),
             variant: doc.thumbnailVariant,
+            tags: docTags,
             thumbnail: MockDocumentPage(
               variant: doc.thumbnailVariant,
               showPdfBadge: true,

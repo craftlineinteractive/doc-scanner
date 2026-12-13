@@ -30,6 +30,7 @@ class DocumentListCard extends StatelessWidget {
     this.isSelected = false,
     this.documentVariant = MockDocumentVariant.invoice,
     this.tags = const <Tag>[],
+    this.onFavoriteTap,
   });
 
   final String title;
@@ -46,6 +47,7 @@ class DocumentListCard extends StatelessWidget {
   final bool isSelected;
   final MockDocumentVariant documentVariant;
   final List<Tag> tags;
+  final VoidCallback? onFavoriteTap;
 
   @override
   Widget build(BuildContext context) {
@@ -205,6 +207,23 @@ class DocumentListCard extends StatelessWidget {
                 ),
 
                 // Trailing context action
+                if (onFavoriteTap != null && !isSelecting)
+                  IconCircleButton(
+                    icon: Icon(
+                      isFavorite
+                          ? Symbols.star_rounded
+                          : Symbols.star_outline_rounded,
+                      fill: isFavorite ? 1 : 0,
+                    ),
+                    iconColor: isFavorite
+                        ? docColors.gold
+                        : AppColors.textMuted,
+                    onPressed: onFavoriteTap,
+                    size: 40,
+                    tooltip: isFavorite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites',
+                  ),
                 if (onMoreTap != null)
                   IconCircleButton(
                     icon: const Icon(Symbols.more_vert_rounded),
