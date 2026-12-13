@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
+import '../../app_lock/application/app_lock_providers.dart';
+import '../../app_lock/domain/document_lock_rules.dart';
+import '../../home/application/library_store.dart';
 import '../data/mock_search_index.dart';
 import '../domain/search_engine.dart';
 import '../domain/search_result.dart';
@@ -146,8 +149,40 @@ class SearchNotifier extends Notifier<SearchUiState> {
   }
 
   void _applyQuery(SearchQuery nextQuery) {
+    final bool hasPin = ref.read(pinVaultProvider).hasPin;
+    final Set<String> unlocked = ref.read(sessionUnlockedDocumentsProvider);
+    final Map<String, ScanDocument> docsById = <String, ScanDocument>{
+      for (final ScanDocument d in ref.read(libraryStoreProvider).documents)
+        d.id: d,
+    };
+    final List<SearchIndexEntry> effectiveIndex = _index.map((entry) {
+      if (entry.isFolder) return entry;
+      final ScanDocument? doc = docsById[entry.id];
+      final bool isLocked = doc?.isLocked ?? false;
+      final bool canSearchSnippet = searchSnippetVisible(
+        isLocked: isLocked,
+        hasPin: hasPin,
+        isSessionUnlocked: unlocked.contains(entry.id),
+      );
+      if (canSearchSnippet) return entry;
+      return SearchIndexEntry(
+        id: entry.id,
+        title: entry.title,
+        folderName: entry.folderName,
+        modifiedAt: entry.modifiedAt,
+        pageCount: entry.pageCount,
+        folderId: entry.folderId,
+        isFolder: entry.isFolder,
+        isIdCard: entry.isIdCard,
+        isFavorite: entry.isFavorite,
+        tags: entry.tags,
+        ocrSnippets: const <MockOcrSnippet>[],
+        variant: entry.variant,
+      );
+    }).toList();
+
     final SearchResponse response = nextQuery.isSearchActive
-        ? search(_index, nextQuery)
+        ? search(effectiveIndex, nextQuery)
         : SearchResponse.empty;
     state = state.copyWith(query: nextQuery, response: response);
   }

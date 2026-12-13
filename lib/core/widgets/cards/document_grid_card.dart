@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../features/app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../../features/tags/domain/tag.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
@@ -27,6 +28,7 @@ class DocumentGridCard extends StatelessWidget {
     this.isSelected = false,
     this.variant = MockDocumentVariant.invoice,
     this.tags = const <Tag>[],
+    this.hideThumbnail = false,
   });
 
   final String title;
@@ -40,6 +42,7 @@ class DocumentGridCard extends StatelessWidget {
   final bool isSelected;
   final MockDocumentVariant variant;
   final List<Tag> tags;
+  final bool hideThumbnail;
 
   @override
   Widget build(BuildContext context) {
@@ -78,12 +81,17 @@ class DocumentGridCard extends StatelessWidget {
                       color: docColors.surfaceSubdued,
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: Center(
-                        child:
-                            thumbnail ??
-                            MockDocumentPage(
-                              variant: variant,
-                              showBorder: true,
-                            ),
+                        child: hideThumbnail
+                            ? const SizedBox(
+                                width: 56,
+                                height: 72,
+                                child: LockedDocumentPlaceholder(iconSize: 24),
+                              )
+                            : (thumbnail ??
+                                MockDocumentPage(
+                                  variant: variant,
+                                  showBorder: true,
+                                )),
                       ),
                     ),
                     if (isSelecting)

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../features/app_lock/application/app_lock_providers.dart';
+import '../../../../features/app_lock/domain/document_lock_rules.dart';
+import '../../../../features/app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../../../features/tags/domain/tag.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
@@ -90,7 +94,7 @@ class FolderControlsRow extends StatelessWidget {
 }
 
 /// Lazy sliver list or 2-column grid of documents inside a folder.
-class FolderDocumentsSliver extends StatelessWidget {
+class FolderDocumentsSliver extends ConsumerWidget {
   const FolderDocumentsSliver({
     super.key,
     required this.docs,
@@ -117,7 +121,11 @@ class FolderDocumentsSliver extends StatelessWidget {
   final bool showTags;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool hasPin = ref.watch(pinVaultProvider).hasPin;
+    final Set<String> sessionUnlocked = ref.watch(
+      sessionUnlockedDocumentsProvider,
+    );
     if (viewMode == HomeViewMode.list) {
       return SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -131,6 +139,11 @@ class FolderDocumentsSliver extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (BuildContext context, int index) {
             final ScanDocument doc = docs[index];
+            final bool hideThumb = !thumbnailVisible(
+              isLocked: doc.isLocked,
+              hasPin: hasPin,
+              isSessionUnlocked: sessionUnlocked.contains(doc.id),
+            );
             final List<Tag> docTags = showTags
                 ? <Tag>[
                     for (final String id in doc.tagIds)
@@ -146,6 +159,7 @@ class FolderDocumentsSliver extends StatelessWidget {
               isSynced: doc.isSynced,
               isSelecting: isSelecting,
               isSelected: selectedIds.contains(doc.id),
+              hideThumbnail: hideThumb,
               tags: docTags,
               onFavoriteTap: onFavoriteTap == null
                   ? null
@@ -154,10 +168,13 @@ class FolderDocumentsSliver extends StatelessWidget {
                 variant: doc.thumbnailVariant,
                 showPdfBadge: true,
               ),
-              onTap: () {
+              onTap: () async {
                 if (isSelecting) {
                   onToggleSelectDoc?.call(doc);
-                } else {
+                  return;
+                }
+                final bool ok = await requireDocumentUnlock(context, ref, doc);
+                if (ok && context.mounted) {
                   context.push('${AppRoutes.pageManager}?id=${doc.id}');
                 }
               },
@@ -188,6 +205,11 @@ class FolderDocumentsSliver extends StatelessWidget {
         itemCount: docs.length,
         itemBuilder: (BuildContext context, int index) {
           final ScanDocument doc = docs[index];
+          final bool hideThumb = !thumbnailVisible(
+            isLocked: doc.isLocked,
+            hasPin: hasPin,
+            isSessionUnlocked: sessionUnlocked.contains(doc.id),
+          );
           final List<Tag> docTags = showTags
               ? <Tag>[
                   for (final String id in doc.tagIds)
@@ -200,16 +222,20 @@ class FolderDocumentsSliver extends StatelessWidget {
             pageCount: doc.pageCount,
             isSelecting: isSelecting,
             isSelected: selectedIds.contains(doc.id),
+            hideThumbnail: hideThumb,
             variant: doc.thumbnailVariant,
             tags: docTags,
             thumbnail: MockDocumentPage(
               variant: doc.thumbnailVariant,
               showPdfBadge: true,
             ),
-            onTap: () {
+            onTap: () async {
               if (isSelecting) {
                 onToggleSelectDoc?.call(doc);
-              } else {
+                return;
+              }
+              final bool ok = await requireDocumentUnlock(context, ref, doc);
+              if (ok && context.mounted) {
                 context.push('${AppRoutes.pageManager}?id=${doc.id}');
               }
             },

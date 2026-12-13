@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../features/app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../../features/tags/domain/tag.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
@@ -31,6 +32,7 @@ class DocumentListCard extends StatelessWidget {
     this.documentVariant = MockDocumentVariant.invoice,
     this.tags = const <Tag>[],
     this.onFavoriteTap,
+    this.hideThumbnail = false,
   });
 
   final String title;
@@ -48,6 +50,7 @@ class DocumentListCard extends StatelessWidget {
   final MockDocumentVariant documentVariant;
   final List<Tag> tags;
   final VoidCallback? onFavoriteTap;
+  final bool hideThumbnail;
 
   @override
   Widget build(BuildContext context) {
@@ -86,12 +89,13 @@ class DocumentListCard extends StatelessWidget {
                 SizedBox(
                   width: 44,
                   height: 56,
-                  child:
-                      thumbnail ??
-                      MockDocumentPage(
-                        variant: documentVariant,
-                        showBorder: true,
-                      ),
+                  child: hideThumbnail
+                      ? const LockedDocumentPlaceholder(iconSize: 20)
+                      : (thumbnail ??
+                          MockDocumentPage(
+                            variant: documentVariant,
+                            showBorder: true,
+                          )),
                 ),
                 const SizedBox(width: AppSpacing.md),
 

@@ -17,6 +17,9 @@ import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../../tags/domain/tag.dart';
 import '../../application/home_providers.dart';
 import '../../application/sort_providers.dart';
@@ -103,6 +106,10 @@ class HomeDocumentsSection extends ConsumerWidget {
 
     if (documents.isEmpty && activeTag == null) return const SizedBox.shrink();
 
+    final bool hasPin = ref.watch(pinVaultProvider).hasPin;
+    final Set<String> sessionUnlocked = ref.watch(
+      sessionUnlockedDocumentsProvider,
+    );
     final SortOption sortOption = ref.watch(homeSortProvider);
     final String headerTitle = activeTag != null
         ? '${AppStrings.documents} · ${activeTag!.name}'
@@ -211,6 +218,11 @@ class HomeDocumentsSection extends ConsumerWidget {
             itemBuilder: (BuildContext context, int index) {
               final ScanDocument doc = documents[index];
               final bool isSelected = selectedIds.contains(doc.id);
+              final bool hideThumb = !thumbnailVisible(
+                isLocked: doc.isLocked,
+                hasPin: hasPin,
+                isSessionUnlocked: sessionUnlocked.contains(doc.id),
+              );
               return DocumentListCard(
                 title: doc.title,
                 dateText: doc.relativeDateText(),
@@ -220,15 +232,19 @@ class HomeDocumentsSection extends ConsumerWidget {
                 isSynced: doc.isSynced,
                 isSelecting: isSelecting,
                 isSelected: isSelected,
+                hideThumbnail: hideThumb,
                 tags: _docTags(doc),
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
                 ),
-                onTap: () {
+                onTap: () async {
                   if (isSelecting) {
                     onToggleSelectDoc?.call(doc);
-                  } else {
+                    return;
+                  }
+                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  if (ok && context.mounted) {
                     context.push('${AppRoutes.pageManager}?id=${doc.id}');
                   }
                 },
@@ -261,22 +277,31 @@ class HomeDocumentsSection extends ConsumerWidget {
             itemBuilder: (BuildContext context, int index) {
               final ScanDocument doc = documents[index];
               final bool isSelected = selectedIds.contains(doc.id);
+              final bool hideThumb = !thumbnailVisible(
+                isLocked: doc.isLocked,
+                hasPin: hasPin,
+                isSessionUnlocked: sessionUnlocked.contains(doc.id),
+              );
               return DocumentGridCard(
                 title: doc.title,
                 dateText: doc.relativeDateText(),
                 pageCount: doc.pageCount,
                 isSelecting: isSelecting,
                 isSelected: isSelected,
+                hideThumbnail: hideThumb,
                 variant: doc.thumbnailVariant,
                 tags: _docTags(doc),
                 thumbnail: MockDocumentPage(
                   variant: doc.thumbnailVariant,
                   showPdfBadge: true,
                 ),
-                onTap: () {
+                onTap: () async {
                   if (isSelecting) {
                     onToggleSelectDoc?.call(doc);
-                  } else {
+                    return;
+                  }
+                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  if (ok && context.mounted) {
                     context.push('${AppRoutes.pageManager}?id=${doc.id}');
                   }
                 },

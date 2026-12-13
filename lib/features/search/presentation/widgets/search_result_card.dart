@@ -10,6 +10,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/text_highlight.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../domain/search_result.dart';
 
 /// Card displaying a single matched folder, document, or OCR text hit.
@@ -19,11 +20,13 @@ class SearchResultCard extends StatelessWidget {
     required this.result,
     required this.queryText,
     required this.onTap,
+    this.hideThumbnail = false,
   });
 
   final SearchResult result;
   final String queryText;
   final VoidCallback onTap;
+  final bool hideThumbnail;
 
   String _formatDate(DateTime dt) {
     final ScanDocument temp = ScanDocument(
@@ -85,10 +88,12 @@ class SearchResultCard extends StatelessWidget {
                       SizedBox(
                         width: 44,
                         height: 54,
-                        child: MockDocumentPage(
-                          variant: result.variant,
-                          showPdfBadge: true,
-                        ),
+                        child: hideThumbnail
+                            ? const LockedDocumentPlaceholder(iconSize: 20)
+                            : MockDocumentPage(
+                                variant: result.variant,
+                                showPdfBadge: true,
+                              ),
                       ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -120,7 +125,16 @@ class SearchResultCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (result.snippet != null) ...<Widget>[
+                if (hideThumbnail) ...<Widget>[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Locked document',
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ] else if (result.snippet != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.sm),
                   Container(
                     width: double.infinity,

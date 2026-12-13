@@ -12,6 +12,8 @@ import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
+import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
+import '../../../home/application/library_store.dart';
 import '../../application/search_providers.dart';
 import '../../domain/search_result.dart';
 import '../../domain/search_scope.dart';
@@ -116,10 +118,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ref.read(searchProvider.notifier).clearSearch();
   }
 
-  void _openResult(SearchResult result) {
+  Future<void> _openResult(SearchResult result) async {
     if (result.isFolder) {
       context.push(AppRoutes.folderDetailPath(result.id));
       return;
+    }
+    final ScanDocument? doc = ref
+        .read(libraryStoreProvider)
+        .documents
+        .where((ScanDocument d) => d.id == result.id)
+        .firstOrNull;
+    if (doc != null) {
+      final bool ok = await requireDocumentUnlock(context, ref, doc);
+      if (!ok || !mounted) return;
     }
     if (result.matchType == SearchMatchType.text && result.matchPage != null) {
       final int zeroBasedPage = (result.matchPage! - 1).clamp(0, 99);

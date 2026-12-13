@@ -8,9 +8,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../library/presentation/sheets/document_details_sheet.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
@@ -125,10 +129,17 @@ class DocumentOptionsSheet extends ConsumerWidget {
             _DocOptionTile(
               icon: Symbols.open_in_new_rounded,
               label: 'Open',
-              onTap: () {
+              onTap: () async {
                 final NavigatorState nav = Navigator.of(context);
                 nav.pop();
-                nav.context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                final bool ok = await requireDocumentUnlock(
+                  nav.context,
+                  ref,
+                  doc,
+                );
+                if (ok && nav.context.mounted) {
+                  nav.context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                }
               },
             ),
             _DocOptionTile(
@@ -150,6 +161,72 @@ class DocumentOptionsSheet extends ConsumerWidget {
                   nav.context,
                   documentIds: <String>{doc.id},
                 );
+              },
+            ),
+            _DocOptionTile(
+              icon: doc.isLocked
+                  ? Symbols.lock_open_rounded
+                  : Symbols.lock_rounded,
+              label: doc.isLocked ? 'Unlock document' : 'Lock document',
+              onTap: () async {
+                final NavigatorState nav = Navigator.of(context);
+                final LibraryStoreNotifier store = ref.read(
+                  libraryStoreProvider.notifier,
+                );
+                final bool hasPin = ref.read(pinVaultProvider).hasPin;
+                nav.pop();
+                if (!doc.isLocked) {
+                  final DocumentLockCapability cap = canLockDocument(
+                    hasPin: hasPin,
+                  );
+                  if (!cap.allowed) {
+                    final bool? setup = await ConfirmDialog.show(
+                      context: nav.context,
+                      title: 'Set up app lock first',
+                      message: 'Locked documents need a PIN to open.',
+                      confirmLabel: 'Set up',
+                      cancelLabel: 'Cancel',
+                    );
+                    if (setup == true && nav.context.mounted) {
+                      final bool? done = await nav.context.push<bool>(
+                        AppRoutes.pinSetup,
+                      );
+                      if (done == true && nav.context.mounted) {
+                        store.setDocumentLocked(<String>{doc.id}, true);
+                        showAppSnackbar(
+                          context: nav.context,
+                          message: 'Document locked',
+                          onUndo: () => store.undoLastAction(),
+                        );
+                      }
+                    }
+                    return;
+                  }
+                  store.setDocumentLocked(<String>{doc.id}, true);
+                  if (nav.context.mounted) {
+                    showAppSnackbar(
+                      context: nav.context,
+                      message: 'Document locked',
+                      onUndo: () => store.undoLastAction(),
+                    );
+                  }
+                  return;
+                }
+
+                if (hasPin) {
+                  final bool? verified = await nav.context.push<bool>(
+                    AppRoutes.pinVerify,
+                  );
+                  if (verified != true) return;
+                }
+                store.setDocumentLocked(<String>{doc.id}, false);
+                if (nav.context.mounted) {
+                  showAppSnackbar(
+                    context: nav.context,
+                    message: 'Document unlocked',
+                    onUndo: () => store.undoLastAction(),
+                  );
+                }
               },
             ),
             _DocOptionTile(
@@ -209,15 +286,22 @@ class DocumentOptionsSheet extends ConsumerWidget {
             _DocOptionTile(
               icon: Symbols.ios_share_rounded,
               label: 'Export',
-              onTap: () {
+              onTap: () async {
                 final NavigatorState nav = Navigator.of(context);
                 nav.pop();
-                ExportSheet.openForDocument(
+                final bool ok = await requireDocumentUnlock(
                   nav.context,
                   ref,
-                  title: doc.title,
-                  pageCount: doc.pageCount,
+                  doc,
                 );
+                if (ok && nav.context.mounted) {
+                  ExportSheet.openForDocument(
+                    nav.context,
+                    ref,
+                    title: doc.title,
+                    pageCount: doc.pageCount,
+                  );
+                }
               },
             ),
             _DocOptionTile(

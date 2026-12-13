@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
@@ -9,16 +10,24 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
+import '../../../app_lock/presentation/widgets/locked_document_placeholder.dart';
 
 /// Horizontal favourites strip shown on Home when Tags & Favourites are both on.
-class HomeFavouritesRow extends StatelessWidget {
+class HomeFavouritesRow extends ConsumerWidget {
   const HomeFavouritesRow({super.key, required this.favourites});
 
   final List<ScanDocument> favourites;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
+    final bool hasPin = ref.watch(pinVaultProvider).hasPin;
+    final Set<String> sessionUnlocked = ref.watch(
+      sessionUnlockedDocumentsProvider,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -49,10 +58,20 @@ class HomeFavouritesRow extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (BuildContext context, int index) {
               final ScanDocument doc = favourites[index];
+              final bool hideThumb = !thumbnailVisible(
+                isLocked: doc.isLocked,
+                hasPin: hasPin,
+                isSessionUnlocked: sessionUnlocked.contains(doc.id),
+              );
               return InkWell(
-                onTap: () => GoRouter.maybeOf(context)?.push(
-                  '${AppRoutes.pageManager}?id=${doc.id}',
-                ),
+                onTap: () async {
+                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  if (ok && context.mounted) {
+                    GoRouter.maybeOf(context)?.push(
+                      '${AppRoutes.pageManager}?id=${doc.id}',
+                    );
+                  }
+                },
                 borderRadius: AppRadii.roundedCard,
                 child: Container(
                   width: 120,
@@ -69,10 +88,18 @@ class HomeFavouritesRow extends StatelessWidget {
                         child: Stack(
                           children: <Widget>[
                             Center(
-                              child: MockDocumentPage(
-                                variant: doc.thumbnailVariant,
-                                showBorder: true,
-                              ),
+                              child: hideThumb
+                                  ? const SizedBox(
+                                      width: 56,
+                                      height: 72,
+                                      child: LockedDocumentPlaceholder(
+                                        iconSize: 22,
+                                      ),
+                                    )
+                                  : MockDocumentPage(
+                                      variant: doc.thumbnailVariant,
+                                      showBorder: true,
+                                    ),
                             ),
                             Positioned(
                               top: 2,

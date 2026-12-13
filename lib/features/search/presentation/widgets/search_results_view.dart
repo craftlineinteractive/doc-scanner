@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../home/application/library_store.dart';
 import '../../application/search_providers.dart';
 import '../../domain/search_result.dart';
 import '../../domain/search_scope.dart';
@@ -13,7 +18,7 @@ import 'search_result_card.dart';
 
 /// Displays search result count, Filters trigger, live type filter chips, and
 /// lazily built result cards.
-class SearchResultsView extends StatelessWidget {
+class SearchResultsView extends ConsumerWidget {
   const SearchResultsView({
     super.key,
     required this.uiState,
@@ -38,10 +43,18 @@ class SearchResultsView extends StatelessWidget {
       ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final SearchResponse response = uiState.response;
     final int visibleCount = response.results.length;
     final DocColors docColors = context.docColors;
+    final bool hasPin = ref.watch(pinVaultProvider).hasPin;
+    final Set<String> sessionUnlocked = ref.watch(
+      sessionUnlockedDocumentsProvider,
+    );
+    final Map<String, ScanDocument> docsById = <String, ScanDocument>{
+      for (final ScanDocument d in ref.watch(libraryStoreProvider).documents)
+        d.id: d,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,9 +145,19 @@ class SearchResultsView extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (BuildContext context, int index) {
               final SearchResult item = response.results[index];
+              final ScanDocument? doc = item.isFolder
+                  ? null
+                  : docsById[item.id];
+              final bool hideThumb = doc != null &&
+                  !thumbnailVisible(
+                    isLocked: doc.isLocked,
+                    hasPin: hasPin,
+                    isSessionUnlocked: sessionUnlocked.contains(doc.id),
+                  );
               return SearchResultCard(
                 result: item,
                 queryText: uiState.query.text,
+                hideThumbnail: hideThumb,
                 onTap: () => onTapResult(item),
               );
             },

@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
@@ -114,6 +120,88 @@ class SelectionMoreSheet extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           minVerticalPadding: AppSpacing.xs,
           leading: Icon(
+            Symbols.lock_rounded,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          title: Text(
+            'Lock',
+            style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
+          ),
+          onTap: () async {
+            final Set<String> ids = Set<String>.from(selectedIds);
+            final LibraryStoreNotifier store = ref.read(
+              libraryStoreProvider.notifier,
+            );
+            final bool hasPin = ref.read(pinVaultProvider).hasPin;
+            ref.read(selectionProvider.notifier).clear();
+            final NavigatorState nav = Navigator.of(context);
+            nav.pop();
+            if (!canLockDocument(hasPin: hasPin).allowed) {
+              final bool? setup = await ConfirmDialog.show(
+                context: nav.context,
+                title: 'Set up app lock first',
+                message: 'Locked documents need a PIN to open.',
+                confirmLabel: 'Set up',
+                cancelLabel: 'Cancel',
+              );
+              if (setup != true || !nav.context.mounted) return;
+              final bool? done = await nav.context.push<bool>(
+                AppRoutes.pinSetup,
+              );
+              if (done != true || !nav.context.mounted) return;
+            }
+            store.setDocumentLocked(ids, true);
+            if (nav.context.mounted) {
+              showAppSnackbar(
+                context: nav.context,
+                message: ids.length == 1
+                    ? 'Document locked'
+                    : '${ids.length} documents locked',
+                onUndo: () => store.undoLastAction(),
+              );
+            }
+          },
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          minVerticalPadding: AppSpacing.xs,
+          leading: Icon(
+            Symbols.lock_open_rounded,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          title: Text(
+            'Unlock',
+            style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
+          ),
+          onTap: () async {
+            final Set<String> ids = Set<String>.from(selectedIds);
+            final LibraryStoreNotifier store = ref.read(
+              libraryStoreProvider.notifier,
+            );
+            final bool hasPin = ref.read(pinVaultProvider).hasPin;
+            ref.read(selectionProvider.notifier).clear();
+            final NavigatorState nav = Navigator.of(context);
+            nav.pop();
+            if (hasPin) {
+              final bool? ok = await nav.context.push<bool>(AppRoutes.pinVerify);
+              if (ok != true) return;
+            }
+            store.setDocumentLocked(ids, false);
+            if (nav.context.mounted) {
+              showAppSnackbar(
+                context: nav.context,
+                message: ids.length == 1
+                    ? 'Document unlocked'
+                    : '${ids.length} documents unlocked',
+                onUndo: () => store.undoLastAction(),
+              );
+            }
+          },
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          minVerticalPadding: AppSpacing.xs,
+          leading: Icon(
             Symbols.ios_share_rounded,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -121,7 +209,7 @@ class SelectionMoreSheet extends ConsumerWidget {
             'Export',
             style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
           ),
-          onTap: () {
+          onTap: () async {
             final int totalPages = selectedDocs.fold<int>(
               0,
               (int sum, ScanDocument d) => sum + d.pageCount,
@@ -131,12 +219,19 @@ class SelectionMoreSheet extends ConsumerWidget {
                 : 'Selected_Documents';
             final NavigatorState nav = Navigator.of(context);
             nav.pop();
-            ExportSheet.openForDocument(
+            final bool ok = await requireDocumentsUnlock(
               nav.context,
               ref,
-              title: title,
-              pageCount: totalPages > 0 ? totalPages : 1,
+              selectedDocs,
             );
+            if (ok && nav.context.mounted) {
+              ExportSheet.openForDocument(
+                nav.context,
+                ref,
+                title: title,
+                pageCount: totalPages > 0 ? totalPages : 1,
+              );
+            }
           },
         ),
       ],
