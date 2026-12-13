@@ -135,25 +135,24 @@ class SelectionMoreSheet extends ConsumerWidget {
             final bool hasPin = ref.read(pinVaultProvider).hasPin;
             ref.read(selectionProvider.notifier).clear();
             final NavigatorState nav = Navigator.of(context);
+            final BuildContext host = nav.context;
             nav.pop();
             if (!canLockDocument(hasPin: hasPin).allowed) {
               final bool? setup = await ConfirmDialog.show(
-                context: nav.context,
+                context: host,
                 title: 'Set up app lock first',
                 message: 'Locked documents need a PIN to open.',
                 confirmLabel: 'Set up',
                 cancelLabel: 'Cancel',
               );
-              if (setup != true || !nav.context.mounted) return;
-              final bool? done = await nav.context.push<bool>(
-                AppRoutes.pinSetup,
-              );
-              if (done != true || !nav.context.mounted) return;
+              if (setup != true || !host.mounted) return;
+              final bool? done = await host.push<bool>(AppRoutes.pinSetup);
+              if (done != true || !host.mounted) return;
             }
             store.setDocumentLocked(ids, true);
-            if (nav.context.mounted) {
+            if (host.mounted) {
               showAppSnackbar(
-                context: nav.context,
+                context: host,
                 message: ids.length == 1
                     ? 'Document locked'
                     : '${ids.length} documents locked',
@@ -181,15 +180,16 @@ class SelectionMoreSheet extends ConsumerWidget {
             final bool hasPin = ref.read(pinVaultProvider).hasPin;
             ref.read(selectionProvider.notifier).clear();
             final NavigatorState nav = Navigator.of(context);
+            final BuildContext host = nav.context;
             nav.pop();
             if (hasPin) {
-              final bool? ok = await nav.context.push<bool>(AppRoutes.pinVerify);
+              final bool? ok = await host.push<bool>(AppRoutes.pinVerify);
               if (ok != true) return;
             }
             store.setDocumentLocked(ids, false);
-            if (nav.context.mounted) {
+            if (host.mounted) {
               showAppSnackbar(
-                context: nav.context,
+                context: host,
                 message: ids.length == 1
                     ? 'Document unlocked'
                     : '${ids.length} documents unlocked',
@@ -218,15 +218,16 @@ class SelectionMoreSheet extends ConsumerWidget {
                 ? selectedDocs.first.title
                 : 'Selected_Documents';
             final NavigatorState nav = Navigator.of(context);
+            final BuildContext host = nav.context;
             nav.pop();
             final bool ok = await requireDocumentsUnlock(
-              nav.context,
+              host,
               ref,
               selectedDocs,
             );
-            if (ok && nav.context.mounted) {
+            if (ok && host.mounted) {
               ExportSheet.openForDocument(
-                nav.context,
+                host,
                 ref,
                 title: title,
                 pageCount: totalPages > 0 ? totalPages : 1,

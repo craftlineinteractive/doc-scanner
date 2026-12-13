@@ -131,14 +131,11 @@ class DocumentOptionsSheet extends ConsumerWidget {
               label: 'Open',
               onTap: () async {
                 final NavigatorState nav = Navigator.of(context);
+                final BuildContext host = nav.context;
                 nav.pop();
-                final bool ok = await requireDocumentUnlock(
-                  nav.context,
-                  ref,
-                  doc,
-                );
-                if (ok && nav.context.mounted) {
-                  nav.context.push('${AppRoutes.pageManager}?id=${doc.id}');
+                final bool ok = await requireDocumentUnlock(host, ref, doc);
+                if (ok && host.mounted) {
+                  host.push('${AppRoutes.pageManager}?id=${doc.id}');
                 }
               },
             ),
@@ -170,6 +167,7 @@ class DocumentOptionsSheet extends ConsumerWidget {
               label: doc.isLocked ? 'Unlock document' : 'Lock document',
               onTap: () async {
                 final NavigatorState nav = Navigator.of(context);
+                final BuildContext host = nav.context;
                 final LibraryStoreNotifier store = ref.read(
                   libraryStoreProvider.notifier,
                 );
@@ -181,20 +179,20 @@ class DocumentOptionsSheet extends ConsumerWidget {
                   );
                   if (!cap.allowed) {
                     final bool? setup = await ConfirmDialog.show(
-                      context: nav.context,
+                      context: host,
                       title: 'Set up app lock first',
                       message: 'Locked documents need a PIN to open.',
                       confirmLabel: 'Set up',
                       cancelLabel: 'Cancel',
                     );
-                    if (setup == true && nav.context.mounted) {
-                      final bool? done = await nav.context.push<bool>(
+                    if (setup == true && host.mounted) {
+                      final bool? done = await host.push<bool>(
                         AppRoutes.pinSetup,
                       );
-                      if (done == true && nav.context.mounted) {
+                      if (done == true && host.mounted) {
                         store.setDocumentLocked(<String>{doc.id}, true);
                         showAppSnackbar(
-                          context: nav.context,
+                          context: host,
                           message: 'Document locked',
                           onUndo: () => store.undoLastAction(),
                         );
@@ -203,9 +201,9 @@ class DocumentOptionsSheet extends ConsumerWidget {
                     return;
                   }
                   store.setDocumentLocked(<String>{doc.id}, true);
-                  if (nav.context.mounted) {
+                  if (host.mounted) {
                     showAppSnackbar(
-                      context: nav.context,
+                      context: host,
                       message: 'Document locked',
                       onUndo: () => store.undoLastAction(),
                     );
@@ -214,15 +212,15 @@ class DocumentOptionsSheet extends ConsumerWidget {
                 }
 
                 if (hasPin) {
-                  final bool? verified = await nav.context.push<bool>(
+                  final bool? verified = await host.push<bool>(
                     AppRoutes.pinVerify,
                   );
                   if (verified != true) return;
                 }
                 store.setDocumentLocked(<String>{doc.id}, false);
-                if (nav.context.mounted) {
+                if (host.mounted) {
                   showAppSnackbar(
-                    context: nav.context,
+                    context: host,
                     message: 'Document unlocked',
                     onUndo: () => store.undoLastAction(),
                   );
@@ -288,15 +286,12 @@ class DocumentOptionsSheet extends ConsumerWidget {
               label: 'Export',
               onTap: () async {
                 final NavigatorState nav = Navigator.of(context);
+                final BuildContext host = nav.context;
                 nav.pop();
-                final bool ok = await requireDocumentUnlock(
-                  nav.context,
-                  ref,
-                  doc,
-                );
-                if (ok && nav.context.mounted) {
+                final bool ok = await requireDocumentUnlock(host, ref, doc);
+                if (ok && host.mounted) {
                   ExportSheet.openForDocument(
-                    nav.context,
+                    host,
                     ref,
                     title: doc.title,
                     pageCount: doc.pageCount,
