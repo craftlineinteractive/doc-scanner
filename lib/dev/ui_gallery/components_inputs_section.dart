@@ -5,6 +5,8 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/inputs/app_search_field.dart';
 import '../../core/widgets/inputs/app_switch.dart';
 import '../../core/widgets/inputs/app_text_field.dart';
+import '../../core/widgets/inputs/pin_dots.dart';
+import '../../core/widgets/inputs/pin_keypad.dart';
 import '../../core/widgets/inputs/radio_tile.dart';
 import '../../core/widgets/inputs/segmented_pill.dart';
 import '../../core/widgets/inputs/settings_section.dart';
@@ -95,6 +97,18 @@ class _ComponentsInputsSectionState extends State<ComponentsInputsSection> {
               onTap: () {},
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Center(child: const PinDots(filledCount: 3)),
+        const SizedBox(height: AppSpacing.sm),
+        Center(
+          child: PinKeypad(
+            compact: true,
+            showBiometric: true,
+            onDigit: (_) {},
+            onBackspace: () {},
+            onBiometric: () {},
+          ),
         ),
       ],
     );
