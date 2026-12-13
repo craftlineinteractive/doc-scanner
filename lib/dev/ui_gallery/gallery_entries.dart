@@ -2212,6 +2212,390 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '27',
+    title: '27_tags',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Manage Tags (Seeded 6)',
+        subtitle: 'All 6 seeded tags with live document counts',
+        route: AppRoutes.manageTags,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'ManageTagsScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Manage Tags (Empty)',
+        subtitle: 'Empty state with Create tag primary action',
+        route: '${AppRoutes.manageTags}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'ManageTagsScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'New Tag Sheet',
+        subtitle: 'Create tag sheet with 8 colour swatches and live chip preview',
+        route: '${AppRoutes.manageTags}?state=create',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagEditorSheet (Create)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Edit Tag Sheet',
+        subtitle: 'Edit existing tag name and colour',
+        route: '${AppRoutes.manageTags}?state=edit',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagEditorSheet (Edit)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'New Tag Validation Error',
+        subtitle: 'Duplicate or invalid character helper error in tag editor',
+        route: '${AppRoutes.manageTags}?state=createError',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagEditorSheet (Error)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Delete Tag Confirmation',
+        subtitle: 'Destructive confirmation showing affected document count',
+        route: '${AppRoutes.manageTags}?state=deleteDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'DeleteTagDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Tag Picker (Single Document)',
+        subtitle: 'Single-doc tag assignment sheet with Apply button',
+        route: '${AppRoutes.home}?state=tagPickerSingle',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagPickerSheet (Single)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Tag Picker (Multi-Select Tri-State)',
+        subtitle: 'Tri-state checkboxes (checked, indeterminate, unchecked)',
+        route: '${AppRoutes.home}?state=tagPickerMulti',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagPickerSheet (Tri-State)',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Tag Picker Search Filtered',
+        subtitle: 'Search "Tax" filtering existing tags with quick-create row',
+        route: '${AppRoutes.home}?state=tagPickerSearch',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'TagPickerSheet (Search)',
+        badge: 'Search',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Home Document Cards with Tag Chips',
+        subtitle: 'Home showing tag filter row and tag chips on document cards',
+        route: '${AppRoutes.home}?tags=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Tags Enabled)',
+        badge: 'Home',
+      ),
+      GalleryEntry(
+        group: '27_tags',
+        title: 'Home Filtered by Invoice Tag',
+        subtitle: 'Selected Invoice tag chip filtering Home documents',
+        route: '${AppRoutes.home}?tags=true&filterTag=tag_invoice',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Filtered by Tag)',
+        badge: 'Filter',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '28',
+    title: '28_favourites_details',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'Favourites Screen',
+        subtitle: 'Starred documents sorted by modified date with star toggle',
+        route: AppRoutes.favourites,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'FavouritesScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'Favourites (Empty State)',
+        subtitle: 'Empty favourites view with Go to documents CTA',
+        route: '${AppRoutes.favourites}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'FavouritesScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'Favourites Selection Mode',
+        subtitle: 'Multi-select top and bottom action bar inside Favourites',
+        route: '${AppRoutes.favourites}?state=selecting',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'FavouritesScreen (Selecting)',
+        badge: 'Selecting',
+      ),
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'All Documents Screen',
+        subtitle: 'Full library view across root and all folders',
+        route: AppRoutes.allDocuments,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'AllDocumentsScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'Document Details Sheet',
+        subtitle: 'Grouped General, Dates, Location, Status, and Tags metadata',
+        route: '${AppRoutes.home}?state=details',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'LibraryDocumentDetailsSheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '28_favourites_details',
+        title: 'Document Options with Edit Tags & Details',
+        subtitle: 'Single-document options sheet showing new Edit tags and Details rows',
+        route: '${AppRoutes.home}?state=docOptions',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'DocumentOptionsSheet',
+        badge: 'Sheet',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '29',
+    title: '29_settings_screens',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'PDF Settings Screen',
+        subtitle: 'Default page size, orientation, margins, quality, searchable switch',
+        route: AppRoutes.pdfSettings,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'PdfSettingsScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'Saved Emails (Seeded 2)',
+        subtitle: 'Default accounts@example.com chip, swipe and delete icon',
+        route: AppRoutes.savedEmails,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'SavedEmailsScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'Saved Emails (Empty)',
+        subtitle: 'Empty saved email addresses state with Add email button',
+        route: '${AppRoutes.savedEmails}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'SavedEmailsScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'Add Email Dialog',
+        subtitle: 'Email address validation dialog opened on Saved Emails',
+        route: '${AppRoutes.savedEmails}?state=add',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'AddEmailDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'Saved Emails (Max 10 Reached)',
+        subtitle: 'Info banner and disabled Add button at 10 saved addresses',
+        route: '${AppRoutes.savedEmails}?state=full',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'SavedEmailsScreen (Full)',
+        badge: 'Limit',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'To Email Sheet',
+        subtitle: 'Recipient radio list, PDF/JPG format chips, Send button',
+        route: '${AppRoutes.home}?state=toEmail',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'ToEmailSheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'To Email Sheet (>20 MB Warning)',
+        subtitle: 'Warning banner shown when attachment exceeds 20 MB',
+        route: '${AppRoutes.home}?state=toEmailLarge',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'ToEmailSheet (Warning)',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'App Language (Full List)',
+        subtitle: '14 app languages with native and English labels',
+        route: AppRoutes.appLanguage,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'AppLanguageScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'App Language (Search "Hindi")',
+        subtitle: 'Filtered language row showing हिन्दी / Hindi',
+        route: '${AppRoutes.appLanguage}?q=Hindi',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'AppLanguageScreen (Filtered)',
+        badge: 'Search',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'App Language (No Matches)',
+        subtitle: 'Empty state when language search has zero results',
+        route: '${AppRoutes.appLanguage}?q=Klingon',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'AppLanguageScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '29_settings_screens',
+        title: 'Settings Live Sub-Screen Values',
+        subtitle: 'Settings showing A4, Auto select, and 2 saved live values',
+        route: AppRoutes.settings,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'SettingsScreen (Live Values)',
+        badge: 'Settings',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '30',
+    title: '30_home_sections',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Default with Tools Shortcut)',
+        subtitle: 'Banner, Tools shortcut row, Folders, and Documents',
+        route: AppRoutes.home,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Default)',
+        badge: 'Default',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Tools Shortcut Off)',
+        subtitle: 'Quick Tools strip hidden when toolsShortcut is false',
+        route: '${AppRoutes.home}?tools=false',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (No Tools)',
+        badge: 'Toggle',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Tags On)',
+        subtitle: 'Horizontal Tags filter strip visible above Folders',
+        route: '${AppRoutes.home}?tags=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Tags On)',
+        badge: 'Tags',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Tags + Favourites On)',
+        subtitle: 'Favourites carousel visible below Tags when both enabled',
+        route: '${AppRoutes.home}?tags=true&favs=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Tags + Favourites)',
+        badge: 'Favourites',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Recent Documents Hidden)',
+        subtitle: 'Hint card with Show recent documents button when recentDocuments is off',
+        route: '${AppRoutes.home}?recent=false',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Recent Hidden)',
+        badge: 'Hidden',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Recent Capped at 3)',
+        subtitle: 'Showing 3 of 7 documents · View all footer link',
+        route: '${AppRoutes.home}?limit=3',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Capped)',
+        badge: 'Limit',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (All Sections Enabled)',
+        subtitle: 'Banner, Tools, Tags, Favourites, Folders, and Documents together',
+        route: '${AppRoutes.home}?tags=true&favs=true&tools=true',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (All Sections)',
+        badge: 'Full',
+      ),
+      GalleryEntry(
+        group: '30_home_sections',
+        title: 'Home (Minimal Sections)',
+        subtitle: 'Tools off, Tags off, Recent hidden — only Banner and Folders',
+        route: '${AppRoutes.home}?tools=false&tags=false&recent=false',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M17_library_organisation_and_settings_screens.md)',
+        mockupFrame: 'HomeScreen (Minimal)',
+        badge: 'Minimal',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

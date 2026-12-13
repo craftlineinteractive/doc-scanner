@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
+import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
 
@@ -88,6 +89,25 @@ class SelectionMoreSheet extends ConsumerWidget {
                   ? 'Document duplicated'
                   : '${selectedIds.length} documents duplicated',
             );
+          },
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          minVerticalPadding: AppSpacing.xs,
+          leading: Icon(
+            Symbols.label_rounded,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          title: Text(
+            'Edit tags',
+            style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
+          ),
+          onTap: () {
+            final Set<String> ids = Set<String>.from(selectedIds);
+            ref.read(selectionProvider.notifier).clear();
+            final NavigatorState nav = Navigator.of(context);
+            nav.pop();
+            TagPickerSheet.show(nav.context, docIds: ids);
           },
         ),
         ListTile(

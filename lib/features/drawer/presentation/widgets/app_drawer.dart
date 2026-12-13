@@ -109,14 +109,22 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'Favourites',
                         iconColor: const Color(0xFFF43F5E),
                         backgroundColor: const Color(0xFFFFF1F2),
-                        onTap: () => _onAction('Favourites'),
+                        onTap: () => _onAction(
+                          'Favourites',
+                          customAction: () =>
+                              context.push(AppRoutes.favourites),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.label_rounded),
                         label: 'Manage Tags',
                         iconColor: const Color(0xFFD97706),
                         backgroundColor: const Color(0xFFFFFBEB),
-                        onTap: () => _onAction('Manage Tags'),
+                        onTap: () => _onAction(
+                          'Manage Tags',
+                          customAction: () =>
+                              context.push(AppRoutes.manageTags),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.delete_rounded),

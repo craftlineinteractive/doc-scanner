@@ -122,8 +122,10 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
               ),
               const SizedBox(height: AppSpacing.md),
             ],
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
               children: <Widget>[
                 Text(
                   'Recipient',

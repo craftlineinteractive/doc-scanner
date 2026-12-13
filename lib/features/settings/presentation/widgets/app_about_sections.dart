@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,6 +11,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../application/settings_provider.dart';
+import '../../application/settings_sub_providers.dart';
 import '../../domain/app_settings.dart';
 
 /// Renders APP, ABOUT settings sections and the application version caption.
@@ -29,11 +32,8 @@ class AppAboutSections extends ConsumerWidget {
               title: 'Language',
               subtitle: 'App language',
               icon: const Icon(Symbols.language_rounded),
-              valueText: settings.appLanguage,
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Language is coming later',
-              ),
+              valueText: ref.watch(appLanguageProvider).englishName,
+              onTap: () => context.push(AppRoutes.appLanguage),
             ),
             SettingsTile(
               title: 'Analytics',
@@ -49,10 +49,8 @@ class AppAboutSections extends ConsumerWidget {
               title: 'Send to Email',
               subtitle: 'Add or delete saved email addresses',
               icon: const Icon(Symbols.mail_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Send to Email is coming later',
-              ),
+              valueText: '${ref.watch(savedEmailsProvider).length} saved',
+              onTap: () => context.push(AppRoutes.savedEmails),
             ),
             SettingsTile(
               title: 'Enable System Gallery',

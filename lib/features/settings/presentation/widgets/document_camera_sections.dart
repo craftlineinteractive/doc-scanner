@@ -9,7 +9,9 @@ import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
 import '../../../ocr_languages/domain/ocr_language.dart';
 import '../../application/settings_provider.dart';
+import '../../application/settings_sub_providers.dart';
 import '../../domain/app_settings.dart';
+import '../../domain/pdf_defaults.dart';
 import '../dialogs/color_filter_dialog.dart';
 import '../dialogs/name_format_dialog.dart';
 import '../dialogs/scan_quality_dialog.dart';
@@ -33,10 +35,8 @@ class DocumentCameraSections extends ConsumerWidget {
               title: 'PDF Settings',
               subtitle: 'Page size, orientation, margins',
               icon: const Icon(Symbols.picture_as_pdf_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'PDF Settings is coming later',
-              ),
+              valueText: ref.watch(pdfDefaultsProvider).pageSize.label,
+              onTap: () => context.push(AppRoutes.pdfSettings),
             ),
           ],
         ),

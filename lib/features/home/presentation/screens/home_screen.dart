@@ -21,11 +21,14 @@ import '../../../drawer/presentation/widgets/app_drawer.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 import '../../../library/domain/favourites_rules.dart';
 import '../../../library/domain/home_sections.dart';
+import '../../../library/presentation/sheets/document_details_sheet.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/app_settings.dart';
+import '../../../settings/presentation/sheets/to_email_sheet.dart';
 import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
 import '../../../tags/domain/tag_rules.dart';
+import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/home_providers.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
@@ -134,6 +137,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           DocumentOptionsSheet.showRenameDialog(
             context,
             document: rootDocs.first,
+          );
+        }
+        break;
+      case 'tagPickerSingle':
+        if (rootDocs.isNotEmpty) {
+          TagPickerSheet.show(context, docIds: <String>{rootDocs.first.id});
+        }
+        break;
+      case 'tagPickerMulti':
+        TagPickerSheet.show(context, docIds: previewIds.toSet());
+        break;
+      case 'tagPickerSearch':
+        if (rootDocs.isNotEmpty) {
+          TagPickerSheet.show(
+            context,
+            docIds: <String>{rootDocs.first.id},
+            initialSearch: 'Tax',
+          );
+        }
+        break;
+      case 'details':
+        if (rootDocs.isNotEmpty) {
+          LibraryDocumentDetailsSheet.show(context, document: rootDocs.first);
+        }
+        break;
+      case 'toEmail':
+        if (rootDocs.isNotEmpty) {
+          ToEmailSheet.show(
+            context,
+            documentTitle: rootDocs.first.title,
+            sizeMb: rootDocs.first.sizeMb,
+          );
+        }
+        break;
+      case 'toEmailLarge':
+        if (rootDocs.isNotEmpty) {
+          ToEmailSheet.show(
+            context,
+            documentTitle: rootDocs.first.title,
+            sizeMb: 24.5,
           );
         }
         break;

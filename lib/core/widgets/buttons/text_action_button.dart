@@ -51,11 +51,13 @@ class TextActionButton extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
             ],
-            Text(
-              label,
-              style: AppTypography.labelMd.copyWith(
-                color: effectiveColor,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.labelMd.copyWith(
+                  color: effectiveColor,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

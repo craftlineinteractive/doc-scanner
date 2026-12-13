@@ -9,6 +9,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/domain/export_options.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
+import '../../../settings/presentation/sheets/to_email_sheet.dart';
 import '../../domain/saved_document.dart';
 import 'document_details_sheet.dart';
 
@@ -202,11 +203,10 @@ class PageManagerActionDrawer extends ConsumerWidget {
                         onTap: () {
                           final NavigatorState nav = Navigator.of(context);
                           nav.pop();
-                          ExportSheet.openForDocument(
+                          ToEmailSheet.show(
                             nav.context,
-                            ref,
-                            title: document.title,
-                            pageCount: document.pageCount,
+                            documentTitle: document.title,
+                            sizeMb: document.sizeMb,
                           );
                         },
                       ),

@@ -12,7 +12,9 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
+import '../../../library/presentation/sheets/document_details_sheet.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
+import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
 import '../dialogs/bulk_delete_dialog.dart';
 import 'move_to_folder_sheet.dart';
@@ -184,6 +186,24 @@ class DocumentOptionsSheet extends ConsumerWidget {
                   context: nav.context,
                   message: 'Document duplicated',
                 );
+              },
+            ),
+            _DocOptionTile(
+              icon: Symbols.label_rounded,
+              label: 'Edit tags',
+              onTap: () {
+                final NavigatorState nav = Navigator.of(context);
+                nav.pop();
+                TagPickerSheet.show(nav.context, docIds: <String>{doc.id});
+              },
+            ),
+            _DocOptionTile(
+              icon: Symbols.info_rounded,
+              label: 'Details',
+              onTap: () {
+                final NavigatorState nav = Navigator.of(context);
+                nav.pop();
+                LibraryDocumentDetailsSheet.show(nav.context, document: doc);
               },
             ),
             _DocOptionTile(

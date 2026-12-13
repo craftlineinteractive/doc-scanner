@@ -37,6 +37,18 @@ import '../features/export/presentation/screens/export_success_screen.dart';
 import '../features/home/application/home_providers.dart';
 import '../features/folders/presentation/screens/folder_detail_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/library/presentation/screens/all_documents_screen.dart';
+import '../features/library/presentation/screens/favourites_screen.dart';
+import '../features/tags/application/tags_store.dart';
+import '../features/tags/domain/tag.dart';
+import '../features/tags/presentation/screens/manage_tags_screen.dart';
+import '../features/settings/application/settings_provider.dart';
+import '../features/settings/application/settings_sub_providers.dart';
+import '../features/settings/domain/app_settings.dart';
+import '../features/settings/domain/email_rules.dart';
+import '../features/settings/presentation/screens/app_language_screen.dart';
+import '../features/settings/presentation/screens/pdf_settings_screen.dart';
+import '../features/settings/presentation/screens/saved_emails_screen.dart';
 import '../features/scan_review/presentation/screens/adjust_screen.dart';
 import '../features/scan_review/presentation/screens/arrange_pages_screen.dart';
 import '../features/scan_review/presentation/screens/review_scan_screen.dart';
@@ -122,12 +134,51 @@ GoRouter createRouter({String? initialLocation}) {
           final bool showAddSheet =
               state.uri.queryParameters['addSheet'] == 'true';
           final String? st = state.uri.queryParameters['state'];
+          final bool? tagsParam = state.uri.queryParameters['tags'] == 'true'
+              ? true
+              : (state.uri.queryParameters['tags'] == 'false' ? false : null);
+          final bool? favsParam = state.uri.queryParameters['favs'] == 'true'
+              ? true
+              : (state.uri.queryParameters['favs'] == 'false' ? false : null);
+          final bool? toolsParam = state.uri.queryParameters['tools'] == 'false'
+              ? false
+              : (state.uri.queryParameters['tools'] == 'true' ? true : null);
+          final bool? recentParam =
+              state.uri.queryParameters['recent'] == 'false'
+              ? false
+              : (state.uri.queryParameters['recent'] == 'true' ? true : null);
+          final int? limitParam = int.tryParse(
+            state.uri.queryParameters['limit'] ?? '',
+          );
+          final String? filterTag = state.uri.queryParameters['filterTag'];
+          final bool hasSettingsOverride =
+              tagsParam != null ||
+              favsParam != null ||
+              toolsParam != null ||
+              recentParam != null ||
+              limitParam != null;
 
           return ProviderScope(
             key: ValueKey<String>(state.uri.toString()),
             overrides: [
               if (mode == 'grid')
                 homeViewModeProvider.overrideWith(GridHomeViewModeNotifier.new),
+              if (hasSettingsOverride)
+                settingsProvider.overrideWith(
+                  () => _GallerySettingsNotifier(
+                    AppSettings.defaults().copyWith(
+                      tags: tagsParam,
+                      favouriteDocuments: favsParam,
+                      toolsShortcut: toolsParam,
+                      recentDocuments: recentParam,
+                      recentOnHomeCount: limitParam,
+                    ),
+                  ),
+                ),
+              if (filterTag != null)
+                homeTagFilterProvider.overrideWith(
+                  () => _GalleryTagFilterNotifier(filterTag),
+                ),
             ],
             child: HomeScreen(
               initialShowOverflowMenu: showOverflow,
@@ -801,6 +852,72 @@ GoRouter createRouter({String? initialLocation}) {
           );
         },
       ),
+
+      // 27 Tags, Favourites, All Documents & Settings Sub-screens (M17)
+      GoRoute(
+        path: AppRoutes.manageTags,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          if (st == 'empty') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                tagsRepositoryProvider.overrideWithValue(
+                  const _EmptyTagsRepository(),
+                ),
+              ],
+              child: ManageTagsScreen(initialState: st),
+            );
+          }
+          return ManageTagsScreen(initialState: st);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.favourites,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          if (st == 'empty') {
+            return FavouritesScreen(initialState: st);
+          }
+          return FavouritesScreen(initialState: st);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.allDocuments,
+        builder: (context, state) => const AllDocumentsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.pdfSettings,
+        builder: (context, state) {
+          final String? dialog = state.uri.queryParameters['dialog'];
+          return PdfSettingsScreen(initialDialog: dialog);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.savedEmails,
+        builder: (context, state) {
+          final String? st = state.uri.queryParameters['state'];
+          if (st == 'full') {
+            return ProviderScope(
+              key: ValueKey<String>(state.uri.toString()),
+              overrides: [
+                savedEmailsRepositoryProvider.overrideWithValue(
+                  const _FullSavedEmailsRepository(),
+                ),
+              ],
+              child: SavedEmailsScreen(initialState: st),
+            );
+          }
+          return SavedEmailsScreen(initialState: st);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.appLanguage,
+        builder: (context, state) {
+          final String q = state.uri.queryParameters['q'] ?? '';
+          return AppLanguageScreen(initialQuery: q);
+        },
+      ),
     ],
   );
 }
@@ -825,4 +942,44 @@ class _FiveSignatureRepository implements SignatureRepository {
           createdLabel: s.createdLabel,
         );
       }).toList();
+}
+
+class _GallerySettingsNotifier extends SettingsNotifier {
+  _GallerySettingsNotifier(this._initial);
+  final AppSettings _initial;
+
+  @override
+  AppSettings build() => _initial;
+}
+
+class _GalleryTagFilterNotifier extends HomeTagFilterNotifier {
+  _GalleryTagFilterNotifier(this._initial);
+  final String _initial;
+
+  @override
+  String? build() => _initial;
+}
+
+class _EmptyTagsRepository implements TagsRepository {
+  const _EmptyTagsRepository();
+
+  @override
+  List<Tag> loadInitialTags() => const <Tag>[];
+
+  @override
+  Map<String, Set<String>> loadInitialDocTags() => const <String, Set<String>>{};
+}
+
+class _FullSavedEmailsRepository implements SavedEmailsRepository {
+  const _FullSavedEmailsRepository();
+
+  @override
+  List<SavedEmail> loadInitial() => <SavedEmail>[
+    for (int i = 0; i < 10; i++)
+      SavedEmail(
+        id: 'full_$i',
+        address: 'team$i@docscanner.app',
+        isDefault: i == 0,
+      ),
+  ];
 }

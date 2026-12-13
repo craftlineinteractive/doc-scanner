@@ -81,17 +81,20 @@ class HomeDocumentsSection extends ConsumerWidget {
           borderRadius: AppRadii.roundedCard,
           border: Border.all(color: docColors.hairline),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Expanded(
-              child: Text(
-                'Recent documents are hidden',
-                style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
-              ),
+            Text(
+              'Recent documents are hidden',
+              style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
             ),
-            TextActionButton(
-              label: 'Show recent documents',
-              onPressed: onShowRecent ?? () {},
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextActionButton(
+                label: 'Show recent documents',
+                onPressed: onShowRecent ?? () {},
+              ),
             ),
           ],
         ),
@@ -295,10 +298,16 @@ class HomeDocumentsSection extends ConsumerWidget {
         if (showFooter) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           Center(
-            child: TextActionButton(
-              label:
-                  'Showing ${documents.length} of $allCount documents · View all',
-              onPressed: onViewAll!,
+            child: TextButton(
+              onPressed: onViewAll,
+              child: Text(
+                'Showing ${documents.length} of $allCount documents · View all',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMd.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
             ),
           ),
         ],
