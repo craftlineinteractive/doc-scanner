@@ -135,6 +135,17 @@ computeMergeState(
         ),
         trashIdsToRemove: const <String>{},
       );
+    case AssignTagsUndo():
+      return (
+        state: current.copyWith(
+          documents: current.documents.map((d) {
+            if (!action.previousTagIdsByDocId.containsKey(d.id)) return d;
+            return d.copyWith(tagIds: action.previousTagIdsByDocId[d.id]);
+          }).toList(),
+          clearUndo: true,
+        ),
+        trashIdsToRemove: const <String>{},
+      );
     case DeleteDocumentsUndo():
       return (
         state: current.copyWith(

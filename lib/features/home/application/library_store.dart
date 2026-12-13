@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
+import '../../tags/application/tags_store.dart';
+import '../../tags/domain/tag_rules.dart';
 import '../../trash/application/trash_providers.dart';
 import '../../trash/domain/trash_item.dart';
 import '../domain/home_repository.dart';
@@ -18,9 +20,19 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
   @override
   LibraryState build() {
     final HomeRepository repo = ref.watch(homeRepositoryProvider);
+    final Map<String, Set<String>> seededTags = ref
+        .watch(tagsRepositoryProvider)
+        .loadInitialDocTags();
+    final List<ScanDocument> allDocs = <ScanDocument>[
+      ...repo.documents(),
+      ...repo.folderDocuments(),
+    ].map((ScanDocument doc) {
+      final Set<String>? tags = seededTags[doc.id];
+      return tags == null ? doc : doc.copyWith(tagIds: tags);
+    }).toList();
     return LibraryState(
       folders: repo.folders(),
-      documents: <ScanDocument>[...repo.documents(), ...repo.folderDocuments()],
+      documents: allDocs,
     );
   }
 
@@ -258,6 +270,58 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
       documents: state.documents
           .where((d) => !removeDocIds.contains(d.id))
           .toList(),
+    );
+  }
+
+  /// Applies tri-state tag choices to [docIds] and records Undo. Returns error or null.
+  String? assignTags(Set<String> docIds, Map<String, TriChoice> desired) {
+    if (docIds.isEmpty) return null;
+    final Map<String, Set<String>> prev = <String, Set<String>>{};
+    for (final ScanDocument doc in state.documents) {
+      if (docIds.contains(doc.id)) {
+        prev[doc.id] = doc.tagIds;
+      }
+    }
+    final TagAssignmentResult result = applyTagSelection(prev, desired);
+    if (!result.isValid) return result.error;
+    final Map<String, Set<String>> updated = result.updated!;
+    state = state.copyWith(
+      documents: state.documents
+          .map(
+            (ScanDocument d) => updated.containsKey(d.id)
+                ? d.copyWith(tagIds: updated[d.id])
+                : d,
+          )
+          .toList(),
+      lastUndo: AssignTagsUndo(previousTagIdsByDocId: prev),
+    );
+    return null;
+  }
+
+  /// Removes [tagId] from all documents and returns affected document IDs.
+  Set<String> removeTagFromAll(String tagId) {
+    final Set<String> affected = <String>{};
+    final List<ScanDocument> next = state.documents.map((ScanDocument d) {
+      if (!d.tagIds.contains(tagId)) return d;
+      affected.add(d.id);
+      return d.copyWith(
+        tagIds: Set<String>.from(d.tagIds)..remove(tagId),
+      );
+    }).toList();
+    if (affected.isNotEmpty) {
+      state = state.copyWith(documents: next);
+    }
+    return affected;
+  }
+
+  /// Restores [tagId] onto [docIds] (used when undoing tag deletion).
+  void restoreTagOnDocs(String tagId, Set<String> docIds) {
+    if (docIds.isEmpty) return;
+    state = state.copyWith(
+      documents: state.documents.map((ScanDocument d) {
+        if (!docIds.contains(d.id)) return d;
+        return d.copyWith(tagIds: <String>{...d.tagIds, tagId});
+      }).toList(),
     );
   }
 }

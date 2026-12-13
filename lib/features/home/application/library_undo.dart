@@ -54,3 +54,10 @@ class MergeDocumentsUndo extends LibraryUndoAction {
   final List<IndexedDocument> removedEntries;
   final Set<String> trashItemIds;
 }
+
+/// Undo state for bulk or single-document tag assignment.
+class AssignTagsUndo extends LibraryUndoAction {
+  const AssignTagsUndo({required this.previousTagIdsByDocId});
+
+  final Map<String, Set<String>> previousTagIdsByDocId;
+}

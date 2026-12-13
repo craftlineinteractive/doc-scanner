@@ -13,6 +13,7 @@ class ScanDocument {
     this.isSynced = false,
     this.thumbnailVariant = MockDocumentVariant.invoice,
     this.folderId,
+    this.tagIds = const <String>{},
   });
 
   final String id;
@@ -25,6 +26,7 @@ class ScanDocument {
   final bool isSynced;
   final MockDocumentVariant thumbnailVariant;
   final String? folderId;
+  final Set<String> tagIds;
 
   ScanDocument copyWith({
     String? id,
@@ -38,6 +40,7 @@ class ScanDocument {
     MockDocumentVariant? thumbnailVariant,
     String? folderId,
     bool clearFolderId = false,
+    Set<String>? tagIds,
   }) {
     return ScanDocument(
       id: id ?? this.id,
@@ -50,6 +53,7 @@ class ScanDocument {
       isSynced: isSynced ?? this.isSynced,
       thumbnailVariant: thumbnailVariant ?? this.thumbnailVariant,
       folderId: clearFolderId ? null : (folderId ?? this.folderId),
+      tagIds: tagIds ?? this.tagIds,
     );
   }
 
