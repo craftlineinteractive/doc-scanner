@@ -209,9 +209,13 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 203 | 26 26_pdf_create | Tool Result: Compress (Saved 44%) | `docs/design_specs/M16_pdf_tools.md` (ToolResultScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 204 | 26 26_pdf_create | Job Failure Dialog | `docs/design_specs/M16_pdf_tools.md` (JobFailedDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 205 | 26 26_pdf_create | Job Progress Dialog (62%) | `docs/design_specs/M16_pdf_tools.md` (JobProgressDialog) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
+| 206–216 | 27 27_tags | Manage Tags, Tag Editor, Delete Dialog, Tag Picker (Single/Tri-State/Search), Home Tags | `docs/design_specs/M17_library_organisation_and_settings_screens.md` | Spec Match | Manage Tags, Home tag chips & filter verified on emulator (`emulator-5554`); rest covered by `gallery_smoke_test.dart`. |
+| 217–222 | 28 28_favourites_details | Favourites, Empty, Selection, All Documents, Document Details Sheet, Doc Options | `docs/design_specs/M17_library_organisation_and_settings_screens.md` | Spec Match | Favourites & Document Details Sheet verified on emulator (`emulator-5554`); rest covered by `gallery_smoke_test.dart`. |
+| 223–233 | 29 29_settings_screens | PDF Settings, Saved Emails, Add Email, Full 10, To Email Sheet (>20 MB), App Language, Settings Live | `docs/design_specs/M17_library_organisation_and_settings_screens.md` | Spec Match | PDF Settings, Saved Emails, To Email (>20 MB), App Language ("Hindi") verified on emulator (`emulator-5554`). |
+| 234–241 | 30 30_home_sections | Home Default, Tools Off, Tags On, Tags+Favourites, Recent Hidden, Capped 3, All, Minimal | `docs/design_specs/M17_library_organisation_and_settings_screens.md` | Spec Match | Home All Sections (1.0x, 1.3x scale, Dark mode) verified on emulator (`emulator-5554`). |
 
 ## Verification Summary
-- **Total Gallery Entries Audited**: 205 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 + 25 M14 + 22 M15 + 36 M16 design-spec screens)
+- **Total Gallery Entries Audited**: 241 (72 mockup screens + 13 M11 + 16 M12 + 21 M13 + 25 M14 + 22 M15 + 36 M16 + 36 M17 design-spec screens)
 - **Light Theme Contrast Fix (M11)**: `AppColors.textMuted` darkened from `#8A90A6` to `#656B88` for WCAG AA contrast compliance (`5.14:1` on `#FFFFFF`, `4.77:1` on `#F4F6FA`).
 - **Layout & Constraint Overflows Fixed in M10**: 24 items resolved across narrow viewports (360x800) and elevated text scales (1.3x).
 - **M14 Polish & Constraints Resolved**: Bounded trailing `Wrap` width in `LanguageRowTile` at 1.3x scale; widened `ThemesScreen` sticky `Apply` bar to full width; updated disabled `SecondaryButton` alpha (`0.38`); added `AnnotatedRegion<SystemUiOverlayStyle>` on `BackTitleBar` + `AppBarTheme` for white status bar icons in dark/AMOLED modes; keyed route-scoped `ProviderScope` widgets and dismissed stale modals on query parameter updates.

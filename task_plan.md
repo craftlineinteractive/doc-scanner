@@ -241,6 +241,15 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/pdf_tools/` (pure domain for ranges, merge, split, compress, page size, page edits, images, text, zip, password checker, repository; `ToolJobController`; `PdfToolsHubScreen`, `MergePdfScreen`, `SplitPdfScreen`, `CompressPdfScreen`, `PageSizeScreen`, `RotateDeletePagesScreen`, `ImagesToPdfScreen`, `TextToPdfScreen`, `ToolResultScreen`, pickers, dialogs, sheets, flows)
 - `test/m16_pdf_tools_test.dart`
 
+### [x] M17: Library Organisation & Settings Sub-Screens (tagged `m17-library-organisation`)
+- `docs/design_specs/M17_library_organisation_and_settings_screens.md`
+- `lib/core/widgets/chips/tag_chip.dart`
+- `lib/features/tags/` (`Tag`, `tag_rules.dart`, `MockTagsRepository`, `TagsStoreNotifier`, `homeTagFilterProvider`, `TagEditorSheet`, `TagPickerSheet`, `DeleteTagDialog`, `ManageTagsScreen`)
+- `lib/features/library/` (`favourites_rules.dart`, `home_sections.dart`, `document_details.dart`, `FavouritesScreen`, `AllDocumentsScreen`, `LibraryDocumentDetailsSheet`)
+- `lib/features/home/presentation/widgets/` (`HomeToolsRow`, `HomeTagsRow`, `HomeFavouritesRow`, updated `HomeDocumentsSection` & `HomeScreen`)
+- `lib/features/settings/` (`email_rules.dart`, `pdf_defaults.dart`, `app_language.dart`, `settings_sub_providers.dart`, `PdfSettingsScreen`, `SavedEmailsScreen`, `ToEmailSheet`, `AppLanguageScreen`)
+- `test/m17_library_and_settings_test.dart`
+
 
 
 

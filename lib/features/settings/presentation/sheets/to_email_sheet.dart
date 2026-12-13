@@ -9,7 +9,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
-import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
@@ -102,11 +101,6 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
                       ),
                     ],
                   ),
-                ),
-                IconCircleButton(
-                  icon: const Icon(Symbols.close_rounded),
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
@@ -202,18 +196,21 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(
-              label: 'Send $_format',
-              onPressed: activeEmail == null
-                  ? null
-                  : () {
-                      Navigator.of(context).pop();
-                      showAppSnackbar(
-                        context: context,
-                        message:
-                            'Sent $_format to ${activeEmail.address} (simulated)',
-                      );
-                    },
+            SizedBox(
+              width: double.infinity,
+              child: PrimaryButton(
+                label: 'Send $_format',
+                onPressed: activeEmail == null
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        showAppSnackbar(
+                          context: context,
+                          message:
+                              'Sent $_format to ${activeEmail.address} (simulated)',
+                        );
+                      },
+              ),
             ),
           ],
         ),

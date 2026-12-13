@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M16 (PDF Tools Suite & Hub) Complete
-- **Status**: M16 complete, all unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Hub, Merge/Unlock, Split, Page Size, Rotate/Delete, Drive link sheet, and 1.3x text scale
+- **Current Milestone**: M17 (Library Organisation & Settings Sub-Screens) Complete
+- **Status**: M17 complete, all 434 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across Manage Tags, Home Sections (1.0x, 1.3x, Dark), Favourites, Document Details, PDF Settings, Saved Emails, To Email (>20 MB), and App Language
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -161,10 +161,23 @@ Every task must tick:
   - [x] Step 5: Merge & Split (`2be99d9`), Compress & Page Size (`7a48d1e`), Rotate/Delete, Add Pass & Unlock (`07e787d`), Images/Text to PDF, ZIP & Insert Images (`b4cc0bc`), PDF Tools Hub & Open PDF (`5c08482`)
   - [x] Step 6–7: Connected Toolkit, Drawer & Home entry points + 36 gallery entries (`c0e9b7b`)
   - [x] Step 8–9: Unit & widget tests `test/m16_pdf_tools_test.dart` (`f3cb799`), emulator verification, docs & tag (`m16-pdf-tools`)
+- [x] **M17: Library Organisation & Settings Sub-Screens** (tagged `m17-library-organisation`)
+  - [x] Step 0: M16 emulator touch verification (`Compress PDF`, `PdfViewer` toolkit `Rotate/Del` skipping picker) — 0 M16 bugs found
+  - [x] Step 1: Design spec `docs/design_specs/M17_library_organisation_and_settings_screens.md` (`c6a7d65`)
+  - [x] Step 2: Pure domain for tags, favourites, Home sections, document details, saved emails, PDF defaults & app language (`8d9ab91`)
+  - [x] Step 3–4: `TagsStoreNotifier`, `MockTagsRepository`, `LibraryStore` tag assignment + Undo, `TagChip`, `TagEditorSheet`, `TagPickerSheet`, `DeleteTagDialog`, `ManageTagsScreen` (`3cc97a0`) & `DocumentListCard`/`DocumentGridCard` tag chips (`4630147`)
+  - [x] Step 5: Home sections driven by Settings (`HomeToolsRow`, `HomeTagsRow`, `HomeFavouritesRow`, `HomeDocumentsSection` filter/limit/hidden) (`83a456c`)
+  - [x] Step 6–7: `FavouritesScreen` & `AllDocumentsScreen` (`9e7e426`), `LibraryDocumentDetailsSheet` (`6d23f4c`)
+  - [x] Step 8: `PdfSettingsScreen`, `SavedEmailsScreen`, `ToEmailSheet`, `AppLanguageScreen` & `pdfDefaultsProvider` wired to Export/Page Size + `resetSettings` (`3c48135`)
+  - [x] Step 9: Connected Drawer, Settings & Document Options entry points + 36 gallery entries (`9c6e09d`)
+  - [x] Step 10: Unit & widget tests `test/m17_library_and_settings_test.dart` (`e69688e`), emulator verification, docs & tag (`m17-library-organisation`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M17 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
+| M17 | `flutter test` | 434/434 passed | 241 gallery entries (1..4 configs) + 31 Dark AMOLED Rose checks + M17 unit/widget tests + M0–M16 suites |
+| M17 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Manage Tags, Home Sections (1.0x, 1.3x, Dark), Favourites, Details Sheet, PDF Settings, Saved Emails, To Email (>20 MB), App Language verified |
 | M16 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
 | M16 | `flutter test` | All passed | 205 gallery entries (1..4 configs) + 27 Dark AMOLED Rose checks + M16 unit/widget tests + M0–M15 suites |
 | M16 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Hub, Locked Merge, Split Error, Page Size Custom Error, Rotate/Delete, Drive Link Sheet, and 1.3x scale verified |

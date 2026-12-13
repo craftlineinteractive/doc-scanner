@@ -1,6 +1,6 @@
 # Coming Later Inventory: Simulated & Dummy Actions
 
-This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M16). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14, **Signature, Annotation, and Watermark with Page Numbers UI** were completed in M15, and the **PDF Tools Hub & Tool Screens (Merge, Split, Compress, Page Size, Rotate/Delete, Password/Unlock, Images/Text to PDF, ZIP, Pickers)** were completed in M16.
+This document tracks all features, capabilities, and behaviors in **Doc Scanner** that are currently simulated with mock data or toast notifications ("*is coming later*") as specified in the Phase 1 UI-only milestone deliverables (M1 through M16). Note that **Global Search** and **First-Run Onboarding / Permissions / Sign-In UI** were completed in M11, **Folder Detail, Sort, Move, Merge, Multi-Selection, and Document Options** were completed in M12, **Export & Backup and Sync UI** were completed in M13, **OCR Languages, Accent Themes + AMOLED Dark Mode, and QR Results / Scan History / Generator UI** were completed in M14, **Signature, Annotation, and Watermark with Page Numbers UI** were completed in M15, and the **PDF Tools Hub & Tool Screens (Merge, Split, Compress, Page Size, Rotate/Delete, Password/Unlock, Images/Text to PDF, ZIP, Pickers)** were completed in M16, and **Tags, Favourites, All Documents, Document Details, Home Sections Driven by Settings, PDF Settings, Send to Email, and App Language** were completed in M17.
 
 ---
 
@@ -66,3 +66,14 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Handwritten Signatures | `/signatures`, `/signatures/place`, Viewer, PDF Toolkit | Full in-memory `SavedSignaturesNotifier` (5-cap, Undo, `SignaturePadSheet`, `SignPlacementScreen`) painting normalized strokes via `CustomPainter` | Local encrypted SQLite/file persistence + PDF/PNG vector/raster flattening on export |
 | Page Annotations | `/annotate`, Viewer, Page Manager | Full in-memory `AnnotationEditorNotifier` (50-step Undo/Redo, Pen/Highlighter/Text/Shapes/Whiteout/Eraser/Select) & shared `DocumentOverlay` | Persistent annotation storage per document/page + PDF/image flattening on export |
 | Watermark & Page Numbers | `/watermark`, Viewer, PDF Viewer | Live in-memory `watermarkProvider` & `pageNumbersProvider` rendered in `DocumentOverlay` across viewers and PDF pages | Flattening watermark & page-number layers into exported PDF/image files |
+
+---
+
+## 7. Library Organisation & Settings Sub-Screens (M17)
+| Feature | Location | Current Simulation | Planned Real Integration |
+|---|---|---|---|
+| Tags, Tri-State Assignment & Filtering | `/tags`, `TagPickerSheet`, `TagEditorSheet`, Home | In-memory `TagsStoreNotifier` + `MockTagsRepository` (6 seeded tags, 30-tag cap, 10-tag/doc cap, Undo delete) | Persistent SQLite/Drift tag & join tables |
+| Favourites & All Documents | `/favourites`, `/documents`, Home Favourites strip | Derived from `libraryStoreProvider` `isFavorite` flag with live toggle + Undo | Persistent bookmark index |
+| Document Details & Path Copy | `LibraryDocumentDetailsSheet` (Home `DocumentOptionsSheet`) | Deterministic `buildDocumentDetails` metadata rows & `"Path copied"` snackbar | Real filesystem metadata + `Clipboard.setData` |
+| Send to Email & Saved Recipients | `/settings/emails`, `ToEmailSheet` | In-memory `SavedEmailsNotifier` (10-cap, default promotion, >20 MB banner) & `"Sent PDF/JPG to ... (simulated)"` | OS mail composer intent / SMTP share sheet |
+| PDF Settings & App Language | `/settings/pdf`, `/settings/language` | `pdfDefaultsProvider` wired to `ExportOptionsNotifier` & `PageSizeScreen`; `appLanguageProvider` preview-only (app stays English) | `SharedPreferences` + `flutter_localizations` / `intl` ARB bundles |
