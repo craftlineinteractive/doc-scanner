@@ -738,12 +738,16 @@ void main() {
         );
         await tester.tap(find.text('TOOLS'));
         await tester.pumpAndSettle();
+        final Finder drawerSig = find.descendant(
+          of: find.byType(Drawer),
+          matching: find.text('Signature'),
+        );
         await tester.scrollUntilVisible(
-          find.text('Signature'),
+          drawerSig,
           150,
           scrollable: drawerScroll,
         );
-        await tester.tap(find.text('Signature'));
+        await tester.tap(drawerSig);
         await tester.pumpAndSettle();
         expect(find.byType(SignatureManagerScreen), findsOneWidget);
       },

@@ -529,12 +529,16 @@ void main() {
       );
       await tester.tap(find.text('TOOLS'));
       await tester.pumpAndSettle();
+      final Finder drawerQr = find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('QR Scanner'),
+      );
       await tester.scrollUntilVisible(
-        find.text('QR Scanner'),
+        drawerQr,
         150,
         scrollable: drawerScroll,
       );
-      await tester.tap(find.text('QR Scanner'));
+      await tester.tap(drawerQr);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 200));
 

@@ -131,7 +131,9 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  for (final DocumentDetailsGroup group in groups) ...<Widget>[
+                  for (final DocumentDetailsGroup group in groups.where(
+                    (DocumentDetailsGroup g) => g.title != 'Tags',
+                  )) ...<Widget>[
                     Text(
                       group.title,
                       style: AppTypography.labelSm.copyWith(
