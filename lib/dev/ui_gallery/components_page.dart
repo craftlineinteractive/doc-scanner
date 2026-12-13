@@ -5,6 +5,9 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/doc_colors.dart';
+import '../../core/widgets/feedback/app_error_view.dart';
+import '../../core/widgets/feedback/connectivity_banner.dart';
+import '../../core/widgets/feedback/no_internet_view.dart';
 import '../../core/widgets/inputs/segmented_pill.dart';
 import '../../core/widgets/navigation/app_top_bar.dart';
 import '../../core/widgets/navigation/drawer_header_signed_in.dart';
@@ -115,6 +118,14 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 const ComponentsCardsSection(),
                 const SizedBox(height: AppSpacing.xl),
                 const ComponentsCameraSection(),
+                const SizedBox(height: AppSpacing.xl),
+                Text('System States', style: AppTypography.headlineSm),
+                const SizedBox(height: AppSpacing.sm),
+                const ConnectivityBanner(forceVisible: true),
+                const SizedBox(height: AppSpacing.md),
+                const AppErrorView(errorCode: 'ERR_PREVIEW'),
+                const SizedBox(height: AppSpacing.md),
+                const NoInternetView(),
               ],
             ),
           );
