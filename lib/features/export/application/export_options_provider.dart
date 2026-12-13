@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../settings/application/settings_sub_providers.dart';
+import '../../settings/domain/pdf_defaults.dart';
 import '../domain/export_format.dart';
 import '../domain/export_options.dart';
 import '../domain/file_name_validator.dart';
@@ -68,7 +70,75 @@ class ExportDraftState {
 /// Manages user-edited export configuration before starting an export job.
 class ExportOptionsNotifier extends Notifier<ExportDraftState> {
   @override
-  ExportDraftState build() => const ExportDraftState();
+  ExportDraftState build() {
+    final PdfDefaults defaults = ref.read(pdfDefaultsProvider);
+    return ExportDraftState(options: _optionsFromDefaults(defaults));
+  }
+
+  ExportOptions _optionsFromDefaults(
+    PdfDefaults defaults, {
+    ExportFormat? format,
+    ExportQuality? quality,
+    bool? passwordEnabled,
+    String fileName = '',
+  }) {
+    return ExportOptions(
+      format: format ?? ExportFormat.pdf,
+      pageSize: _mapPageSize(defaults.pageSize),
+      quality: quality ?? _mapQuality(defaults.quality),
+      orientation: _mapOrientation(defaults.orientation),
+      margin: _mapMargin(defaults.margin),
+      searchablePdf: defaults.searchableByDefault,
+      passwordEnabled: passwordEnabled ?? false,
+      fileName: fileName,
+    );
+  }
+
+  static ExportPageSize _mapPageSize(PdfDefaultPageSize s) {
+    switch (s) {
+      case PdfDefaultPageSize.a4:
+        return ExportPageSize.a4;
+      case PdfDefaultPageSize.letter:
+        return ExportPageSize.letter;
+      case PdfDefaultPageSize.legal:
+        return ExportPageSize.legal;
+      case PdfDefaultPageSize.original:
+        return ExportPageSize.original;
+    }
+  }
+
+  static ExportQuality _mapQuality(PdfDefaultQuality q) {
+    switch (q) {
+      case PdfDefaultQuality.low:
+        return ExportQuality.low;
+      case PdfDefaultQuality.medium:
+        return ExportQuality.medium;
+      case PdfDefaultQuality.high:
+        return ExportQuality.high;
+    }
+  }
+
+  static ExportOrientation _mapOrientation(PdfDefaultOrientation o) {
+    switch (o) {
+      case PdfDefaultOrientation.auto:
+        return ExportOrientation.auto;
+      case PdfDefaultOrientation.portrait:
+        return ExportOrientation.portrait;
+      case PdfDefaultOrientation.landscape:
+        return ExportOrientation.landscape;
+    }
+  }
+
+  static ExportMargin _mapMargin(PdfDefaultMargin m) {
+    switch (m) {
+      case PdfDefaultMargin.none:
+        return ExportMargin.none;
+      case PdfDefaultMargin.small:
+        return ExportMargin.small;
+      case PdfDefaultMargin.large:
+        return ExportMargin.large;
+    }
+  }
 
   void configure({
     String? title,
@@ -78,6 +148,7 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
     bool? passwordEnabled,
     String? fileName,
   }) {
+    final PdfDefaults defaults = ref.read(pdfDefaultsProvider);
     final ExportDocumentContext nextDoc = ExportDocumentContext(
       title: title ?? 'Rent Agreement 2026',
       pageCount: pageCount ?? 12,
@@ -86,10 +157,11 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
         fileName ?? FileNameValidator.sanitizeInitial(nextDoc.title);
     state = ExportDraftState(
       document: nextDoc,
-      options: ExportOptions(
-        format: format ?? ExportFormat.pdf,
-        quality: quality ?? ExportQuality.high,
-        passwordEnabled: passwordEnabled ?? false,
+      options: _optionsFromDefaults(
+        defaults,
+        format: format,
+        quality: quality,
+        passwordEnabled: passwordEnabled,
         fileName: nextFileName,
       ),
     );

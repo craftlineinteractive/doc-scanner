@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app.dart';
 import '../../camera/application/camera_settings_provider.dart';
+import '../../tags/application/tags_store.dart';
 import '../data/mock_settings_repository.dart';
 import '../domain/app_settings.dart';
 import '../domain/settings_repository.dart';
+import 'settings_sub_providers.dart';
 
 /// Provider exposing the active [SettingsRepository].
 final Provider<SettingsRepository> settingsRepositoryProvider =
@@ -120,6 +122,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = AppSettings.defaults();
     ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
     ref.read(cameraSettingsProvider.notifier).setCaptureSound(true);
+    ref.read(pdfDefaultsProvider.notifier).reset();
+    ref.read(savedEmailsProvider.notifier).reset();
+    ref.read(homeTagFilterProvider.notifier).clear();
   }
 }
 

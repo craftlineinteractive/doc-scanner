@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../settings/application/settings_sub_providers.dart';
+import '../../../settings/domain/pdf_defaults.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -45,8 +47,28 @@ class _PageSizeScreenState extends ConsumerState<PageSizeScreen> {
   @override
   void initState() {
     super.initState();
+    final PdfDefaults defaults = ref.read(pdfDefaultsProvider);
     final bool customErr = widget.initialState == 'customError';
-    if (customErr) _preset = PageSizePreset.custom;
+    if (customErr) {
+      _preset = PageSizePreset.custom;
+    } else {
+      _preset = switch (defaults.pageSize) {
+        PdfDefaultPageSize.a4 => PageSizePreset.a4,
+        PdfDefaultPageSize.letter => PageSizePreset.letter,
+        PdfDefaultPageSize.legal => PageSizePreset.legal,
+        PdfDefaultPageSize.original => PageSizePreset.a4,
+      };
+      _orientation = switch (defaults.orientation) {
+        PdfDefaultOrientation.auto => PdfPageOrientation.auto,
+        PdfDefaultOrientation.portrait => PdfPageOrientation.portrait,
+        PdfDefaultOrientation.landscape => PdfPageOrientation.landscape,
+      };
+      _margin = switch (defaults.margin) {
+        PdfDefaultMargin.none => PdfPageMargin.none,
+        PdfDefaultMargin.small => PdfPageMargin.small,
+        PdfDefaultMargin.large => PdfPageMargin.large,
+      };
+    }
     _widthController = TextEditingController(text: customErr ? '20' : '210');
     _heightController = TextEditingController(text: '297');
 
