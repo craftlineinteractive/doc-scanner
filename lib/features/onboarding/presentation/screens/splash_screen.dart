@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -93,7 +94,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   _SplashProgressBar(animateMotion: animateMotion),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Version 1.0.0',
+                    'Version ${AppConfig.versionName}',
                     style: AppTypography.bodySm.copyWith(
                       color: AppColors.textMuted,
                     ),

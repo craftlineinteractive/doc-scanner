@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/constants/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -129,7 +130,7 @@ class AppAboutSections extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xxl),
         Center(
           child: Text(
-            'Doc Scanner version 1.0.0',
+            '${AppConfig.appName} version ${AppConfig.versionName}',
             style: AppTypography.labelMd.copyWith(
               color: AppColors.textMuted,
               fontSize: 12,

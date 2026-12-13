@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/constants/app_config.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -293,7 +294,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'Doc Scanner v2.4.1',
+                      '${AppConfig.appName} v${AppConfig.versionName}',
                       style: AppTypography.labelSm.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 11,
@@ -302,7 +303,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     ),
                   ),
                   Text(
-                    'Build 2026.09',
+                    'Build ${AppConfig.buildNumber}',
                     style: AppTypography.labelSm.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 11,

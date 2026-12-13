@@ -1,0 +1,29 @@
+# Release Blockers
+
+Every item below is a placeholder, mock, or unresolved product/legal decision that **must** be resolved before releasing Doc Scanner to production.
+
+Run the automated release-blocker check with:
+```sh
+flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
+```
+
+| Item | File or Place | Status |
+|---|---|---|
+| Production support email (`support@example.com`) | `lib/core/constants/app_config.dart` | OPEN |
+| Website, Privacy Policy & Terms URLs (`example.com`) | `lib/core/constants/app_config.dart` | OPEN |
+| Developer / company legal name (`developerNameIsPlaceholder`) | `lib/core/constants/app_config.dart` | OPEN |
+| Legal effective date (`[Effective date]`) & jurisdiction (`[Jurisdiction]`) | `lib/core/constants/app_config.dart`, `lib/features/legal/data/legal_content.dart` | OPEN |
+| Qualified lawyer review of Privacy Policy & Terms drafts (`kLegalTextIsFinal`) | `lib/features/legal/domain/legal_document.dart`, `lib/features/legal/data/legal_content.dart` | OPEN |
+| Owner review of all 18 FAQ answers | `lib/features/help/data/faq_content.dart` | OPEN |
+| Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
+| Google Play Store listing text, screenshots & feature graphic | Store console / release assets | OPEN |
+| Production adaptive app icon & splash assets | `android/app/src/main/res/`, `assets/` | OPEN |
+| Final package ID & release signing keystore | `android/app/build.gradle.kts`, `AppConfig.packageId` | OPEN |
+| Google Play Data Safety form & external web account-deletion link | Google Play Console | OPEN |
+| Analytics opt-in SDK & privacy disclosure decision | Architecture / `legal_content.dart` | OPEN |
+| Crash reporting SDK & PII scrubbing decision | Architecture / `legal_content.dart` | OPEN |
+| Replace all mock repositories & in-memory data with real persistence | `lib/features/*/data/mock_*.dart` (see `docs/LOGIC_PHASE_HANDOFF.md`) | OPEN |
+| Remove `MockPdfPasswordChecker` & `"demo1234"` test password | `lib/features/pdf_tools/domain/pdf_password_checker.dart` | OPEN |
+| Remove seeded PIN overrides & seeded `isLocked` flag on `Rent_Agreement_2026` | `lib/features/home/data/mock_home_repository.dart`, gallery overrides | OPEN |
+| Remove `kGalleryFixtureDocIds` fallback in `resolveDocument` | `lib/features/system_states/domain/document_resolver.dart` | OPEN |
+| Re-verify Google Play review-gating & rating prompt policy | `lib/features/support/domain/rating_rules.dart`, `RateAppDialog` | OPEN |
