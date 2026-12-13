@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../features/tags/domain/tag.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_shadows.dart';
@@ -7,6 +8,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
+import '../chips/tag_chip.dart';
 import '../mock/mock_document_page.dart';
 import '../selection/selection_check_circle.dart';
 
@@ -24,6 +26,7 @@ class DocumentGridCard extends StatelessWidget {
     this.isSelecting = false,
     this.isSelected = false,
     this.variant = MockDocumentVariant.invoice,
+    this.tags = const <Tag>[],
   });
 
   final String title;
@@ -36,6 +39,7 @@ class DocumentGridCard extends StatelessWidget {
   final bool isSelecting;
   final bool isSelected;
   final MockDocumentVariant variant;
+  final List<Tag> tags;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +124,28 @@ class DocumentGridCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          if (tags.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: <Widget>[
+                                for (final Tag t in tags.take(2))
+                                  TagChip(
+                                    name: t.name,
+                                    colorKey: t.colorKey,
+                                    size: TagChipSize.small,
+                                  ),
+                                if (tags.length > 2)
+                                  Text(
+                                    '+${tags.length - 2}',
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

@@ -17,6 +17,7 @@ import '../../core/widgets/chips/count_badge.dart';
 import '../../core/widgets/chips/days_left_chip.dart';
 import '../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../core/widgets/chips/status_chip.dart';
+import '../../core/widgets/chips/tag_chip.dart';
 import '../../core/widgets/mock/mock_document_page.dart';
 import '../../core/widgets/navigation/pro_pill.dart';
 import '../../core/widgets/selection/selection_action_bar.dart';
@@ -135,6 +136,16 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
         ),
         const SizedBox(height: AppSpacing.lg),
         Text('Folder & Document Tiles', style: AppTypography.labelMd),
+        const SizedBox(height: AppSpacing.sm),
+        const Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: <Widget>[
+            TagChip(name: 'Invoice', colorKey: 'orange', count: 3),
+            TagChip(name: 'Work', colorKey: 'sky', selected: true),
+            TagChip(name: 'ID', colorKey: 'rose', size: TagChipSize.small),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: <Widget>[
