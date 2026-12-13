@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/routes.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -82,7 +84,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final String message = ref.read(feedbackDraftProvider).message;
     if (message.trim().isEmpty) {
       _allowImmediatePop = true;
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) _leaveScreen();
       return;
     }
     final bool? discard = await ConfirmDialog.show(
@@ -96,7 +98,15 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     if (discard == true && mounted) {
       ref.read(feedbackDraftProvider.notifier).reset();
       _allowImmediatePop = true;
-      Navigator.of(context).pop();
+      _leaveScreen();
+    }
+  }
+
+  void _leaveScreen() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
     }
   }
 
@@ -119,7 +129,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       context: context,
       message: 'Opening your email app is coming later',
     );
-    Navigator.of(context).pop();
+    _leaveScreen();
   }
 
   @override
