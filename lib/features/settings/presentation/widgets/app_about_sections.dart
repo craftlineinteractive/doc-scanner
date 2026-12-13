@@ -11,6 +11,10 @@ import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
+import '../../../drawer/application/drawer_providers.dart';
+import '../../../drawer/domain/drawer_user.dart';
+import '../../../storage/application/storage_providers.dart';
+import '../../../storage/domain/storage_usage.dart';
 import '../../application/settings_provider.dart';
 import '../../application/settings_sub_providers.dart';
 import '../../domain/app_settings.dart';
@@ -23,12 +27,20 @@ class AppAboutSections extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppSettings settings = ref.watch(settingsProvider);
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
+    final DrawerUser? user = ref.watch(drawerUserProvider);
+    final StorageUsage storageUsage = ref.watch(storageUsageProvider);
 
     return Column(
       children: <Widget>[
         SettingsSection(
           title: 'APP',
           children: <Widget>[
+            SettingsTile(
+              title: 'Account',
+              subtitle: user?.email ?? 'Not signed in',
+              icon: const Icon(Symbols.account_circle_rounded),
+              onTap: () => context.push(AppRoutes.account),
+            ),
             SettingsTile(
               title: 'Language',
               subtitle: 'App language',
@@ -105,25 +117,43 @@ class AppAboutSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
+          title: 'STORAGE',
+          children: <Widget>[
+            SettingsTile(
+              title: 'Storage',
+              subtitle: 'Cache, trash and languages',
+              valueText: formatSize(storageUsage.totalMb),
+              icon: const Icon(Symbols.storage_rounded),
+              onTap: () => context.push(AppRoutes.storage),
+            ),
+          ],
+        ),
+        SettingsSection(
           title: 'ABOUT',
           children: <Widget>[
             SettingsTile(
               title: 'Send Feedback by Email',
               subtitle: 'Help us improve Doc Scanner',
               icon: const Icon(Symbols.feedback_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Send Feedback is coming later',
-              ),
+              onTap: () => context.push(AppRoutes.feedback),
             ),
             SettingsTile(
               title: 'Privacy Policy',
               subtitle: 'Read our privacy terms',
               icon: const Icon(Symbols.policy_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Privacy Policy is coming later',
-              ),
+              onTap: () => context.push(AppRoutes.privacy),
+            ),
+            SettingsTile(
+              title: 'Terms of Use',
+              subtitle: 'Read our terms of service',
+              icon: const Icon(Symbols.description_rounded),
+              onTap: () => context.push(AppRoutes.terms),
+            ),
+            SettingsTile(
+              title: 'About Doc Scanner',
+              subtitle: 'Version, legal, and open-source licences',
+              icon: const Icon(Symbols.info_rounded),
+              onTap: () => context.push(AppRoutes.about),
             ),
           ],
         ),

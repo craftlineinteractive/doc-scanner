@@ -15,6 +15,8 @@ import '../../../../core/widgets/navigation/drawer_header_signed_out.dart';
 import '../../../../core/widgets/navigation/drawer_item.dart';
 import '../../../../core/widgets/navigation/expandable_section.dart';
 import '../../../../core/widgets/navigation/premium_upsell_card.dart';
+import '../../../support/domain/rating_rules.dart';
+import '../../../support/presentation/widgets/rate_app_dialog.dart';
 import '../../application/drawer_providers.dart';
 import '../../domain/drawer_user.dart';
 
@@ -72,8 +74,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 backupSize: '${user.backupSizeMb} MB',
                 isSynced: user.isSynced,
                 onTap: () => _onAction(
-                  'Backup and Sync',
-                  customAction: () => context.push(AppRoutes.backup),
+                  'Account',
+                  customAction: () => context.push(AppRoutes.account),
                 ),
               )
             else
@@ -226,7 +228,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'Help & FAQ',
                         iconColor: const Color(0xFFD97706),
                         backgroundColor: const Color(0xFFFFFBEB),
-                        onTap: () => _onAction('Help & FAQ'),
+                        onTap: () => _onAction(
+                          'Help & FAQ',
+                          customAction: () => context.push(AppRoutes.help),
+                        ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.mail_rounded),
@@ -236,7 +241,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                             .colorScheme
                             .primary
                             .withValues(alpha: 0.12),
-                        onTap: () => _onAction('Contact Us'),
+                        onTap: () => _onAction(
+                          'Contact Us',
+                          customAction: () => context.push(AppRoutes.feedback),
+                        ),
                       ),
                     ],
                   ),
@@ -248,7 +256,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     label: 'About Us',
                     iconColor: const Color(0xFF2563EB),
                     backgroundColor: const Color(0xFFEFF6FF),
-                    onTap: () => _onAction('About Us'),
+                    onTap: () => _onAction(
+                      'About Us',
+                      customAction: () => context.push(AppRoutes.about),
+                    ),
                   ),
                   _buildDivider(),
 
@@ -262,14 +273,20 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         label: 'Rate Us',
                         iconColor: const Color(0xFFF5B301),
                         backgroundColor: const Color(0xFFFFF6DD),
-                        onTap: () => _onAction('Rate Us'),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          showRateAppDialog(context);
+                        },
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.share_rounded),
                         label: 'Share App',
                         iconColor: const Color(0xFF059669),
                         backgroundColor: const Color(0xFFECFDF5),
-                        onTap: () => _onAction('Share App'),
+                        onTap: () {
+                          buildShareText(AppConfig.storeUrl);
+                          _onAction('Share App');
+                        },
                       ),
                     ],
                   ),

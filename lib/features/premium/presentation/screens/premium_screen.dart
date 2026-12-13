@@ -236,10 +236,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 runSpacing: 4,
                 children: <Widget>[
                   InkWell(
-                    onTap: () => showAppSnackbar(
-                      context: context,
-                      message: 'Terms of Service is coming later',
-                    ),
+                    onTap: () => context.push(AppRoutes.terms),
                     child: Text(
                       'Terms of Service',
                       style: TextStyle(fontSize: 11, color: muted),
@@ -247,10 +244,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   ),
                   Text('•', style: TextStyle(fontSize: 11, color: muted)),
                   InkWell(
-                    onTap: () => showAppSnackbar(
-                      context: context,
-                      message: 'Privacy Policy is coming later',
-                    ),
+                    onTap: () => context.push(AppRoutes.privacy),
                     child: Text(
                       'Privacy Policy',
                       style: TextStyle(fontSize: 11, color: muted),

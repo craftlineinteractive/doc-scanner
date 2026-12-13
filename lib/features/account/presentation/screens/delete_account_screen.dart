@@ -206,27 +206,34 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                       borderRadius: AppRadii.roundedCard,
                       border: Border.all(color: doc.hairline),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            "Confirm it's you",
-                            style: AppTypography.headlineSm.copyWith(
-                              color: colors.onSurface,
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                "Confirm it's you",
+                                style: AppTypography.headlineSm.copyWith(
+                                  color: colors.onSurface,
+                                ),
+                              ),
                             ),
-                          ),
+                            if (_reauthenticated)
+                              const StatusChip(
+                                label: 'Confirmed',
+                                variant: StatusChipVariant.success,
+                              ),
+                          ],
                         ),
-                        if (_reauthenticated)
-                          const StatusChip(
-                            label: 'Confirmed',
-                            variant: StatusChipVariant.success,
-                          )
-                        else
+                        if (!_reauthenticated) ...<Widget>[
+                          const SizedBox(height: AppSpacing.md),
                           SecondaryButton(
                             label: 'Confirm with Google',
                             onPressed: () =>
                                 setState(() => _reauthenticated = true),
                           ),
+                        ],
                       ],
                     ),
                   ),

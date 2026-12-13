@@ -17,10 +17,12 @@ class BackupAccountCard extends StatelessWidget {
     super.key,
     required this.user,
     required this.onChangeAccountTap,
+    this.onAccountTap,
   });
 
   final DrawerUser user;
   final VoidCallback onChangeAccountTap;
+  final VoidCallback? onAccountTap;
 
   String _initials(String name) {
     final List<String> parts = name.trim().split(RegExp(r'\s+'));
@@ -51,13 +53,16 @@ class BackupAccountCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: docColors.primaryTint,
-                child: Text(
-                  _initials(user.name),
+          InkWell(
+            onTap: onAccountTap,
+            borderRadius: AppRadii.roundedMd,
+            child: Row(
+              children: <Widget>[
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: docColors.primaryTint,
+                  child: Text(
+                    _initials(user.name),
                   style: AppTypography.headlineSm.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -86,6 +91,7 @@ class BackupAccountCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,

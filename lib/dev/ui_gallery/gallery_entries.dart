@@ -2948,6 +2948,294 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '33',
+    title: '33_help_support',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Help & FAQ: Default',
+        subtitle: '18 FAQ entries across 7 categories with search bar',
+        route: AppRoutes.help,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'HelpScreen (Default)',
+        badge: 'Help',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Help & FAQ: Expanded Answer',
+        subtitle: 'First FAQ item expanded in place',
+        route: '${AppRoutes.help}?open=faq_where_stored',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'HelpScreen (Expanded)',
+        badge: 'Open',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Help & FAQ: Search Results',
+        subtitle: 'Query "backup" with highlighted matches and answer count',
+        route: '${AppRoutes.help}?q=backup',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'HelpScreen (Search)',
+        badge: 'Search',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Help & FAQ: No Results',
+        subtitle: 'EmptyState with Contact us CTA',
+        route: '${AppRoutes.help}?q=zzzzunknown',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'HelpScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Help & FAQ: Category Filtered',
+        subtitle: 'Filtered to Security category chip',
+        route: '${AppRoutes.help}?category=security',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'HelpScreen (Category)',
+        badge: 'Filter',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Feedback: Empty (Send Disabled)',
+        subtitle: 'Contact us form with disabled Send CTA and reason',
+        route: AppRoutes.feedback,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'FeedbackScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Feedback: Valid Form',
+        subtitle: 'Valid message + optional email, Send feedback enabled',
+        route: '${AppRoutes.feedback}?state=valid',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'FeedbackScreen (Valid)',
+        badge: 'Valid',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Feedback: Invalid Email',
+        subtitle: 'Optional email validation error shown inline',
+        route: '${AppRoutes.feedback}?state=invalidEmail',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'FeedbackScreen (Invalid Email)',
+        badge: 'Error',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Feedback: Diagnostics Expanded',
+        subtitle: 'Shows the 5 device & app diagnostics lines',
+        route: '${AppRoutes.feedback}?state=diagnostics',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'FeedbackScreen (Diagnostics)',
+        badge: 'Info',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Feedback: Discard Dialog',
+        subtitle: 'ConfirmDialog shown when leaving with typed text',
+        route: '${AppRoutes.feedback}?state=discardDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'ConfirmDialog (Discard)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '33_help_support',
+        title: 'Rate App Dialog',
+        subtitle: 'Play-compliant rating prompt without star pre-filter',
+        route: '/dev/rate-preview',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'RateAppDialog',
+        badge: 'Dialog',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '34',
+    title: '34_about_legal',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '34_about_legal',
+        title: 'About Doc Scanner',
+        subtitle: 'AppLogo, AppConfig version, privacy card & legal links',
+        route: AppRoutes.about,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'AboutScreen',
+        badge: 'About',
+      ),
+      GalleryEntry(
+        group: '34_about_legal',
+        title: 'Privacy Policy (Draft)',
+        subtitle: 'Warning Draft notice banner + SelectableText sections',
+        route: AppRoutes.privacy,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'LegalScreen (Privacy)',
+        badge: 'Draft',
+      ),
+      GalleryEntry(
+        group: '34_about_legal',
+        title: 'Terms of Use (Draft)',
+        subtitle: 'Warning Draft notice banner + SelectableText terms',
+        route: AppRoutes.terms,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'LegalScreen (Terms)',
+        badge: 'Draft',
+      ),
+    ],
+  ),
+  GallerySection(
+    number: '35',
+    title: '35_storage_account',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Storage: Default',
+        subtitle: 'Stacked category bar, legend, and management actions',
+        route: AppRoutes.storage,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'StorageScreen (Default)',
+        badge: 'Storage',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Storage: Low Space Warning',
+        subtitle: 'Warning InfoBanner when free space < 500 MB',
+        route: '${AppRoutes.storage}?state=lowSpace',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'StorageScreen (Low Space)',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Storage: Empty (Zero Usage)',
+        subtitle: 'Zero total renders empty bar without errors',
+        route: '${AppRoutes.storage}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'StorageScreen (Zero)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Storage: Clear Cache Dialog',
+        subtitle: 'ConfirmDialog before clearing temporary cache',
+        route: '${AppRoutes.storage}?state=clearDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'ConfirmDialog (Clear Cache)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Account: Signed In (Free)',
+        subtitle: 'User card with Free chip, Backup, Sign out & Danger zone',
+        route: AppRoutes.account,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'AccountScreen (Free)',
+        badge: 'Account',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Account: Signed In (Pro)',
+        subtitle: 'User card with Pro plan chip',
+        route: '${AppRoutes.account}?state=pro',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'AccountScreen (Pro)',
+        badge: 'Pro',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Account: Signed Out',
+        subtitle: 'Centered sign-in card with Continue with Google',
+        route: '${AppRoutes.account}?state=signedOut',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'AccountScreen (Signed Out)',
+        badge: 'Signed Out',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Account: Sign Out Dialog',
+        subtitle: 'ConfirmDialog before signing out',
+        route: '${AppRoutes.account}?state=signOutDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'ConfirmDialog (Sign Out)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Delete Account: Initial (Disabled)',
+        subtitle: 'Delete button disabled until acknowledged and confirmed',
+        route: AppRoutes.deleteAccount,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'DeleteAccountScreen (Initial)',
+        badge: 'Disabled',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Delete Account: Ready (Pro Warning)',
+        subtitle: 'Pro subscription warning, confirmed chip & enabled CTA',
+        route: '${AppRoutes.deleteAccount}?state=ready',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'DeleteAccountScreen (Ready)',
+        badge: 'Ready',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Delete Account: Confirmation Dialog',
+        subtitle: 'Final destructive confirmation before deletion',
+        route: '${AppRoutes.deleteAccount}?state=confirmDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'ConfirmDialog (Delete Account)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Delete Account: Progress (Step 2)',
+        subtitle: 'Non-dismissable step progress dialog (frozen)',
+        route: '${AppRoutes.deleteAccount}?state=progress',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'DeleteProgressDialog (Running)',
+        badge: 'Progress',
+      ),
+      GalleryEntry(
+        group: '35_storage_account',
+        title: 'Delete Account: Failed (Step 2)',
+        subtitle: 'Failed step with Retry and Close actions',
+        route: '${AppRoutes.deleteAccount}?state=failed',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
+        mockupFrame: 'DeleteProgressDialog (Failed)',
+        badge: 'Failed',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

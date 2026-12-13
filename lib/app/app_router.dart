@@ -90,6 +90,7 @@ import '../features/trash/presentation/screens/trash_screen.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import 'app.dart';
+import 'm19_routes.dart';
 import 'routes.dart';
 
 /// Provider for application GoRouter instance.
@@ -1108,6 +1109,7 @@ GoRouter createRouter({String? initialLocation}) {
           return PinVerifyScreen(purpose: purpose);
         },
       ),
+      ...buildM19Routes(),
       GoRoute(
         path: '/dev/system-preview',
         builder: (context, state) {

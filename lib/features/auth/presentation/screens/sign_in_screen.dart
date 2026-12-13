@@ -11,7 +11,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/no_internet_view.dart';
 import '../../../system_states/application/system_state_providers.dart';
 import '../../../system_states/domain/connectivity_status.dart';
@@ -37,9 +36,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   void initState() {
     super.initState();
     _termsRecognizer = TapGestureRecognizer()
-      ..onTap = () => _showLegalMessage('Terms of Service');
+      ..onTap = () => context.push(AppRoutes.terms);
     _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = () => _showLegalMessage('Privacy Policy');
+      ..onTap = () => context.push(AppRoutes.privacy);
 
     _syncInitialState();
   }
@@ -71,10 +70,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
     super.dispose();
-  }
-
-  void _showLegalMessage(String title) {
-    showAppSnackbar(context: context, message: '$title is coming later');
   }
 
   Future<void> _handleGoogleSignIn() async {
