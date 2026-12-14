@@ -99,29 +99,39 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: AppSpacing.sm,
-                mainAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 0.78,
-              ),
-              itemCount: images.length,
-              itemBuilder: (BuildContext context, int index) {
-                final ImageItem img = images[index];
-                final int order = _orderedIds.indexOf(img.id);
-                final bool selected = order != -1;
-                final MockDocumentVariant variant =
-                    MockDocumentVariant.values[index %
-                        MockDocumentVariant.values.length];
-                return _ImageGridTile(
-                  image: img,
-                  orderNumber: selected ? order + 1 : null,
-                  variant: variant,
-                  onTap: () => _toggle(img.id),
-                );
-              },
-            ),
+            child: images.isEmpty
+                ? Center(
+                    child: Text(
+                      'No images found',
+                      style: AppTypography.bodyMd.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  )
+                : GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: AppSpacing.sm,
+                          mainAxisSpacing: AppSpacing.sm,
+                          childAspectRatio: 0.78,
+                        ),
+                    itemCount: images.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final ImageItem img = images[index];
+                      final int order = _orderedIds.indexOf(img.id);
+                      final bool selected = order != -1;
+                      final MockDocumentVariant variant =
+                          MockDocumentVariant.values[index %
+                              MockDocumentVariant.values.length];
+                      return _ImageGridTile(
+                        image: img,
+                        orderNumber: selected ? order + 1 : null,
+                        variant: variant,
+                        onTap: () => _toggle(img.id),
+                      );
+                    },
+                  ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(

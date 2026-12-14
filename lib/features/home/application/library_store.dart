@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
+import '../../../core/widgets/mock/mock_document_page.dart';
+import '../../import_export/domain/import_rules.dart';
+import '../../pdf_tools/domain/pdf_tools_repository.dart';
 import '../../tags/application/tags_store.dart';
 import '../../tags/domain/tag_rules.dart';
 import '../../trash/application/trash_providers.dart';
@@ -233,6 +236,37 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
     }
     state = result.state;
     return result.merged;
+  }
+
+  /// Appends validated [items] to the root library folder with unique titles.
+  void addImportedDocuments(List<AcceptedImport> items) {
+    if (items.isEmpty) return;
+    int seq = state.nextId;
+    final List<String> existingRootNames = state.documents
+        .where((ScanDocument d) => d.folderId == null)
+        .map((ScanDocument d) => d.title)
+        .toList();
+    final List<ScanDocument> created = <ScanDocument>[];
+    for (final AcceptedImport item in items) {
+      final String title = uniqueName(item.finalTitle, existingRootNames);
+      existingRootNames.add(title);
+      created.add(
+        ScanDocument(
+          id: 'doc_imp_${seq++}',
+          title: title,
+          modifiedAt: ScanDocument.mockToday,
+          pageCount: 1,
+          sizeMb: item.sizeMb,
+          thumbnailVariant: item.isImage
+              ? MockDocumentVariant.receipt
+              : MockDocumentVariant.invoice,
+        ),
+      );
+    }
+    state = state.copyWith(
+      documents: <ScanDocument>[...created, ...state.documents],
+      nextId: seq,
+    );
   }
 
   /// Locks or unlocks all documents in [ids], recording single-step Undo.
