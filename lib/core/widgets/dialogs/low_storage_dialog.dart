@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/routes.dart';
 import '../../../features/system_states/domain/storage_check.dart';
 import '../../stubs/stub_action.dart';
 import '../buttons/primary_button.dart';
@@ -37,13 +39,19 @@ class LowStorageDialog extends StatelessWidget {
         PrimaryButton(
           label: 'Manage storage',
           onPressed: () {
-            Navigator.of(context).pop();
-            showStubNotice(
-              context,
-              StubKind.openSettings,
-              'Opening storage settings',
-              preview: true,
-            );
+            final GoRouter? router = GoRouter.maybeOf(context);
+            final NavigatorState nav = Navigator.of(context);
+            nav.pop();
+            if (router != null) {
+              router.push(AppRoutes.storage);
+            } else {
+              showStubNotice(
+                nav.context,
+                StubKind.openSettings,
+                'Opening storage settings',
+                preview: true,
+              );
+            }
           },
         ),
       ],

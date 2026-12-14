@@ -3,8 +3,11 @@ import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/route_registry.dart';
 import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
+import 'package:docscanner/core/widgets/dialogs/low_storage_dialog.dart';
 import 'package:docscanner/core/widgets/inputs/app_search_field.dart';
 import 'package:docscanner/features/app_lock/presentation/screens/app_lock_settings_screen.dart';
+import 'package:docscanner/features/backup/presentation/screens/backup_sync_screen.dart';
+import 'package:docscanner/features/home/presentation/sheets/home_overflow_menu.dart';
 import 'package:docscanner/features/library/presentation/screens/favourites_screen.dart';
 import 'package:docscanner/features/home/presentation/screens/home_screen.dart';
 import 'package:docscanner/features/import_export/presentation/screens/document_import_export_screen.dart';
@@ -187,6 +190,31 @@ void main() {
         router.pop();
         await tester.pump(const Duration(milliseconds: 200));
       }
+    });
+
+    testWidgets('HomeOverflowMenu Sync Now opens BackupSyncScreen and LowStorageDialog Manage storage opens StorageScreen', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = createRouter(initialLocation: AppRoutes.home);
+      await tester.pumpWidget(_appFor(router));
+      await tester.pump();
+
+      HomeOverflowMenu.show(context: tester.element(find.byType(HomeScreen)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Sync Now'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(BackupSyncScreen), findsOneWidget);
+      router.pop();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      LowStorageDialog.show(
+        tester.element(find.byType(HomeScreen)),
+        shortfall: 25.0,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Manage storage'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(StorageScreen), findsOneWidget);
     });
   });
 }

@@ -10,7 +10,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/segmented_pill.dart';
 import '../../application/home_providers.dart';
 import '../../application/selection_provider.dart';
@@ -84,11 +83,6 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
   void initState() {
     super.initState();
     _isImportExpanded = widget.initialImportExpanded;
-  }
-
-  void _closeAndNotify(String message) {
-    Navigator.of(context).pop();
-    showAppSnackbar(context: context, message: message);
   }
 
   @override
@@ -272,7 +266,10 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
                 shape: BoxShape.circle,
               ),
             ),
-            onTap: () => _closeAndNotify('Syncing documents...'),
+            onTap: () {
+              Navigator.of(context).pop();
+              context.push(AppRoutes.backup);
+            },
           ),
 
           // View Mode

@@ -310,12 +310,14 @@ class _SavedDocumentViewerScreenState
           // PDF Sub-tool Tier
           if (_toolTier == ViewerToolTier.pdf)
             SavedViewerPdfSubToolbar(
-              onCompress: () => context.push(AppRoutes.pdfViewer),
-              onWatermark: () => context.push(AppRoutes.pdfViewer),
-              onFitType: () => context.push(AppRoutes.pdfViewer),
-              onPageSize: () => context.push(AppRoutes.pdfViewer),
-              onOrientation: () => context.push(AppRoutes.pdfViewer),
-              onMore: () => context.push(AppRoutes.pdfViewer),
+              onCompress: () => context.push(AppRoutes.compressPdf),
+              onWatermark: () => context.push(
+                '${AppRoutes.watermark}?docId=${widget.initialDocId}&page=$_currentPage&pageCount=${doc.pageCount}',
+              ),
+              onFitType: () => context.push(AppRoutes.pdfPageSize),
+              onPageSize: () => context.push(AppRoutes.pdfPageSize),
+              onOrientation: () => context.push(AppRoutes.pdfPageSize),
+              onMore: () => context.push(AppRoutes.pdfToolsHub),
             ),
 
           // Main 6-Tool Row
