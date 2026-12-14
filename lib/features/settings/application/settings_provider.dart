@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app.dart';
 import '../../camera/application/camera_settings_provider.dart';
+import '../../local_backup/application/local_backup_providers.dart';
 import '../../tags/application/tags_store.dart';
 import '../data/mock_settings_repository.dart';
 import '../domain/app_settings.dart';
@@ -123,6 +124,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
     ref.read(cameraSettingsProvider.notifier).setCaptureSound(true);
     ref.read(pdfDefaultsProvider.notifier).reset();
+    ref.read(localBackupSettingsProvider.notifier).reset();
     ref.read(savedEmailsProvider.notifier).reset();
     ref.read(homeTagFilterProvider.notifier).clear();
   }

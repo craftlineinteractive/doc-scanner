@@ -35,6 +35,8 @@ class AppRoutes {
   static const String export = '/export';
   static const String exportSuccess = '/export/success';
   static const String backup = '/backup';
+  static const String localBackup = '/backup/local';
+  static const String importExport = '/import-export';
   static const String qrHistory = '/qr/history';
   static const String qrGenerator = '/qr/generator';
   static const String signatures = '/signatures';
