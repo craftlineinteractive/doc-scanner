@@ -3236,6 +3236,152 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
     ],
   ),
+  GallerySection(
+    number: '36',
+    title: '36_local_backup_import_export',
+    items: <GalleryEntry>[
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Populated',
+        subtitle: 'Status card, device-only banner, retention and 3 backups',
+        route: AppRoutes.localBackup,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'LocalBackupScreen (Populated)',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Empty',
+        subtitle: 'Empty saved backups state below schedule controls',
+        route: '${AppRoutes.localBackup}?state=empty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'LocalBackupScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Auto Daily',
+        subtitle: 'Schedule subtitle explaining in-app backup cadence',
+        route: '${AppRoutes.localBackup}?state=autoDaily',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'LocalBackupScreen (Auto Daily)',
+        badge: 'Daily',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Frequency Dialog',
+        subtitle: 'RadioDialog choosing Off, Daily, Weekly or Monthly',
+        route: '${AppRoutes.localBackup}?state=frequencyDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'RadioDialog (Frequency)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Keep Count Dialog',
+        subtitle: 'RadioDialog selecting 3, 5 or 10 retained backups',
+        route: '${AppRoutes.localBackup}?state=keepDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'RadioDialog (Keep Last)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Restore Confirm',
+        subtitle: 'Non-destructive ConfirmDialog explaining merge restore',
+        route: '${AppRoutes.localBackup}?state=restoreConfirm',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ConfirmDialog (Restore)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Low Storage Block',
+        subtitle: 'LowStorageDialog blocking restore below 50 MB reserve',
+        route: '${AppRoutes.localBackup}?state=lowStorage',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'LowStorageDialog',
+        badge: 'Warning',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Delete Confirm',
+        subtitle: 'Destructive ConfirmDialog deleting local archive',
+        route: '${AppRoutes.localBackup}?state=deleteConfirm',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ConfirmDialog (Delete)',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Local Backup: Created Result',
+        subtitle: 'ToolResultScreen displaying saved .dsbak filename',
+        route: '${AppRoutes.localBackup}?state=result',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ToolResultScreen (Backup)',
+        badge: 'Result',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Import & Export Hub',
+        subtitle: 'Import files/gallery and Export all documents as ZIP',
+        route: AppRoutes.importExport,
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'DocumentImportExportScreen',
+        badge: 'Screen',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Import & Export: No Documents',
+        subtitle: 'ZIP export tile disabled when library is empty',
+        route: '${AppRoutes.importExport}?state=emptyDocs',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'DocumentImportExportScreen (Empty)',
+        badge: 'Empty',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Import File Picker Sheet',
+        subtitle: 'Multi-select mock files with size & invalid examples',
+        route: '${AppRoutes.importExport}?state=filePicker',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ImportPickerSheet',
+        badge: 'Sheet',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Import Batch Summary Dialog',
+        subtitle: '2 accepted and 3 skipped files with failure reasons',
+        route: '${AppRoutes.importExport}?state=summaryDialog',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ImportSummaryDialog',
+        badge: 'Dialog',
+      ),
+      GalleryEntry(
+        group: '36_local_backup_import_export',
+        title: 'Import Gallery: Empty',
+        subtitle: 'ImagePickerSheet showing "No images found" state',
+        route: '${AppRoutes.importExport}?state=galleryEmpty',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M20_ui_audit_and_freeze.md)',
+        mockupFrame: 'ImagePickerSheet (Empty)',
+        badge: 'Empty',
+      ),
+    ],
+  ),
 ];
 
 /// Flat list of every gallery entry for automated testing and auditing.

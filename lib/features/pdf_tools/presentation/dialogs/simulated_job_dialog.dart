@@ -29,9 +29,29 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
     required String label,
     required ToolResult result,
     int pageCount = 6,
+  }) {
+    return runWithContext(
+      context,
+      label: label,
+      result: result,
+      pageCount: pageCount,
+    );
+  }
+
+  /// Starts [toolJobControllerProvider] using a mounted [BuildContext] only
+  /// (safe after closing a modal sheet or menu).
+  static Future<void> runWithContext(
+    BuildContext context, {
+    required String label,
+    required ToolResult result,
+    int pageCount = 6,
   }) async {
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     final double requiredMb = pageCount * 0.5;
-    final double freeMb = ref.read(storageFreeMbProvider);
+    final double freeMb = container.read(storageFreeMbProvider);
     if (!hasEnoughSpace(requiredMb, freeMb)) {
       await LowStorageDialog.show(
         context,
@@ -39,10 +59,6 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
       );
       return;
     }
-    final ProviderContainer container = ProviderScope.containerOf(
-      context,
-      listen: false,
-    );
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -56,7 +72,7 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
       ),
     );
     if (!context.mounted) return;
-    final ToolJobState finalState = ref.read(toolJobControllerProvider);
+    final ToolJobState finalState = container.read(toolJobControllerProvider);
     if (finalState is ToolJobSuccess) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(

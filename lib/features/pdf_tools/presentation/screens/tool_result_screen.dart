@@ -21,10 +21,12 @@ class ToolResultScreen extends ConsumerWidget {
         title: 'PDF Tools',
         onBack: () {
           ref.read(toolJobControllerProvider.notifier).reset();
-          if (GoRouter.maybeOf(context)?.canPop() == true) {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else if (GoRouter.maybeOf(context)?.canPop() == true) {
             context.pop();
           } else {
-            context.go(AppRoutes.home);
+            GoRouter.maybeOf(context)?.go(AppRoutes.home);
           }
         },
       ),

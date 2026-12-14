@@ -91,6 +91,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import 'app.dart';
 import 'm19_routes.dart';
+import 'm20_routes.dart';
 import 'routes.dart';
 
 /// Provider for application GoRouter instance.
@@ -1110,6 +1111,7 @@ GoRouter createRouter({String? initialLocation}) {
         },
       ),
       ...buildM19Routes(),
+      ...buildM20Routes(),
       GoRoute(
         path: '/dev/system-preview',
         builder: (context, state) {

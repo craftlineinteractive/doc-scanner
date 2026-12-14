@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -11,6 +10,7 @@ import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/cards/option_card.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../import_export/presentation/flows/import_flows.dart';
 import '../../../onboarding/application/permissions_provider.dart';
 
 /// Bottom modal sheet providing ingestion actions (Gallery, PDF as Image, Files).
@@ -27,13 +27,13 @@ class AddDocumentSheet extends ConsumerWidget {
     );
   }
 
-  void _onOptionTap(
+  void _runAfterClosing(
     BuildContext context,
-    String optionName, {
-    StubKind kind = StubKind.filePicker,
-  }) {
-    Navigator.of(context).pop();
-    showStubNotice(context, kind, optionName);
+    Future<void> Function(BuildContext hostContext) action,
+  ) {
+    final NavigatorState navigator = Navigator.of(context);
+    navigator.pop();
+    action(navigator.context);
   }
 
   @override
@@ -57,7 +57,7 @@ class AddDocumentSheet extends ConsumerWidget {
             icon: const Icon(Symbols.photo_library_rounded),
             iconColor: Theme.of(context).colorScheme.primary,
             iconBackgroundColor: docColors.primaryTint,
-            onTap: () => _onOptionTap(context, 'From Gallery'),
+            onTap: () => _runAfterClosing(context, runImportGalleryFlow),
           ),
           if (photosDenied) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),
@@ -79,7 +79,7 @@ class AddDocumentSheet extends ConsumerWidget {
             icon: const Icon(Symbols.filter_frames_rounded),
             iconColor: docColors.categoryOrange,
             iconBackgroundColor: docColors.categoryOrangeTint,
-            onTap: () => _onOptionTap(context, 'PDF as Image'),
+            onTap: () => _runAfterClosing(context, runPdfAsImageFlow),
           ),
           const SizedBox(height: AppSpacing.sm),
 
@@ -92,7 +92,7 @@ class AddDocumentSheet extends ConsumerWidget {
             icon: const Icon(Symbols.cloud_upload_rounded),
             iconColor: docColors.success,
             iconBackgroundColor: docColors.successTint,
-            onTap: () => _onOptionTap(context, 'Import Documents'),
+            onTap: () => _runAfterClosing(context, runImportFilesFlow),
           ),
           const SizedBox(height: AppSpacing.lg),
 

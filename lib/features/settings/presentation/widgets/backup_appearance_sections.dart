@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../backup/application/backup_controller.dart';
 import '../../../backup/domain/backup_status.dart';
+import '../../../local_backup/application/local_backup_providers.dart';
 import '../../../themes/application/theme_providers.dart';
 import '../../application/settings_provider.dart';
 import '../../domain/app_settings.dart';
@@ -42,11 +42,8 @@ class BackupAppearanceSections extends ConsumerWidget {
               title: 'Auto Local Backup and Restore',
               subtitle: 'Protect your data from accidental loss',
               icon: const Icon(Symbols.shield_rounded),
-              onTap: () => showStubNotice(
-                context,
-                StubKind.nativeFeature,
-                'Auto Local Backup and Restore',
-              ),
+              valueText: ref.watch(localBackupSettingsProvider).autoFrequency.label,
+              onTap: () => context.push(AppRoutes.localBackup),
             ),
             SettingsTile(
               title: 'Cloud Sync',

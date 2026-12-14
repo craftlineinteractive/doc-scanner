@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -18,6 +17,7 @@ import '../../application/selection_provider.dart';
 import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
+import '../../../import_export/presentation/flows/import_flows.dart';
 import 'sort_sheet.dart';
 
 /// Floating overflow menu anchored from the top-right more actions button.
@@ -351,8 +351,19 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
     final DocColors docColors = context.docColors;
     return InkWell(
       onTap: () {
-        Navigator.of(context).pop();
-        showStubNotice(context, StubKind.filePicker, '$label import');
+        final NavigatorState navigator = Navigator.of(context);
+        navigator.pop();
+        if (label == 'Gallery') {
+          runImportGalleryFlow(navigator.context);
+        } else if (label == 'Files (PDF, Doc)') {
+          runImportFilesFlow(navigator.context);
+        } else if (label == 'ID Badge') {
+          GoRouter.of(navigator.context).push('${AppRoutes.camera}?mode=idCard');
+        } else {
+          GoRouter.of(
+            navigator.context,
+          ).push('${AppRoutes.camera}?mode=photo&dialog=photo');
+        }
       },
       borderRadius: BorderRadius.circular(6),
       child: Container(

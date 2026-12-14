@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../export/application/export_options_provider.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../home/application/library_store.dart';
@@ -14,7 +15,11 @@ import '../dialogs/import_summary_dialog.dart';
 import '../sheets/import_picker_sheet.dart';
 
 /// Opens the multi-select file import picker, validates, and adds documents.
-Future<void> runImportFilesFlow(BuildContext context, WidgetRef ref) async {
+Future<void> runImportFilesFlow(BuildContext context) async {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
   final List<ImportCandidate>? picked = await ImportPickerSheet.pick(context);
   if (picked == null || picked.isEmpty || !context.mounted) return;
 
@@ -24,12 +29,11 @@ Future<void> runImportFilesFlow(BuildContext context, WidgetRef ref) async {
 
   final List<AcceptedImport> ok = plan.accepted;
   final double totalMb = ok.fold<double>(0.0, (double s, a) => s + a.sizeMb);
-  ref.read(libraryStoreProvider.notifier).addImportedDocuments(ok);
+  container.read(libraryStoreProvider.notifier).addImportedDocuments(ok);
 
   final String word = ok.length == 1 ? 'document' : 'documents';
-  await SimulatedJobDialog.run(
+  await SimulatedJobDialog.runWithContext(
     context,
-    ref,
     label: 'Importing ${ok.length} $word...',
     pageCount: ok.length,
     result: ToolResult(
@@ -43,7 +47,11 @@ Future<void> runImportFilesFlow(BuildContext context, WidgetRef ref) async {
 }
 
 /// Opens the gallery image picker, runs a simulated import job, and adds documents.
-Future<void> runImportGalleryFlow(BuildContext context, WidgetRef ref) async {
+Future<void> runImportGalleryFlow(BuildContext context) async {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
   final List<ImageItem>? images = await ImagePickerSheet.pick(context);
   if (images == null || images.isEmpty || !context.mounted) return;
 
@@ -59,12 +67,11 @@ Future<void> runImportGalleryFlow(BuildContext context, WidgetRef ref) async {
       .toList(growable: false);
 
   final double totalMb = items.fold<double>(0.0, (double s, a) => s + a.sizeMb);
-  ref.read(libraryStoreProvider.notifier).addImportedDocuments(items);
+  container.read(libraryStoreProvider.notifier).addImportedDocuments(items);
 
   final String word = items.length == 1 ? 'document' : 'documents';
-  await SimulatedJobDialog.run(
+  await SimulatedJobDialog.runWithContext(
     context,
-    ref,
     label: 'Importing ${items.length} $word...',
     pageCount: items.length,
     result: ToolResult(
@@ -78,15 +85,18 @@ Future<void> runImportGalleryFlow(BuildContext context, WidgetRef ref) async {
 }
 
 /// Picks one PDF source and opens the Export sheet preconfigured for JPG images.
-Future<void> runPdfAsImageFlow(BuildContext context, WidgetRef ref) async {
+Future<void> runPdfAsImageFlow(BuildContext context) async {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
   final PdfSource? picked = await PdfSourcePickerSheet.pickSingle(context);
   if (picked == null || !context.mounted) return;
 
-  await ExportSheet.openForDocument(
-    context,
-    ref,
-    title: picked.baseName,
-    pageCount: picked.pageCount,
-    format: ExportFormat.jpg,
-  );
+  container.read(exportOptionsProvider.notifier).configure(
+        title: picked.baseName,
+        pageCount: picked.pageCount,
+        format: ExportFormat.jpg,
+      );
+  await ExportSheet.show(context, initialFormat: ExportFormat.jpg);
 }
