@@ -182,6 +182,15 @@ List<RouteBase> buildM19Routes() {
             key: ValueKey<String>(state.uri.toString()),
             overrides: [
               isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
+              accountUserProvider.overrideWith((Ref ref) {
+                final user = ref.watch(drawerUserProvider);
+                if (user == null) return null;
+                return AccountUser(
+                  name: user.name,
+                  email: user.email,
+                  plan: AccountPlan.pro,
+                );
+              }),
             ],
             child: const AccountScreen(),
           );
@@ -191,6 +200,7 @@ List<RouteBase> buildM19Routes() {
             key: ValueKey<String>(state.uri.toString()),
             overrides: [
               drawerUserProvider.overrideWith(SignedOutDrawerUserNotifier.new),
+              accountUserProvider.overrideWithValue(null),
             ],
             child: const AccountScreen(),
           );
@@ -221,6 +231,13 @@ List<RouteBase> buildM19Routes() {
             key: ValueKey<String>(state.uri.toString()),
             overrides: [
               isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
+              accountUserProvider.overrideWithValue(
+                const AccountUser(
+                  name: 'Prince Patel',
+                  email: 'patelprince2598@gmail.com',
+                  plan: AccountPlan.pro,
+                ),
+              ),
             ],
             child: const DeleteAccountScreen(
               initialAcknowledged: true,
@@ -233,6 +250,13 @@ List<RouteBase> buildM19Routes() {
             key: ValueKey<String>(state.uri.toString()),
             overrides: [
               isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
+              accountUserProvider.overrideWithValue(
+                const AccountUser(
+                  name: 'Prince Patel',
+                  email: 'patelprince2598@gmail.com',
+                  plan: AccountPlan.pro,
+                ),
+              ),
             ],
             child: _PostFrameDialogHost(
               child: const DeleteAccountScreen(
@@ -280,11 +304,19 @@ List<RouteBase> buildM19Routes() {
                 initialAcknowledged: true,
                 initialConfirmed: true,
               ),
-              openDialog: (BuildContext ctx) => showDialog<void>(
-                context: ctx,
-                barrierDismissible: false,
-                builder: (_) => DeleteProgressDialog(onCompleted: () {}),
-              ),
+              openDialog: (BuildContext ctx) {
+                final ProviderContainer container = ProviderScope.containerOf(
+                  ctx,
+                );
+                return showDialog<void>(
+                  context: ctx,
+                  barrierDismissible: false,
+                  builder: (_) => UncontrolledProviderScope(
+                    container: container,
+                    child: DeleteProgressDialog(onCompleted: () {}),
+                  ),
+                );
+              },
             ),
           );
         }
