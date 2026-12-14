@@ -73,6 +73,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _isDrawerOpen = false;
 
   @override
   void initState() {
@@ -257,9 +258,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final bool isHomeLoading = ref.watch(homeLoadingProvider);
 
     return PopScope(
-      canPop: !isSelecting,
+      canPop: !isSelecting && !_isDrawerOpen,
       onPopInvokedWithResult: (bool didPop, _) {
-        if (!didPop && isSelecting) {
+        if (didPop) return;
+        if (_isDrawerOpen) {
+          _scaffoldKey.currentState?.closeDrawer();
+        } else if (isSelecting) {
           ref.read(selectionProvider.notifier).clear();
         }
       },
@@ -267,6 +271,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         key: _scaffoldKey,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         drawer: isSelecting ? null : const AppDrawer(),
+        onDrawerChanged: (bool isOpen) {
+          if (_isDrawerOpen != isOpen) {
+            setState(() => _isDrawerOpen = isOpen);
+          }
+        },
         appBar: isSelecting
             ? SelectionTopBar(
                 selectedCount: selection.count,
