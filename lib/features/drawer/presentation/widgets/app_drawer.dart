@@ -6,10 +6,10 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/drawer_header_signed_in.dart';
 import '../../../../core/widgets/navigation/drawer_header_signed_out.dart';
 import '../../../../core/widgets/navigation/drawer_item.dart';
@@ -41,12 +41,16 @@ class AppDrawer extends ConsumerStatefulWidget {
 }
 
 class _AppDrawerState extends ConsumerState<AppDrawer> {
-  void _onAction(String label, {VoidCallback? customAction}) {
+  void _onAction(
+    String label, {
+    StubKind kind = StubKind.other,
+    VoidCallback? customAction,
+  }) {
     Navigator.of(context).pop();
     if (customAction != null) {
       customAction();
     } else {
-      showAppSnackbar(context: context, message: '$label is coming later');
+      showStubNotice(context, kind, label);
     }
   }
 
@@ -285,7 +289,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         backgroundColor: const Color(0xFFECFDF5),
                         onTap: () {
                           buildShareText(AppConfig.storeUrl);
-                          _onAction('Share App');
+                          _onAction('Share App', kind: StubKind.share);
                         },
                       ),
                     ],

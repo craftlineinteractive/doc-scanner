@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -9,7 +10,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/name_validator.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../export/domain/file_name_validator.dart';
@@ -112,9 +112,11 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
                     const SizedBox(width: AppSpacing.sm),
                     TextActionButton(
                       label: 'Import .txt',
-                      onPressed: () => showAppSnackbar(
-                        context: context,
-                        message: 'Importing files is coming later',
+                      onPressed: () => showStubNotice(
+                        context,
+                        StubKind.filePicker,
+                        'Importing files',
+                        plural: true,
                       ),
                     ),
                   ],

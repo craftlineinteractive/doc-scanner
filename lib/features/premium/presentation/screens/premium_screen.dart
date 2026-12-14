@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/doc_colors.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/premium_provider.dart';
 import '../../data/mock_plans.dart';
 import '../../domain/premium_plan.dart';
@@ -163,9 +163,11 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               SizedBox(
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () => showAppSnackbar(
-                    context: context,
-                    message: 'Purchases are coming later',
+                  onPressed: () => showStubNotice(
+                    context,
+                    StubKind.billing,
+                    'Purchases',
+                    plural: true,
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.docColors.accentButton,
@@ -213,9 +215,11 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               // Restore Purchase Button
               Center(
                 child: TextButton(
-                  onPressed: () => showAppSnackbar(
-                    context: context,
-                    message: 'Purchases are coming later',
+                  onPressed: () => showStubNotice(
+                    context,
+                    StubKind.billing,
+                    'Purchases',
+                    plural: true,
                   ),
                   child: Text(
                     'Restore Purchase',

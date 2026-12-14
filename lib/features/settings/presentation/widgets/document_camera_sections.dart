@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../app_lock/application/app_lock_providers.dart';
@@ -48,9 +48,10 @@ class DocumentCameraSections extends ConsumerWidget {
               title: 'Document Import and Export',
               subtitle: 'Import and export documents to local storage',
               icon: const Icon(Symbols.import_export_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Document Import and Export is coming later',
+              onTap: () => showStubNotice(
+                context,
+                StubKind.nativeFeature,
+                'Document Import and Export',
               ),
             ),
             SettingsTile(

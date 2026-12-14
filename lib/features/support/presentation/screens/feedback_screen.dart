@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_config.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -11,7 +12,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/app_switch.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/support_providers.dart';
@@ -125,9 +125,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     if (!mounted) return;
     ref.read(feedbackDraftProvider.notifier).reset();
     _allowImmediatePop = true;
-    showAppSnackbar(
-      context: context,
-      message: 'Opening your email app is coming later',
+    showStubNotice(
+      context,
+      StubKind.openEmail,
+      'Opening your email app',
     );
     _leaveScreen();
   }

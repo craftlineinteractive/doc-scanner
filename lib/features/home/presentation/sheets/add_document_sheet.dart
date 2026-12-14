@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,7 +10,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/cards/option_card.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
 
@@ -27,9 +27,13 @@ class AddDocumentSheet extends ConsumerWidget {
     );
   }
 
-  void _onOptionTap(BuildContext context, String optionName) {
+  void _onOptionTap(
+    BuildContext context,
+    String optionName, {
+    StubKind kind = StubKind.filePicker,
+  }) {
     Navigator.of(context).pop();
-    showAppSnackbar(context: context, message: '$optionName is coming later');
+    showStubNotice(context, kind, optionName);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -54,9 +55,10 @@ class QrUrlResultBody extends StatelessWidget {
         PrimaryButton(
           label: 'Open Link',
           icon: const Icon(Symbols.open_in_new_rounded, size: 18),
-          onPressed: () => showAppSnackbar(
-            context: context,
-            message: 'Opening link is coming later',
+          onPressed: () => showStubNotice(
+            context,
+            StubKind.openLink,
+            'Opening link',
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -77,9 +79,10 @@ class QrUrlResultBody extends StatelessWidget {
               child: SecondaryButton(
                 label: 'Share',
                 icon: const Icon(Symbols.share_rounded, size: 18),
-                onPressed: () => showAppSnackbar(
-                  context: context,
-                  message: 'Share is coming later',
+                onPressed: () => showStubNotice(
+                  context,
+                  StubKind.share,
+                  'Share',
                 ),
               ),
             ),
@@ -194,9 +197,10 @@ class _QrWifiResultBodyState extends State<QrWifiResultBody> {
         PrimaryButton(
           label: 'Connect to Wi-Fi',
           icon: const Icon(Symbols.wifi_rounded, size: 18),
-          onPressed: () => showAppSnackbar(
-            context: context,
-            message: 'Connecting to ${payload.ssid} is coming later',
+          onPressed: () => showStubNotice(
+            context,
+            StubKind.nativeFeature,
+            'Connecting to ${payload.ssid}',
           ),
         ),
         if (hasPassword) ...<Widget>[
@@ -322,9 +326,10 @@ class QrContactResultBody extends StatelessWidget {
         PrimaryButton(
           label: 'Add Contact',
           icon: const Icon(Symbols.person_add_rounded, size: 18),
-          onPressed: () => showAppSnackbar(
-            context: context,
-            message: 'Contacts integration is coming later',
+          onPressed: () => showStubNotice(
+            context,
+            StubKind.nativeFeature,
+            'Contacts integration',
           ),
         ),
         if (payload.phones.isNotEmpty) ...<Widget>[
@@ -332,9 +337,10 @@ class QrContactResultBody extends StatelessWidget {
           SecondaryButton(
             label: 'Call',
             icon: const Icon(Symbols.call_rounded, size: 18),
-            onPressed: () => showAppSnackbar(
-              context: context,
-              message: 'Calling ${payload.phones.first} is coming later',
+            onPressed: () => showStubNotice(
+              context,
+              StubKind.nativeFeature,
+              'Calling ${payload.phones.first}',
             ),
           ),
         ],
@@ -395,9 +401,10 @@ class QrTextResultBody extends StatelessWidget {
               child: PrimaryButton(
                 label: 'Share',
                 icon: const Icon(Symbols.share_rounded, size: 18),
-                onPressed: () => showAppSnackbar(
-                  context: context,
-                  message: 'Share is coming later',
+                onPressed: () => showStubNotice(
+                  context,
+                  StubKind.share,
+                  'Share',
                 ),
               ),
             ),

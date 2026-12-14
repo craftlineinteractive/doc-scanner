@@ -45,12 +45,7 @@ class PinSetupState {
 /// Manages PIN creation & confirmation; clears all entered digits on dispose.
 class PinSetupController extends Notifier<PinSetupState> {
   @override
-  PinSetupState build() {
-    ref.onDispose(() {
-      state = const PinSetupState();
-    });
-    return const PinSetupState();
-  }
+  PinSetupState build() => const PinSetupState();
 
   void appendDigit(String digit) {
     if (state.enteredDigits.length >= 6) return;

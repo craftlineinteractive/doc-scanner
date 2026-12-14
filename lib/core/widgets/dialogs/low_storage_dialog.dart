@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../features/system_states/domain/storage_check.dart';
+import '../../stubs/stub_action.dart';
 import '../buttons/primary_button.dart';
 import '../buttons/text_action_button.dart';
-import '../feedback/app_snackbar.dart';
 import 'app_dialog.dart';
 
 /// Dialog displayed when available storage is insufficient for an export, PDF job, or restore.
@@ -38,10 +38,11 @@ class LowStorageDialog extends StatelessWidget {
           label: 'Manage storage',
           onPressed: () {
             Navigator.of(context).pop();
-            showAppSnackbar(
-              context: context,
-              message:
-                  'Opening storage settings is not available in the UI preview',
+            showStubNotice(
+              context,
+              StubKind.openSettings,
+              'Opening storage settings',
+              preview: true,
             );
           },
         ),

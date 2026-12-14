@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -7,7 +8,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 
 /// Card shown on [ExportSuccessScreen] offering Drive backup or queued status.
 class ExportSuccessDriveCard extends StatelessWidget {
@@ -62,9 +62,10 @@ class ExportSuccessDriveCard extends StatelessWidget {
                 ),
                 TextActionButton(
                   label: 'Upload',
-                  onPressed: () => showAppSnackbar(
-                    context: context,
-                    message: 'Upload is coming later',
+                  onPressed: () => showStubNotice(
+                    context,
+                    StubKind.nativeFeature,
+                    'Upload',
                   ),
                 ),
               ],

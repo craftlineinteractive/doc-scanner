@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
@@ -210,9 +210,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               iconColor: AppColors.textMuted,
                               size: 36,
                               tooltip: 'Voice search',
-                              onPressed: () => showAppSnackbar(
-                                context: context,
-                                message: 'Voice search is coming later',
+                              onPressed: () => showStubNotice(
+                                context,
+                                StubKind.nativeFeature,
+                                'Voice search',
                               ),
                             ),
                     ),

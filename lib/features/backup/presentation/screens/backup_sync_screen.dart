@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../drawer/application/drawer_providers.dart';
@@ -210,10 +210,10 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                                 user: user,
                                 onAccountTap: () =>
                                     context.push(AppRoutes.account),
-                                onChangeAccountTap: () => showAppSnackbar(
-                                  context: context,
-                                  message:
-                                      'Switching Google accounts is coming later',
+                                onChangeAccountTap: () => showStubNotice(
+                                  context,
+                                  StubKind.googleSignIn,
+                                  'Switching Google accounts',
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -264,9 +264,10 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   ) {
     switch (kind) {
       case BackupErrorKind.driveFull:
-        showAppSnackbar(
-          context: context,
-          message: 'Managing Drive storage is coming later',
+        showStubNotice(
+          context,
+          StubKind.openLink,
+          'Managing Drive storage',
         );
       case BackupErrorKind.waitingForWifi:
       case BackupErrorKind.signInExpired:

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../stubs/stub_action.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../buttons/primary_button.dart';
 import '../buttons/text_action_button.dart';
-import 'app_snackbar.dart';
 
 enum AppPermissionType { camera, photos }
 
@@ -83,10 +83,11 @@ class PermissionDeniedView extends StatelessWidget {
                 label: primaryLabel,
                 onPressed: permanentlyDenied
                     ? (onOpenSettings ??
-                        () => showAppSnackbar(
-                          context: context,
-                          message:
-                              'Opening Settings is not available in the UI preview',
+                        () => showStubNotice(
+                          context,
+                          StubKind.openSettings,
+                          'Opening Settings',
+                          preview: true,
                         ))
                     : onAllowPressed,
               ),

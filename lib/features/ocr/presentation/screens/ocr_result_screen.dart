@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
@@ -168,10 +169,7 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        showAppSnackbar(
-                          context: context,
-                          message: 'Share is coming later',
-                        );
+                        showStubNotice(context, StubKind.share, 'Share');
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.docColors.accentButton,

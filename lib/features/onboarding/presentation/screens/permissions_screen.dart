@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_durations.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -12,7 +13,6 @@ import '../../../../core/widgets/brand/illustration_frame.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/first_run_provider.dart';
 import '../../application/permissions_provider.dart';
 import '../widgets/illustrations/permissions_header_illustration.dart';
@@ -186,10 +186,11 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                   PrimaryButton(
                     label: isDenied ? 'Open Settings' : 'Allow Access',
                     onPressed: isDenied
-                        ? () => showAppSnackbar(
-                            context: context,
-                            message:
-                                'Opening Settings is not available in the UI preview',
+                        ? () => showStubNotice(
+                            context,
+                            StubKind.openSettings,
+                            'Opening Settings',
+                            preview: true,
                           )
                         : _handleAllowAccess,
                   ),

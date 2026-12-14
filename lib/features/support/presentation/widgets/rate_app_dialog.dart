@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 
 /// Opens the store rating prompt without review gating or star pre-filtering.
 Future<void> showRateAppDialog(BuildContext context) {
@@ -41,9 +41,10 @@ class RateAppDialog extends StatelessWidget {
             label: 'Rate on Google Play',
             onPressed: () {
               Navigator.of(context).pop();
-              showAppSnackbar(
-                context: context,
-                message: 'Opening the store is coming later',
+              showStubNotice(
+                context,
+                StubKind.openStore,
+                'Opening the store',
               );
             },
           ),

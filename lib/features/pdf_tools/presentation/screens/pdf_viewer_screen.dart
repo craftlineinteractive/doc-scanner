@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../application/pdf_viewer_providers.dart';
 import '../../application/tool_source_providers.dart';
@@ -96,7 +96,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     PdfToolkitDrawer.show(
       context,
       onToolSelected: (String tool) {
-        showAppSnackbar(context: context, message: '$tool is coming later');
+        showStubNotice(context, StubKind.nativeFeature, tool);
       },
       onNavigateToOcr: () => context.push(AppRoutes.ocrResult),
       onShowAddPassword: () => AddPasswordDialog.show(context),
@@ -276,10 +276,13 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           );
                           return;
                         }
-                        showAppSnackbar(
-                          context: context,
-                          message: '$tool is coming later',
-                        );
+                        final StubKind dockKind = switch (tool) {
+                          'Print' => StubKind.print,
+                          'Open In' => StubKind.openLink,
+                          'Share' => StubKind.share,
+                          _ => StubKind.nativeFeature,
+                        };
+                        showStubNotice(context, dockKind, tool);
                       },
                     ),
             ),

@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/camera/camera_top_bar.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/permission_denied_view.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
@@ -296,10 +296,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                     ref.read(cameraSettingsProvider.notifier).toggleGrid();
                   },
                   onFlipCamera: () {
-                    showAppSnackbar(
-                      context: context,
-                      message:
-                          'Camera switch is not available in the UI preview',
+                    showStubNotice(
+                      context,
+                      StubKind.nativeFeature,
+                      'Camera switch',
+                      preview: true,
                     );
                   },
                   onSettingsTap: () {
@@ -318,18 +319,21 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   onModeSelected: _onModeSelected,
                   onShutterTap: _onShutterTap,
                   onGalleryTap: () {
-                    showAppSnackbar(
-                      context: context,
-                      message: 'Gallery import is coming later',
+                    showStubNotice(
+                      context,
+                      StubKind.galleryPicker,
+                      'Gallery import',
                     );
                   },
                   onOptionsTap: () {
                     if (mode == CameraMode.qrScanner) {
                       context.push(AppRoutes.qrHistory);
                     } else {
-                      showAppSnackbar(
-                        context: context,
-                        message: '${mode.label} options are coming later',
+                      showStubNotice(
+                        context,
+                        StubKind.nativeFeature,
+                        '${mode.label} options',
+                        plural: true,
                       );
                     }
                   },

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/camera/setting_tile.dart';
@@ -114,9 +115,10 @@ class CameraSettingsPanel extends ConsumerWidget {
                           value: '—',
                           isActive: false,
                           onTap: () {
-                            showAppSnackbar(
-                              context: context,
-                              message: 'Set camera as home is coming later',
+                            showStubNotice(
+                              context,
+                              StubKind.nativeFeature,
+                              'Set camera as home',
                             );
                           },
                         ),

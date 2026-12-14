@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -9,7 +10,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/qr_history_provider.dart';
 import '../../domain/qr_generator.dart';
@@ -135,15 +135,12 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
 
   void _handleSave(String payload) {
     ref.read(qrHistoryProvider.notifier).add(payload, isGenerated: true);
-    showAppSnackbar(
-      context: context,
-      message: 'Saving QR image is coming later',
-    );
+    showStubNotice(context, StubKind.nativeFeature, 'Saving QR image');
   }
 
   void _handleShare(String payload) {
     ref.read(qrHistoryProvider.notifier).add(payload, isGenerated: true);
-    showAppSnackbar(context: context, message: 'Share is coming later');
+    showStubNotice(context, StubKind.share, 'Share');
   }
 
   @override

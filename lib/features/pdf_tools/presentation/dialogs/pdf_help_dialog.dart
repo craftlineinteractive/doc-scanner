@@ -203,11 +203,7 @@ class _HelpItem extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   desc,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.4,
-                    color: muted,
-                  ),
+                  style: TextStyle(fontSize: 11, height: 1.4, color: muted),
                 ),
               ],
             ),

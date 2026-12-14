@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -349,7 +350,10 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
   Widget _buildImportChip(String label, {bool isPrimary = false}) {
     final DocColors docColors = context.docColors;
     return InkWell(
-      onTap: () => _closeAndNotify('$label import is coming later'),
+      onTap: () {
+        Navigator.of(context).pop();
+        showStubNotice(context, StubKind.filePicker, '$label import');
+      },
       borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

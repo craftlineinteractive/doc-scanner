@@ -116,11 +116,6 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
-                IconCircleButton(
-                  icon: const Icon(Symbols.close_rounded),
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
               ],
             ),
           ),

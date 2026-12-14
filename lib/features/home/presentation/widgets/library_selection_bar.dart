@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/selection/selection_action_bar.dart';
 import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../application/library_store.dart';
@@ -21,10 +21,7 @@ class LibrarySelectionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SelectionActionBar(
       selectedCount: selectedIds.length,
-      onShare: () => showAppSnackbar(
-        context: context,
-        message: 'Share is coming later',
-      ),
+      onShare: () => showStubNotice(context, StubKind.share, 'Share'),
       onMerge: () async {
         final List<ScanDocument> selectedDocs = ref
             .read(libraryStoreProvider)

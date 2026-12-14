@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_durations.dart';
+import '../../stubs/stub_action.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
@@ -162,9 +163,10 @@ class _ToolResultViewState extends State<ToolResultView>
                     Expanded(
                       child: PrimaryButton(
                         label: 'Open',
-                        onPressed: () => showAppSnackbar(
-                          context: context,
-                          message: 'Opening files is coming later',
+                        onPressed: () => showStubNotice(
+                          context,
+                          StubKind.filePicker,
+                          'Opening files',
                         ),
                       ),
                     ),
@@ -172,9 +174,10 @@ class _ToolResultViewState extends State<ToolResultView>
                     Expanded(
                       child: SecondaryButton(
                         label: 'Share',
-                        onPressed: () => showAppSnackbar(
-                          context: context,
-                          message: 'Share is coming later',
+                        onPressed: () => showStubNotice(
+                          context,
+                          StubKind.share,
+                          'Share',
                         ),
                       ),
                     ),

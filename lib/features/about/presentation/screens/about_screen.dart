@@ -3,13 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_config.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
@@ -130,10 +130,7 @@ class AboutScreen extends StatelessWidget {
                         icon: const Icon(Symbols.share_rounded),
                         onTap: () {
                           buildShareText(AppConfig.storeUrl);
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Share is coming later',
-                          );
+                          showStubNotice(context, StubKind.share, 'Share');
                         },
                       ),
                       SettingsTile(

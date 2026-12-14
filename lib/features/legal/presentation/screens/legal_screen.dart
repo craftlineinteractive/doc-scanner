@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../data/legal_content.dart';
 import '../../domain/legal_document.dart';
@@ -140,9 +140,10 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: InkWell(
                         borderRadius: AppRadii.roundedCard,
-                        onTap: () => showAppSnackbar(
-                          context: context,
-                          message: 'Opening links is coming later',
+                        onTap: () => showStubNotice(
+                          context,
+                          StubKind.openLink,
+                          'Opening links',
                         ),
                         child: Container(
                           padding: const EdgeInsets.all(AppSpacing.lg),

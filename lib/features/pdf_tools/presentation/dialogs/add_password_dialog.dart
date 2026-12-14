@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 
 /// Password protection dialog matching Frame 2 Add Pass specification.
 class AddPasswordDialog extends StatefulWidget {
@@ -75,9 +75,10 @@ class _AddPasswordDialogState extends State<AddPasswordDialog> {
           label: 'Apply',
           onPressed: () {
             Navigator.of(context).pop();
-            showAppSnackbar(
-              context: context,
-              message: 'Password protection is coming later',
+            showStubNotice(
+              context,
+              StubKind.nativeFeature,
+              'Password protection',
             );
           },
         ),

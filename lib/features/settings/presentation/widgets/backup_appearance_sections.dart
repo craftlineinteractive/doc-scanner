@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../backup/application/backup_controller.dart';
@@ -42,9 +42,10 @@ class BackupAppearanceSections extends ConsumerWidget {
               title: 'Auto Local Backup and Restore',
               subtitle: 'Protect your data from accidental loss',
               icon: const Icon(Symbols.shield_rounded),
-              onTap: () => showAppSnackbar(
-                context: context,
-                message: 'Auto Local Backup and Restore is coming later',
+              onTap: () => showStubNotice(
+                context,
+                StubKind.nativeFeature,
+                'Auto Local Backup and Restore',
               ),
             ),
             SettingsTile(

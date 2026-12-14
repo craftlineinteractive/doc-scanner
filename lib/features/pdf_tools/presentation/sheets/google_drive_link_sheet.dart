@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
-import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../drawer/application/drawer_providers.dart';
 
@@ -85,9 +85,10 @@ class GoogleDriveLinkSheet extends ConsumerWidget {
                   final NavigatorState nav = Navigator.of(context);
                   nav.pop();
                   if (signedIn) {
-                    showAppSnackbar(
-                      context: nav.context,
-                      message: 'Drive sharing is coming later',
+                    showStubNotice(
+                      nav.context,
+                      StubKind.share,
+                      'Drive sharing',
                     );
                   } else {
                     GoRouter.maybeOf(nav.context)?.push(AppRoutes.signIn);

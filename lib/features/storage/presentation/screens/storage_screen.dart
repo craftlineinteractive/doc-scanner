@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -111,9 +112,11 @@ class StorageScreen extends ConsumerWidget {
                         subtitle: 'Exported archive bundles on device',
                         valueText: formatSize(usage.localBackupsMb),
                         icon: const Icon(Symbols.folder_zip_rounded),
-                        onTap: () => showAppSnackbar(
-                          context: context,
-                          message: 'Local backups are coming later',
+                        onTap: () => showStubNotice(
+                          context,
+                          StubKind.nativeFeature,
+                          'Local backups',
+                          plural: true,
                         ),
                       ),
                       const SettingsTile(
