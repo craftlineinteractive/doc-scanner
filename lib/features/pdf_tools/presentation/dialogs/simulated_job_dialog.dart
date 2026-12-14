@@ -29,12 +29,14 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
     required String label,
     required ToolResult result,
     int pageCount = 6,
+    String screenTitle = 'PDF Tools',
   }) {
     return runWithContext(
       context,
       label: label,
       result: result,
       pageCount: pageCount,
+      screenTitle: screenTitle,
     );
   }
 
@@ -45,6 +47,7 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
     required String label,
     required ToolResult result,
     int pageCount = 6,
+    String screenTitle = 'PDF Tools',
   }) async {
     final ProviderContainer container = ProviderScope.containerOf(
       context,
@@ -76,7 +79,10 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
     if (finalState is ToolJobSuccess) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ToolResultScreen(result: finalState.result),
+          builder: (_) => ToolResultScreen(
+            result: finalState.result,
+            screenTitle: screenTitle,
+          ),
         ),
       );
     }

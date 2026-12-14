@@ -35,6 +35,7 @@ Future<void> runImportFilesFlow(BuildContext context) async {
   await SimulatedJobDialog.runWithContext(
     context,
     label: 'Importing ${ok.length} $word...',
+    screenTitle: 'Import and Export',
     pageCount: ok.length,
     result: ToolResult(
       title: '${ok.length} $word imported',
@@ -73,6 +74,7 @@ Future<void> runImportGalleryFlow(BuildContext context) async {
   await SimulatedJobDialog.runWithContext(
     context,
     label: 'Importing ${items.length} $word...',
+    screenTitle: 'Import and Export',
     pageCount: items.length,
     result: ToolResult(
       title: '${items.length} $word imported',

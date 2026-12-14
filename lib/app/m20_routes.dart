@@ -6,6 +6,7 @@ import '../core/widgets/dialogs/low_storage_dialog.dart';
 import '../core/widgets/dialogs/radio_dialog.dart';
 import '../dev/debug_state_params.dart';
 import '../features/home/application/home_providers.dart';
+import '../features/home/application/library_store.dart';
 import '../features/import_export/domain/import_rules.dart';
 import '../features/import_export/presentation/dialogs/import_summary_dialog.dart';
 import '../features/import_export/presentation/screens/document_import_export_screen.dart';
@@ -57,6 +58,7 @@ Widget _buildLocalBackupRoute(
         localBackupRepositoryProvider.overrideWithValue(
           const EmptyLocalBackupRepository(),
         ),
+        localBackupsProvider.overrideWith(LocalBackupsNotifier.new),
       ],
       child: const LocalBackupScreen(),
     );
@@ -140,6 +142,7 @@ Widget _buildLocalBackupRoute(
   }
   if (st == 'result') {
     return ToolResultScreen(
+      screenTitle: 'Local Backup',
       result: ToolResult(
         title: 'Backup created',
         fileNames: const <String>['DocScanner_2026-11-04_10-42.dsbak'],
@@ -166,6 +169,7 @@ Widget _buildImportExportRoute(
       key: ValueKey<String>(state.uri.toString()),
       overrides: [
         homeRepositoryProvider.overrideWith(EmptyHomeRepositoryNotifier.new),
+        libraryStoreProvider.overrideWith(LibraryStoreNotifier.new),
       ],
       child: const DocumentImportExportScreen(),
     );

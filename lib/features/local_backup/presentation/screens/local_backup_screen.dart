@@ -71,6 +71,7 @@ class LocalBackupScreen extends ConsumerWidget {
       context,
       ref,
       label: 'Creating local backup...',
+      screenTitle: 'Local Backup',
       pageCount: outcome.created.documentCount.clamp(1, 30),
       result: ToolResult(
         title: 'Backup created',
@@ -114,6 +115,7 @@ class LocalBackupScreen extends ConsumerWidget {
       context,
       ref,
       label: 'Restoring backup...',
+      screenTitle: 'Local Backup',
       pageCount: backup.documentCount.clamp(1, 30),
       result: ToolResult(
         title: 'Backup restored',

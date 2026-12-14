@@ -9,16 +9,21 @@ import '../../domain/tool_job.dart';
 
 /// Confirmation screen shown after a simulated PDF tool operation succeeds.
 class ToolResultScreen extends ConsumerWidget {
-  const ToolResultScreen({super.key, required this.result});
+  const ToolResultScreen({
+    super.key,
+    required this.result,
+    this.screenTitle = 'PDF Tools',
+  });
 
   final ToolResult result;
+  final String screenTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: BackTitleBar(
-        title: 'PDF Tools',
+        title: screenTitle,
         onBack: () {
           ref.read(toolJobControllerProvider.notifier).reset();
           if (Navigator.of(context).canPop()) {
