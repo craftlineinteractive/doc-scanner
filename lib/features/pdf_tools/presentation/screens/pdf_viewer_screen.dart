@@ -178,11 +178,18 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       pillText = 'Page ${_visiblePage + 1} of ${MockPdfDocument.pages.length}';
     }
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? Theme.of(context).scaffoldBackgroundColor
-          : const Color(0xFFE9ECF3),
-      appBar: topBar,
+    return PopScope(
+      canPop: !state.searchActive,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop && state.searchActive) {
+          ref.read(pdfViewerProvider.notifier).setSearchActive(false);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).scaffoldBackgroundColor
+            : const Color(0xFFE9ECF3),
+        appBar: topBar,
       body: SafeArea(
         child: Stack(
           children: <Widget>[
@@ -288,6 +295,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

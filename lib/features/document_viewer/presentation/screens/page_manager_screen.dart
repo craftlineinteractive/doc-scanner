@@ -99,25 +99,37 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isSearchActive) {
-      return PageManagerSearchView(
-        initialQuery: widget.initialQuery,
-        onClose: () {
-          if (_isSearchActive && widget.initialState != 'search') {
-            setState(() => _isSearchActive = false);
-          } else if (context.canPop()) {
-            context.pop();
-          } else {
-            setState(() => _isSearchActive = false);
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (bool didPop, _) {
+          if (!didPop && _isSearchActive) {
+            if (widget.initialState == 'search' && context.canPop()) {
+              context.pop();
+            } else {
+              setState(() => _isSearchActive = false);
+            }
           }
         },
-        onJumpToPage: (int pageIndex) {
-          context.push(
-            '${AppRoutes.savedViewer}?id=${widget.initialDocId}&page=$pageIndex',
-          );
-        },
-        onOpenPdf: () => showAppSnackbar(
-          context: context,
-          message: 'Opening PDF document...',
+        child: PageManagerSearchView(
+          initialQuery: widget.initialQuery,
+          onClose: () {
+            if (_isSearchActive && widget.initialState != 'search') {
+              setState(() => _isSearchActive = false);
+            } else if (context.canPop()) {
+              context.pop();
+            } else {
+              setState(() => _isSearchActive = false);
+            }
+          },
+          onJumpToPage: (int pageIndex) {
+            context.push(
+              '${AppRoutes.savedViewer}?id=${widget.initialDocId}&page=$pageIndex',
+            );
+          },
+          onOpenPdf: () => showAppSnackbar(
+            context: context,
+            message: 'Opening PDF document...',
+          ),
         ),
       );
     }

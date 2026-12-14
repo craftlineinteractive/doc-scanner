@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../app/routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -53,7 +55,15 @@ class BackTitleBar extends StatelessWidget implements PreferredSizeWidget {
                 IconCircleButton(
                   icon: const Icon(Symbols.arrow_back_rounded),
                   iconColor: fg,
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  onPressed: onBack ??
+                      () {
+                        final NavigatorState nav = Navigator.of(context);
+                        if (nav.canPop()) {
+                          nav.maybePop();
+                        } else {
+                          GoRouter.maybeOf(context)?.go(AppRoutes.home);
+                        }
+                      },
                   tooltip: 'Back',
                 ),
                 const SizedBox(width: AppSpacing.xs),

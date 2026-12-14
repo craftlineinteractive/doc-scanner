@@ -163,22 +163,30 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final TrashState state = ref.watch(trashProvider);
     final TrashNotifier notifier = ref.read(trashProvider.notifier);
 
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      appBar: state.isSelecting
-          ? _buildSelectionAppBar(state, notifier)
-          : _buildStandardAppBar(state, notifier),
-      body: state.isEmpty
-          ? const TrashEmptyState()
-          : _buildTrashList(state, notifier),
-      bottomNavigationBar: state.isSelecting
-          ? TrashSelectionBottomBar(
-              selectedCount: state.selectedIds.length,
-              onRestore: _restoreSelected,
-              onDeleteForever: () =>
-                  _showDeleteForeverDialog(state.selectedIds),
-            )
-          : null,
+    return PopScope(
+      canPop: !state.isSelecting,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop && state.isSelecting) {
+          notifier.clearSelection();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.canvas,
+        appBar: state.isSelecting
+            ? _buildSelectionAppBar(state, notifier)
+            : _buildStandardAppBar(state, notifier),
+        body: state.isEmpty
+            ? const TrashEmptyState()
+            : _buildTrashList(state, notifier),
+        bottomNavigationBar: state.isSelecting
+            ? TrashSelectionBottomBar(
+                selectedCount: state.selectedIds.length,
+                onRestore: _restoreSelected,
+                onDeleteForever: () =>
+                    _showDeleteForeverDialog(state.selectedIds),
+              )
+            : null,
+      ),
     );
   }
 

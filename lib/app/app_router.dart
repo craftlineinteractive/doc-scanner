@@ -92,6 +92,7 @@ import '../core/theme/theme_presets.dart';
 import 'app.dart';
 import 'm19_routes.dart';
 import 'm20_routes.dart';
+import 'route_registry.dart';
 import 'routes.dart';
 
 /// Provider for application GoRouter instance.
@@ -101,7 +102,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 
 /// Factory function to construct GoRouter configuration.
 GoRouter createRouter({String? initialLocation}) {
-  return GoRouter(
+  late final GoRouter router;
+  String? pendingDeepLink;
+  router = GoRouter(
     initialLocation:
         initialLocation ?? (kDebugMode ? AppRoutes.gallery : AppRoutes.splash),
     errorBuilder: (BuildContext context, GoRouterState state) =>
@@ -118,10 +121,22 @@ GoRouter createRouter({String? initialLocation}) {
         if (kReleaseMode && rawPath == AppRoutes.lock) {
           return AppRoutes.home;
         }
-        if (rawPath == AppRoutes.pageManagerShort) {
-          return '${AppRoutes.pageManager}$query';
+        final String canonicalPath = _normalizeDeepLinkAlias(rawPath);
+        if (_isKnownUserSubRoute(canonicalPath)) {
+          final String target = '$canonicalPath$query';
+          if (pendingDeepLink != target) {
+            pendingDeepLink = target;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final String? toPush = pendingDeepLink;
+              pendingDeepLink = null;
+              if (toPush != null) {
+                router.push(toPush);
+              }
+            });
+          }
+          return AppRoutes.home;
         }
-        return '$rawPath$query';
+        return '$canonicalPath$query';
       }
       return null;
     },
@@ -1144,6 +1159,7 @@ GoRouter createRouter({String? initialLocation}) {
       ),
     ],
   );
+  return router;
 }
 
 class _FiveSignatureRepository implements SignatureRepository {
@@ -1248,4 +1264,34 @@ class _GalleryPinSetupController extends PinSetupController {
 
   @override
   PinSetupState build() => _initial;
+}
+
+String _normalizeDeepLinkAlias(String rawPath) {
+  return switch (rawPath) {
+    AppRoutes.adjustShort => AppRoutes.adjust,
+    AppRoutes.reviewScanShort => AppRoutes.reviewScan,
+    AppRoutes.arrangePagesShort => AppRoutes.arrangePages,
+    AppRoutes.pageManagerShort => AppRoutes.pageManager,
+    _ => rawPath,
+  };
+}
+
+bool _isKnownUserSubRoute(String path) {
+  if (path == '/' ||
+      path == AppRoutes.home ||
+      path == AppRoutes.homeEmpty ||
+      path == AppRoutes.splash ||
+      path == AppRoutes.onboarding ||
+      path == AppRoutes.permissions ||
+      path == AppRoutes.signIn ||
+      path == AppRoutes.lock ||
+      path.startsWith('/dev/')) {
+    return false;
+  }
+  if (path.startsWith('/folders/') && path.length > '/folders/'.length) {
+    return true;
+  }
+  return kAllAppRoutes.any(
+    (AppRouteSpec s) => s.kind != AppRouteKind.devPreview && s.path == path,
+  );
 }
