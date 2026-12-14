@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../dev/debug_state_params.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
 import '../features/annotation/application/annotation_editor_provider.dart';
@@ -97,11 +98,18 @@ import 'routes.dart';
 
 /// Provider for application GoRouter instance.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
-  return createRouter();
+  return createRouter(
+    debugStatesEnabled: ref.watch(debugStatesEnabledProvider),
+  );
 });
 
 /// Factory function to construct GoRouter configuration.
-GoRouter createRouter({String? initialLocation}) {
+GoRouter createRouter({
+  String? initialLocation,
+  bool? debugStatesEnabled,
+}) {
+  final bool allowDebugStates =
+      debugStatesEnabled ?? (kDebugMode || kProfileMode);
   late final GoRouter router;
   String? pendingDeepLink;
   router = GoRouter(
@@ -118,7 +126,7 @@ GoRouter createRouter({String? initialLocation}) {
                   ? '/'
                   : (uri.path.startsWith('/') ? uri.path : '/${uri.path}'));
         final String query = uri.hasQuery ? '?${uri.query}' : '';
-        if (kReleaseMode && rawPath == AppRoutes.lock) {
+        if (!allowDebugStates && _isDebugOnlyRoute(rawPath)) {
           return AppRoutes.home;
         }
         final String canonicalPath = _normalizeDeepLinkAlias(rawPath);
@@ -137,6 +145,9 @@ GoRouter createRouter({String? initialLocation}) {
           return AppRoutes.home;
         }
         return '$canonicalPath$query';
+      }
+      if (!allowDebugStates && _isDebugOnlyRoute(uri.path)) {
+        return AppRoutes.home;
       }
       return null;
     },
@@ -162,35 +173,86 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) {
-          final String? mode = state.uri.queryParameters['mode'];
-          final bool showOverflow =
-              state.uri.queryParameters['overflow'] == 'true';
-          final bool importExpanded =
-              state.uri.queryParameters['importExpanded'] == 'true';
-          final bool showAddSheet =
-              state.uri.queryParameters['addSheet'] == 'true';
-          final String? st = state.uri.queryParameters['state'];
-          final bool? tagsParam = state.uri.queryParameters['tags'] == 'true'
-              ? true
-              : (state.uri.queryParameters['tags'] == 'false' ? false : null);
-          final bool? favsParam = state.uri.queryParameters['favs'] == 'true'
-              ? true
-              : (state.uri.queryParameters['favs'] == 'false' ? false : null);
-          final bool? toolsParam = state.uri.queryParameters['tools'] == 'false'
-              ? false
-              : (state.uri.queryParameters['tools'] == 'true' ? true : null);
-          final bool? recentParam =
-              state.uri.queryParameters['recent'] == 'false'
-              ? false
-              : (state.uri.queryParameters['recent'] == 'true' ? true : null);
-          final int? limitParam = int.tryParse(
-            state.uri.queryParameters['limit'] ?? '',
+          final String? mode = readDebugStateParam(
+            state.uri,
+            'mode',
+            allowDebugStates: allowDebugStates,
           );
-          final String? filterTag = state.uri.queryParameters['filterTag'];
-          final bool offline = state.uri.queryParameters['offline'] == 'true';
-          final bool loading = state.uri.queryParameters['loading'] == 'true';
-          final bool lockPreview =
-              state.uri.queryParameters['lockPreview'] == 'true';
+          final bool showOverflow = readDebugBoolParam(
+            state.uri,
+            'overflow',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool importExpanded = readDebugBoolParam(
+            state.uri,
+            'importExpanded',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool showAddSheet = readDebugBoolParam(
+            state.uri,
+            'addSheet',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? tagsRaw = readDebugStateParam(
+            state.uri,
+            'tags',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool? tagsParam = tagsRaw == 'true'
+              ? true
+              : (tagsRaw == 'false' ? false : null);
+          final String? favsRaw = readDebugStateParam(
+            state.uri,
+            'favs',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool? favsParam = favsRaw == 'true'
+              ? true
+              : (favsRaw == 'false' ? false : null);
+          final String? toolsRaw = readDebugStateParam(
+            state.uri,
+            'tools',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool? toolsParam = toolsRaw == 'false'
+              ? false
+              : (toolsRaw == 'true' ? true : null);
+          final String? recentRaw = readDebugStateParam(
+            state.uri,
+            'recent',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool? recentParam = recentRaw == 'false'
+              ? false
+              : (recentRaw == 'true' ? true : null);
+          final int? limitParam = allowDebugStates
+              ? int.tryParse(state.uri.queryParameters['limit'] ?? '')
+              : null;
+          final String? filterTag = readDebugStateParam(
+            state.uri,
+            'filterTag',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool offline = readDebugBoolParam(
+            state.uri,
+            'offline',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool loading = readDebugBoolParam(
+            state.uri,
+            'loading',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool lockPreview = readDebugBoolParam(
+            state.uri,
+            'lockPreview',
+            allowDebugStates: allowDebugStates,
+          );
           final bool hasSettingsOverride =
               tagsParam != null ||
               favsParam != null ||
@@ -254,9 +316,18 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.folderDetail,
         builder: (context, state) {
-          final String id = state.pathParameters['id'] ?? 'folder_client_files';
-          final String? st = state.uri.queryParameters['state'];
-          final String? view = state.uri.queryParameters['view'];
+          final String id =
+              sanitizeIdParam(state.pathParameters['id']) ?? 'folder_client_files';
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? view = readDebugStateParam(
+            state.uri,
+            'view',
+            allowDebugStates: allowDebugStates,
+          );
           final Widget screen = FolderDetailScreen(
             folderId: id,
             initialState: st,
@@ -294,12 +365,32 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.camera,
         builder: (context, state) {
-          final mode = state.uri.queryParameters['mode'];
-          final panel = state.uri.queryParameters['panel'];
-          final dialog = state.uri.queryParameters['dialog'];
-          final flash = state.uri.queryParameters['flash'];
-          final qr = state.uri.queryParameters['qr'];
-          final perm = state.uri.queryParameters['perm'];
+          final mode = sanitizeIdParam(state.uri.queryParameters['mode']);
+          final panel = readDebugStateParam(
+            state.uri,
+            'panel',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
+          final flash = readDebugStateParam(
+            state.uri,
+            'flash',
+            allowDebugStates: allowDebugStates,
+          );
+          final qr = readDebugStateParam(
+            state.uri,
+            'qr',
+            allowDebugStates: allowDebugStates,
+          );
+          final perm = readDebugStateParam(
+            state.uri,
+            'perm',
+            allowDebugStates: allowDebugStates,
+          );
           final screen = CameraScreen(
             initialMode: mode,
             initialPanel: panel,
@@ -330,9 +421,21 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.adjust,
         builder: (context, state) {
-          final sheet = state.uri.queryParameters['sheet'];
-          final dialog = state.uri.queryParameters['dialog'];
-          final drag = state.uri.queryParameters['drag'];
+          final sheet = readDebugStateParam(
+            state.uri,
+            'sheet',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
+          final drag = readDebugStateParam(
+            state.uri,
+            'drag',
+            allowDebugStates: allowDebugStates,
+          );
           return AdjustScreen(
             initialSheet: sheet,
             initialDialog: dialog,
@@ -343,9 +446,21 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.adjustShort,
         builder: (context, state) {
-          final sheet = state.uri.queryParameters['sheet'];
-          final dialog = state.uri.queryParameters['dialog'];
-          final drag = state.uri.queryParameters['drag'];
+          final sheet = readDebugStateParam(
+            state.uri,
+            'sheet',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
+          final drag = readDebugStateParam(
+            state.uri,
+            'drag',
+            allowDebugStates: allowDebugStates,
+          );
           return AdjustScreen(
             initialSheet: sheet,
             initialDialog: dialog,
@@ -356,16 +471,32 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.reviewScan,
         builder: (context, state) {
-          final mode = state.uri.queryParameters['mode'];
-          final dialog = state.uri.queryParameters['dialog'];
+          final mode = readDebugStateParam(
+            state.uri,
+            'mode',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
           return ReviewScanScreen(initialMode: mode, initialDialog: dialog);
         },
       ),
       GoRoute(
         path: AppRoutes.reviewScanShort,
         builder: (context, state) {
-          final mode = state.uri.queryParameters['mode'];
-          final dialog = state.uri.queryParameters['dialog'];
+          final mode = readDebugStateParam(
+            state.uri,
+            'mode',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
           return ReviewScanScreen(initialMode: mode, initialDialog: dialog);
         },
       ),
@@ -383,11 +514,18 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.postScanViewer,
         builder: (context, state) {
           final String docId =
-              state.uri.queryParameters['id'] ?? 'doc_post_scan';
-          final String? tier = state.uri.queryParameters['tier'];
-          final String? panel = state.uri.queryParameters['panel'];
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
+              sanitizeIdParam(state.uri.queryParameters['id']) ?? 'doc_post_scan';
+          final String? tier = readDebugStateParam(
+            state.uri,
+            'tier',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? panel = readDebugStateParam(
+            state.uri,
+            'panel',
+            allowDebugStates: allowDebugStates,
+          );
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
           return PostScanViewerScreen(
             initialDocId: docId,
             initialTier: tier,
@@ -399,15 +537,22 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.savedViewer,
         builder: (context, state) {
-          final String docId = state.uri.queryParameters['id'] ?? 'doc_saved_5';
-          final int? frame = int.tryParse(
-            state.uri.queryParameters['frame'] ?? '',
+          final String docId =
+              sanitizeIdParam(state.uri.queryParameters['id']) ?? 'doc_saved_5';
+          final int? frame = allowDebugStates
+              ? int.tryParse(state.uri.queryParameters['frame'] ?? '')
+              : null;
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
+          final bool showOverlay = readDebugBoolParam(
+            state.uri,
+            'overlay',
+            allowDebugStates: allowDebugStates,
           );
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
-          final bool showOverlay =
-              state.uri.queryParameters['overlay'] == 'true';
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final Widget screen = SavedDocumentViewerScreen(
             initialDocId: docId,
             initialFrame: frame,
@@ -440,9 +585,22 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.pageManager,
         builder: (context, state) {
-          final String docId = state.uri.queryParameters['id'] ?? 'doc_multi_4';
-          final String st = state.uri.queryParameters['state'] ?? 'grid';
-          final String q = state.uri.queryParameters['q'] ?? 'Invoice';
+          final String docId =
+              sanitizeIdParam(state.uri.queryParameters['id']) ?? 'doc_multi_4';
+          final String st =
+              readDebugStateParam(
+                state.uri,
+                'state',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'grid';
+          final String q =
+              readDebugStateParam(
+                state.uri,
+                'q',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'Invoice';
           return PageManagerScreen(
             initialDocId: docId,
             initialState: st,
@@ -460,11 +618,24 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.pdfViewer,
         builder: (context, state) {
-          final String st = state.uri.queryParameters['state'] ?? 'default';
-          final String q = state.uri.queryParameters['q'] ?? 'Financial';
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0;
-          final String? title = state.uri.queryParameters['title'];
+          final String st =
+              readDebugStateParam(
+                state.uri,
+                'state',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'default';
+          final String q =
+              readDebugStateParam(
+                state.uri,
+                'q',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'Financial';
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
+          final String? title = sanitizeQueryText(
+            state.uri.queryParameters['title'],
+          );
           return PdfViewerScreen(
             initialState: st,
             initialQuery: q,
@@ -476,7 +647,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.pdfToolsHub,
         builder: (context, state) {
-          final String? gallery = state.uri.queryParameters['gallery'];
+          final String? gallery = readDebugStateParam(
+            state.uri,
+            'gallery',
+            allowDebugStates: allowDebugStates,
+          );
           if (gallery != null && gallery.isNotEmpty) {
             return PdfToolGalleryHost(
               key: ValueKey<String>(state.uri.toString()),
@@ -484,28 +659,41 @@ GoRouter createRouter({String? initialLocation}) {
             );
           }
           return PdfToolsHubScreen(
-            initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialQuery:
+                sanitizeQueryText(state.uri.queryParameters['q']) ?? '',
           );
         },
       ),
       GoRoute(
         path: AppRoutes.mergePdf,
         builder: (context, state) => MergePdfScreen(
-          initialSourceId: state.uri.queryParameters['source'],
-          initialState: state.uri.queryParameters['state'],
+          initialSourceId: sanitizeIdParam(state.uri.queryParameters['source']),
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.splitPdf,
         builder: (context, state) => SplitPdfScreen(
-          initialSourceId: state.uri.queryParameters['source'],
-          initialState: state.uri.queryParameters['state'],
+          initialSourceId: sanitizeIdParam(state.uri.queryParameters['source']),
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.compressPdf,
         builder: (context, state) {
-          final String? lvl = state.uri.queryParameters['level'];
+          final String? lvl = readDebugStateParam(
+            state.uri,
+            'level',
+            allowDebugStates: allowDebugStates,
+          );
           final CompressionLevel? parsedLevel = lvl == null
               ? null
               : CompressionLevel.values.firstWhere(
@@ -513,36 +701,56 @@ GoRouter createRouter({String? initialLocation}) {
                   orElse: () => CompressionLevel.recommended,
                 );
           return CompressPdfScreen(
-            initialSourceId: state.uri.queryParameters['source'],
+            initialSourceId: sanitizeIdParam(state.uri.queryParameters['source']),
             initialLevel: parsedLevel,
-            initialState: state.uri.queryParameters['state'],
+            initialState: readDebugStateParam(
+              state.uri,
+              'state',
+              allowDebugStates: allowDebugStates,
+            ),
           );
         },
       ),
       GoRoute(
         path: AppRoutes.pdfPageSize,
         builder: (context, state) => PageSizeScreen(
-          initialSourceId: state.uri.queryParameters['source'],
-          initialState: state.uri.queryParameters['state'],
+          initialSourceId: sanitizeIdParam(state.uri.queryParameters['source']),
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.pdfPages,
         builder: (context, state) => RotateDeletePagesScreen(
-          initialSourceId: state.uri.queryParameters['source'],
-          initialState: state.uri.queryParameters['state'],
+          initialSourceId: sanitizeIdParam(state.uri.queryParameters['source']),
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.imagesToPdf,
         builder: (context, state) => ImagesToPdfScreen(
-          initialState: state.uri.queryParameters['state'],
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.textToPdf,
         builder: (context, state) => TextToPdfScreen(
-          initialState: state.uri.queryParameters['state'],
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
         ),
       ),
 
@@ -550,7 +758,13 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.ocrResult,
         builder: (context, state) {
-          final String st = state.uri.queryParameters['state'] ?? 'default';
+          final String st =
+              readDebugStateParam(
+                state.uri,
+                'state',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'default';
           return OcrResultScreen(initialState: st);
         },
       ),
@@ -559,7 +773,13 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.trash,
         builder: (context, state) {
-          final String st = state.uri.queryParameters['state'] ?? 'list';
+          final String st =
+              readDebugStateParam(
+                state.uri,
+                'state',
+                allowDebugStates: allowDebugStates,
+              ) ??
+              'list';
           return TrashScreen(initialState: st);
         },
       ),
@@ -568,9 +788,21 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) {
-          final scroll = state.uri.queryParameters['scroll'];
-          final dialog = state.uri.queryParameters['dialog'];
-          final hint = state.uri.queryParameters['hint'] == 'true';
+          final scroll = readDebugStateParam(
+            state.uri,
+            'scroll',
+            allowDebugStates: allowDebugStates,
+          );
+          final dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
+          final hint = readDebugBoolParam(
+            state.uri,
+            'hint',
+            allowDebugStates: allowDebugStates,
+          );
           return SettingsScreen(
             initialScroll: scroll,
             initialDialog: dialog,
@@ -583,7 +815,7 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.premium,
         builder: (context, state) {
-          final String? plan = state.uri.queryParameters['plan'];
+          final String? plan = sanitizeIdParam(state.uri.queryParameters['plan']);
           return PremiumScreen(initialPlan: plan);
         },
       ),
@@ -592,29 +824,45 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) {
-          final bool auto = state.uri.queryParameters['auto'] != 'false';
+          final bool auto = allowDebugStates
+              ? state.uri.queryParameters['auto'] != 'false'
+              : true;
           return SplashScreen(auto: auto);
         },
       ),
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (context, state) {
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
+          final int page = allowDebugStates
+              ? sanitizeIntParam(
+                  state.uri.queryParameters['page'],
+                  min: 1,
+                  max: 3,
+                  fallback: 1,
+                )
+              : 1;
           return OnboardingScreen(initialPage: page);
         },
       ),
       GoRoute(
         path: AppRoutes.permissions,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           return PermissionsScreen(initialState: st);
         },
       ),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           return SignInScreen(initialState: st);
         },
       ),
@@ -623,10 +871,16 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.search,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
-          final String? q = state.uri.queryParameters['q'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? q = sanitizeQueryText(state.uri.queryParameters['q']);
           final String? ocrParam = state.uri.queryParameters['ocr'];
-          final String? folderId = state.uri.queryParameters['folder'];
+          final String? folderId = sanitizeIdParam(
+            state.uri.queryParameters['folder'],
+          );
           return SearchScreen(
             initialState: st,
             initialQuery: q,
@@ -639,9 +893,21 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.export,
         builder: (context, state) {
-          final String? fmt = state.uri.queryParameters['format'];
-          final String? st = state.uri.queryParameters['state'];
-          final bool unlockPro = state.uri.queryParameters['pro'] == 'true';
+          final String? fmt = readDebugStateParam(
+            state.uri,
+            'format',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
+          final bool unlockPro = readDebugBoolParam(
+            state.uri,
+            'pro',
+            allowDebugStates: allowDebugStates,
+          );
           final ExportFormat? format = ExportFormat.values
               .cast<ExportFormat?>()
               .firstWhere((e) => e?.name == fmt, orElse: () => null);
@@ -669,7 +935,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.backup,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final Widget screen = BackupSyncScreen(initialState: st);
           if (st == 'signedOut') {
             return ProviderScope(
@@ -689,19 +959,43 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.ocrLanguages,
         builder: (context, state) => OcrLanguageManagerScreen(
-          initialState: state.uri.queryParameters['state'],
-          initialQuery: state.uri.queryParameters['q'],
+          initialState: readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          ),
+          initialQuery: sanitizeQueryText(state.uri.queryParameters['q']),
         ),
       ),
       // 18 Themes
       GoRoute(
         path: AppRoutes.themes,
         builder: (context, state) {
-          final String? modeParam = state.uri.queryParameters['mode'];
-          final String? presetParam = state.uri.queryParameters['preset'];
-          final String? draftParam = state.uri.queryParameters['draft'];
-          final String? amoledParam = state.uri.queryParameters['amoled'];
-          final String? proParam = state.uri.queryParameters['pro'];
+          final String? modeParam = readDebugStateParam(
+            state.uri,
+            'mode',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? presetParam = readDebugStateParam(
+            state.uri,
+            'preset',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? draftParam = readDebugStateParam(
+            state.uri,
+            'draft',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? amoledParam = readDebugStateParam(
+            state.uri,
+            'amoled',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? proParam = readDebugStateParam(
+            state.uri,
+            'pro',
+            allowDebugStates: allowDebugStates,
+          );
 
           AccentPreset? findPreset(String? id) {
             if (id == null) return null;
@@ -777,7 +1071,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.qrHistory,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final Widget screen = QrHistoryScreen(initialState: st);
           if (st == 'empty') {
             return ProviderScope(
@@ -797,8 +1095,16 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.qrGenerator,
         builder: (context, state) {
-          final String? typeParam = state.uri.queryParameters['type'];
-          final String? prefill = state.uri.queryParameters['prefill'];
+          final String? typeParam = readDebugStateParam(
+            state.uri,
+            'type',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? prefill = readDebugStateParam(
+            state.uri,
+            'prefill',
+            allowDebugStates: allowDebugStates,
+          );
           final QrGenerateType? type = QrGenerateType.values
               .cast<QrGenerateType?>()
               .firstWhere((e) => e?.name == typeParam, orElse: () => null);
@@ -809,7 +1115,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.signatures,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final Widget screen = SignatureManagerScreen(initialState: st);
           if (st == 'empty') {
             return ProviderScope(
@@ -846,12 +1156,18 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.signPlacement,
         builder: (context, state) {
           final String docId =
-              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
-          final int pageCount =
-              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
-          final String? st = state.uri.queryParameters['state'];
+              sanitizeIdParam(state.uri.queryParameters['docId']) ?? 'doc_saved_5';
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
+          final int pageCount = sanitizeIntParam(
+            state.uri.queryParameters['pageCount'],
+            min: 1,
+            fallback: 5,
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           return SignPlacementScreen(
             docId: docId,
             pageIndex: page,
@@ -865,13 +1181,21 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.annotate,
         builder: (context, state) {
           final String docId =
-              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
-          final int pageCount =
-              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
-          final String? toolParam = state.uri.queryParameters['tool'];
-          final String? st = state.uri.queryParameters['state'];
+              sanitizeIdParam(state.uri.queryParameters['docId']) ?? 'doc_saved_5';
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
+          final int pageCount = sanitizeIntParam(
+            state.uri.queryParameters['pageCount'],
+            min: 1,
+            fallback: 5,
+          );
+          final String? toolParam = sanitizeIdParam(
+            state.uri.queryParameters['tool'],
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final AnnotationTool tool = AnnotationTool.values.firstWhere(
             (AnnotationTool t) => t.name == toolParam,
             orElse: () => AnnotationTool.pen,
@@ -907,12 +1231,18 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.watermark,
         builder: (context, state) {
           final String docId =
-              state.uri.queryParameters['docId'] ?? 'doc_saved_5';
-          final int page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
-          final int pageCount =
-              int.tryParse(state.uri.queryParameters['pageCount'] ?? '') ?? 5;
-          final String? st = state.uri.queryParameters['state'];
+              sanitizeIdParam(state.uri.queryParameters['docId']) ?? 'doc_saved_5';
+          final int page = sanitizeIntParam(state.uri.queryParameters['page']);
+          final int pageCount = sanitizeIntParam(
+            state.uri.queryParameters['pageCount'],
+            min: 1,
+            fallback: 5,
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           return WatermarkScreen(
             docId: docId,
             initialPage: page,
@@ -926,7 +1256,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.manageTags,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           if (st == 'empty') {
             return ProviderScope(
               key: ValueKey<String>(state.uri.toString()),
@@ -944,10 +1278,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.favourites,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
-          if (st == 'empty') {
-            return FavouritesScreen(initialState: st);
-          }
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           return FavouritesScreen(initialState: st);
         },
       ),
@@ -958,14 +1293,22 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.pdfSettings,
         builder: (context, state) {
-          final String? dialog = state.uri.queryParameters['dialog'];
+          final String? dialog = readDebugStateParam(
+            state.uri,
+            'dialog',
+            allowDebugStates: allowDebugStates,
+          );
           return PdfSettingsScreen(initialDialog: dialog);
         },
       ),
       GoRoute(
         path: AppRoutes.savedEmails,
         builder: (context, state) {
-          final String? st = state.uri.queryParameters['state'];
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           if (st == 'full') {
             return ProviderScope(
               key: ValueKey<String>(state.uri.toString()),
@@ -983,7 +1326,8 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.appLanguage,
         builder: (context, state) {
-          final String q = state.uri.queryParameters['q'] ?? '';
+          final String q =
+              sanitizeQueryText(state.uri.queryParameters['q']) ?? '';
           return AppLanguageScreen(initialQuery: q);
         },
       ),
@@ -992,8 +1336,16 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.appLockSettings,
         builder: (context, state) {
-          final String? gallery = state.uri.queryParameters['gallery'];
-          final String? st = state.uri.queryParameters['state'];
+          final String? gallery = readDebugStateParam(
+            state.uri,
+            'gallery',
+            allowDebugStates: allowDebugStates,
+          );
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
           final bool enabled =
               gallery == 'enabled' ||
               gallery == 'bioUnavailable' ||
@@ -1030,7 +1382,11 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.pinSetup,
         builder: (context, state) {
           final bool isChange = state.uri.queryParameters['change'] == 'true';
-          final String? gallery = state.uri.queryParameters['gallery'];
+          final String? gallery = readDebugStateParam(
+            state.uri,
+            'gallery',
+            allowDebugStates: allowDebugStates,
+          );
           if (gallery != null) {
             final PinSetupState seeded = switch (gallery) {
               'create3' => const PinSetupState(
@@ -1069,7 +1425,11 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.lock,
         builder: (context, state) {
-          final String? gallery = state.uri.queryParameters['gallery'];
+          final String? gallery = readDebugStateParam(
+            state.uri,
+            'gallery',
+            allowDebugStates: allowDebugStates,
+          );
           if (gallery == 'privacyCover') {
             return const PrivacyCover();
           }
@@ -1121,12 +1481,14 @@ GoRouter createRouter({String? initialLocation}) {
       GoRoute(
         path: AppRoutes.pinVerify,
         builder: (context, state) {
-          final String? purpose = state.uri.queryParameters['purpose'];
+          final String? purpose = sanitizeIdParam(
+            state.uri.queryParameters['purpose'],
+          );
           return PinVerifyScreen(purpose: purpose);
         },
       ),
-      ...buildM19Routes(),
-      ...buildM20Routes(),
+      ...buildM19Routes(debugStatesEnabled: allowDebugStates),
+      ...buildM20Routes(debugStatesEnabled: allowDebugStates),
       GoRoute(
         path: '/dev/system-preview',
         builder: (context, state) {
@@ -1294,4 +1656,13 @@ bool _isKnownUserSubRoute(String path) {
   return kAllAppRoutes.any(
     (AppRouteSpec s) => s.kind != AppRouteKind.devPreview && s.path == path,
   );
+}
+
+bool _isDebugOnlyRoute(String path) {
+  return path == AppRoutes.lock ||
+      path == AppRoutes.homeEmpty ||
+      path == AppRoutes.drawerSignedIn ||
+      path == AppRoutes.drawerSignedOut ||
+      path == AppRoutes.drawerToolsOther ||
+      path.startsWith('/dev');
 }

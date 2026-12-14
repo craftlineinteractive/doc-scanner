@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../core/widgets/dialogs/confirm_dialog.dart';
 import '../core/widgets/dialogs/low_storage_dialog.dart';
 import '../core/widgets/dialogs/radio_dialog.dart';
+import '../dev/debug_state_params.dart';
 import '../features/home/application/home_providers.dart';
 import '../features/import_export/domain/import_rules.dart';
 import '../features/import_export/presentation/dialogs/import_summary_dialog.dart';
@@ -25,23 +26,30 @@ import '../features/system_states/domain/storage_check.dart';
 import 'routes.dart';
 
 /// Routes added for Milestone M20 (Local Backup & Document Import/Export).
-List<RouteBase> buildM20Routes() {
+List<RouteBase> buildM20Routes({bool debugStatesEnabled = true}) {
   return <RouteBase>[
     GoRoute(
       path: AppRoutes.localBackup,
       builder: (BuildContext context, GoRouterState state) =>
-          _buildLocalBackupRoute(state),
+          _buildLocalBackupRoute(state, debugStatesEnabled: debugStatesEnabled),
     ),
     GoRoute(
       path: AppRoutes.importExport,
       builder: (BuildContext context, GoRouterState state) =>
-          _buildImportExportRoute(state),
+          _buildImportExportRoute(state, debugStatesEnabled: debugStatesEnabled),
     ),
   ];
 }
 
-Widget _buildLocalBackupRoute(GoRouterState state) {
-  final String? st = state.uri.queryParameters['state'];
+Widget _buildLocalBackupRoute(
+  GoRouterState state, {
+  required bool debugStatesEnabled,
+}) {
+  final String? st = readDebugStateParam(
+    state.uri,
+    'state',
+    allowDebugStates: debugStatesEnabled,
+  );
   if (st == 'empty') {
     return ProviderScope(
       key: ValueKey<String>(state.uri.toString()),
@@ -144,8 +152,15 @@ Widget _buildLocalBackupRoute(GoRouterState state) {
   return const LocalBackupScreen();
 }
 
-Widget _buildImportExportRoute(GoRouterState state) {
-  final String? st = state.uri.queryParameters['state'];
+Widget _buildImportExportRoute(
+  GoRouterState state, {
+  required bool debugStatesEnabled,
+}) {
+  final String? st = readDebugStateParam(
+    state.uri,
+    'state',
+    allowDebugStates: debugStatesEnabled,
+  );
   if (st == 'emptyDocs') {
     return ProviderScope(
       key: ValueKey<String>(state.uri.toString()),

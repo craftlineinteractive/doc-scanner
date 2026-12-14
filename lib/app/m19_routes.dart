@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/widgets/dialogs/confirm_dialog.dart';
+import '../dev/debug_state_params.dart';
 import '../features/about/presentation/screens/about_screen.dart';
 import '../features/account/application/account_providers.dart';
 import '../features/account/domain/account_rules.dart';
@@ -23,23 +24,27 @@ import '../features/system_states/application/system_state_providers.dart';
 import 'routes.dart';
 
 /// Routes added for Milestone M19 (Help, Feedback, About, Legal, Storage, Account).
-List<RouteBase> buildM19Routes() {
+List<RouteBase> buildM19Routes({bool debugStatesEnabled = true}) {
   return <RouteBase>[
     GoRoute(
       path: AppRoutes.help,
       builder: (BuildContext context, GoRouterState state) {
         return HelpScreen(
-          initialQuery: state.uri.queryParameters['q'],
-          initialCategory: state.uri.queryParameters['category'],
-          initialOpenId: state.uri.queryParameters['open'],
+          initialQuery: sanitizeQueryText(state.uri.queryParameters['q']),
+          initialCategory: sanitizeIdParam(state.uri.queryParameters['category']),
+          initialOpenId: sanitizeIdParam(state.uri.queryParameters['open']),
         );
       },
     ),
     GoRoute(
       path: AppRoutes.feedback,
       builder: (BuildContext context, GoRouterState state) {
-        final String? typeParam = state.uri.queryParameters['type'];
-        final String? st = state.uri.queryParameters['state'];
+        final String? typeParam = sanitizeIdParam(state.uri.queryParameters['type']);
+        final String? st = readDebugStateParam(
+          state.uri,
+          'state',
+          allowDebugStates: debugStatesEnabled,
+        );
         final Widget screen = FeedbackScreen(
           initialType: typeParam,
           initialDiagnosticsExpanded: st == 'diagnostics',
@@ -127,7 +132,11 @@ List<RouteBase> buildM19Routes() {
     GoRoute(
       path: AppRoutes.storage,
       builder: (BuildContext context, GoRouterState state) {
-        final String? st = state.uri.queryParameters['state'];
+        final String? st = readDebugStateParam(
+          state.uri,
+          'state',
+          allowDebugStates: debugStatesEnabled,
+        );
         if (st == 'lowSpace') {
           return ProviderScope(
             key: ValueKey<String>(state.uri.toString()),
@@ -176,7 +185,11 @@ List<RouteBase> buildM19Routes() {
     GoRoute(
       path: AppRoutes.account,
       builder: (BuildContext context, GoRouterState state) {
-        final String? st = state.uri.queryParameters['state'];
+        final String? st = readDebugStateParam(
+          state.uri,
+          'state',
+          allowDebugStates: debugStatesEnabled,
+        );
         if (st == 'pro') {
           return ProviderScope(
             key: ValueKey<String>(state.uri.toString()),
@@ -225,7 +238,11 @@ List<RouteBase> buildM19Routes() {
     GoRoute(
       path: AppRoutes.deleteAccount,
       builder: (BuildContext context, GoRouterState state) {
-        final String? st = state.uri.queryParameters['state'];
+        final String? st = readDebugStateParam(
+          state.uri,
+          'state',
+          allowDebugStates: debugStatesEnabled,
+        );
         if (st == 'ready') {
           return ProviderScope(
             key: ValueKey<String>(state.uri.toString()),

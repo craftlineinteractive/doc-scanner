@@ -76,3 +76,28 @@ App Start (Release /Splash) ──(1.8s Timer)──▶ /onboarding (Pages 1-3 o
   - `/app-lock/lock` (`LockScreen` for gallery preview & release-guarded deep link; live UI locks via `AppLockGate` overlay).
 - **Developer Previews (`AppRouteKind.devPreview`):**
   - `/dev/gallery`, `/dev/components`, `/home/empty`, `/drawer/signed-in`, `/drawer/signed-out`, `/drawer/tools-other`, `/dev/system-preview`, `/dev/rate-preview`.
+
+## 4. Query Parameters (`DATA` vs `STATE`)
+Every query parameter is classified as either **`DATA`** (live navigation/filter arguments sanitized via `sanitizeIdParam`, `sanitizeQueryText`, `sanitizeIntParam`) or **`STATE`** (gallery/debug preview overrides gated by `debugStatesEnabledProvider` / `readDebugStateParam`, ignored whenever `debugStatesEnabled == false`, e.g. release builds).
+
+| Route(s) | Parameter(s) | Classification | Enforcement / Sanitization |
+|---|---|---|---|
+| `/folders/:id` | `:id` (path), `state`, `view` | `id`=`DATA`, `state/view`=`STATE` | `:id` sanitized (`<=64`, safe chars); `state/view` debug-gated |
+| `/home` | `mode`, `overflow`, `importExpanded`, `addSheet`, `state`, `tags`, `favs`, `tools`, `recent`, `limit`, `filterTag`, `offline`, `loading`, `lockPreview` | `STATE` (all) | All debug-gated (`readDebugStateParam` / `readDebugBoolParam`), preventing forced PIN seed (`lockPreview`), offline mode, or altered settings |
+| `/camera` | `mode` (`DATA`), `panel`, `dialog`, `flash`, `qr`, `perm` (`STATE`) | Mixed | `mode` (`idCard`, `qrScanner`, `signature`, `photo`) sanitized; debug overlays & `perm` debug-gated |
+| `/scan/adjust`, `/scan/review` | `sheet`, `dialog`, `drag`, `mode` | `STATE` | Ignored when `debugStatesEnabled == false` |
+| `/viewer/post-scan`, `/viewer/saved` | `id`, `page` (`DATA`); `tier`, `panel`, `frame`, `overlay`, `state` (`STATE`) | Mixed | `id` sanitized, `page` clamped `0..500`; `frame/overlay/state` debug-gated |
+| `/viewer/pages` | `id` (`DATA`); `state`, `q` (`STATE`) | Mixed | `id` sanitized (`DocumentNotFoundView` for missing docs); `state/q` debug-gated |
+| `/pdf/viewer` | `title`, `page` (`DATA`); `state`, `q` (`STATE`) | Mixed | `title` clamped `<=80` chars, `page` clamped `0..500`; `state/q` debug-gated |
+| `/pdf-tools` | `q` (`DATA`), `gallery` (`STATE`) | Mixed | `q` clamped `<=80` chars; `gallery` debug-gated |
+| `/pdf-tools/*`, `/images-to-pdf`, `/text-to-pdf` | `source` (`DATA`); `state`, `level` (`STATE`) | Mixed | `source` sanitized (`<=64`); `state/level` debug-gated |
+| `/ocr/result`, `/trash`, `/settings`, `/permissions`, `/sign-in`, `/backup`, `/backup/local`, `/import-export`, `/storage`, `/account`, `/account/delete`, `/qr/history`, `/qr/generator`, `/signatures`, `/tags`, `/favourites`, `/settings/pdf`, `/settings/emails` | `state`, `dialog`, `scroll`, `hint`, `type`, `prefill` | `STATE` | All debug-gated (Note: `/feedback?type=` is `DATA`) |
+| `/feedback` | `type` (`DATA`), `state` (`STATE`) | Mixed | `type` sanitized; `state` debug-gated |
+| `/help` | `q`, `category`, `open` | `DATA` | `q` clamped `<=80`, IDs sanitized |
+| `/search` | `q`, `ocr`, `folder` (`DATA`); `state` (`STATE`) | Mixed | `q` clamped `<=80`, `folder` sanitized; `state` debug-gated |
+| `/export`, `/themes` | `pro`, `format`, `state`, `mode`, `preset`, `draft`, `amoled` | `STATE` | All debug-gated; `?pro=true` cannot unlock Pro in release builds |
+| `/onboarding`, `/splash` | `page`, `auto` | `STATE` | Release cold start always uses `auto=true` & `page=1` |
+| `/ocr/languages`, `/settings/language` | `q` (`DATA`), `state` (`STATE`) | Mixed | `q` clamped `<=80`; `state` debug-gated |
+| `/annotate`, `/signatures/place`, `/watermark` | `docId`, `page`, `pageCount`, `tool` (`DATA`); `state` (`STATE`) | Mixed | `docId`/`tool` sanitized, `page`/`pageCount` clamped; `state` debug-gated |
+| `/settings/app-lock`, `/app-lock/setup`, `/app-lock/lock`, `/app-lock/verify` | `purpose`, `change` (`DATA`); `gallery`, `state` (`STATE`) | Mixed | Release mode redirects `/app-lock/lock`, `/home/empty`, `/drawer/*`, `/dev/*` to `/home`; PIN vault never exposed via URI |
+
