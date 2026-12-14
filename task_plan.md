@@ -257,6 +257,16 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/system_states/` (`storage_check.dart`, `connectivity_status.dart`, `permission_service.dart`, `document_resolver.dart`, `system_state_providers.dart`, `ConnectivityBanner`, `NoInternetView`, `AppErrorView`, `DocumentNotFoundView`, `NotFoundScreen`, `PermissionDeniedView`, `LowStorageDialog`, `HomeSkeleton`, `DocumentListSkeleton`, `PageGridSkeleton`)
 - `test/m18_app_lock_and_system_states_test.dart`
 
+### [x] M19: Support, Legal, Storage & Account (tagged `m19-support-legal-account`)
+- `docs/design_specs/M19_support_legal_storage_account.md`, `docs/RELEASE_BLOCKERS.md`, `docs/LOGIC_PHASE_HANDOFF.md`
+- `lib/core/constants/app_config.dart`, `lib/app/m19_routes.dart`
+- `lib/features/help/` (`FaqCategory`, `FaqItem`, `searchFaq`, `kFaqItems`, `HelpSearchNotifier`, `HelpScreen`, `FaqAccordionCard`)
+- `lib/features/support/` (`FeedbackType`, `validateFeedbackMessage`, `validateOptionalEmail`, `DiagnosticsInfo`, `buildFeedbackMailto`, `shouldPromptForRating`, `buildShareText`, `FeedbackDraftNotifier`, `FeedbackScreen`, `RateAppDialog`)
+- `lib/features/legal/` & `lib/features/about/` (`LegalDocument`, `kLegalTextIsFinal`, `kPrivacyPolicyDraft`, `kTermsOfUseDraft`, `LegalScreen`, `AboutScreen`)
+- `lib/features/storage/` (`StorageUsage`, `StorageCategory`, `formatSize`, `isLowSpace`, `clearCache`, `storageUsageProvider`, `StorageScreen`, `StorageHeaderCard`)
+- `lib/features/account/` (`AccountPlan`, `AccountUser`, `DeleteAccountOptions`, `canConfirmDeletion`, `buildDeletionSteps`, `subscriptionWarningNeeded`, `AccountRepository`, `DeleteAccountController`, `AccountScreen`, `DeleteAccountScreen`, `DeleteProgressDialog`)
+- `test/release_blockers_test.dart`, `test/m19_domain_test.dart`, `test/m19_screens_test.dart`
+
 
 
 

@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M18 (App Lock & System States) Complete
-- **Status**: M18 complete, all 482 unit/widget/smoke/contrast tests passing (`dart analyze lib test`: 0 issues), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36) across App Lock (Off/On/Dark), Lock Screen (Lockout/1.3x scale), PIN Setup weak-PIN rejection, Document Unlock Gate, Home Locked Doc, Offline Banner, Camera Denied (+ Allow Camera touch), Low Storage Dialog, Home Skeleton, and 404 Not Found
+- **Current Milestone**: M19 (Support, Legal, Storage & Account) Complete
+- **Status**: M19 complete, `dart analyze lib test` 0 issues, full `flutter test` passing (including 302 gallery entries x 4 configs + 36 Dark AMOLED Rose checks + M19 domain/screen tests + release_blockers_test), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36)
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -181,10 +181,21 @@ Every task must tick:
   - [x] Step 7–8: `ConnectivityBanner`, `NoInternetView`, `AppErrorView`, `DocumentNotFoundView`, `NotFoundScreen` (`c7e9801`) & `PermissionDeniedView`, `LowStorageDialog`, `HomeSkeleton`/`DocumentListSkeleton`/`PageGridSkeleton` (`140b129`)
   - [x] Step 9: Connected Settings, Camera, Add Document, Backup, Restore, OCR Languages, Sign In, Export, Page Manager, Viewers, Router `errorBuilder`, `main.dart` `ReleaseErrorFallback`, and 34 gallery entries (`b5e9448`)
   - [x] Step 10: Unit & widget tests `test/m18_app_lock_and_system_states_test.dart` (`cdb2633`), emulator visual + touch verification, docs & tag (`m18-app-lock-system-states`)
+- [x] **M19: Support, Legal, Storage & Account** (tagged `m19-support-legal-account`)
+  - [x] Step 0: M18 emulator touch verification (PIN setup validations, 3rd/4th/5th lockout + countdown + expiry, `<3s` vs `>=5s` auto-lock, deep link lock-gate, Recents cover, `docscanner:///nope`) + M18 spec lockout persistence note (`0037221`)
+  - [x] Step 1: Design spec `docs/design_specs/M19_support_legal_storage_account.md` (`ed9b847`)
+  - [x] Step 2: `AppConfig`, version text unification, `docs/RELEASE_BLOCKERS.md`, `test/release_blockers_test.dart` (`113f6f5`)
+  - [x] Step 3–4: Pure domain for FAQ search, feedback rules/mailto, rating/share (`7063133`), storage usage, and account deletion rules
+  - [x] Step 5: `HelpScreen` (`05d859a`), `FeedbackScreen` & `RateAppDialog` (`51db70e`), `LegalScreen` & `AboutScreen` (`9f044b5`), `StorageScreen` (`210362f`), `AccountScreen` & `DeleteAccountScreen` (`0401648`)
+  - [x] Step 6–7: Connected Drawer, Settings, Backup, Sign-In & Paywall + `m19_routes.dart` + 27 gallery entries (`040183c`)
+  - [x] Step 8: `test/m19_domain_test.dart` & `test/m19_screens_test.dart` (`b19c28f`), gallery ProviderScope override fix, `docs/LOGIC_PHASE_HANDOFF.md`, docs & tag (`m19-support-legal-account`)
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| M19 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
+| M19 | `flutter test` | All passed | 302 gallery entries (1..4 configs) + 36 Dark AMOLED Rose checks + M19 domain/screen tests + M0–M18 suites (`release_blockers_test.dart` verified skipped by default & failing with `RELEASE_CHECK=true`) |
+| M19 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Help, Feedback Diagnostics, About, Rate Dialog, Privacy Policy (scroll + Back to top), Storage Low Space & Dark+1.3x, Account Pro, Delete Ready (Pro warning), Delete Failed |
 | M18 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
 | M18 | `flutter test` | 482/482 passed | 275 gallery entries (1..4 configs) + 33 Dark AMOLED Rose checks + M18 unit/widget tests + M0–M17 suites |
 | M18 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); App Lock Off/On/Dark, Lockout, Lock 1.3x, PIN setup weak-PIN touch, Doc Unlock Gate, Home Locked Doc, Offline Banner, Camera Denied + Allow Camera touch, Low Storage, Skeleton, 404 Not Found |
