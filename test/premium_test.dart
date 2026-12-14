@@ -1,5 +1,7 @@
 import 'package:docscanner/app/app.dart';
+import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
+import 'package:docscanner/features/legal/presentation/screens/legal_screen.dart';
 import 'package:docscanner/features/premium/presentation/screens/premium_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,25 +156,30 @@ void main() {
         ).clearSnackBars();
         await tester.pumpAndSettle();
 
-        // Tap Terms of Service
+        // Tap Terms of Service -> opens Terms of Use LegalScreen
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: createRouter(initialLocation: '/premium'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text('Terms of Service'), 100);
         await tester.tap(find.text('Terms of Service'));
-        await tester.pump();
-        expect(find.text('Terms of Service is coming later'), findsOneWidget);
-        ScaffoldMessenger.of(
-          tester.element(find.byType(PremiumScreen)),
-        ).clearSnackBars();
         await tester.pumpAndSettle();
+        expect(find.byType(LegalScreen), findsOneWidget);
+        expect(find.text('Terms of Use'), findsOneWidget);
 
-        // Tap Privacy Policy
+        // Tap Privacy Policy -> opens Privacy Policy LegalScreen
+        await tester.pageBack();
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text('Privacy Policy'), 100);
         await tester.tap(find.text('Privacy Policy'));
-        await tester.pump();
-        expect(find.text('Privacy Policy is coming later'), findsOneWidget);
-        ScaffoldMessenger.of(
-          tester.element(find.byType(PremiumScreen)),
-        ).clearSnackBars();
         await tester.pumpAndSettle();
+        expect(find.byType(LegalScreen), findsOneWidget);
+        expect(find.text('Privacy Policy'), findsOneWidget);
       },
     );
 
