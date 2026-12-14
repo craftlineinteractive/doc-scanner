@@ -267,6 +267,15 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `lib/features/account/` (`AccountPlan`, `AccountUser`, `DeleteAccountOptions`, `canConfirmDeletion`, `buildDeletionSteps`, `subscriptionWarningNeeded`, `AccountRepository`, `DeleteAccountController`, `AccountScreen`, `DeleteAccountScreen`, `DeleteProgressDialog`)
 - `test/release_blockers_test.dart`, `test/m19_domain_test.dart`, `test/m19_screens_test.dart`
 
+### [x] M20 (Part A): UI Audit, Dead-End Completion & Freeze
+- `lib/core/stubs/stub_action.dart` (`StubKind`, `showStubNotice`), `test/stub_helper_test.dart`
+- `lib/features/local_backup/` (`LocalBackup`, `LocalBackupSettings`, `local_backup_rules.dart`, `localBackupsProvider`, `LocalBackupSettingsScreen`, `LocalBackupListScreen`)
+- `lib/features/import_export/` (`ImportCandidate`, `validateImportBatch`, `ImportController`, `DocumentImportExportScreen`, `ImportProgressDialog`)
+- `lib/app/route_registry.dart`, `lib/app/m20_routes.dart`, `tool/audit_navigation.dart`, `test/navigation_audit_test.dart`, `test/back_navigation_test.dart`
+- `lib/dev/debug_state_params.dart` (`debugStatesEnabledProvider`, sanitizers), `test/security_state_params_test.dart`
+- `test/a3_local_backup_import_export_test.dart`, `test/goldens/layout_goldens_test.dart` (48 PNGs)
+- `docs/design_specs/M20_ui_audit_and_freeze.md`, `docs/NAVIGATION_MAP.md`, `docs/BACK_NAVIGATION.md`, `docs/UI_AUDIT.md`, `docs/UI_COMPLETE.md`
+
 
 
 

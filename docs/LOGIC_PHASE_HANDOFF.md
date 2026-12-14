@@ -1,6 +1,6 @@
 # Logic Phase Handoff Checklist
 
-Every mocked interface, in-memory store, seeded fixture, and placeholder from Phase 1 (M0–M19) is listed below for Phase 2 native/backend implementation.
+Every mocked interface, in-memory store, seeded fixture, and placeholder from Phase 1 (M0–M20 Part A) is listed below for Phase 2 native/backend implementation.
 
 ## 1. Security & App Lock
 - [ ] **`PinVault` -> Salted Slow Hash**: Replace `InMemoryPinVault` (`lib/features/app_lock/application/app_lock_providers.dart`) with Argon2id/PBKDF2 salted hash stored in `flutter_secure_storage`. Never store or log raw PINs.
@@ -23,6 +23,11 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
   - `lib/features/signature/data/mock_signatures.dart`
   - `lib/features/annotation/data/mock_annotations.dart`
   - `lib/features/settings/data/mock_saved_emails.dart`
+  - `lib/features/local_backup/data/mock_local_backups.dart`
+  - `lib/features/import_export/data/mock_import_candidates.dart`
+- [ ] **Local Backup Archive Format & Background Scheduler**: Finalize archive format (replacing `.dsbak` placeholder in `local_backup_rules.dart`) and wire `localBackupsProvider` / `localBackupSettingsProvider` to local filesystem & WorkManager background runs.
+- [ ] **Native Import Pickers**: Replace `ImportPickerSheet` / `MockImportRepository` & `ImagePickerSheet` mock items with native `file_picker` / `image_picker` (`lib/features/import_export/`).
+- [ ] **`StubKind` Audit Cleanup**: Wire or remove remaining `showStubNotice` call sites in `lib/core/stubs/stub_action.dart` as each native capability lands.
 - [ ] **Device Storage & Cache Clearing**: Replace `storageUsageProvider`, `storageControllerProvider`, and `storageFreeMbProvider` (`lib/features/storage/application/storage_providers.dart`, `lib/features/system_states/application/system_state_providers.dart`) with real directory size calculation, OS free-space queries, and real temp cache deletion.
 
 ## 3. Scan, Camera & Image Processing

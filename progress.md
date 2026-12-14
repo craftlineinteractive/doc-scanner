@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M19 (Support, Legal, Storage & Account) Complete
-- **Status**: M19 complete, `dart analyze lib test` 0 issues, full `flutter test` passing (including 302 gallery entries x 4 configs + 36 Dark AMOLED Rose checks + M19 domain/screen tests + release_blockers_test), emulator verified on `sdk_gphone64_x86_64` (Android 16 / API 36)
+- **Current Milestone**: M20 Part A (UI Audit, Dead-End Completion & Freeze) Complete
+- **Status**: UI frozen at `ui-complete` (`m20-ui-audit`, branch `archive/ui-complete`); `dart analyze lib test` 0 issues, `tool/audit_navigation.dart` 68/68 routes verified, `flutter test` passing (625 passed, 4 skipped by design in `release_blockers_test.dart`; 353 smoke checks + 48 layout goldens), emulator touch checks & gallery audit complete on `sdk_gphone64_x86_64` (Android 16 / API 36). Ready for Part B upon user prompt (`continue to Part B`).
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -189,10 +189,26 @@ Every task must tick:
   - [x] Step 5: `HelpScreen` (`05d859a`), `FeedbackScreen` & `RateAppDialog` (`51db70e`), `LegalScreen` & `AboutScreen` (`9f044b5`), `StorageScreen` (`210362f`), `AccountScreen` & `DeleteAccountScreen` (`0401648`)
   - [x] Step 6–7: Connected Drawer, Settings, Backup, Sign-In & Paywall + `m19_routes.dart` + 27 gallery entries (`040183c`)
   - [x] Step 8: `test/m19_domain_test.dart` & `test/m19_screens_test.dart` (`b19c28f`), gallery ProviderScope override fix, `docs/LOGIC_PHASE_HANDOFF.md`, docs & tag (`m19-support-legal-account`)
+- [x] **M20 Part A: Final UI Audit, Dead-End Completion & UI Freeze**
+  - [x] A0–A1: M19 emulator touch gap checks + `docs/design_specs/M20_ui_audit_and_freeze.md` (`a469acf`)
+  - [x] A2: Unified `StubKind` / `showStubNotice` (`lib/core/stubs/stub_action.dart`, `test/stub_helper_test.dart`, `241ccc0`)
+  - [x] A3: Local Backup (`lib/features/local_backup/`, `23e8957`), Import & Export (`lib/features/import_export/`, `f8f1fc4`), navigation wiring + 14 gallery entries + `test/a3_local_backup_import_export_test.dart` (`be12175`)
+  - [x] A4: Route registry & navigation audit script (`d375cbf`) + viewer/low-storage/sync wiring (`62d73d2`) -> `docs/NAVIGATION_MAP.md`
+  - [x] A5: Predictive back, `PopScope` guards, deep-link Home stack, drawer back fix (`473b839`, `320eace`) -> `docs/BACK_NAVIGATION.md`
+  - [x] A6: Debug `?state=` release gating (`lib/dev/debug_state_params.dart`, `test/security_state_params_test.dart`, `917f07b`)
+  - [x] A7: Visual/a11y audit, empty gallery overrides & context titles (`a685730`) -> `docs/UI_AUDIT.md`
+  - [x] A8: 48 layout goldens (`test/goldens/layout_goldens_test.dart`, `0.819 MB`, `40480fd`)
+  - [x] A9: Updated `COMING_LATER_INVENTORY.md`, `LOGIC_PHASE_HANDOFF.md`, `RELEASE_BLOCKERS.md`, created `docs/UI_COMPLETE.md`, tagged `m20-ui-audit` & `ui-complete`, branched `archive/ui-complete`
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| 2026-12-14 | `dart analyze lib test` | PASS (0 issues) | Post-final M20 edits |
+| 2026-12-14 | `dart run tool/audit_navigation.dart` | PASS (68/68 routes) | All routes reachable & registered |
+| 2026-12-14 | `flutter test test/gallery_smoke_test.dart` | PASS (353/353 in 59.09s) | 316 gallery entries (4 configs) + 37 AMOLED Rose |
+| 2026-12-14 | `flutter test` | PASS (625 passed, 4 skipped in 77.9s) | 4 intentional skips in `release_blockers_test.dart` |
+| 2026-12-14 | `flutter test test/goldens/layout_goldens_test.dart` | PASS (48/48) | 40 light + 8 dark @ 360×800 (`0.819 MB`) |
+| 2026-12-14 | Emulator back/deep-link/M19 touch audit | PASS | `sdk_gphone64_x86_64` (Android 16 / API 36) |
 | M19 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |
 | M19 | `flutter test` | All passed | 302 gallery entries (1..4 configs) + 36 Dark AMOLED Rose checks + M19 domain/screen tests + M0–M18 suites (`release_blockers_test.dart` verified skipped by default & failing with `RELEASE_CHECK=true`) |
 | M19 | Android Emulator verification | Passed (`emulator-5554`) | `sdk_gphone64_x86_64`, Android 16 (API 36); Help, Feedback Diagnostics, About, Rate Dialog, Privacy Policy (scroll + Back to top), Storage Low Space & Dark+1.3x, Account Pro, Delete Ready (Pro warning), Delete Failed |
