@@ -9,7 +9,7 @@ import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
-import '../../data/mock_import_candidates.dart';
+import '../../application/import_providers.dart';
 import '../../domain/import_rules.dart';
 
 class ImportPickerSheet extends ConsumerStatefulWidget {

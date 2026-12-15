@@ -9,9 +9,14 @@ import '../../trash/application/trash_providers.dart';
 import '../../trash/domain/trash_item.dart';
 import '../domain/storage_usage.dart';
 
+/// Initial cache size in MB (0.0 in production; seeded only in demo mode).
+final Provider<double> storageInitialCacheMbProvider = Provider<double>(
+  (Ref ref) => 0.0,
+);
+
 class StorageMockMutableState {
   const StorageMockMutableState({
-    this.cacheMb = 142.0,
+    this.cacheMb = 0.0,
     this.localBackupsMb = 0.0,
   });
 
@@ -31,7 +36,11 @@ class StorageMockMutableState {
 
 class StorageController extends Notifier<StorageMockMutableState> {
   @override
-  StorageMockMutableState build() => const StorageMockMutableState();
+  StorageMockMutableState build() {
+    return StorageMockMutableState(
+      cacheMb: ref.watch(storageInitialCacheMbProvider),
+    );
+  }
 
   void clearCache() {
     state = state.copyWith(cacheMb: 0.0);

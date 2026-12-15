@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../home/application/library_store.dart';
-import '../data/mock_trash_repository.dart';
 import '../domain/trash_item.dart';
 import '../domain/trash_repository.dart';
 
 /// Provider for the TrashRepository dependency.
 final Provider<TrashRepository> trashRepositoryProvider =
-    Provider<TrashRepository>((ref) => const MockTrashRepository());
+    Provider<TrashRepository>((ref) => const InMemoryTrashRepository());
 
 /// State class for the Trash feature.
 class TrashState {

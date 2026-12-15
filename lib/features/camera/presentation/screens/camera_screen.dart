@@ -10,6 +10,7 @@ import '../../../../core/widgets/feedback/permission_denied_view.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
+import '../../../scan_review/application/scan_session_provider.dart';
 import '../../application/book_scan_type_provider.dart';
 import '../../application/camera_mode.dart';
 import '../../application/camera_mode_provider.dart';
@@ -20,7 +21,6 @@ import '../../application/id_scan_sides.dart';
 import '../../application/id_scan_sides_provider.dart';
 import '../../application/photo_size_provider.dart';
 import '../../../qr/application/qr_history_provider.dart';
-import '../../../qr/data/mock_qr_history.dart';
 import '../../../qr/domain/qr_payload.dart';
 import '../../../qr/presentation/sheets/qr_result_sheet.dart';
 import '../dialogs/book_mode_dialog.dart';
@@ -125,22 +125,25 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       }
     }
     if (widget.initialQrType != null) {
-      final int idx = switch (widget.initialQrType) {
-        'url' => 0,
-        'wifi' => 1,
-        'contact' => 2,
-        'text' => 3,
-        _ => 0,
-      };
-      _showingQrModal = true;
-      QrResultSheet.show(
-        context,
-        payload: parseQrPayload(kMockQrScannerPayloads[idx]),
-      ).whenComplete(() {
-        if (mounted) {
-          _showingQrModal = false;
-        }
-      });
+      final List<String> payloads = ref.read(qrScannerPayloadsProvider);
+      if (payloads.isNotEmpty) {
+        final int idx = switch (widget.initialQrType) {
+          'url' => 0,
+          'wifi' => 1,
+          'contact' => 2,
+          'text' => 3,
+          _ => 0,
+        } % payloads.length;
+        _showingQrModal = true;
+        QrResultSheet.show(
+          context,
+          payload: parseQrPayload(payloads[idx]),
+        ).whenComplete(() {
+          if (mounted) {
+            _showingQrModal = false;
+          }
+        });
+      }
     }
   }
 
@@ -189,8 +192,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     final idSides = ref.read(idScanSidesProvider);
 
     if (mode == CameraMode.qrScanner) {
-      final String raw =
-          kMockQrScannerPayloads[_qrMockIndex % kMockQrScannerPayloads.length];
+      final List<String> payloads = ref.read(qrScannerPayloadsProvider);
+      if (payloads.isEmpty) {
+        showStubNotice(context, StubKind.nativeFeature, 'QR scanning');
+        return;
+      }
+      final String raw = payloads[_qrMockIndex % payloads.length];
       _qrMockIndex++;
       ref.read(qrHistoryProvider.notifier).add(raw);
       QrResultSheet.show(context, payload: parseQrPayload(raw));
@@ -204,7 +211,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       return;
     }
 
-    // Navigate to Adjust screen
+    // Add a placeholder captured page in empty/in-memory mode & navigate to Adjust
+    ref.read(scanSessionProvider.notifier).capturePlaceholderPage();
     context.push(AppRoutes.adjust);
   }
 

@@ -1,9 +1,9 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'package:docscanner/dev/fixtures/demo_qr_signature_fixtures.dart';
 import 'package:docscanner/features/annotation/application/annotation_editor_provider.dart';
 import 'package:docscanner/features/annotation/application/page_annotations_provider.dart';
-import 'package:docscanner/features/annotation/data/mock_annotations.dart';
 import 'package:docscanner/features/annotation/domain/annotation.dart';
 import 'package:docscanner/features/annotation/domain/annotation_history.dart';
 import 'package:docscanner/features/annotation/domain/annotation_palette.dart';
@@ -71,10 +71,10 @@ void main() {
       'hitTestAnnotations matches stroke, rectangle outline (not center), text, and signature',
       () {
         const List<Annotation> items = <Annotation>[
-          MockAnnotations.samplePenStroke,
-          MockAnnotations.sampleRectangle,
-          MockAnnotations.sampleText,
-          MockAnnotations.sampleSignature,
+          DemoAnnotations.samplePenStroke,
+          DemoAnnotations.sampleRectangle,
+          DemoAnnotations.sampleText,
+          DemoAnnotations.sampleSignature,
         ];
         // Stroke hit
         expect(
@@ -83,7 +83,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.samplePenStroke.id),
+          contains(DemoAnnotations.samplePenStroke.id),
         );
         // Rectangle outline hit vs interior miss
         expect(
@@ -92,7 +92,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleRectangle.id),
+          contains(DemoAnnotations.sampleRectangle.id),
         );
         expect(
           hitTestAnnotations(
@@ -100,7 +100,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          isNot(contains(MockAnnotations.sampleRectangle.id)),
+          isNot(contains(DemoAnnotations.sampleRectangle.id)),
         );
         // Text & Signature bounds
         expect(
@@ -109,7 +109,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleText.id),
+          contains(DemoAnnotations.sampleText.id),
         );
         expect(
           hitTestAnnotations(
@@ -117,7 +117,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleSignature.id),
+          contains(DemoAnnotations.sampleSignature.id),
         );
       },
     );

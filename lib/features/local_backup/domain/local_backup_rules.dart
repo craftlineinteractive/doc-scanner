@@ -97,3 +97,11 @@ bool canRestoreBackup(LocalBackup backup, double freeMb) {
 abstract class LocalBackupRepository {
   List<LocalBackup> loadInitial();
 }
+
+/// Production empty [LocalBackupRepository].
+class EmptyLocalBackupRepository implements LocalBackupRepository {
+  const EmptyLocalBackupRepository();
+
+  @override
+  List<LocalBackup> loadInitial() => const <LocalBackup>[];
+}

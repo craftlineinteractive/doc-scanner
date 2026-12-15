@@ -5,7 +5,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/widgets/feedback/tool_result_view.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/export_controller.dart';
-import '../../domain/export_format.dart';
+import '../../application/export_options_provider.dart';
 import '../../domain/export_job.dart';
 import '../../domain/export_options.dart';
 import '../widgets/export_success_drive_card.dart';
@@ -19,14 +19,15 @@ class ExportSuccessScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ExportJobState job = ref.watch(exportControllerProvider);
+    final ExportResult previewFallback = ref.watch(exportPreviewResultProvider);
     final ExportResult result = job is ExportSuccess
         ? job.result
         : ExportResult(
-            fileName: 'Rent_Agreement_2026.pdf',
-            sizeLabel: '3.4 MB',
-            pageCount: 12,
-            format: ExportFormat.pdf,
-            destination: initialDestination ?? ExportDestination.device,
+            fileName: previewFallback.fileName,
+            sizeLabel: previewFallback.sizeLabel,
+            pageCount: previewFallback.pageCount,
+            format: previewFallback.format,
+            destination: initialDestination ?? previewFallback.destination,
           );
 
     return Scaffold(

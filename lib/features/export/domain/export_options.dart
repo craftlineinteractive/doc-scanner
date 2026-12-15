@@ -69,7 +69,7 @@ class ExportOptions {
     this.password,
     this.searchablePdf = false,
     this.includePageSeparators = true,
-    this.fileName = 'Rent_Agreement_2026',
+    this.fileName = 'Document',
   });
 
   final ExportFormat format;

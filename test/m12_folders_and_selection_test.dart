@@ -5,9 +5,9 @@ import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/core/utils/name_validator.dart';
 import 'package:docscanner/core/widgets/cards/document_list_card.dart';
 import 'package:docscanner/core/widgets/cards/folder_tile.dart';
+import 'package:docscanner/dev/fixtures/demo_home_fixtures.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
 import 'package:docscanner/features/home/application/selection_provider.dart';
-import 'package:docscanner/features/home/data/mock_home_repository.dart';
 import 'package:docscanner/features/home/domain/sort_option.dart';
 import 'package:docscanner/features/trash/application/trash_providers.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,7 @@ void main() {
     });
 
     test('SortOption comparators sort by all 6 modes correctly', () {
-      final List<ScanDocument> docs = const MockHomeRepository().documents();
+      final List<ScanDocument> docs = const DemoHomeRepository().documents();
       final byDateNewest = sortDocuments(docs, SortOption.dateNewest);
       expect(byDateNewest.first.id, 'doc_1');
       expect(byDateNewest.last.id, 'doc_7');

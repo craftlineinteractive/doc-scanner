@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../application/pdf_viewer_providers.dart';
 import '../../application/tool_source_providers.dart';
-import '../../data/mock_pdf_document.dart';
+import '../../domain/pdf_page_content.dart';
 import '../../domain/pdf_source.dart';
 import '../dialogs/add_password_dialog.dart';
 import '../dialogs/pdf_help_dialog.dart';
@@ -89,10 +93,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   void _openToolkitDrawer() {
     final List<PdfSource> sources =
         ref.read(pdfToolsRepositoryProvider).getSources();
-    final PdfSource currentSource = sources.firstWhere(
-      (PdfSource s) => s.name == (widget.title ?? MockPdfDocument.fileName),
-      orElse: () => sources.first,
-    );
+    final PdfViewerDocumentData? docData = ref.read(pdfViewerDocumentProvider);
+    final String targetName = widget.title ?? docData?.fileName ?? '';
+    PdfSource? currentSource;
+    for (final PdfSource s in sources) {
+      if (s.name == targetName) {
+        currentSource = s;
+        break;
+      }
+    }
+    currentSource ??= sources.isNotEmpty ? sources.first : null;
     PdfToolkitDrawer.show(
       context,
       onToolSelected: (String tool) {
@@ -111,12 +121,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
+    final List<PdfPageContent> pages =
+        ref.read(pdfViewerDocumentProvider)?.pages ?? const <PdfPageContent>[];
+    if (pages.isEmpty) return;
     final double offset = _scrollController.offset;
     // Estimated average card height + margins ~ 640px
-    final int page = (offset / 640).floor().clamp(
-      0,
-      MockPdfDocument.pages.length - 1,
-    );
+    final int page = (offset / 640).floor().clamp(0, pages.length - 1);
     if (page != _visiblePage) {
       setState(() => _visiblePage = page);
       ref.read(pdfViewerProvider.notifier).setCurrentPage(page);
@@ -132,6 +142,29 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final PdfViewerDocumentData? docData = ref.watch(pdfViewerDocumentProvider);
+    if (docData == null || docData.pages.isEmpty) {
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: BackTitleBar(title: widget.title ?? 'PDF Viewer'),
+        body: EmptyState(
+          primaryIcon: Symbols.picture_as_pdf_rounded,
+          title: 'No PDF document open',
+          description:
+              'Choose a PDF file from PDF Tools or Import to view it.',
+          showScanHints: false,
+          action: SizedBox(
+            width: 200,
+            child: PrimaryButton(
+              label: 'Open PDF Tools',
+              onPressed: () => context.push(AppRoutes.pdfToolsHub),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final List<PdfPageContent> pages = docData.pages;
     final PdfViewerState state = ref.watch(pdfViewerProvider);
 
     final PreferredSizeWidget topBar = state.searchActive
@@ -157,7 +190,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             },
           )
         : PdfTopBar(
-            fileName: widget.title ?? MockPdfDocument.fileName,
+            fileName: widget.title ?? docData.fileName,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go(AppRoutes.home),
             onSearchTap: () {
@@ -170,12 +203,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     if (state.searchActive) {
       if (state.matches.isNotEmpty) {
         pillText =
-            'Page ${_visiblePage + 1} of ${MockPdfDocument.pages.length} • ${state.matches.length} Matches';
+            'Page ${_visiblePage + 1} of ${pages.length} • ${state.matches.length} Matches';
       } else {
         pillText = 'No matches';
       }
     } else {
-      pillText = 'Page ${_visiblePage + 1} of ${MockPdfDocument.pages.length}';
+      pillText = 'Page ${_visiblePage + 1} of ${pages.length}';
     }
 
     return PopScope(
@@ -200,10 +233,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               child: ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.only(top: 12, bottom: 96),
-                itemCount: MockPdfDocument.pages.length,
+                itemCount: pages.length,
                 itemBuilder: (BuildContext context, int index) {
                   return PdfPageCard(
-                    content: MockPdfDocument.pages[index],
+                    content: pages[index],
                     searchQuery: state.searchActive ? state.searchQuery : '',
                     currentMatch: state.currentMatch,
                   );
@@ -266,20 +299,20 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           ExportSheet.openForDocument(
                             context,
                             ref,
-                            title: 'Annual_Report_2026_Q3',
-                            pageCount: MockPdfDocument.pages.length,
+                            title: docData.baseName,
+                            pageCount: pages.length,
                           );
                           return;
                         }
                         if (tool == 'Edit') {
                           context.push(
-                            '${AppRoutes.annotate}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}&tool=pen',
+                            '${AppRoutes.annotate}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}&tool=pen',
                           );
                           return;
                         }
                         if (tool == 'Watermark') {
                           context.push(
-                            '${AppRoutes.watermark}?docId=pdf_annual_report&page=$_visiblePage&pageCount=${MockPdfDocument.pages.length}',
+                            '${AppRoutes.watermark}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}',
                           );
                           return;
                         }

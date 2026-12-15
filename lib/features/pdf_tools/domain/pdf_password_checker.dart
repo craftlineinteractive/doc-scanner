@@ -3,13 +3,22 @@ abstract class PdfPasswordChecker {
   bool matches(String sourceId, String password);
 }
 
-/// Mock implementation accepting `"demo1234"` for the encrypted mock PDF only.
-class MockPdfPasswordChecker implements PdfPasswordChecker {
-  const MockPdfPasswordChecker();
+/// Production default [PdfPasswordChecker] with no hard-coded demo passwords.
+class InMemoryPdfPasswordChecker implements PdfPasswordChecker {
+  InMemoryPdfPasswordChecker({Map<String, String>? initialPasswords})
+    : _passwords = Map<String, String>.from(
+        initialPasswords ?? const <String, String>{},
+      );
+
+  final Map<String, String> _passwords;
+
+  void setPassword(String sourceId, String password) {
+    _passwords[sourceId] = password;
+  }
 
   @override
   bool matches(String sourceId, String password) {
     if (password.isEmpty) return false;
-    return sourceId == 'pdf_bank' && password == 'demo1234';
+    return _passwords[sourceId] == password;
   }
 }

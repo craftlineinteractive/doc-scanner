@@ -13,6 +13,7 @@ import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../export/domain/file_name_validator.dart';
+import '../../application/tool_source_providers.dart';
 import '../../domain/compression_estimator.dart';
 import '../../domain/page_size_spec.dart';
 import '../../domain/text_pagination.dart';
@@ -20,12 +21,6 @@ import '../../domain/tool_job.dart';
 import '../../domain/tool_limits.dart';
 import '../dialogs/simulated_job_dialog.dart';
 import '../widgets/tool_sticky_footer.dart';
-
-const String _kSampleText =
-    'Meeting Summary — Q3 Roadmap\n\n'
-    '1. On-device OCR pipeline reached 99.4% accuracy on printed English invoices.\n'
-    '2. PDF Tools hub now groups Organise, Optimise, Create, and Convert actions.\n'
-    '3. Cloud backup stays strictly scoped to the user Google Drive app folder.';
 
 /// Converts user-entered plain text into a paginated PDF preview.
 class TextToPdfScreen extends ConsumerStatefulWidget {
@@ -51,8 +46,9 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
   @override
   void initState() {
     super.initState();
-    final String initial = widget.initialState == 'seeded'
-        ? List<String>.filled(20, _kSampleText).join('\n\n')
+    final String seededText = ref.read(textToPdfSampleProvider);
+    final String initial = widget.initialState == 'seeded' && seededText.isNotEmpty
+        ? List<String>.filled(20, seededText).join('\n\n')
         : '';
     _textController = TextEditingController(text: initial);
     _previewText = initial;

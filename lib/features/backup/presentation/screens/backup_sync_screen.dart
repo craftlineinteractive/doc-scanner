@@ -14,7 +14,6 @@ import '../../../drawer/domain/drawer_user.dart';
 import '../../application/backup_controller.dart';
 import '../../application/backup_settings_provider.dart';
 import '../../application/restore_controller.dart';
-import '../../data/mock_backup_snapshots.dart';
 import '../../domain/backup_settings.dart';
 import '../../domain/backup_status.dart';
 import '../dialogs/restore_progress_dialog.dart';
@@ -138,7 +137,10 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
             sizeLabel: '420 MB',
           ),
         );
-        RestoreSheet.show(context, snapshotsOverride: mockBackupSnapshots);
+        RestoreSheet.show(
+          context,
+          snapshotsOverride: controller.availableSnapshots(),
+        );
         break;
       case 'restoreProgress':
         controller.freezeState(

@@ -6,7 +6,6 @@ import 'package:docscanner/features/home/presentation/sheets/add_document_sheet.
 import 'package:docscanner/features/import_export/domain/import_rules.dart';
 import 'package:docscanner/features/import_export/presentation/screens/document_import_export_screen.dart';
 import 'package:docscanner/features/local_backup/application/local_backup_providers.dart';
-import 'package:docscanner/features/local_backup/data/mock_local_backups.dart';
 import 'package:docscanner/features/local_backup/domain/local_backup_rules.dart';
 import 'package:docscanner/features/local_backup/presentation/screens/local_backup_screen.dart';
 import 'package:docscanner/features/pdf_tools/application/tool_job_controller.dart';

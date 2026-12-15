@@ -24,3 +24,14 @@ abstract class TagsRepository {
   List<Tag> loadInitialTags();
   Map<String, Set<String>> loadInitialDocTags();
 }
+
+/// Production empty [TagsRepository].
+class InMemoryTagsRepository implements TagsRepository {
+  const InMemoryTagsRepository();
+
+  @override
+  List<Tag> loadInitialTags() => const <Tag>[];
+
+  @override
+  Map<String, Set<String>> loadInitialDocTags() => const <String, Set<String>>{};
+}

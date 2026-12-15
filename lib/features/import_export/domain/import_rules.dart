@@ -125,3 +125,11 @@ String summaryText(ImportBatchPlan plan) {
 abstract class ImportRepository {
   List<ImportCandidate> loadCandidates();
 }
+
+/// Production empty [ImportRepository].
+class EmptyImportRepository implements ImportRepository {
+  const EmptyImportRepository();
+
+  @override
+  List<ImportCandidate> loadCandidates() => const <ImportCandidate>[];
+}

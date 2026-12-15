@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/drawer_user.dart';
 
 /// Notifier managing user authentication state within the navigation drawer.
+/// Production starts signed out (`null`); demo mode overrides via fixtures.
 class DrawerUserNotifier extends Notifier<DrawerUser?> {
   @override
-  DrawerUser? build() => DrawerUser.mockUser;
+  DrawerUser? build() => null;
 
   void signIn() {
     state = DrawerUser.mockUser;

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/mock_signatures.dart';
 import '../domain/saved_signature.dart';
+import '../domain/signature_repository.dart';
 
-/// Repository supplying initial saved signatures.
+/// Repository supplying initial saved signatures (empty in production).
 final Provider<SignatureRepository> signatureRepositoryProvider =
-    Provider<SignatureRepository>((Ref ref) => MockSignatureRepository());
+    Provider<SignatureRepository>(
+      (Ref ref) => const EmptySignatureRepository(),
+    );
 
 /// State for saved signatures plus single-step Undo snapshot on delete.
 class SavedSignaturesState {

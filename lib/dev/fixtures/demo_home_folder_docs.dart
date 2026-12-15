@@ -1,9 +1,9 @@
-import '../../../core/models/scan_document.dart';
-import '../../../core/widgets/mock/mock_document_page.dart';
+import '../../core/models/scan_document.dart';
+import '../../core/widgets/mock/mock_document_page.dart';
 
-/// Seeded documents belonging to the initial Home folders so derived
+/// Seeded documents belonging to the demo Home folders so derived
 /// folder item counts (4, 8, 3) reflect real items in the in-memory store.
-List<ScanDocument> buildSeededFolderDocuments() {
+List<ScanDocument> buildDemoFolderDocuments() {
   return <ScanDocument>[
     // Client Files (4)
     ScanDocument(

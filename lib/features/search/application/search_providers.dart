@@ -2,28 +2,41 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
+import '../../../core/widgets/mock/mock_document_page.dart';
 import '../../app_lock/application/app_lock_providers.dart';
 import '../../app_lock/domain/document_lock_rules.dart';
 import '../../home/application/library_store.dart';
-import '../data/mock_search_index.dart';
+import '../../tags/application/tags_store.dart';
+import '../../tags/domain/tag.dart';
 import '../domain/search_engine.dart';
 import '../domain/search_result.dart';
 import '../domain/search_scope.dart';
+
+/// Extra demo search entries injected only when demo mode is enabled.
+final Provider<List<SearchIndexEntry>> searchDemoEntriesProvider =
+    Provider<List<SearchIndexEntry>>((Ref ref) => const <SearchIndexEntry>[]);
+
+/// Extra demo OCR snippets keyed by docId (empty in production).
+final Provider<Map<String, List<MockOcrSnippet>>> searchDemoOcrSnippetsProvider =
+    Provider<Map<String, List<MockOcrSnippet>>>(
+      (Ref ref) => const <String, List<MockOcrSnippet>>{},
+    );
+
+/// Initial recent search terms (empty in production; populated in demo mode).
+final Provider<List<String>> initialRecentSearchesProvider =
+    Provider<List<String>>((Ref ref) => const <String>[]);
+
+/// Override list of recently opened docs (empty in production).
+final Provider<List<ScanDocument>?> recentlyOpenedOverrideProvider =
+    Provider<List<ScanDocument>?>((Ref ref) => null);
 
 /// Combined UI state for the Global Search feature.
 class SearchUiState {
   const SearchUiState({
     this.query = const SearchQuery(),
     this.response = SearchResponse.empty,
-    this.recentSearches = defaultRecentSearches,
+    this.recentSearches = const <String>[],
   });
-
-  static const List<String> defaultRecentSearches = <String>[
-    'Invoice',
-    'Passport',
-    'Rent agreement',
-    'Tax receipt',
-  ];
 
   static const int maxRecentSearches = 8;
 
@@ -52,11 +65,61 @@ class SearchNotifier extends Notifier<SearchUiState> {
 
   @override
   SearchUiState build() {
-    _index = MockSearchIndex.buildIndex();
+    final List<SearchIndexEntry> demoEntries = ref.watch(
+      searchDemoEntriesProvider,
+    );
+    final Map<String, List<MockOcrSnippet>> demoSnippets = ref.watch(
+      searchDemoOcrSnippetsProvider,
+    );
+    final LibraryState library = ref.watch(libraryStoreProvider);
+    final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
+    final Map<String, String> tagNames = <String, String>{
+      for (final Tag t in allTags) t.id: t.name,
+    };
+    final Map<String, String> folderNames = <String, String>{
+      for (final ScanFolder f in library.folders) f.id: f.name,
+    };
+
+    if (demoEntries.isNotEmpty) {
+      _index = demoEntries;
+    } else {
+      _index = <SearchIndexEntry>[
+        for (final ScanFolder f in library.folders)
+          SearchIndexEntry(
+            id: f.id,
+            title: f.name,
+            folderId: f.id,
+            folderName: 'All folders',
+            modifiedAt: f.lastModified,
+            pageCount: f.itemCount,
+            isFolder: true,
+          ),
+        for (final ScanDocument doc in library.documents)
+          SearchIndexEntry(
+            id: doc.id,
+            title: doc.title,
+            folderId: doc.folderId ?? 'root',
+            folderName: folderNames[doc.folderId] ?? 'Home',
+            modifiedAt: doc.modifiedAt,
+            pageCount: doc.pageCount,
+            isIdCard: doc.thumbnailVariant == MockDocumentVariant.idCard,
+            isFavorite: doc.isFavorite,
+            tags: <String>[
+              for (final String tid in doc.tagIds)
+                if (tagNames[tid] != null) tagNames[tid]!,
+            ],
+            ocrSnippets: demoSnippets[doc.id] ?? const <MockOcrSnippet>[],
+            variant: doc.thumbnailVariant,
+          ),
+      ];
+    }
+
     ref.onDispose(() {
       _debounceTimer?.cancel();
     });
-    return const SearchUiState();
+    return SearchUiState(
+      recentSearches: ref.watch(initialRecentSearchesProvider),
+    );
   }
 
   /// Updates search text with a short debounce timer cancelled on dispose.
@@ -192,12 +255,15 @@ class SearchNotifier extends Notifier<SearchUiState> {
 final NotifierProvider<SearchNotifier, SearchUiState> searchProvider =
     NotifierProvider<SearchNotifier, SearchUiState>(SearchNotifier.new);
 
-/// Static list of folders for filter selection.
+/// Live list of folders for filter selection.
 final Provider<List<ScanFolder>> searchFoldersProvider =
-    Provider<List<ScanFolder>>((Ref ref) => MockSearchIndex.folders());
+    Provider<List<ScanFolder>>(
+      (Ref ref) => ref.watch(libraryStoreProvider).folders,
+    );
 
-/// Static list of 3 recently opened documents shown in empty search hub.
+/// Recently opened documents shown in empty search hub (empty in production).
 final Provider<List<ScanDocument>> recentlyOpenedDocsProvider =
     Provider<List<ScanDocument>>(
-      (Ref ref) => MockSearchIndex.recentlyOpenedDocuments(),
+      (Ref ref) =>
+          ref.watch(recentlyOpenedOverrideProvider) ?? const <ScanDocument>[],
     );

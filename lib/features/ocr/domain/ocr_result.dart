@@ -9,6 +9,14 @@ class OcrResult {
     required this.text,
   });
 
+  const OcrResult.empty()
+    : title = 'Scanned Document',
+      accuracyLabel = '—',
+      pageCount = 0,
+      language = 'English',
+      documentTag = 'TXT',
+      text = '';
+
   final String title;
   final String accuracyLabel;
   final int pageCount;

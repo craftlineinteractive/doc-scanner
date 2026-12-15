@@ -1,18 +1,17 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'package:docscanner/dev/fixtures/demo_pdf_fixtures.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
 import 'package:docscanner/features/export/application/export_options_provider.dart';
 import 'package:docscanner/features/export/presentation/dialogs/set_password_dialog.dart';
 import 'package:docscanner/features/pdf_tools/application/tool_job_controller.dart';
-import 'package:docscanner/features/pdf_tools/data/mock_pdf_sources.dart';
 import 'package:docscanner/features/pdf_tools/domain/compression_estimator.dart';
 import 'package:docscanner/features/pdf_tools/domain/images_to_pdf_spec.dart';
 import 'package:docscanner/features/pdf_tools/domain/merge_plan.dart';
 import 'package:docscanner/features/pdf_tools/domain/page_edit_state.dart';
 import 'package:docscanner/features/pdf_tools/domain/page_range_parser.dart';
 import 'package:docscanner/features/pdf_tools/domain/page_size_spec.dart';
-import 'package:docscanner/features/pdf_tools/domain/pdf_password_checker.dart';
 import 'package:docscanner/features/pdf_tools/domain/pdf_source.dart';
 import 'package:docscanner/features/pdf_tools/domain/pdf_tools_repository.dart';
 import 'package:docscanner/features/pdf_tools/domain/split_plan.dart';
@@ -64,8 +63,8 @@ void main() {
     });
 
     test('validateMerge enforces min 2, max 20, max 500 pages & unlock', () {
-      final PdfSource s1 = kMockPdfSources.first;
-      final PdfSource locked = kMockPdfSources[4];
+      final PdfSource s1 = kDemoPdfSources.first;
+      final PdfSource locked = kDemoPdfSources[4];
 
       expect(validateMerge(<PdfSource>[s1], <String>{}).error, 'Add at least 2 PDFs');
       expect(
@@ -163,7 +162,7 @@ void main() {
 
       expect(validateImages(const <ImageItem>[]), 'Add at least 1 image');
       expect(
-        estimateImagesPdfMb(kMockGalleryImages.take(4).toList(), ImagePdfQuality.high),
+        estimateImagesPdfMb(kDemoGalleryImages.take(4).toList(), ImagePdfQuality.high),
         closeTo(2.4, 0.01),
       );
       expect(validatePdfText('  '), 'Enter some text');
@@ -179,7 +178,7 @@ void main() {
         uniqueName('Merged_Document', <String>['Merged_Document', 'Merged_Document (2)']),
         'Merged_Document (3)',
       );
-      const MockPdfPasswordChecker checker = MockPdfPasswordChecker();
+      const DemoPdfPasswordChecker checker = DemoPdfPasswordChecker();
       expect(checker.matches('pdf_bank', 'demo1234'), isTrue);
       expect(checker.matches('pdf_bank', 'wrong'), isFalse);
       expect(checker.matches('pdf_bank', ''), isFalse);
@@ -462,7 +461,7 @@ void main() {
                   onPressed: () => runAddPasswordFlow(
                     ctx,
                     ref,
-                    source: kMockPdfSources.first,
+                    source: kDemoPdfSources.first,
                   ),
                   child: const Text('Go'),
                 ),

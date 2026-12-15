@@ -4,24 +4,10 @@ import '../domain/email_rules.dart';
 import '../domain/pdf_defaults.dart';
 import 'settings_provider.dart';
 
-/// Mock repository seeding default saved email recipients.
-class MockSavedEmailsRepository implements SavedEmailsRepository {
-  const MockSavedEmailsRepository();
-
-  @override
-  List<SavedEmail> loadInitial() => const <SavedEmail>[
-    SavedEmail(
-      id: 'email_1',
-      address: 'accounts@example.com',
-      isDefault: true,
-    ),
-    SavedEmail(id: 'email_2', address: 'me@example.com', isDefault: false),
-  ];
-}
-
+/// Provider exposing saved email recipients (empty in production).
 final Provider<SavedEmailsRepository> savedEmailsRepositoryProvider =
     Provider<SavedEmailsRepository>((Ref ref) {
-      return const MockSavedEmailsRepository();
+      return const InMemorySavedEmailsRepository();
     });
 
 /// Manages saved "Send to Email" recipient addresses in memory.

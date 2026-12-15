@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/scan_session_provider.dart';
 import '../dialogs/doc_name_dialog.dart';
 import '../sheets/crop_shape_sheet.dart';
@@ -90,6 +93,17 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(scanSessionProvider);
+    if (session.pages.isEmpty) {
+      return Scaffold(
+        appBar: const BackTitleBar(title: 'Adjust'),
+        body: const EmptyState(
+          primaryIcon: Symbols.crop_rounded,
+          title: 'No captured pages',
+          description: 'Capture a page with the camera to adjust and crop it.',
+          showScanHints: false,
+        ),
+      );
+    }
     final activePage = session.currentPage ?? session.pages.first;
     final bool forceDrag = widget.initialDrag == 'true';
 

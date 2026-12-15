@@ -2,9 +2,9 @@ import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
 import '../domain/home_repository.dart';
 
-/// Mock repository representing an empty initial run state with zero folders and documents.
-class MockEmptyHomeRepository implements HomeRepository {
-  const MockEmptyHomeRepository();
+/// Production default [HomeRepository] starting empty until local storage loads.
+class InMemoryHomeRepository implements HomeRepository {
+  const InMemoryHomeRepository();
 
   @override
   List<ScanFolder> folders() => const <ScanFolder>[];

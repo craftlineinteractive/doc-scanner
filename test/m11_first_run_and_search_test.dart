@@ -4,8 +4,8 @@ import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/drawer/application/drawer_providers.dart';
 import 'package:docscanner/features/onboarding/application/first_run_provider.dart';
+import 'package:docscanner/dev/fixtures/demo_home_fixtures.dart';
 import 'package:docscanner/features/onboarding/application/permissions_provider.dart';
-import 'package:docscanner/features/search/data/mock_search_index.dart';
 import 'package:docscanner/features/search/domain/search_engine.dart';
 import 'package:docscanner/features/search/domain/search_result.dart';
 import 'package:docscanner/features/search/domain/search_scope.dart';
@@ -32,7 +32,7 @@ void main() {
   });
 
   group('M11 Pure Unit Tests: search()', () {
-    final List<SearchIndexEntry> index = MockSearchIndex.buildIndex();
+    final List<SearchIndexEntry> index = DemoSearchIndex.buildIndex();
 
     test('"invoice" returns 5 results (3 documents + 2 OCR text matches)', () {
       final SearchResponse res = search(

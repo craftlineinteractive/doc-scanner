@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/scan_document.dart';
+import '../../home/application/library_store.dart';
 import '../../scan_review/domain/crop_quad.dart';
 import '../../scan_review/domain/scan_filter.dart';
-import '../data/mock_saved_documents.dart';
 import '../domain/saved_document.dart';
 import '../domain/viewer_page.dart';
 import '../domain/viewer_tool_tier.dart';
@@ -45,6 +46,11 @@ class OcrPanelOpenNotifier extends Notifier<bool> {
   void setOpen(bool open) => state = open;
 }
 
+/// Overridable gallery fixture doc IDs (empty in production).
+final Provider<Set<String>> documentFixtureIdsProvider = Provider<Set<String>>(
+  (Ref ref) => const <String>{},
+);
+
 /// Provider managing the repository of saved documents.
 final NotifierProvider<SavedDocumentsNotifier, Map<String, SavedDocument>>
 savedDocumentsProvider =
@@ -54,16 +60,41 @@ savedDocumentsProvider =
 
 class SavedDocumentsNotifier extends Notifier<Map<String, SavedDocument>> {
   @override
-  Map<String, SavedDocument> build() {
-    return <String, SavedDocument>{
-      MockSavedDocuments.postScanDoc.id: MockSavedDocuments.postScanDoc,
-      MockSavedDocuments.savedViewerDoc.id: MockSavedDocuments.savedViewerDoc,
-      MockSavedDocuments.multiPageDoc.id: MockSavedDocuments.multiPageDoc,
-    };
-  }
+  Map<String, SavedDocument> build() => const <String, SavedDocument>{};
 
   SavedDocument getDocument(String id) {
-    return state[id] ?? MockSavedDocuments.getDocumentById(id);
+    final SavedDocument? existing = state[id];
+    if (existing != null) return existing;
+    final List<ScanDocument> docs = ref.read(libraryStoreProvider).documents;
+    for (final ScanDocument doc in docs) {
+      if (doc.id == id) {
+        return SavedDocument(
+          id: doc.id,
+          title: doc.title,
+          sizeMb: doc.sizeMb,
+          scannedLabel: 'Scanned',
+          isFavorite: doc.isFavorite,
+          isSynced: doc.isSynced,
+          pages: List<ViewerPage>.generate(
+            doc.pageCount.clamp(1, 50),
+            (int index) => ViewerPage(
+              id: '${doc.id}_p${index + 1}',
+              variant: doc.thumbnailVariant,
+              filter: ScanFilter.vividLight,
+              filterLabel: 'Vivid Light',
+              crop: const CropQuad.standard(),
+            ),
+          ),
+        );
+      }
+    }
+    return SavedDocument(
+      id: id,
+      title: 'Document',
+      sizeMb: 0.0,
+      scannedLabel: '',
+      pages: const <ViewerPage>[],
+    );
   }
 
   void rename(String id, String newTitle) {

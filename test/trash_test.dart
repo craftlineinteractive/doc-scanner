@@ -1,9 +1,8 @@
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/widgets/chips/days_left_chip.dart';
 import 'package:docscanner/core/widgets/dialogs/confirm_dialog.dart';
+import 'package:docscanner/dev/fixtures/demo_home_fixtures.dart';
 import 'package:docscanner/features/trash/application/trash_providers.dart';
-import 'package:docscanner/features/trash/data/mock_trash.dart';
-import 'package:docscanner/features/trash/data/mock_trash_repository.dart';
 import 'package:docscanner/features/trash/presentation/screens/trash_screen.dart';
 import 'package:docscanner/features/trash/presentation/sheets/trash_item_options_sheet.dart';
 import 'package:docscanner/features/trash/presentation/widgets/trash_card.dart';
@@ -15,7 +14,7 @@ Widget _buildTrashApp({String initialState = 'list'}) {
   return ProviderScope(
     overrides: [
       trashRepositoryProvider.overrideWithValue(
-        MockTrashRepository(items: List.from(mockTrashItems)),
+        DemoTrashRepository(items: List.from(demoTrashItems)),
       ),
     ],
     child: MaterialApp(
