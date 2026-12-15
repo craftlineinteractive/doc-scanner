@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUp(() {
@@ -23,7 +24,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -42,7 +43,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -62,7 +63,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -91,7 +92,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(

@@ -151,7 +151,7 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
           children: <Widget>[
             Expanded(
               child: FolderTile(
-                title: 'Client Files',
+                title: 'Sample Folder A',
                 itemCountText: '4 items · 12 Oct',
                 icon: const Icon(Symbols.folder_rounded),
                 accentColor: AppColors.categoryIndigo,
@@ -162,7 +162,7 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: FolderTile(
-                title: 'Property Docs',
+                title: 'Sample Folder B',
                 itemCountText: '8 items · 04 Oct',
                 icon: const Icon(Symbols.folder_special_rounded),
                 accentColor: AppColors.categoryOrange,

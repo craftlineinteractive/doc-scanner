@@ -3,6 +3,7 @@ import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/drawer/application/drawer_providers.dart';
+import 'package:docscanner/features/home/presentation/screens/home_screen.dart';
 import 'package:docscanner/features/onboarding/application/first_run_provider.dart';
 import 'package:docscanner/dev/fixtures/demo_home_fixtures.dart';
 import 'package:docscanner/features/onboarding/application/permissions_provider.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 Widget _routerApp({
   required ProviderContainer container,
@@ -273,7 +275,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(drawerUserProvider), isNotNull);
         expect(container.read(firstRunProvider).signInHandled, isTrue);
-        expect(find.text('Folders'), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
 
         // Skip for now -> signed out at Home
         final ProviderContainer c2 = ProviderContainer();
@@ -287,7 +289,7 @@ void main() {
         await tester.tap(find.text('Skip for now'));
         await tester.pumpAndSettle();
         expect(c2.read(drawerUserProvider), isNull);
-        expect(find.text('Folders'), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
 
         // Error state -> Try again
         final ProviderContainer c3 = ProviderContainer();
@@ -308,7 +310,7 @@ void main() {
     testWidgets(
       'Search typing "invoice", Documents chip filter, xyzabc no-results + Clear search, and Home search entry',
       (WidgetTester tester) async {
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
         final GoRouter router = createRouter(initialLocation: AppRoutes.home);
 
@@ -370,7 +372,7 @@ void main() {
         ];
 
         for (final String loc in locations) {
-          final ProviderContainer container = ProviderContainer();
+          final ProviderContainer container = createDemoContainer();
           addTearDown(container.dispose);
           final GoRouter router = createRouter(initialLocation: loc);
 

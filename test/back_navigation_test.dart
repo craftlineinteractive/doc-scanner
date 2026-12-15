@@ -1,5 +1,6 @@
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/about/presentation/screens/about_screen.dart';
 import 'package:docscanner/features/account/presentation/screens/account_screen.dart';
@@ -56,7 +57,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 Widget _app(GoRouter router) {
-  return ProviderScope(
+  return demoTestScope(
     child: MaterialApp.router(
       theme: AppTheme.light,
       routerConfig: router,

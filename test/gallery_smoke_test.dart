@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 class _SmokeConfig {
   const _SmokeConfig({
@@ -88,7 +89,7 @@ void main() {
           addTearDown(tester.view.resetPhysicalSize);
 
           final router = createRouter(initialLocation: entry.route);
-          final container = ProviderContainer(
+          final container = createDemoContainer(
             overrides: [
               themeModeProvider.overrideWith(
                 () => _MockThemeModeNotifier(config.themeMode),
@@ -176,7 +177,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
 
         final router = createRouter(initialLocation: entry.route);
-        final container = ProviderContainer(
+        final container = createDemoContainer(
           overrides: [
             themeModeProvider.overrideWith(
               () => FixedThemeModeNotifier(ThemeMode.dark),

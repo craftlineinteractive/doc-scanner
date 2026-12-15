@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -107,7 +108,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final router = createRouter(initialLocation: initialLocation);
-      final container = ProviderContainer(
+      final container = createDemoContainer(
         overrides: [routerProvider.overrideWithValue(router)],
       );
       addTearDown(container.dispose);

@@ -20,12 +20,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 Widget _wrapRouter({
   required String initialLocation,
   List<dynamic> overrides = const <dynamic>[],
 }) {
-  return ProviderScope(
+  return demoTestScope(
     overrides: overrides.cast(),
     child: MaterialApp.router(
       theme: AppTheme.light,
@@ -168,7 +169,7 @@ void main() {
     testWidgets(
       'Account sign out & Delete account retryable flow preserve documents',
       (WidgetTester tester) async {
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [
             isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
             deleteStepDurationProvider.overrideWithValue(

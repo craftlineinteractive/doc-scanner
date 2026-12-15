@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUpAll(() {
@@ -213,7 +214,7 @@ void main() {
   group('M17 Widget & Integration Tests', () {
     Widget buildApp(String route) {
       final GoRouter router = createRouter(initialLocation: route);
-      return ProviderScope(
+      return demoTestScope(
         child: MaterialApp.router(routerConfig: router),
       );
     }
@@ -263,7 +264,7 @@ void main() {
     testWidgets('PdfSettingsScreen selection flows into ExportOptionsNotifier', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = createDemoContainer();
       addTearDown(container.dispose);
 
       container
@@ -318,7 +319,7 @@ void main() {
       expect(find.text('me@example.com'), findsOneWidget);
 
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp(
             home: Scaffold(
               body: ToEmailSheet(documentTitle: 'Big Scan', sizeMb: 24.5),
@@ -342,7 +343,7 @@ void main() {
         isSynced: true,
       );
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp(
             home: Scaffold(
               body: LibraryDocumentDetailsSheet(document: doc),

@@ -5,7 +5,6 @@ import 'package:docscanner/features/backup/application/backup_controller.dart';
 import 'package:docscanner/features/backup/application/backup_settings_provider.dart';
 import 'package:docscanner/features/backup/application/restore_controller.dart';
 import 'package:docscanner/features/backup/domain/backup_status.dart';
-import 'package:docscanner/features/drawer/application/drawer_providers.dart';
 import 'package:docscanner/features/export/application/export_controller.dart';
 import 'package:docscanner/features/export/application/export_options_provider.dart';
 import 'package:docscanner/features/export/domain/export_estimator.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -134,7 +134,7 @@ void main() {
     test(
       'ExportController runs to success, supports cancel, and supports forced failure',
       () async {
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [
             exportStepDurationProvider.overrideWithValue(
               const Duration(milliseconds: 2),
@@ -191,9 +191,8 @@ void main() {
 
   group('M13 Pure Unit Tests — Backup & Sync', () {
     test('BackupController keeps signedOut state when user is null', () {
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createEmptyContainer(
         overrides: [
-          drawerUserProvider.overrideWith(SignedOutDrawerUserNotifier.new),
           backupStepDurationProvider.overrideWithValue(
             const Duration(milliseconds: 1),
           ),
@@ -209,7 +208,7 @@ void main() {
     test(
       'BackupController transitions running, pause, resume, cancel, complete, wifiOnly, errors & restore',
       () async {
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [
             backupStepDurationProvider.overrideWithValue(
               const Duration(milliseconds: 1),
@@ -294,7 +293,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final router = createRouter(initialLocation: initialLocation);
-      final container = ProviderContainer(
+      final container = createDemoContainer(
         overrides: [
           routerProvider.overrideWithValue(router),
           if (unlockPro)
@@ -436,7 +435,7 @@ void main() {
         final router = createRouter(
           initialLocation: '${AppRoutes.export}?state=passwordEmpty',
         );
-        final container = ProviderContainer(
+        final container = createDemoContainer(
           overrides: [routerProvider.overrideWithValue(router)],
         );
         addTearDown(container.dispose);
@@ -493,7 +492,7 @@ void main() {
         final router = createRouter(
           initialLocation: '${AppRoutes.export}?format=pdf',
         );
-        final container = ProviderContainer(
+        final container = createDemoContainer(
           overrides: [
             routerProvider.overrideWithValue(router),
             exportStepDurationProvider.overrideWithValue(

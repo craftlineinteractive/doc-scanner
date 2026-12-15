@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUp(() {
@@ -28,7 +29,7 @@ void main() {
     final router = createRouter(initialLocation: AppRoutes.adjust);
 
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp.router(theme: AppTheme.camera, routerConfig: router),
       ),
     );
@@ -49,7 +50,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp.router(theme: AppTheme.camera, routerConfig: router),
       ),
     );
@@ -152,7 +153,7 @@ void main() {
       final router = createRouter(initialLocation: AppRoutes.reviewScan);
 
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp.router(
             theme: AppTheme.light,
             routerConfig: router,
@@ -173,7 +174,7 @@ void main() {
       final router = createRouter(initialLocation: AppRoutes.reviewScan);
 
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp.router(
             theme: AppTheme.light,
             routerConfig: router,
@@ -210,7 +211,7 @@ void main() {
       final router = createRouter(initialLocation: AppRoutes.reviewScan);
 
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp.router(
             theme: AppTheme.light,
             routerConfig: router,

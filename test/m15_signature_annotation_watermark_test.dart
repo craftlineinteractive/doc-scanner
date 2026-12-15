@@ -30,6 +30,7 @@ import 'package:docscanner/features/watermark/presentation/screens/watermark_scr
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -272,7 +273,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -368,7 +369,7 @@ void main() {
           initialLocation: '${AppRoutes.signatures}?state=padLimit',
         );
         await tester.pumpWidget(
-          ProviderScope(
+          demoTestScope(
             overrides: [routerProvider.overrideWithValue(router)],
             child: const DocScannerApp(),
           ),
@@ -394,7 +395,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -449,7 +450,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -584,7 +585,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -667,7 +668,7 @@ void main() {
         final router = createRouter(
           initialLocation: '${AppRoutes.postScanViewer}?tier=edit',
         );
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [routerProvider.overrideWithValue(router)],
         );
         addTearDown(container.dispose);
@@ -714,7 +715,7 @@ void main() {
 
         // 2. Drawer Signature -> SignatureManagerScreen
         final routerDrawer = createRouter(initialLocation: AppRoutes.home);
-        final ProviderContainer drawerContainer = ProviderContainer(
+        final ProviderContainer drawerContainer = createDemoContainer(
           overrides: [routerProvider.overrideWithValue(routerDrawer)],
         );
         addTearDown(drawerContainer.dispose);

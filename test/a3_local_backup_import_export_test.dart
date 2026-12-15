@@ -1,11 +1,9 @@
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
-import 'package:docscanner/features/home/application/home_providers.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
 import 'package:docscanner/features/home/presentation/sheets/add_document_sheet.dart';
 import 'package:docscanner/features/import_export/domain/import_rules.dart';
 import 'package:docscanner/features/import_export/presentation/screens/document_import_export_screen.dart';
-import 'package:docscanner/features/local_backup/application/local_backup_providers.dart';
 import 'package:docscanner/features/local_backup/domain/local_backup_rules.dart';
 import 'package:docscanner/features/local_backup/presentation/screens/local_backup_screen.dart';
 import 'package:docscanner/features/pdf_tools/application/tool_job_controller.dart';
@@ -14,20 +12,22 @@ import 'package:docscanner/features/storage/presentation/screens/storage_screen.
 import 'package:docscanner/features/system_states/application/system_state_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 class _LowFreeMb extends StorageFreeMbNotifier {
   @override
   double build() => 20.0;
 }
 
-Widget _wrapScreen(Widget child, {List<dynamic> overrides = const []}) {
-  return ProviderScope(
+Widget _wrapScreen(Widget child, {List<Override> overrides = const []}) {
+  return demoTestScope(
     overrides: [
       toolJobDurationProvider.overrideWithValue(const Duration(milliseconds: 5)),
-      ...overrides.cast(),
+      ...overrides,
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -189,13 +189,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        _wrapScreen(
-          const LocalBackupScreen(),
-          overrides: [
-            localBackupRepositoryProvider.overrideWithValue(
-              const EmptyLocalBackupRepository(),
-            ),
-          ],
+        emptyTestScope(
+          child: const MaterialApp(home: LocalBackupScreen()),
         ),
       );
       await tester.pump();
@@ -206,11 +201,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        _wrapScreen(
-          const DocumentImportExportScreen(),
-          overrides: [
-            homeRepositoryProvider.overrideWith(EmptyHomeRepositoryNotifier.new),
-          ],
+        emptyTestScope(
+          child: const MaterialApp(home: DocumentImportExportScreen()),
         ),
       );
       await tester.pump();
@@ -220,7 +212,7 @@ void main() {
     testWidgets('Import files adds accepted docs to libraryStoreProvider', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createDemoContainer(
         overrides: [
           toolJobDurationProvider.overrideWithValue(
             const Duration(milliseconds: 5),
@@ -269,7 +261,7 @@ void main() {
     ) async {
       final router = createRouter(initialLocation: '/settings');
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp.router(
             theme: AppTheme.light,
             routerConfig: router,
@@ -289,7 +281,7 @@ void main() {
     ) async {
       final router = createRouter(initialLocation: '/storage');
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           child: MaterialApp.router(
             theme: AppTheme.light,
             routerConfig: router,

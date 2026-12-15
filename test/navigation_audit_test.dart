@@ -24,13 +24,13 @@ import 'package:docscanner/features/storage/presentation/screens/storage_screen.
 import 'package:docscanner/features/tags/presentation/screens/manage_tags_screen.dart';
 import 'package:docscanner/features/trash/presentation/screens/trash_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 Widget _appFor(GoRouter router) {
-  return ProviderScope(
+  return demoTestScope(
     child: MaterialApp.router(
       theme: AppTheme.light,
       routerConfig: router,

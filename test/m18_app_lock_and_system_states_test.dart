@@ -2,6 +2,7 @@ import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/models/scan_document.dart';
+import 'package:docscanner/dev/fixtures/demo_viewer_fixtures.dart';
 import 'package:docscanner/core/widgets/dialogs/low_storage_dialog.dart';
 import 'package:docscanner/core/widgets/feedback/connectivity_banner.dart';
 import 'package:docscanner/core/widgets/feedback/document_not_found_view.dart';
@@ -33,6 +34,7 @@ import 'package:docscanner/features/system_states/application/system_state_provi
 import 'package:docscanner/features/system_states/domain/connectivity_status.dart';
 import 'package:docscanner/features/system_states/domain/document_resolver.dart';
 import 'package:docscanner/features/system_states/domain/storage_check.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:docscanner/features/system_states/presentation/screens/not_found_screen.dart';
 import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,6 +194,15 @@ void main() {
       );
       expect(
         resolveDocument('doc_multi_4', docs, (String d) => d),
+        isA<DocumentNotFound<String>>(),
+      );
+      expect(
+        resolveDocument(
+          'doc_multi_4',
+          docs,
+          (String d) => d,
+          fixtureIds: kDemoFixtureDocIds,
+        ),
         isA<DocumentFixture<String>>(),
       );
       expect(
@@ -377,7 +388,7 @@ void main() {
       DateTime fakeNow = DateTime(2026, 11, 4, 12, 0, 0);
       final InMemoryPinVault vault = InMemoryPinVault(initialPin: '2468');
       final GoRouter router = createRouter(initialLocation: AppRoutes.home);
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createDemoContainer(
         overrides: [
           clockProvider.overrideWithValue(() => fakeNow),
           pinVaultProvider.overrideWithValue(vault),
@@ -428,7 +439,7 @@ void main() {
     ) async {
       final InMemoryPinVault vault = InMemoryPinVault(initialPin: '2468');
       final GoRouter router = createRouter(initialLocation: AppRoutes.home);
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createDemoContainer(
         overrides: [
           pinVaultProvider.overrideWithValue(vault),
           routerProvider.overrideWithValue(router),

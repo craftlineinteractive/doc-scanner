@@ -46,10 +46,12 @@ class _RotateDeletePagesScreenState
   void initState() {
     super.initState();
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
     if (found != null) {
       _initForSource(found);
-    } else if (widget.initialState != null) {
-      _initForSource(ref.read(pdfToolsRepositoryProvider).getSources().first);
+    } else if (widget.initialState != null && sources.isNotEmpty) {
+      _initForSource(sources.first);
       if (widget.initialState == 'edited') {
         _editState = _editState
             .rotate(<int>{0, 1}, clockwise: true)

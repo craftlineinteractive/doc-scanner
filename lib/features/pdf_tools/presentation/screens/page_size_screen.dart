@@ -73,10 +73,12 @@ class _PageSizeScreenState extends ConsumerState<PageSizeScreen> {
     _heightController = TextEditingController(text: '297');
 
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
     if (found != null) {
       _source = found;
-    } else if (widget.initialState != null) {
-      _source = ref.read(pdfToolsRepositoryProvider).getSources().first;
+    } else if (widget.initialState != null && sources.isNotEmpty) {
+      _source = sources.first;
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _pickSource(popIfCancelled: true);

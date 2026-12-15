@@ -33,6 +33,7 @@ import 'package:docscanner/features/premium/presentation/screens/premium_screen.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {
@@ -236,7 +237,7 @@ void main() {
     testWidgets('MergePdfScreen validates 1 file, unlocks locked file, and runs job', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer c = ProviderContainer(
+      final ProviderContainer c = createDemoContainer(
         overrides: [
           toolJobDurationProvider.overrideWithValue(
             const Duration(milliseconds: 5),
@@ -310,7 +311,7 @@ void main() {
 
       // Split error
       await tester.pumpWidget(
-        const ProviderScope(
+        demoTestScope(
           child: MaterialApp(home: SplitPdfScreen(initialState: 'rangesError')),
         ),
       );
@@ -324,7 +325,7 @@ void main() {
       // Compress Maximum warning + Already Optimised banner
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        const ProviderScope(
+        demoTestScope(
           child: MaterialApp(home: CompressPdfScreen(initialState: 'maximum')),
         ),
       );
@@ -333,7 +334,7 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        const ProviderScope(
+        demoTestScope(
           child: MaterialApp(
             home: CompressPdfScreen(initialState: 'alreadyOptimized'),
           ),
@@ -350,7 +351,7 @@ void main() {
       // PageSize Custom error
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        const ProviderScope(
+        demoTestScope(
           child: MaterialApp(home: PageSizeScreen(initialState: 'customError')),
         ),
       );
@@ -360,7 +361,7 @@ void main() {
       // RotateDeletePagesScreen delete all guard & discard dialog
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        const ProviderScope(
+        demoTestScope(
           child: MaterialApp(
             home: RotateDeletePagesScreen(initialSourceId: 'pdf_passport'),
           ),
@@ -400,7 +401,7 @@ void main() {
       final router = createRouter(initialLocation: AppRoutes.drawerToolsOther);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           overrides: [routerProvider.overrideWithValue(router)],
           child: const DocScannerApp(),
         ),
@@ -435,7 +436,7 @@ void main() {
 
       final router = createRouter(initialLocation: AppRoutes.pdfToolsHub);
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           overrides: [routerProvider.overrideWithValue(router)],
           child: const DocScannerApp(),
         ),
@@ -450,7 +451,7 @@ void main() {
       // Premium user -> SetPasswordDialog
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           overrides: [
             isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
           ],
