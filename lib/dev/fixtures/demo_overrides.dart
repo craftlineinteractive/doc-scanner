@@ -19,6 +19,7 @@ import '../../features/signature/application/saved_signatures_provider.dart';
 import '../../features/storage/application/storage_providers.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/trash/application/trash_providers.dart';
+import '../demo_data_scope.dart';
 import 'demo_backup_settings_fixtures.dart';
 import 'demo_home_fixtures.dart';
 import 'demo_lock_fixtures.dart';
@@ -36,6 +37,7 @@ class _DemoHomeRepositoryNotifier extends HomeRepositoryNotifier {
 /// UI Gallery previews and widget tests. Never applied in release builds.
 List<Override> demoOverrides() {
   return <Override>[
+    demoDataProvider.overrideWithValue(true),
     homeRepositoryProvider.overrideWith(_DemoHomeRepositoryNotifier.new),
     tagsRepositoryProvider.overrideWithValue(const DemoTagsRepository()),
     trashRepositoryProvider.overrideWithValue(const DemoTrashRepository()),

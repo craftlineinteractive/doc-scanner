@@ -97,9 +97,15 @@ import 'm20_routes.dart';
 import 'route_registry.dart';
 import 'routes.dart';
 
+/// Optional startup route override used when resetting debug scopes.
+final Provider<String?> initialLocationOverrideProvider = Provider<String?>(
+  (Ref ref) => null,
+);
+
 /// Provider for application GoRouter instance.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   return createRouter(
+    initialLocation: ref.watch(initialLocationOverrideProvider),
     debugStatesEnabled: ref.watch(debugStatesEnabledProvider),
   );
 });
