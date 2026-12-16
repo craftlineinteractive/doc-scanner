@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/errors/app_failure.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/dialogs/low_storage_dialog.dart';
@@ -14,9 +15,14 @@ import '../../../home/presentation/sheets/document_options_sheet.dart';
 
 /// Gallery host for standalone M18 system states, skeletons, and lock dialogs.
 class SystemGalleryPreviewScreen extends ConsumerStatefulWidget {
-  const SystemGalleryPreviewScreen({super.key, required this.preview});
+  const SystemGalleryPreviewScreen({
+    super.key,
+    required this.preview,
+    this.state,
+  });
 
   final String preview;
+  final String? state;
 
   @override
   ConsumerState<SystemGalleryPreviewScreen> createState() =>
@@ -76,6 +82,11 @@ class _SystemGalleryPreviewScreenState
   Widget build(BuildContext context) {
     final Widget body = switch (widget.preview) {
       'noInternet' => NoInternetView(onRetry: () async {}),
+      'error' when widget.state == 'storageFullFailure' =>
+        AppErrorView.fromFailure(
+          const AppFailure.storageFull(),
+          onRetry: () {},
+        ),
       'error' => AppErrorView(errorCode: 'ERR_SYNC_503', onRetry: () {}),
       'docListSkeleton' => const DocumentListSkeleton(),
       'pageGridSkeleton' => const PageGridSkeleton(),

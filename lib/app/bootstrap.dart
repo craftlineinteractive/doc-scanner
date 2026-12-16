@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../core/config/app_version_info.dart';
+import '../core/logging/app_logger.dart';
 import '../core/widgets/feedback/app_error_view.dart';
 
 /// Runtime environment selected at application startup.
@@ -25,13 +26,14 @@ class AppBootstrapResult {
 typedef BootstrapVersionLoader = Future<AppVersionInfo> Function();
 typedef BootstrapStep = Future<void> Function();
 
-/// Initializes platform bindings, error hooks, logging, package metadata,
-/// and font configuration before [runApp].
+/// Initializes platform bindings, global error hooks, logging, package metadata,
+/// and font setup before [runApp].
 ///
-/// Every potentially blocking step is wrapped in [stepTimeout] and converts
-/// failures into non-fatal warnings with safe defaults.
+/// Error hooks are installed right after binding init and chain any previous
+/// handlers. Every step that can hang is bounded by [stepTimeout].
 Future<AppBootstrapResult> bootstrap(
   AppEnvironment env, {
+  bool installErrorHooks = true,
   BootstrapStep? errorHooksSetup,
   BootstrapStep? loggerSetup,
   BootstrapVersionLoader? versionLoader,
@@ -42,12 +44,25 @@ Future<AppBootstrapResult> bootstrap(
   final Stopwatch stopwatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
 
+  final bool releaseMode = env == AppEnvironment.prod || kReleaseMode;
+  AppLogger.instance.configure(isReleaseMode: releaseMode);
+
+  // Install global error hooks immediately after binding initialization,
+  // before any other bootstrap step runs.
+  if (releaseMode) {
+    ErrorWidget.builder = (FlutterErrorDetails _) =>
+        const ReleaseErrorFallback();
+  }
+  if (installErrorHooks) {
+    _installDefaultErrorHooks(releaseMode: releaseMode);
+  }
+
   final List<String> warnings = <String>[];
   void recordWarning(String step, Object error) {
     final String msg = '$step failed (${error.runtimeType}); using fallback.';
     warnings.add(msg);
     onWarning?.call(msg);
-    debugPrint('[bootstrap] WARNING: $msg');
+    AppLogger.instance.w(msg, <String, Object?>{'step': step});
   }
 
   Future<void> runStep(String name, BootstrapStep? step) async {
@@ -59,11 +74,6 @@ Future<AppBootstrapResult> bootstrap(
     }
   }
 
-  // Error hooks are installed immediately after binding initialization.
-  if (env == AppEnvironment.prod || kReleaseMode) {
-    ErrorWidget.builder = (FlutterErrorDetails _) =>
-        const ReleaseErrorFallback();
-  }
   await runStep('errorHooks', errorHooksSetup);
   await runStep('logger', loggerSetup);
 
@@ -86,6 +96,34 @@ Future<AppBootstrapResult> bootstrap(
     startupMillis: stopwatch.elapsedMilliseconds,
     warnings: List<String>.unmodifiable(warnings),
   );
+}
+
+void _installDefaultErrorHooks({required bool releaseMode}) {
+  final FlutterExceptionHandler? prevFlutterOnError = FlutterError.onError;
+  FlutterError.onError = (FlutterErrorDetails details) {
+    AppLogger.instance.e(
+      'Flutter error: ${details.exceptionAsString()}',
+      <String, Object?>{'library': details.library ?? 'unknown'},
+    );
+    if (!releaseMode) {
+      FlutterError.presentError(details);
+    }
+    if (prevFlutterOnError != null &&
+        prevFlutterOnError != FlutterError.presentError) {
+      prevFlutterOnError(details);
+    }
+  };
+
+  final bool Function(Object, StackTrace)? prevPlatformOnError =
+      PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    AppLogger.instance.e(
+      'Unhandled platform error: $error',
+      <String, Object?>{'type': error.runtimeType.toString()},
+    );
+    final bool? handled = prevPlatformOnError?.call(error, stack);
+    return handled ?? true;
+  };
 }
 
 /// Runs [bootstrap] before mounting [onReady] and shows [BootstrapFallbackApp]

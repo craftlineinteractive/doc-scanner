@@ -1,18 +1,37 @@
 import 'package:docscanner/app/bootstrap.dart';
 import 'package:docscanner/app/providers/production_overrides.dart';
 import 'package:docscanner/core/constants/app_config.dart';
+import 'package:docscanner/core/logging/app_logger.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/about/presentation/screens/about_screen.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
 import 'package:docscanner/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:docscanner/features/settings/presentation/screens/settings_screen.dart';
 import 'package:docscanner/features/support/application/support_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {
+  late FlutterExceptionHandler? origFlutterOnError;
+  late bool Function(Object, StackTrace)? origPlatformOnError;
+  late ErrorWidgetBuilder origErrorBuilder;
+
+  setUp(() {
+    origFlutterOnError = FlutterError.onError;
+    origPlatformOnError = PlatformDispatcher.instance.onError;
+    origErrorBuilder = ErrorWidget.builder;
+  });
+
+  tearDown(() {
+    FlutterError.onError = origFlutterOnError;
+    PlatformDispatcher.instance.onError = origPlatformOnError;
+    ErrorWidget.builder = origErrorBuilder;
+    AppLogger.resetInstance();
+  });
+
   test('bootstrap loads version from PackageInfo and falls back with warning', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     PackageInfo.setMockInitialValues(
@@ -29,6 +48,8 @@ void main() {
     expect(okResult.warnings, isEmpty);
 
     final List<String> warnings = <String>[];
+    final AppLogger logger = AppLogger(isReleaseMode: true);
+    AppLogger.instance = logger;
     final AppBootstrapResult failResult = await bootstrap(
       AppEnvironment.prod,
       versionLoader: () async => throw StateError('platform error'),
@@ -39,6 +60,8 @@ void main() {
     expect(failResult.versionInfo.buildNumber, AppConfig.fallbackBuildNumber);
     expect(warnings, hasLength(1));
     expect(warnings.single, contains('packageInfo failed'));
+    expect(logger.recentEntries.last.level, LogLevel.warning);
+    expect(logger.recentEntries.last.message, contains('packageInfo failed'));
   });
 
   testWidgets('Screens and diagnostics show mocked PackageInfo version', (
@@ -118,5 +141,6 @@ void main() {
     final diagnostics = container.read(deviceInfoSourceProvider).read();
     expect(diagnostics.appVersion, '2.4.5');
     expect(diagnostics.build, '42');
+    ErrorWidget.builder = origErrorBuilder;
   });
 }

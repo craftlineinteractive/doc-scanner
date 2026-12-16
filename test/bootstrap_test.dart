@@ -2,15 +2,32 @@ import 'dart:async';
 import 'package:docscanner/app/bootstrap.dart';
 import 'package:docscanner/app/providers/production_overrides.dart';
 import 'package:docscanner/core/config/app_version_info.dart';
+import 'package:docscanner/core/logging/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  late FlutterExceptionHandler? origFlutterOnError;
+  late bool Function(Object, StackTrace)? origPlatformOnError;
+  late ErrorWidgetBuilder origErrorBuilder;
+
+  setUp(() {
+    origFlutterOnError = FlutterError.onError;
+    origPlatformOnError = PlatformDispatcher.instance.onError;
+    origErrorBuilder = ErrorWidget.builder;
+  });
+
+  tearDown(() {
+    FlutterError.onError = origFlutterOnError;
+    PlatformDispatcher.instance.onError = origPlatformOnError;
+    ErrorWidget.builder = origErrorBuilder;
+    AppLogger.resetInstance();
+  });
+
   test('bootstrap falls back safely when steps fail or time out', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final ErrorWidgetBuilder originalErrorBuilder = ErrorWidget.builder;
-    addTearDown(() => ErrorWidget.builder = originalErrorBuilder);
 
     final List<String> warnings = <String>[];
     final AppBootstrapResult result = await bootstrap(
@@ -32,6 +49,50 @@ void main() {
     );
     addTearDown(container.dispose);
     expect(container.read(appVersionProvider), AppVersionInfo.fallback());
+  });
+
+  test('bootstrap installs error hooks before other steps and chains previous handlers', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    bool flutterChainCalled = false;
+    bool platformChainCalled = false;
+    bool hookInstalledBeforeLoggerStep = false;
+
+    final FlutterExceptionHandler? prior = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      flutterChainCalled = true;
+    };
+    PlatformDispatcher.instance.onError = (Object err, StackTrace st) {
+      platformChainCalled = true;
+      return true;
+    };
+
+    final AppLogger spy = AppLogger(isReleaseMode: true);
+    AppLogger.instance = spy;
+
+    await bootstrap(
+      AppEnvironment.prod,
+      loggerSetup: () async {
+        hookInstalledBeforeLoggerStep =
+            FlutterError.onError != null && FlutterError.onError != prior;
+      },
+    );
+
+    expect(hookInstalledBeforeLoggerStep, isTrue);
+
+    FlutterError.onError!(
+      FlutterErrorDetails(exception: StateError('test C:\\Secret\\file.pdf')),
+    );
+    expect(flutterChainCalled, isTrue);
+    expect(spy.recentEntries.last.level, LogLevel.error);
+    expect(spy.recentEntries.last.message, isNot(contains('Secret')));
+
+    final bool handled = PlatformDispatcher.instance.onError!(
+      ArgumentError('token Bearer abc123xyz'),
+      StackTrace.empty,
+    );
+    expect(handled, isTrue);
+    expect(platformChainCalled, isTrue);
+    expect(spy.recentEntries.last.message, isNot(contains('abc123xyz')));
   });
 
   testWidgets(

@@ -2838,6 +2838,16 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
       GalleryEntry(
         group: '32_system_states',
+        title: '32_system_states: error from failure (storage full)',
+        subtitle: 'AppErrorView.fromFailure(storageFull) via debug state param',
+        route: '/dev/system-preview?type=error&state=storageFullFailure',
+        mockupFolder:
+            'No mockup (design spec: docs/design_specs/M18_app_lock_and_system_states.md)',
+        mockupFrame: 'AppErrorView.fromFailure',
+        badge: 'Failure',
+      ),
+      GalleryEntry(
+        group: '32_system_states',
         title: 'Not Found Screen',
         subtitle: 'Router errorBuilder fallback for unknown links',
         route: '/unknown-link-preview',
