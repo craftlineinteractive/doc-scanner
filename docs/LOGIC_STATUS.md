@@ -12,7 +12,7 @@
 - **`SIM`** — Timed or scripted simulation exists (export progress, language download, capture/OCR/sync/billing); real engine/SDK integration remains.
 - **`UI`** — Screen, widgets, and navigation shell exist cleanly without underlying real processing engine.
 - **`NONE`** — Pure infrastructure / release plumbing not yet started (DB schema, keystore, Play Console).
-- **`DONE`** — Production-ready with real persistence/OS integration (**0 items** at end of Phase 1).
+- **`DONE`** — Production-ready with real persistence/OS integration (**6 items** after Wave 1 Prompt 1).
 
 ---
 
@@ -21,43 +21,43 @@
 ### By Status
 | Status | Count | Meaning in Phase 2 |
 |---|---|---|
-| `DONE` | 0 | Fully wired to real persistence/OS APIs |
+| `DONE` | 6 | Fully wired to real persistence/OS APIs |
 | `RULES` | 22 | Pure domain logic + tests done; wire real I/O |
 | `STATE` | 33 | In-memory Riverpod state done; persist & connect OS |
 | `SIM` | 11 | Simulated UX flow done; replace with real engine/SDK |
-| `UI` | 10 | UI shell done; add logic/assets/legal sign-off |
+| `UI` | 9 | UI shell done; add logic/assets/legal sign-off |
 | `NONE` | 4 | New Phase 2 infra/release setup required |
-| **Total** | **80** | |
+| **Total** | **85** | |
 
 ### By Size
 | Size | Count | Approximate Scope |
 |---|---|---|
-| `S` | 26 | Small focused provider/setting/adapter wiring |
-| `M` | 25 | Medium module or OS channel + tests |
+| `S` | 30 | Small focused provider/setting/adapter wiring |
+| `M` | 26 | Medium module or OS channel + tests |
 | `L` | 22 | Multi-file subsystem or native engine feature |
 | `XL` | 7 | High-complexity engine or external integration |
-| **Total** | **80** | |
+| **Total** | **85** | |
 
 ### By Suggested Wave
 | Wave | Focus | Feature Count | Estimated Focused Prompts |
 |---|---|---|---|
-| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 22 | 8–10 prompts |
+| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 27 | 8–10 prompts |
 | **Wave 2** | Camera Hardware, Edge Detection, Crop/Warp, Filters, Scan Session | 16 | 8–11 prompts |
 | **Wave 3** | On-Device OCR, Language Packs & FTS5 Search Index | 5 | 4–5 prompts |
 | **Wave 4** | Native PDF Viewer, Multi-Format Export, PDF Toolkit & Annotations | 14 | 10–14 prompts |
 | **Wave 5** | App Lock Security, File Encryption, QR Live/Intents, Auth & Backups | 13 | 8–10 prompts |
 | **Wave 6** | Play Billing, Account Deletion, Support, Localization, Release Gate | 10 | 6–8 prompts |
-| **Total** | **Phase 2 End-to-End** | **80** | **44–58 prompts** |
+| **Total** | **Phase 2 End-to-End** | **85** | **44–58 prompts** |
 
 ---
 
-## 2. Complete Logic Status Matrix (`F-001` – `F-080`)
+## 2. Complete Logic Status Matrix (`F-001` – `F-085`)
 
 | ID | Area | Feature | Size | Difficulty | Status | What exists | What remains | Depends on | Needs a real device | Risk notes | Package candidates | Suggested wave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `F-001` | Foundation & platform | Local relational DB (documents, folders, tags, history, settings) | L | 3 | `NONE` | Empty `InMemory*` interfaces in `lib/features/*/domain/` | Define SQLite/Drift schema, migrations, DAOs, and repository implementations | — | N | Schema changes post-launch require migration tests | `drift`, `sqlite3_flutter_libs` (`unverified`) | Wave 1 |
 | `F-002` | Foundation & platform | App file vault & sandboxed directory structure | M | 3 | `NONE` | `AppConfig`, clean path model concepts | Create private docs, pages, thumbnails, signatures, temp cache, backups dirs + cleanup | — | N | Orphaned page files on failed writes; use atomic temp rename | `path_provider`, `path` (`unverified`) | Wave 1 |
-| `F-003` | Foundation & platform | `AppConfig` & live package version info | S | 1 | `UI` | `lib/core/constants/app_config.dart`, `lib/features/about/` | Read version/build dynamically via `package_info_plus`; replace placeholders | — | N | Release blocker test fails if placeholders remain | `package_info_plus` (`unverified`) | Wave 1 |
+| `F-003` | Foundation & platform | `AppConfig` & live package version info | S | 1 | `DONE` | `lib/core/config/app_version_info.dart`, `package_info_plus ^10.2.2`, wired to Splash/Drawer/Settings/About/Feedback | Replace non-version placeholders (support email, URLs, developer name) tracked in `docs/RELEASE_BLOCKERS.md` | — | N | Release blocker test fails if placeholders remain | `package_info_plus` (`verified 10.2.2`) | Wave 1 |
 | `F-004` | Foundation & platform | Connectivity monitoring & offline banner | S | 1 | `STATE` | `lib/features/system_states/domain/connectivity_status.dart`, `ConnectivityBanner`, `NoInternetView` | Subscribe to real network interface/reachability stream | — | Y | Captive portals vs real offline state | `connectivity_plus` (`unverified`) | Wave 1 |
 | `F-005` | Foundation & platform | OS runtime permissions (Camera, Photos/Media) | M | 2 | `SIM` | `lib/features/onboarding/application/permissions_provider.dart`, `lib/features/system_states/domain/permission_service.dart`, `PermissionDeniedView` | Request Android runtime permissions & handle permanently-denied settings deep link | — | Y | Android 13+ scoped `READ_MEDIA_IMAGES` vs API <33 `STORAGE` | `permission_handler` (`unverified`) | Wave 1 |
 | `F-006` | Foundation & platform | First-run onboarding gate persistence | S | 1 | `STATE` | `lib/features/onboarding/application/first_run_provider.dart` | Persist `onboardingDone`, `permissionsHandled`, `signInHandled` in prefs | `F-001` | N | Splash redirect flicker if prefs load asynchronously | `shared_preferences` (`unverified`) | Wave 1 |
@@ -135,6 +135,11 @@
 | `F-078` | Release | Legal Policy/Terms lawyer review, live URLs & FAQ review | M | 2 | `UI` | `lib/features/legal/`, `lib/features/help/`, `lib/core/constants/app_config.dart`, `docs/RELEASE_BLOCKERS.md` | Legal counsel review (`kLegalTextIsFinal = true`), host HTTPS Privacy/Terms/Support URLs, owner review 18 FAQs | `F-003` | N | Unreviewed legal placeholders block Play Store review | — | Wave 6 |
 | `F-079` | Release | Google Play Console billing SKUs, Data Safety & Deletion URL | L | 3 | `NONE` | `docs/RELEASE_BLOCKERS.md`, `lib/features/premium/` | Register SKU IDs, publish web account-deletion form, complete Data Safety & Ad-ID declarations, store screenshots | `F-054`, `F-055`, `F-078` | N | Play Store rejection for mismatched Data Safety disclosures | — | Wave 6 |
 | `F-080` | Release | `RELEASE_CHECK=true` automated gate, crash reporting & closed beta QA | M | 3 | `UI` | `test/release_blockers_test.dart`, `lib/core/widgets/feedback/app_error_view.dart` | Pass `flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart`; wire PII-scrubbed crash handler; test cold/upgrade paths on physical Android 10–16 devices | `F-077`, `F-078`, `F-079` | Y | Release-only crashes masked in debug tests | Crashlytics/Sentry (`unverified`) | Wave 6 |
+| `F-081` | Foundation & platform | Composition root (`bootstrap`) & `productionOverrides` | S | 2 | `DONE` | `lib/app/bootstrap.dart`, `lib/app/providers/production_overrides.dart`, `BootstrapFallbackApp` | Register real `data/` overrides as each feature lands | — | N | Timeout/fallback verified for hung init steps | — | Wave 1 |
+| `F-082` | Foundation & platform | Redacted `AppLogger` & 300-entry ring buffer | M | 2 | `DONE` | `lib/core/logging/app_logger.dart`, `lib/core/logging/redaction.dart` | Add sanitized diagnostic export in Feedback only when opted in | — | N | Privacy tests verify PII/path scrubbing & idempotency | — | Wave 1 |
+| `F-083` | Foundation & platform | Sealed `AppFailure`, error hooks & `AppErrorView.fromFailure` | S | 2 | `DONE` | `lib/core/errors/app_failure.dart`, `failure_messages.dart`, `lib/core/widgets/feedback/app_error_view.dart` | Emit & handle `AppFailure` across repository boundaries | `F-082` | N | Error hooks chained before async init | — | Wave 1 |
+| `F-084` | Foundation & platform | Offline bundled Inter static fonts & OFL license | S | 1 | `DONE` | `assets/google_fonts/Inter-*.ttf`, `OFL.txt`, `bootstrap.dart` (`allowRuntimeFetching = false`) | Keep weights restricted to `400/500/600/700` (enforced by test) | — | N | Release assets verified offline in airplane mode | `google_fonts` (bundled) | Wave 1 |
+| `F-085` | Foundation & platform | Architecture guard tests & `test/support/` helpers | S | 2 | `DONE` | `test/architecture_test.dart`, `test/support/` (`test_container.dart`, `fake_logger.dart`, `temp_dir_scope.dart`) | Shrink the 14 allowlist entries (`3` domain + `6` presentation + `5` application) to zero | — | N | Fails on new violations or stale allowlist entries | — | Wave 1 |
 
 > **Settings Coverage Note:** Every single row in `SettingsScreen` is covered cleanly: `Auto Local Backup and Restore` (`F-051`), `Cloud Sync` (`F-050`), `Theme` (`F-058`), `Accent Theme` (`F-058`), `Date and Time Format` (`F-059`), `Tools Shortcut` (`F-060`), `Tags` (`F-060`), `Favourite Documents` (`F-060`), `Recent Documents` & `Recent Documents on Home` (`F-061`), `PDF Settings` (`F-062`), `Document Import and Export` (`F-052`), `New Document Name Format` (`F-063`), `Scan Quality` (`F-064`), `Default Color Filter` (`F-064`), `Protect Document` (`F-041`/`F-044`), `Auto Save to Gallery` (`F-065`), `OCR Settings` (`F-066`), `System Camera` (`F-067`), `Set Camera as Home` (`F-068`), `Capture Sound` (`F-069`), `Volume Buttons to Capture` (`F-070`), `Account` (`F-049`/`F-055`), `Language` (`F-071`), `Analytics` (`F-072`), `Send to Email` (`F-053`), `Enable System Gallery` (`F-073`), `Folder Navigation Path` (`F-074`), `Reset Settings` (`F-075`), `Storage` (`F-057`), `Send Feedback by Email` (`F-056`), `Privacy Policy` / `Terms of Use` / `About Doc Scanner` (`F-003`/`F-078`).
 
@@ -142,7 +147,7 @@
 
 ## 3. Proposed Order of Work (Waves)
 
-1. **Wave 1 — Core Persistence & Library Foundation (`F-001..F-013, F-015..F-016, F-057..F-061, F-074..F-075`)**  
+1. **Wave 1 — Core Persistence & Library Foundation (`F-001..F-013, F-015..F-016, F-057..F-061, F-074..F-075, F-081..F-085`)**  
    *Why first:* Every capture, import, PDF tool, annotation, tag, trash restore, and setting depends on a real database, sandboxed file layout, permissions, connectivity stream, and storage calculation. Build DB + file vault + Home/Folder/Tag/Trash repositories + Settings persistence together so the empty app immediately behaves like a stateful app.
 2. **Wave 2 — Camera & Document Scan Engine (`F-017..F-024, F-063..F-065, F-067..F-070, F-073`)**  
    *Why second:* Produces real scanned documents and enhanced page bitmaps in the vault. Build Camera controller + hardware toggles + quad edge detection + warp/filter isolate + multi-page save together, because testing camera without save leaves scans stranded.
@@ -190,3 +195,34 @@
 8. **Google Drive `appdata` Quota, Offline Resume & Merge Conflicts (`F-050`):** Backing up gigabytes of scanned pages requires chunked/resumable uploads, clear conflict resolution on restore across two phones, and handling Drive quota errors cleanly.
 9. **RTL & Localized String Overflow in Dense UI (`F-071`):** Tight chips, segmented pills, and dock labels verified only in English (`360px`) can wrap or clip when translated to German, Hindi, or RTL Arabic/Urdu.
 10. **R8 / ProGuard Stripping in Release Builds (`F-077`, `F-080`):** ML Kit script models, Play Billing, or platform reflection classes frequently crash only in `--release` AAB builds unless verified with explicit ProGuard keep rules and closed-track APK/AAB testing.
+
+---
+
+## 6. Gaps Found by Owner Review
+
+Owner review of the initial `F-001`–`F-080` matrix identified these hidden workstreams and scope splits that must be tracked explicitly during Waves 1–6:
+
+- **Scan & Image Processing Split (must build & test engine on image files FIRST, with zero dependency on live camera):**
+  - Auto-adjust (`autoContrast` / brightness/contrast auto-level) separated from manual filter presets.
+  - Perspective deskew & quad straightening separated cleanly into the pure image pipeline.
+  - EXIF orientation decode and physical pixel normalization on both captured and imported images.
+  - Downscale / subsampling pipeline for large camera/gallery bitmaps + multi-resolution thumbnail cache generation & eviction.
+  - Isolate & bitmap memory management (streaming/tiling large scans without blocking the UI thread or OOM).
+  - **"Apply filter to all pages"** batch operation in multi-page scan review.
+  - **Import with auto-crop:** feeding gallery/SAF imported photos optionally through automatic edge detection & crop before adding to a document.
+  - **Camera mode sub-engines split cleanly:** ID Card 2-side composite layout onto a single page, Book 2-page split + curve flattening, and high-contrast Signature background removal/extraction.
+- **OCR & Export Split:**
+  - Embedded invisible **OCR text layer** storage inside saved/searchable PDFs (`F-030`/`F-028` split from plain DOCX/TXT export).
+  - Separate per-page synchronous OCR vs multi-page/batch background OCR queue.
+  - Separate real OCR confidence/accuracy scoring (`OcrResult.accuracyLabel`) from static display text, plus OCR language translation pipeline if added post-MVP.
+  - **Mandatory OCR Engine ADR** (ML Kit vs Tesseract vs hybrid offline packs) recorded BEFORE Wave 3 OCR implementation begins.
+  - **Mandatory PDF Engine ADR** (native PDFBox/PDFium/commercial SDK vs pure-Dart `pdf`) recorded BEFORE Wave 4 PDF Tools implementation begins.
+- **Backend, Auth, Network & Persistence Reliability Split:**
+  - Server-side subscription & user profile storage (Supabase profile/entitlement rows + Row-Level Security policies + server purchase receipt validation), distinct from client-side Play Billing UI.
+  - Explicit `android.permission.INTERNET` addition + Android Network Security Config (`network_security_config.xml`) when the first networked feature lands (still absent in `AndroidManifest.xml`).
+  - Undo history/recovery persistence policy across app restart vs bounded session undo windows.
+  - Schema **DB migration tests** (v1 -> vN fixture tests) and **orphan file cleanup** scanner reconciling DB rows against the sandboxed file vault.
+  - Search/filter/batch operation **history persistence** where expected across sessions.
+- **Platform & Release Polish Split:**
+  - Native Android 12+ branded **splash screen** parity alongside Flutter's `SplashScreen`.
+  - Complete **localization (`i18n`) infrastructure** (ARB extraction, `AppLocalizations` delegates, RTL layout verification) separated from the Language picker UI (`F-071`).

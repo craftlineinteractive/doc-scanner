@@ -199,6 +199,13 @@ Every task must tick:
   - [x] A7: Visual/a11y audit, empty gallery overrides & context titles (`a685730`) -> `docs/UI_AUDIT.md`
   - [x] A8: 48 layout goldens (`test/goldens/layout_goldens_test.dart`, `0.819 MB`, `40480fd`)
   - [x] A9: Updated `COMING_LATER_INVENTORY.md`, `LOGIC_PHASE_HANDOFF.md`, `RELEASE_BLOCKERS.md`, created `docs/UI_COMPLETE.md`, tagged `m20-ui-audit` & `ui-complete`, branched `archive/ui-complete`
+- [x] **Logic Wave 1, Prompt 1: Platform Foundation** (`logic/w1-01-platform-foundation`)
+  - [x] Step 0–1: Audited `AndroidManifest.xml` (no `INTERNET` permission), added `bootstrap()` + `BootstrapFallbackApp` + `productionOverrides` (`4a4b771`)
+  - [x] Step 2: Added `package_info_plus ^10.2.2`, wired live platform `AppVersionInfo` / `appVersionProvider` across Splash, Drawer, Settings, About, and Feedback (`da43ed5`)
+  - [x] Step 3: Added `redact()`/`redactFields()`, 300-entry `AppLogger`, sealed `AppFailure` + `AppErrorView.fromFailure`, chained error hooks (`e24d95f`)
+  - [x] Step 4: Bundled static Inter `.ttf` fonts (`400/500/600/700`) + `OFL.txt`, disabled runtime fetching, kept Ahem test metrics globally (`1375841`)
+  - [x] Step 5–6: Added `test/architecture_test.dart` (`14` allowlist entries) and `test/support/` helpers (`39d54e1`)
+  - [x] Step 7: Added `docs/ARCHITECTURE.md`, updated `docs/LOGIC_STATUS.md` (`85` rows + owner review gaps), `docs/LOGIC_PHASE_HANDOFF.md`, and `progress.md`
 
 ## Verification Log
 | Date | Check | Result | Notes |

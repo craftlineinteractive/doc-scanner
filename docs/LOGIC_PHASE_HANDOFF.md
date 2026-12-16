@@ -63,5 +63,6 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [ ] **Full-Text Search**: Replace `search_index.dart` (`lib/features/search/`) with SQLite FTS5 / inverted index while keeping locked-document OCR suppression intact.
 
 ## 10. System Services & AppConfig
-- [ ] **System Plugins**: Replace mock `connectionStatusProvider` (`connectivity_plus`), `PermissionsNotifier` (`permission_handler`), and `AppConfig.versionName`/`buildNumber` (`package_info_plus`).
+- [x] **Platform Package Version (`F-003` / `F-081`–`F-085`)**: Wired live version/build via `package_info_plus` (`lib/core/config/app_version_info.dart`), `bootstrap()` (`lib/app/bootstrap.dart`), `productionOverrides` (`lib/app/providers/production_overrides.dart`), redacted `AppLogger`, sealed `AppFailure` + `AppErrorView.fromFailure`, offline bundled Inter `.ttf` assets, and architecture guards (`test/architecture_test.dart`).
+- [ ] **Remaining System Plugins**: Replace mock `connectionStatusProvider` (`connectivity_plus`) and `PermissionsNotifier` (`permission_handler`).
 - [ ] **AppConfig & Legal Placeholders**: Resolve every placeholder in `lib/core/constants/app_config.dart`, `lib/features/legal/`, and `docs/RELEASE_BLOCKERS.md`, and run `flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart`.
