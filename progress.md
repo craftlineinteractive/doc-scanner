@@ -203,6 +203,7 @@ Every task must tick:
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| 2026-12-16 | Wave 1 Prompt 1 Baseline (`logic/w1-01-platform-foundation`) | PASS (`0 issues` / `631 passed, 4 skipped` in `1m12s`) | `dart analyze lib test`, `tool/audit_navigation.dart` (68/68), `flutter test`; `AndroidManifest.xml` has NO `INTERNET` permission |
 | 2026-12-14 | `dart analyze lib test` | PASS (0 issues) | Post-final M20 edits |
 | 2026-12-14 | `dart run tool/audit_navigation.dart` | PASS (68/68 routes) | All routes reachable & registered |
 | 2026-12-14 | `flutter test test/gallery_smoke_test.dart` | PASS (353/353 in 59.09s) | 316 gallery entries (4 configs) + 37 AMOLED Rose |
