@@ -44,8 +44,8 @@ void main() {
       expect(find.text('DOCUMENTS (6)'), findsOneWidget);
       expect(find.text('Old Client Files'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsOneWidget);
-      expect(find.text('kunjbhai'), findsOneWidget);
-      expect(find.text('pravinaben'), findsOneWidget);
+      expect(find.text('Vendor_Invoice_2026'), findsOneWidget);
+      expect(find.text('Archive_Contract_2026'), findsOneWidget);
     });
 
     testWidgets('2. trash_days_left_chip_coloring', (tester) async {
@@ -114,16 +114,16 @@ void main() {
       expect(find.text('DOCUMENTS (6)'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsOneWidget);
 
-      // Now restore pravinaben (has originalFolderMissing = true)
-      final Finder pravinabenCard = find.widgetWithText(
+      // Now restore Archive_Contract_2026 (has originalFolderMissing = true)
+      final Finder archiveCard = find.widgetWithText(
         TrashCard,
-        'pravinaben',
+        'Archive_Contract_2026',
       );
-      final Finder pravinaOptions = find.descendant(
-        of: pravinabenCard,
+      final Finder archiveOptions = find.descendant(
+        of: archiveCard,
         matching: find.byType(IconButton),
       );
-      await tester.tap(pravinaOptions);
+      await tester.tap(archiveOptions);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Restore'));
@@ -149,7 +149,7 @@ void main() {
       expect(find.text('1 selected'), findsOneWidget);
 
       // Tap second doc to add to selection
-      await tester.tap(find.text('kunjbhai'));
+      await tester.tap(find.text('Vendor_Invoice_2026'));
       await tester.pumpAndSettle();
 
       expect(find.text('2 selected'), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
 
       expect(find.text('DOCUMENTS (4)'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsNothing);
-      expect(find.text('kunjbhai'), findsNothing);
+      expect(find.text('Vendor_Invoice_2026'), findsNothing);
     });
 
     testWidgets('5. trash_empty_trash_action', (tester) async {

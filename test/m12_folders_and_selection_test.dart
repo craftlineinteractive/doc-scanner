@@ -84,10 +84,10 @@ void main() {
       expect(byDateOldest.first.id, 'doc_7');
 
       final byNameAsc = sortDocuments(docs, SortOption.nameAsc);
-      expect(byNameAsc.first.title, 'Doc Scanner 17 Sept 2026 12-02');
+      expect(byNameAsc.first.title, 'Archive_Contract_2026');
 
       final byNameDesc = sortDocuments(docs, SortOption.nameDesc);
-      expect(byNameDesc.first.title, 'Tax_Filing_FY25_Receipt');
+      expect(byNameDesc.first.title, 'Vendor_Invoice_2026');
 
       final bySize = sortDocuments(docs, SortOption.sizeLargest);
       expect(bySize.first.id, 'doc_3'); // 8.5 MB
@@ -230,14 +230,14 @@ void main() {
       final firstCard = tester.widget<DocumentListCard>(
         find.byType(DocumentListCard).first,
       );
-      expect(firstCard.title, 'Doc Scanner 17 Sept 2026 12-02');
+      expect(firstCard.title, 'Archive_Contract_2026');
     });
 
     testWidgets(
       'Selection counts, select all, Merge enabled threshold, back exits',
       (WidgetTester tester) async {
         final container = await pumpApp(tester);
-        await tester.longPress(find.text('sunilkumar_prajapati'));
+        await tester.longPress(find.text('Client_Ledger_2026'));
         await tester.pumpAndSettle();
 
         expect(find.text('1 selected'), findsOneWidget);
@@ -246,8 +246,8 @@ void main() {
         await tester.pump();
         expect(find.text('Merge 1 documents'), findsNothing);
 
-        await tester.tap(find.text('kunjbhai'));
-        await tester.tap(find.text('pravinaben'));
+        await tester.tap(find.text('Vendor_Invoice_2026'));
+        await tester.tap(find.text('Archive_Contract_2026'));
         await tester.pump();
         expect(find.text('3 selected'), findsOneWidget);
 
@@ -267,9 +267,9 @@ void main() {
       WidgetTester tester,
     ) async {
       final container = await pumpApp(tester);
-      await tester.longPress(find.text('sunilkumar_prajapati')); // 26 pgs
+      await tester.longPress(find.text('Client_Ledger_2026')); // 26 pgs
       await tester.pumpAndSettle();
-      await tester.tap(find.text('kunjbhai')); // 39 pgs -> total 65
+      await tester.tap(find.text('Vendor_Invoice_2026')); // 39 pgs -> total 65
       await tester.pump();
 
       await tester.tap(find.text('Merge'));
@@ -286,7 +286,7 @@ void main() {
       expect(find.text('Merged Document'), findsOneWidget);
       expect(container.read(libraryStoreProvider).rootDocuments.length, 6);
       expect(
-        container.read(trashProvider).items.any((t) => t.title == 'kunjbhai'),
+        container.read(trashProvider).items.any((t) => t.title == 'Vendor_Invoice_2026'),
         isTrue,
       );
 
@@ -301,9 +301,9 @@ void main() {
       WidgetTester tester,
     ) async {
       final container = await pumpApp(tester);
-      await tester.longPress(find.text('sunilkumar_prajapati'));
+      await tester.longPress(find.text('Client_Ledger_2026'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('kunjbhai'));
+      await tester.tap(find.text('Vendor_Invoice_2026'));
       await tester.pump();
 
       await tester.tap(find.text('Delete'));
@@ -324,9 +324,9 @@ void main() {
       WidgetTester tester,
     ) async {
       final container = await pumpApp(tester);
-      await tester.longPress(find.text('sunilkumar_prajapati'));
+      await tester.longPress(find.text('Client_Ledger_2026'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('kunjbhai'));
+      await tester.tap(find.text('Vendor_Invoice_2026'));
       await tester.pump();
 
       await tester.tap(find.text('Move'));
@@ -361,7 +361,7 @@ void main() {
       await tester.tap(find.text('Duplicate'));
       await tester.pumpAndSettle();
       expect(find.text('Document duplicated'), findsOneWidget);
-      expect(find.text('sunilkumar_prajapati (copy)'), findsOneWidget);
+      expect(find.text('Client_Ledger_2026 (copy)'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Options').first);
       await tester.pumpAndSettle();
@@ -372,7 +372,7 @@ void main() {
         container
             .read(libraryStoreProvider)
             .rootDocuments
-            .firstWhere((d) => d.title == 'sunilkumar_prajapati (copy)')
+            .firstWhere((d) => d.title == 'Client_Ledger_2026 (copy)')
             .isFavorite,
         isTrue,
       );
@@ -386,9 +386,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpApp(tester);
-      await tester.longPress(find.text('sunilkumar_prajapati'));
+      await tester.longPress(find.text('Client_Ledger_2026'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('kunjbhai'));
+      await tester.tap(find.text('Vendor_Invoice_2026'));
       await tester.pump();
 
       await tester.tap(find.text('Merge'));
@@ -396,11 +396,11 @@ void main() {
 
       final Finder firstRowTitle = find.descendant(
         of: find.byType(ReorderableListView),
-        matching: find.text('sunilkumar_prajapati'),
+        matching: find.text('Client_Ledger_2026'),
       );
       final Finder secondRowTitle = find.descendant(
         of: find.byType(ReorderableListView),
-        matching: find.text('kunjbhai'),
+        matching: find.text('Vendor_Invoice_2026'),
       );
 
       expect(

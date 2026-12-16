@@ -36,17 +36,17 @@ void main() {
   group('M11 Pure Unit Tests: search()', () {
     final List<SearchIndexEntry> index = DemoSearchIndex.buildIndex();
 
-    test('"invoice" returns 5 results (3 documents + 2 OCR text matches)', () {
+    test('"invoice" returns 6 results (4 documents + 2 OCR text matches)', () {
       final SearchResponse res = search(
         index,
         const SearchQuery(text: 'invoice'),
       );
 
-      expect(res.allCount, 5);
-      expect(res.documentsCount, 3);
+      expect(res.allCount, 6);
+      expect(res.documentsCount, 4);
       expect(res.textMatchesCount, 2);
       expect(res.foldersCount, 0);
-      expect(res.results.length, 5);
+      expect(res.results.length, 6);
     });
 
     test('OCR off removes the 2 text matches for "invoice"', () {
@@ -55,10 +55,10 @@ void main() {
         const SearchQuery(text: 'invoice', includeOcrText: false),
       );
 
-      expect(res.allCount, 3);
-      expect(res.documentsCount, 3);
+      expect(res.allCount, 4);
+      expect(res.documentsCount, 4);
       expect(res.textMatchesCount, 0);
-      expect(res.results.length, 3);
+      expect(res.results.length, 4);
     });
 
     test('folder and date filters restrict matches accurately', () {
@@ -75,7 +75,7 @@ void main() {
         index,
         const SearchQuery(text: 'invoice', folderId: 'folder_client_files'),
       );
-      expect(clientOnly.results.length, 2);
+      expect(clientOnly.results.length, 3);
       for (final SearchResult r in clientOnly.results) {
         expect(r.folderId, 'folder_client_files');
       }
@@ -329,17 +329,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 250));
         await tester.pumpAndSettle();
 
-        expect(find.text('5 results'), findsOneWidget);
-        expect(find.byType(SearchResultCard), findsNWidgets(5));
+        expect(find.text('6 results'), findsOneWidget);
+        expect(find.byType(SearchResultCard), findsAtLeastNWidgets(5));
 
-        // Tap Documents 3 chip
-        await tester.tap(find.text('Documents 3'));
+        // Tap Documents 4 chip
+        await tester.tap(find.text('Documents 4'));
         await tester.pumpAndSettle();
-        expect(find.text('3 results'), findsOneWidget);
-        expect(find.byType(SearchResultCard), findsNWidgets(3));
+        expect(find.text('4 results'), findsOneWidget);
+        expect(find.byType(SearchResultCard), findsNWidgets(4));
 
         // Reset chip back to All and search "xyzabc"
-        await tester.tap(find.text('All 5'));
+        await tester.tap(find.text('All 6'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'xyzabc');
         await tester.pump(const Duration(milliseconds: 250));

@@ -234,7 +234,7 @@ class QrContactForm extends StatelessWidget {
         AppTextField(
           controller: nameController,
           label: 'Full name',
-          hintText: 'e.g. Aarav Mehta',
+          hintText: 'e.g. Sam Taylor',
           errorText: nameError,
           onChanged: (_) => onChanged(),
         ),

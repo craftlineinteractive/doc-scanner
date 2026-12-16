@@ -247,10 +247,10 @@ void main() {
         isNull,
       );
       final String card = buildContactPayload(
-        name: 'Aarav',
+        name: 'Sam',
         phone: '+1 415 555 0198',
       );
-      expect((parseQrPayload(card) as ContactPayload).name, 'Aarav');
+      expect((parseQrPayload(card) as ContactPayload).name, 'Sam');
     });
 
     test('QrHistoryNotifier dedupes consecutive scans, caps 100, and supports Undo', () {

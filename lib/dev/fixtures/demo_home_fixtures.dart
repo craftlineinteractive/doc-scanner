@@ -48,7 +48,7 @@ class DemoHomeRepository implements HomeRepository {
     return <ScanDocument>[
       ScanDocument(
         id: 'doc_1',
-        title: 'sunilkumar_prajapati',
+        title: 'Client_Ledger_2026',
         modifiedAt: DateTime(2026, 11, 2),
         pageCount: 26,
         sizeMb: 4.2,
@@ -66,7 +66,7 @@ class DemoHomeRepository implements HomeRepository {
       ),
       ScanDocument(
         id: 'doc_3',
-        title: 'kunjbhai',
+        title: 'Vendor_Invoice_2026',
         modifiedAt: DateTime(2026, 7, 30),
         pageCount: 39,
         sizeMb: 8.5,
@@ -75,7 +75,7 @@ class DemoHomeRepository implements HomeRepository {
       ),
       ScanDocument(
         id: 'doc_4',
-        title: 'pravinaben',
+        title: 'Archive_Contract_2026',
         modifiedAt: DateTime(2026, 7, 30),
         pageCount: 16,
         sizeMb: 3.4,
@@ -176,7 +176,7 @@ final List<TrashItem> demoTrashItems = <TrashItem>[
   ),
   const TrashItem(
     id: 'doc_2',
-    title: 'kunjbhai',
+    title: 'Vendor_Invoice_2026',
     isFolder: false,
     pageCount: 1,
     typeBadge: 'ID JPG',
@@ -187,7 +187,7 @@ final List<TrashItem> demoTrashItems = <TrashItem>[
   ),
   const TrashItem(
     id: 'doc_3',
-    title: 'pravinaben',
+    title: 'Archive_Contract_2026',
     isFolder: false,
     pageCount: 2,
     typeBadge: 'DOC PDF',

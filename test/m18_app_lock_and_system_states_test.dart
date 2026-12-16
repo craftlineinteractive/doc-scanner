@@ -463,7 +463,7 @@ void main() {
       // Search masks locked document snippet
       router.go(AppRoutes.search);
       await tester.pumpAndSettle();
-      container.read(searchProvider.notifier).submitQuery('sunilkumar');
+      container.read(searchProvider.notifier).submitQuery('Client_Ledger');
       await tester.pumpAndSettle();
       expect(find.text('Locked document'), findsWidgets);
 

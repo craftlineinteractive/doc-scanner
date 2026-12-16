@@ -14,10 +14,10 @@ class DrawerUser {
   final int backupSizeMb;
   final bool isSynced;
 
-  /// Default baseline authenticated user profile matching mockups.
+  /// Default baseline authenticated user profile.
   static const DrawerUser mockUser = DrawerUser(
-    name: 'Prince Patel',
-    email: 'patelprince2598@gmail.com',
+    name: 'Alex Morgan',
+    email: 'alex.morgan@example.com',
     backupSizeMb: 589,
     isSynced: true,
   );

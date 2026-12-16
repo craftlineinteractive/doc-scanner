@@ -10,7 +10,7 @@ import '../../features/signature/domain/signature_repository.dart';
 const List<String> kDemoQrScannerPayloads = <String>[
   'https://docscanner.app/share/rent-agreement-2026',
   'WIFI:T:WPA;S:DocScanner_Studio;P:ScanFast2026!;H:false;;',
-  'BEGIN:VCARD\nVERSION:3.0\nFN:Aarav Mehta\nORG:Doc Scanner Global\nTEL;TYPE=CELL:+1 415 555 0198\nEMAIL:aarav@docscanner.app\nEND:VCARD',
+  'BEGIN:VCARD\nVERSION:3.0\nFN:Sam Taylor\nORG:Doc Scanner Global\nTEL;TYPE=CELL:+1 415 555 0198\nEMAIL:sam.taylor@example.com\nEND:VCARD',
   'Invoice #INV-2026-091 — Payable within 30 days to Doc Scanner Global.',
 ];
 
@@ -32,7 +32,7 @@ class DemoQrHistoryRepository implements QrHistoryRepository {
     QrHistoryEntry(
       id: 'qr_3',
       rawPayload:
-          'BEGIN:VCARD\nVERSION:3.0\nFN:Priya Nair\nORG:Craftline Design\nTEL;TYPE=CELL:+91 98201 55410\nEMAIL:priya@craftline.co\nEND:VCARD',
+          'BEGIN:VCARD\nVERSION:3.0\nFN:Jordan Lee\nORG:Craftline Design\nTEL;TYPE=CELL:+1 415 555 0142\nEMAIL:jordan.lee@example.com\nEND:VCARD',
       scannedLabel: 'Yesterday, 6:40 PM',
     ),
     QrHistoryEntry(
