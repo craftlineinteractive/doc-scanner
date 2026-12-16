@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import '../app/app.dart';
 import '../app/app_router.dart';
+import '../app/bootstrap.dart';
+import '../app/providers/production_overrides.dart';
 import '../app/routes.dart';
 import 'fixtures/demo_overrides.dart';
 
@@ -60,10 +62,12 @@ class DemoDataController extends ValueNotifier<DemoDataState> {
   }
 }
 
-/// Debug/profile root wrapper that rebuilds [ProviderScope] with [demoOverrides]
-/// or with no fixture overrides depending on [DemoDataController].
+/// Debug/profile root wrapper that applies [productionOverrides] underneath
+/// [demoOverrides] depending on [DemoDataController].
 class DemoRootScope extends StatefulWidget {
-  const DemoRootScope({super.key});
+  const DemoRootScope({super.key, this.bootstrapResult});
+
+  final AppBootstrapResult? bootstrapResult;
 
   @override
   State<DemoRootScope> createState() => _DemoRootScopeState();
@@ -91,6 +95,8 @@ class _DemoRootScopeState extends State<DemoRootScope> {
       valueListenable: DemoDataController.instance,
       builder: (BuildContext context, DemoDataState state, Widget? _) {
         final List<Override> overrides = <Override>[
+          if (widget.bootstrapResult != null)
+            ...productionOverrides(widget.bootstrapResult!),
           if (state.enabled) ...demoOverrides(),
           if (state.initialRoute != null)
             initialLocationOverrideProvider.overrideWithValue(
