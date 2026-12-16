@@ -4,7 +4,7 @@ import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/dialogs/job_progress_dialog.dart';
 import '../../../export/presentation/dialogs/set_password_dialog.dart';
-import '../../data/mock_pdf_sources.dart';
+import '../../application/tool_source_providers.dart';
 import '../../domain/pdf_source.dart';
 import '../../domain/tool_job.dart';
 import '../dialogs/insert_images_dialog.dart';
@@ -36,8 +36,26 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
   }
 
   void _present(String state) {
-    final PdfSource annual = kMockPdfSources.first;
-    final PdfSource bank = kMockPdfSources[4];
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
+    final PdfSource annual = sources.isNotEmpty
+        ? sources.first
+        : const PdfSource(
+            id: 'pdf_sample',
+            name: 'Document.pdf',
+            pageCount: 6,
+            sizeMb: 2.1,
+          );
+    final PdfSource bank = sources.firstWhere(
+      (PdfSource s) => s.isEncrypted,
+      orElse: () => const PdfSource(
+        id: 'pdf_locked',
+        name: 'Protected.pdf',
+        pageCount: 8,
+        sizeMb: 1.6,
+        isEncrypted: true,
+      ),
+    );
 
     switch (state) {
       case 'addPass':
@@ -91,7 +109,7 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
       case 'pickerMulti':
         PdfSourcePickerSheet.pickMultiple(
           context,
-          alreadySelectedIds: const <String>{'pdf_annual'},
+          alreadySelectedIds: <String>{annual.id},
         );
         return;
       case 'driveLink':
@@ -124,14 +142,19 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
 
   @override
   Widget build(BuildContext context) {
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
+    final String baseName = sources.length > 1
+        ? sources[1].baseName
+        : (sources.isNotEmpty ? sources.first.baseName : 'Document');
     if (widget.galleryState == 'resultSplit') {
-      return const ToolResultScreen(
+      return ToolResultScreen(
         result: ToolResult(
           title: '3 files created',
           fileNames: <String>[
-            'Rent_Agreement_2026_pages_1-3.pdf',
-            'Rent_Agreement_2026_pages_4-8.pdf',
-            'Rent_Agreement_2026_pages_9-12.pdf',
+            '${baseName}_pages_1-3.pdf',
+            '${baseName}_pages_4-8.pdf',
+            '${baseName}_pages_9-12.pdf',
           ],
           sizeLabel: '3.4 MB',
           pageCount: 12,
@@ -139,10 +162,10 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
       );
     }
     if (widget.galleryState == 'resultCompress') {
-      return const ToolResultScreen(
+      return ToolResultScreen(
         result: ToolResult(
           title: 'PDF compressed',
-          fileNames: <String>['Rent_Agreement_2026_compressed.pdf'],
+          fileNames: <String>['${baseName}_compressed.pdf'],
           sizeLabel: '1.9 MB',
           pageCount: 12,
           extraLine: 'Saved 44% (3.4 MB to 1.9 MB)',

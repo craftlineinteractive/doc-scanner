@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUp(() {
@@ -23,7 +24,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -35,14 +36,14 @@ void main() {
     expect(find.text('Personal IDs'), findsOneWidget);
 
     expect(find.byType(DocumentListCard), findsNWidgets(7));
-    expect(find.text('sunilkumar_prajapati'), findsOneWidget);
+    expect(find.text('Client_Ledger_2026'), findsOneWidget);
   });
 
   testWidgets('Tapping the plus half of DualPillFab opens Add Document sheet', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -62,7 +63,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
       ),
     );
@@ -91,7 +92,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      demoTestScope(
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
@@ -111,8 +112,8 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Prince Patel'), findsOneWidget);
-    expect(find.text('patelprince2598@gmail.com'), findsOneWidget);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    expect(find.text('alex.morgan@example.com'), findsOneWidget);
     expect(find.text('Synced'), findsOneWidget);
   });
 

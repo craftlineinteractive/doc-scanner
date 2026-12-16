@@ -2,8 +2,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../settings/application/settings_sub_providers.dart';
 import '../../settings/domain/pdf_defaults.dart';
 import '../domain/export_format.dart';
+import '../domain/export_job.dart';
 import '../domain/export_options.dart';
 import '../domain/file_name_validator.dart';
+
+/// Default export document context (overridden in demo/gallery mode).
+final Provider<ExportDocumentContext> exportDefaultContextProvider =
+    Provider<ExportDocumentContext>(
+      (Ref ref) => const ExportDocumentContext(),
+    );
+
+/// Default export file name (overridden in demo/gallery mode).
+final Provider<String> exportDefaultFileNameProvider = Provider<String>(
+  (Ref ref) => 'Document',
+);
+
+/// Default export preview result when opening success screen standalone.
+final Provider<ExportResult> exportPreviewResultProvider = Provider<ExportResult>(
+  (Ref ref) => const ExportResult(
+    fileName: 'Document.pdf',
+    sizeLabel: '1.0 MB',
+    pageCount: 1,
+    format: ExportFormat.pdf,
+    destination: ExportDestination.device,
+  ),
+);
 
 /// Mock subscription flag (free plan by default; overridden in gallery & tests).
 class IsPremiumNotifier extends Notifier<bool> {
@@ -26,8 +49,8 @@ final NotifierProvider<IsPremiumNotifier, bool> isPremiumProvider =
 /// Document metadata passed to the export sheet.
 class ExportDocumentContext {
   const ExportDocumentContext({
-    this.title = 'Rent Agreement 2026',
-    this.pageCount = 12,
+    this.title = 'Document',
+    this.pageCount = 1,
   });
 
   final String title;
@@ -72,7 +95,15 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
   @override
   ExportDraftState build() {
     final PdfDefaults defaults = ref.read(pdfDefaultsProvider);
-    return ExportDraftState(options: _optionsFromDefaults(defaults));
+    final ExportDocumentContext doc = ref.watch(exportDefaultContextProvider);
+    final String defaultFileName = ref.watch(exportDefaultFileNameProvider);
+    return ExportDraftState(
+      document: doc,
+      options: _optionsFromDefaults(
+        defaults,
+        fileName: defaultFileName,
+      ),
+    );
   }
 
   ExportOptions _optionsFromDefaults(
@@ -149,9 +180,12 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
     String? fileName,
   }) {
     final PdfDefaults defaults = ref.read(pdfDefaultsProvider);
+    final ExportDocumentContext fallbackDoc = ref.read(
+      exportDefaultContextProvider,
+    );
     final ExportDocumentContext nextDoc = ExportDocumentContext(
-      title: title ?? 'Rent Agreement 2026',
-      pageCount: pageCount ?? 12,
+      title: title ?? fallbackDoc.title,
+      pageCount: pageCount ?? fallbackDoc.pageCount,
     );
     final String nextFileName =
         fileName ?? FileNameValidator.sanitizeInitial(nextDoc.title);

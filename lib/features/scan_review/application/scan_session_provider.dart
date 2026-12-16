@@ -8,9 +8,9 @@ import '../domain/scan_page.dart';
 /// Immutable in-memory state of an active document capture session.
 class ScanSessionState {
   const ScanSessionState({
-    required this.pages,
-    this.currentIndex = 1,
-    this.docName = 'Doc Scanner 10 Oct 2026 7-49 pm',
+    this.pages = const <ScanPage>[],
+    this.currentIndex = 0,
+    this.docName = 'Scanned Document',
     this.showCropAfterCapture = true,
   });
 
@@ -39,54 +39,12 @@ class ScanSessionState {
       showCropAfterCapture: showCropAfterCapture ?? this.showCropAfterCapture,
     );
   }
-
-  static List<ScanPage> createDefaultMockPages() {
-    return <ScanPage>[
-      ScanPage(
-        id: 'page_1',
-        variant: MockDocumentVariant.invoice,
-        filter: ScanFilter.vividLight,
-        crop: CropQuad.mockAdjust(),
-      ),
-      ScanPage(
-        id: 'page_2',
-        variant: MockDocumentVariant.contract,
-        filter: ScanFilter.vividLight,
-        crop: CropQuad.mockAdjust(),
-      ),
-      ScanPage(
-        id: 'page_3',
-        variant: MockDocumentVariant.receipt,
-        filter: ScanFilter.vividLight,
-        crop: CropQuad.mockAdjust(),
-      ),
-      ScanPage(
-        id: 'page_4',
-        variant: MockDocumentVariant.idCard,
-        filter: ScanFilter.vividLight,
-        crop: CropQuad.mockAdjust(),
-      ),
-      ScanPage(
-        id: 'page_5',
-        variant: MockDocumentVariant.invoice,
-        filter: ScanFilter.vividLight,
-        crop: CropQuad.mockAdjust(),
-      ),
-    ];
-  }
 }
 
 /// State notifier managing active multi-page document review state.
 class ScanSessionNotifier extends Notifier<ScanSessionState> {
   @override
-  ScanSessionState build() {
-    return ScanSessionState(
-      pages: ScanSessionState.createDefaultMockPages(),
-      currentIndex: 1, // Focus on Page 2 ("2 / 5") as shown in mockup
-      docName: 'Doc Scanner 10 Oct 2026 7-49 pm',
-      showCropAfterCapture: true,
-    );
-  }
+  ScanSessionState build() => const ScanSessionState();
 
   void setFilter(int index, ScanFilter filter) {
     if (index < 0 || index >= state.pages.length) return;
@@ -169,18 +127,19 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     state = state.copyWith(pages: updated);
   }
 
-  void addMockPage() {
-    final nextNumber = state.pages.length + 1;
-    final newPage = ScanPage(
-      id: 'page_$nextNumber',
+  void capturePlaceholderPage() {
+    final int nextNumber = state.pages.length + 1;
+    final ScanPage newPage = ScanPage(
+      id: 'captured_$nextNumber',
       variant: MockDocumentVariant.invoice,
       filter: ScanFilter.vividLight,
       crop: CropQuad.mockAdjust(),
     );
-    state = state.copyWith(
-      pages: List<ScanPage>.from(state.pages)..add(newPage),
-    );
+    final List<ScanPage> next = List<ScanPage>.from(state.pages)..add(newPage);
+    state = state.copyWith(pages: next, currentIndex: next.length - 1);
   }
+
+  void addMockPage() => capturePlaceholderPage();
 
   void rename(String name) {
     state = state.copyWith(docName: name.trim());
@@ -196,12 +155,7 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
   }
 
   void reset() {
-    state = ScanSessionState(
-      pages: ScanSessionState.createDefaultMockPages(),
-      currentIndex: 1,
-      docName: 'Doc Scanner 10 Oct 2026 7-49 pm',
-      showCropAfterCapture: true,
-    );
+    state = const ScanSessionState();
   }
 }
 

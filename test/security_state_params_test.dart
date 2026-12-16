@@ -15,9 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'helpers/test_app_helper.dart';
 
 Widget _app(GoRouter router) {
-  return ProviderScope(
+  return demoTestScope(
     child: MaterialApp.router(
       theme: AppTheme.light,
       routerConfig: router,

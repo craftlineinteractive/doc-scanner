@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../home/application/library_store.dart';
-import '../data/mock_tags.dart';
 import '../domain/tag.dart';
 
 final Provider<TagsRepository> tagsRepositoryProvider = Provider<TagsRepository>(
-  (Ref ref) => const MockTagsRepository(),
+  (Ref ref) => const InMemoryTagsRepository(),
 );
 
 class TagsState {

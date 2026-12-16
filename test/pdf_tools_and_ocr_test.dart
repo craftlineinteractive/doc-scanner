@@ -1,17 +1,17 @@
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/widgets/mock/mock_document_page.dart';
+import 'package:docscanner/dev/fixtures/demo_pdf_fixtures.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
 import 'package:docscanner/features/ocr/presentation/screens/ocr_result_screen.dart';
-import 'package:docscanner/features/pdf_tools/data/mock_pdf_document.dart';
 import 'package:docscanner/features/pdf_tools/domain/pdf_search_match.dart';
 import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_tools_hub_screen.dart';
 import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUp(() {
@@ -20,7 +20,7 @@ void main() {
 
   Widget buildApp(String initialLocation) {
     final router = createRouter(initialLocation: initialLocation);
-    return ProviderScope(child: MaterialApp.router(routerConfig: router));
+    return demoTestScope(child: MaterialApp.router(routerConfig: router));
   }
 
   void setTestViewport(WidgetTester tester) {
@@ -34,7 +34,7 @@ void main() {
       '1. pure_search_matching_finds_3_matches_for_financial_and_0_for_nonsense',
       () {
         final List<PdfSearchMatch> matches = findPdfSearchMatches(
-          MockPdfDocument.pages,
+          DemoPdfDocument.pages,
           'financial',
         );
 
@@ -44,7 +44,7 @@ void main() {
         expect(matches[2].pageIndex, 2); // Page 3: ...financial growth...
 
         final List<PdfSearchMatch> zero = findPdfSearchMatches(
-          MockPdfDocument.pages,
+          DemoPdfDocument.pages,
           'xyzrandomnonsenseword',
         );
         expect(zero.isEmpty, isTrue);

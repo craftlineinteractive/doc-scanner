@@ -250,8 +250,8 @@ List<RouteBase> buildM19Routes({bool debugStatesEnabled = true}) {
               isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
               accountUserProvider.overrideWithValue(
                 const AccountUser(
-                  name: 'Prince Patel',
-                  email: 'patelprince2598@gmail.com',
+                  name: 'Alex Morgan',
+                  email: 'alex.morgan@example.com',
                   plan: AccountPlan.pro,
                 ),
               ),
@@ -269,8 +269,8 @@ List<RouteBase> buildM19Routes({bool debugStatesEnabled = true}) {
               isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
               accountUserProvider.overrideWithValue(
                 const AccountUser(
-                  name: 'Prince Patel',
-                  email: 'patelprince2598@gmail.com',
+                  name: 'Alex Morgan',
+                  email: 'alex.morgan@example.com',
                   plan: AccountPlan.pro,
                 ),
               ),

@@ -69,9 +69,9 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
       _urlController.text = 'docscanner.app/share/2026';
       _ssidController.text = 'DocScanner_Office';
       _wifiPassController.text = 'ScanFast2026!';
-      _nameController.text = 'Aarav Mehta';
+      _nameController.text = 'Sam Taylor';
       _phoneController.text = '+1 415 555 0198';
-      _emailController.text = 'aarav@docscanner.app';
+      _emailController.text = 'sam.taylor@example.com';
       _orgController.text = 'Doc Scanner Global';
     } else if (widget.initialPrefill == 'invalid') {
       _urlController.text = 'not a valid url';

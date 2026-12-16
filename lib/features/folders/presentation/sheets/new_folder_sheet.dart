@@ -61,7 +61,9 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
     final ScanFolder? existing = widget.editingFolder;
     _controller = TextEditingController(
       text: widget.initialDuplicateError
-          ? 'Client Files'
+          ? (ref.read(libraryStoreProvider).folders.isNotEmpty
+              ? ref.read(libraryStoreProvider).folders.first.name
+              : 'Folder')
           : (existing?.name ?? ''),
     );
     _colorKey = existing?.categoryColorKey ?? FolderStyleTokens.colorKeys.first;

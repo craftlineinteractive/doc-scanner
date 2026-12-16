@@ -16,8 +16,7 @@ const List<OcrLanguage> mockLanguageCatalog = <OcrLanguage>[
     englishName: 'Hindi',
     nativeName: 'हिन्दी',
     sizeMb: 17,
-    status: LanguageStatus.downloaded,
-    downloadProgress: 1.0,
+    status: LanguageStatus.notDownloaded,
   ),
   OcrLanguage(
     code: 'gu',
@@ -73,8 +72,7 @@ const List<OcrLanguage> mockLanguageCatalog = <OcrLanguage>[
     englishName: 'Spanish',
     nativeName: 'Español',
     sizeMb: 11,
-    status: LanguageStatus.updateAvailable,
-    downloadProgress: 1.0,
+    status: LanguageStatus.notDownloaded,
   ),
   OcrLanguage(
     code: 'fr',

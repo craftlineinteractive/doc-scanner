@@ -276,6 +276,14 @@ Goal: Build the complete UI of the Flutter "Doc Scanner" app with realistic dumm
 - `test/a3_local_backup_import_export_test.dart`, `test/goldens/layout_goldens_test.dart` (48 PNGs)
 - `docs/design_specs/M20_ui_audit_and_freeze.md`, `docs/NAVIGATION_MAP.md`, `docs/BACK_NAVIGATION.md`, `docs/UI_AUDIT.md`, `docs/UI_COMPLETE.md`
 
+### [x] M20 (Part B): Clear Dummy Data & Logic Status (`dummy-data-cleared`)
+- `docs/DUMMY_DATA_INVENTORY.md` (62 items classified A–E)
+- `lib/dev/fixtures/` (9 modular fixture files + `demoOverrides()`; deleted 18 obsolete `lib/features/*/data/mock_*.dart` files)
+- `lib/dev/demo_data_scope.dart` (`DemoRootScope`, `demoDataProvider`, UI Gallery Demo Data switch)
+- Privacy cleanup across `lib/`, `test/`, and `docs/` (leaving `mockups/` untouched)
+- `test/helpers/test_app_helper.dart`, `test/no_dev_imports_test.dart`, `test/no_dummy_markers_test.dart`, `test/empty_app_smoke_test.dart`
+- `docs/LOGIC_STATUS.md` (80-item Phase 2 matrix `F-001`–`F-080`, wave roadmap, device/OS requirements, top 10 risks)
+
 
 
 

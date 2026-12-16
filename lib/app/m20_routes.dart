@@ -5,6 +5,7 @@ import '../core/widgets/dialogs/confirm_dialog.dart';
 import '../core/widgets/dialogs/low_storage_dialog.dart';
 import '../core/widgets/dialogs/radio_dialog.dart';
 import '../dev/debug_state_params.dart';
+import '../dev/fixtures/demo_backup_settings_fixtures.dart';
 import '../features/home/application/home_providers.dart';
 import '../features/home/application/library_store.dart';
 import '../features/import_export/domain/import_rules.dart';
@@ -12,7 +13,6 @@ import '../features/import_export/presentation/dialogs/import_summary_dialog.dar
 import '../features/import_export/presentation/screens/document_import_export_screen.dart';
 import '../features/import_export/presentation/sheets/import_picker_sheet.dart';
 import '../features/local_backup/application/local_backup_providers.dart';
-import '../features/local_backup/data/mock_local_backups.dart';
 import '../features/local_backup/domain/local_backup_rules.dart';
 import '../features/local_backup/presentation/screens/local_backup_screen.dart';
 import '../features/pdf_tools/application/tool_source_providers.dart';
@@ -78,7 +78,7 @@ Widget _buildLocalBackupRoute(
   }
   if (st == 'frequencyDialog' || st == 'keepDialog' || st == 'restoreConfirm' ||
       st == 'lowStorage' || st == 'deleteConfirm') {
-    final List<LocalBackup> initial = const MockLocalBackupRepository().loadInitial();
+    final List<LocalBackup> initial = const DemoLocalBackupRepository().loadInitial();
     final LocalBackup sample = initial.first;
     return ProviderScope(
       key: ValueKey<String>(state.uri.toString()),

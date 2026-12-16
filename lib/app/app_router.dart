@@ -3,11 +3,12 @@ import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../dev/debug_state_params.dart';
+import '../dev/fixtures/demo_lock_fixtures.dart';
+import '../dev/fixtures/demo_qr_signature_fixtures.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
 import '../features/annotation/application/annotation_editor_provider.dart';
 import '../features/annotation/application/page_annotations_provider.dart';
-import '../features/annotation/data/mock_annotations.dart';
 import '../features/annotation/domain/annotation.dart';
 import '../features/annotation/domain/annotation_repository.dart';
 import '../features/annotation/presentation/screens/annotation_editor_screen.dart';
@@ -75,14 +76,14 @@ import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/search/presentation/screens/search_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/signature/application/saved_signatures_provider.dart';
-import '../features/signature/data/mock_signatures.dart';
 import '../features/signature/domain/saved_signature.dart';
+import '../features/signature/domain/signature_repository.dart';
 import '../features/signature/presentation/screens/sign_placement_screen.dart';
 import '../features/signature/presentation/screens/signature_manager_screen.dart';
 import '../features/watermark/presentation/screens/watermark_screen.dart';
 import '../features/qr/application/qr_history_provider.dart';
-import '../features/qr/data/mock_qr_history.dart';
 import '../features/qr/domain/qr_generator.dart';
+import '../features/qr/domain/qr_history_repository.dart';
 import '../features/qr/presentation/screens/qr_generator_screen.dart';
 import '../features/qr/presentation/screens/qr_history_screen.dart';
 import '../features/themes/application/theme_providers.dart';
@@ -96,9 +97,15 @@ import 'm20_routes.dart';
 import 'route_registry.dart';
 import 'routes.dart';
 
+/// Optional startup route override used when resetting debug scopes.
+final Provider<String?> initialLocationOverrideProvider = Provider<String?>(
+  (Ref ref) => null,
+);
+
 /// Provider for application GoRouter instance.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   return createRouter(
+    initialLocation: ref.watch(initialLocationOverrideProvider),
     debugStatesEnabled: ref.watch(debugStatesEnabledProvider),
   );
 });
@@ -273,7 +280,7 @@ GoRouter createRouter({
                 homeLoadingProvider.overrideWith(_HomeLoadingTrueNotifier.new),
               if (lockPreview)
                 pinVaultProvider.overrideWithValue(
-                  InMemoryPinVault(initialPin: '2468'),
+                  InMemoryPinVault(initialPin: kDemoPreviewPin),
                 ),
               if (hasSettingsOverride)
                 settingsProvider.overrideWith(
@@ -567,7 +574,7 @@ GoRouter createRouter({
                   InMemoryAnnotationRepository(
                     initial: <String, Map<int, List<Annotation>>>{
                       docId: <int, List<Annotation>>{
-                        page: MockAnnotations.viewerOverlayPreview,
+                        page: DemoAnnotations.viewerOverlayPreview,
                       },
                     },
                   ),
@@ -1202,16 +1209,16 @@ GoRouter createRouter({
           );
 
           final (List<Annotation>? seeded, String? selectedId) = switch (st) {
-            'pen' => (MockAnnotations.penPreview, null),
-            'highlighter' => (MockAnnotations.highlighterPreview, null),
-            'shapes' => (MockAnnotations.shapesPreview, null),
-            'whiteout' => (MockAnnotations.whiteoutPreview, null),
-            'eraser' => (MockAnnotations.penPreview, null),
+            'pen' => (DemoAnnotations.penPreview, null),
+            'highlighter' => (DemoAnnotations.highlighterPreview, null),
+            'shapes' => (DemoAnnotations.shapesPreview, null),
+            'whiteout' => (DemoAnnotations.whiteoutPreview, null),
+            'eraser' => (DemoAnnotations.penPreview, null),
             'selectText' => (
-              MockAnnotations.selectTextPreview,
-              MockAnnotations.sampleText.id,
+              DemoAnnotations.selectTextPreview,
+              DemoAnnotations.sampleText.id,
             ),
-            'discardDialog' => (MockAnnotations.penPreview, null),
+            'discardDialog' => (DemoAnnotations.penPreview, null),
             _ => (null, null),
           };
 
@@ -1356,7 +1363,7 @@ GoRouter createRouter({
             overrides: [
               if (enabled) ...[
                 pinVaultProvider.overrideWithValue(
-                  InMemoryPinVault(initialPin: '2468'),
+                  InMemoryPinVault(initialPin: kDemoPreviewPin),
                 ),
                 appLockSettingsProvider.overrideWith(
                   () => _GalleryAppLockSettingsNotifier(
@@ -1395,11 +1402,11 @@ GoRouter createRouter({
               ),
               'confirm' => const PinSetupState(
                 step: PinSetupStep.confirm,
-                firstEntry: '2468',
+                firstEntry: kDemoPreviewPin,
               ),
               'mismatch' => const PinSetupState(
                 step: PinSetupStep.confirm,
-                firstEntry: '2468',
+                firstEntry: kDemoPreviewPin,
                 mismatchCount: 1,
                 error: "PINs don't match",
               ),
@@ -1445,7 +1452,7 @@ GoRouter createRouter({
             overrides: [
               clockProvider.overrideWithValue(() => fixedNow),
               pinVaultProvider.overrideWithValue(
-                InMemoryPinVault(initialPin: '2468'),
+                InMemoryPinVault(initialPin: kDemoPreviewPin),
               ),
               appLockSettingsProvider.overrideWith(
                 () => _GalleryAppLockSettingsNotifier(
@@ -1468,7 +1475,7 @@ GoRouter createRouter({
               mode: docGate
                   ? LockScreenMode.documentGate
                   : LockScreenMode.appLock,
-              documentTitle: docGate ? 'Rent_Agreement_2026' : null,
+              documentTitle: docGate ? kDemoLockedDocTitle : null,
               seededEnteredCount: seededDigits,
               seededErrorMessage: wrong
                   ? 'Incorrect PIN · 2 attempts left before a temporary lock'
@@ -1528,10 +1535,10 @@ class _FiveSignatureRepository implements SignatureRepository {
   @override
   List<SavedSignature> loadInitial() =>
       <SavedSignature>[
-        ...kMockSavedSignatures,
-        kMockSavedSignatures[0].copyWith(name: 'Legal Full'),
-        kMockSavedSignatures[1].copyWith(name: 'Approval'),
-        kMockSavedSignatures[0].copyWith(name: 'Witness'),
+        ...kDemoSavedSignatures,
+        kDemoSavedSignatures[0].copyWith(name: 'Legal Full'),
+        kDemoSavedSignatures[1].copyWith(name: 'Approval'),
+        kDemoSavedSignatures[0].copyWith(name: 'Witness'),
       ].asMap().entries.map((e) {
         final SavedSignature s = e.value;
         return SavedSignature(

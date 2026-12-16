@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/mock_ocr_result.dart';
 import '../domain/ocr_result.dart';
 
 /// Immutable state for OCR result viewing and live text editing.
@@ -31,7 +30,7 @@ class OcrState {
 class OcrNotifier extends Notifier<OcrState> {
   @override
   OcrState build() {
-    return const OcrState(result: MockOcrResult.defaultResult);
+    return const OcrState(result: OcrResult.empty());
   }
 
   void setEditing(bool editing) {

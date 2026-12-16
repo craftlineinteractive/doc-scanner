@@ -128,11 +128,13 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
     final List<ScanDocument> libraryDocs = ref
         .watch(libraryStoreProvider)
         .documents;
+    final Set<String> fixtureIds = ref.watch(documentFixtureIdsProvider);
     final DocumentResolution<ScanDocument> resolved =
         resolveDocument<ScanDocument>(
           widget.initialDocId,
           libraryDocs,
           (ScanDocument d) => d.id,
+          fixtureIds: fixtureIds,
         );
     if (resolved is DocumentNotFound<ScanDocument>) {
       return const DocumentNotFoundView();

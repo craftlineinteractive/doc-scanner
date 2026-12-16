@@ -8,6 +8,9 @@ import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/doc_colors.dart';
+import '../../core/widgets/buttons/secondary_button.dart';
+import '../../core/widgets/inputs/app_switch.dart';
+import '../demo_data_scope.dart';
 import '../frame_timing_logger.dart';
 import 'gallery_entries.dart';
 
@@ -27,6 +30,7 @@ class UiGalleryScreen extends ConsumerWidget {
 
     final DocColors docColors = context.docColors;
     final bool frameTimingOn = ref.watch(frameTimingEnabledProvider);
+    final bool demoEnabled = ref.watch(demoDataProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -67,9 +71,22 @@ class UiGalleryScreen extends ConsumerWidget {
       ),
       body: ListView.builder(
         padding: AppSpacing.screenListPadding,
-        itemCount: kGallerySections.length,
-        itemBuilder: (BuildContext context, int sectionIndex) {
-          final GallerySection section = kGallerySections[sectionIndex];
+        itemCount: kGallerySections.length + 1,
+        itemBuilder: (BuildContext context, int index) {
+          if (index == 0) {
+            return _DemoDataControlCard(
+              demoEnabled: demoEnabled,
+              onToggleDemo: (bool val) {
+                DemoDataController.instance.setDemoEnabled(val);
+              },
+              onOpenEmptyApp: () {
+                DemoDataController.instance.openEmptyApp(
+                  fallbackRouter: GoRouter.maybeOf(context),
+                );
+              },
+            );
+          }
+          final GallerySection section = kGallerySections[index - 1];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -181,6 +198,51 @@ class UiGalleryScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _DemoDataControlCard extends StatelessWidget {
+  const _DemoDataControlCard({
+    required this.demoEnabled,
+    required this.onToggleDemo,
+    required this.onOpenEmptyApp,
+  });
+
+  final bool demoEnabled;
+  final ValueChanged<bool> onToggleDemo;
+  final VoidCallback onOpenEmptyApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: AppRadii.roundedCard,
+        border: Border.all(color: docColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppSwitch(
+            title: 'Demo data',
+            subtitle: demoEnabled
+                ? 'Fixture documents, folders, tags & history active'
+                : 'Empty fresh-install state active',
+            value: demoEnabled,
+            onChanged: onToggleDemo,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SecondaryButton(
+            label: 'Open app with empty data',
+            icon: const Icon(Symbols.restart_alt_rounded, size: 18),
+            onPressed: onOpenEmptyApp,
+          ),
+        ],
       ),
     );
   }

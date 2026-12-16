@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app_lock/application/app_lock_providers.dart';
 import '../../home/application/library_store.dart';
 import '../../storage/domain/storage_usage.dart';
-import '../data/mock_local_backups.dart';
 import '../domain/local_backup_rules.dart';
 
 final Provider<LocalBackupRepository> localBackupRepositoryProvider =
-    Provider<LocalBackupRepository>((Ref ref) => const MockLocalBackupRepository());
+    Provider<LocalBackupRepository>(
+      (Ref ref) => const EmptyLocalBackupRepository(),
+    );
 
 class LocalBackupSettingsNotifier extends Notifier<LocalBackupSettings> {
   @override

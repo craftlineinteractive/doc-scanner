@@ -85,8 +85,8 @@ class _ComponentsPageState extends State<ComponentsPage> {
                   child: Column(
                     children: <Widget>[
                       const DrawerHeaderSignedIn(
-                        name: 'Prince Patel',
-                        email: 'patelprince2598@gmail.com',
+                        name: 'Alex Morgan',
+                        email: 'alex.morgan@example.com',
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       const PremiumUpsellCard(),

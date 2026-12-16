@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M20 Part A (UI Audit, Dead-End Completion & Freeze) Complete
-- **Status**: UI frozen at `ui-complete` (`m20-ui-audit`, branch `archive/ui-complete`); `dart analyze lib test` 0 issues, `tool/audit_navigation.dart` 68/68 routes verified, `flutter test` passing (625 passed, 4 skipped by design in `release_blockers_test.dart`; 353 smoke checks + 48 layout goldens), emulator touch checks & gallery audit complete on `sdk_gphone64_x86_64` (Android 16 / API 36). Ready for Part B upon user prompt (`continue to Part B`).
+- **Current Milestone**: M20 Part B (Clear Dummy Data & Logic Status) Complete
+- **Status**: UI frozen at `ui-complete` (`m20-ui-audit`, `archive/ui-complete`) and dummy data cleared at `dummy-data-cleared`; production repositories start empty (`lib/dev/fixtures/` isolated for debug gallery); personal-looking strings replaced across `lib/`, `test/`, and `docs/` (`mockups/` left untouched); `dart analyze lib test` 0 issues; `flutter test` passing (`631 passed, 4 skipped`); fresh emulator empty-app walkthrough & `flutter build apk --release` (`58.6MB`) verified. Phase 2 backlog mapped in `docs/LOGIC_STATUS.md` (80 items across 6 waves).
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -207,6 +207,9 @@ Every task must tick:
 | 2026-12-14 | `dart run tool/audit_navigation.dart` | PASS (68/68 routes) | All routes reachable & registered |
 | 2026-12-14 | `flutter test test/gallery_smoke_test.dart` | PASS (353/353 in 59.09s) | 316 gallery entries (4 configs) + 37 AMOLED Rose |
 | 2026-12-14 | `flutter test` | PASS (625 passed, 4 skipped in 77.9s) | 4 intentional skips in `release_blockers_test.dart` |
+| 2026-12-16 | `flutter build apk --release` | PASS (`58.6MB`) | Release build compiles cleanly; `lib/main.dart` & `lib/app/app.dart` zero fixture references |
+| 2026-12-16 | Empty-app emulator walkthrough | PASS-TOUCH | Fresh uninstall/install on `emulator-5554`: empty Home, empty Drawer/Trash/Favourites/Tags/Search/Backup/Storage (`0 MB`)/Account/Merge/Import-Export, Camera placeholder shutter, in-memory tag+folder creation, Onboarding flow, Gallery `Demo data` toggle |
+| 2026-12-16 | `dart analyze lib test` & `flutter test` | PASS (0 issues / 631 passed, 4 skipped) | Includes `no_dev_imports_test.dart`, `no_dummy_markers_test.dart`, `empty_app_smoke_test.dart`, `stub_helper_test.dart`, `navigation_audit_test.dart`, 48 layout goldens |
 | 2026-12-14 | `flutter test test/goldens/layout_goldens_test.dart` | PASS (48/48) | 40 light + 8 dark @ 360×800 (`0.819 MB`) |
 | 2026-12-14 | Emulator back/deep-link/M19 touch audit | PASS | `sdk_gphone64_x86_64` (Android 16 / API 36) |
 | M19 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |

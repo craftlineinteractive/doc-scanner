@@ -27,6 +27,14 @@ abstract class SavedEmailsRepository {
   List<SavedEmail> loadInitial();
 }
 
+/// Production empty [SavedEmailsRepository].
+class InMemorySavedEmailsRepository implements SavedEmailsRepository {
+  const InMemorySavedEmailsRepository();
+
+  @override
+  List<SavedEmail> loadInitial() => const <SavedEmail>[];
+}
+
 class EmailValidationResult {
   const EmailValidationResult.valid(this.normalized) : error = null;
   const EmailValidationResult.invalid(this.error) : normalized = '';

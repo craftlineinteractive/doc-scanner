@@ -22,9 +22,9 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Google Play Data Safety form & external web account-deletion link | Google Play Console | OPEN |
 | Analytics opt-in SDK & privacy disclosure decision | Architecture / `legal_content.dart` | OPEN |
 | Crash reporting SDK & PII scrubbing decision | Architecture / `legal_content.dart` | OPEN |
-| Replace all mock repositories & in-memory data with real persistence | `lib/features/*/data/mock_*.dart` (see `docs/LOGIC_PHASE_HANDOFF.md`) | OPEN |
+| Replace all `InMemory*` stores & Class B simulations with real persistence & SDKs | `lib/features/*/application/`, `lib/dev/fixtures/` (see `docs/LOGIC_STATUS.md` & `docs/LOGIC_PHASE_HANDOFF.md`) | OPEN |
 | Finalise local backup container extension (`.dsbak` placeholder) & scheduler | `lib/features/local_backup/domain/local_backup_rules.dart` | OPEN |
-| Remove `MockPdfPasswordChecker` & `"demo1234"` test password | `lib/features/pdf_tools/domain/pdf_password_checker.dart` | OPEN |
-| Remove seeded PIN overrides & seeded `isLocked` flag on `Rent_Agreement_2026` | `lib/features/home/data/mock_home_repository.dart`, gallery overrides | OPEN |
+| Remove `InMemoryPdfPasswordChecker` & dev fixture `"demo1234"` test password | `lib/features/pdf_tools/domain/pdf_password_checker.dart`, `lib/dev/fixtures/demo_pdf_fixtures.dart` | OPEN |
+| Remove dev gallery seeded PIN overrides & fixture `isLocked` flag | `lib/dev/fixtures/demo_lock_fixtures.dart`, `lib/dev/fixtures/demo_home_fixtures.dart` | OPEN |
 | Remove `kGalleryFixtureDocIds` fallback in `resolveDocument` | `lib/features/system_states/domain/document_resolver.dart` | OPEN |
 | Re-verify Google Play review-gating & rating prompt policy | `lib/features/support/domain/rating_rules.dart`, `RateAppDialog` | OPEN |

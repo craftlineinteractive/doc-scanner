@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/camera/crop_overlay.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/review_ui_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
@@ -115,6 +118,17 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(scanSessionProvider);
+    if (session.pages.isEmpty) {
+      return const Scaffold(
+        appBar: BackTitleBar(title: 'Review'),
+        body: EmptyState(
+          primaryIcon: Symbols.document_scanner_rounded,
+          title: 'No pages to review',
+          description: 'Capture a page first to review and enhance it.',
+          showScanHints: false,
+        ),
+      );
+    }
     final uiState = ref.watch(reviewUiProvider);
     final isCropOpen = uiState.mode == ReviewToolbarMode.crop;
     final isColorOpen = uiState.mode == ReviewToolbarMode.color;

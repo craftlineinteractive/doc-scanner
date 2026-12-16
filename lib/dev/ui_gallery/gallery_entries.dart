@@ -979,9 +979,9 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
       GalleryEntry(
         group: '13_folders',
-        title: 'Folder detail: list (Client Files, 4 items)',
+        title: 'Folder detail: list (4 items)',
         subtitle:
-            'Client Files folder with color dot, item subtitle, and 4 docs',
+            'Sample folder with color dot, item subtitle, and 4 docs',
         route: '/folders/folder_client_files',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -991,7 +991,7 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '13_folders',
         title: 'Folder detail: grid',
-        subtitle: '2-column grid presentation inside Client Files',
+        subtitle: '2-column grid presentation inside folder',
         route: '/folders/folder_client_files?view=grid',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M12_folders_and_home_selection.md)',
@@ -2054,7 +2054,7 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '25_pdf_optimize',
         title: 'Unlock PDF: Empty Dialog',
-        subtitle: 'Password prompt for Bank_Statement_Oct.pdf',
+        subtitle: 'Password prompt for encrypted PDF',
         route: '${AppRoutes.pdfToolsHub}?gallery=unlockEmpty',
         mockupFolder: 'No mockup (design spec: docs/design_specs/M16_pdf_tools.md)',
         mockupFrame: 'UnlockDialog (Empty)',

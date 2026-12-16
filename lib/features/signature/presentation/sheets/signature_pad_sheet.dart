@@ -16,7 +16,6 @@ import '../../../annotation/domain/annotation_palette.dart';
 import '../../../annotation/domain/geometry.dart';
 import '../../../annotation/domain/normalized_point.dart';
 import '../../application/saved_signatures_provider.dart';
-import '../../data/mock_signatures.dart';
 import '../../domain/saved_signature.dart';
 import '../widgets/signature_pad_controls.dart';
 import '../widgets/signature_strokes_painter.dart';
@@ -73,9 +72,9 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
     _nameController = TextEditingController(
       text: nextDefaultSignatureName(existing),
     );
-    if (widget.initialDrawn) {
+    if (widget.initialDrawn && existing.isNotEmpty) {
       _strokes.value = List<List<NormalizedPoint>>.from(
-        kMockSavedSignatures.first.strokes,
+        existing.first.strokes,
       );
     }
   }

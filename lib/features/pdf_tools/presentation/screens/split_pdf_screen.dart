@@ -56,10 +56,12 @@ class _SplitPdfScreenState extends ConsumerState<SplitPdfScreen> {
     if (widget.initialState == 'pickPages') _mode = SplitMode.extractSelected;
 
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
+    final List<PdfSource> sources =
+        ref.read(pdfToolsRepositoryProvider).getSources();
     if (found != null) {
       _source = found;
-    } else if (widget.initialState != null) {
-      _source = ref.read(pdfToolsRepositoryProvider).getSources()[1];
+    } else if (widget.initialState != null && sources.isNotEmpty) {
+      _source = sources.length > 1 ? sources[1] : sources.first;
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _pickSource(popIfCancelled: true);

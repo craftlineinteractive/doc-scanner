@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/mock_qr_history.dart';
 import '../domain/qr_history_entry.dart';
 import '../domain/qr_history_repository.dart';
 
-/// Active repository supplying initial QR scan history.
+/// Active repository supplying initial QR scan history (empty in production).
 final Provider<QrHistoryRepository> qrHistoryRepositoryProvider =
-    Provider<QrHistoryRepository>((ref) => MockQrHistoryRepository());
+    Provider<QrHistoryRepository>((ref) => const EmptyQrHistoryRepository());
+
+/// Sample QR payloads used by Camera QR "Auto Detect" in demo mode (empty in production).
+final Provider<List<String>> qrScannerPayloadsProvider = Provider<List<String>>(
+  (Ref ref) => const <String>[],
+);
 
 /// State of the in-memory QR scan & generation history list.
 class QrHistoryState {

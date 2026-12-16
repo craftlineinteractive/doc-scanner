@@ -1,9 +1,9 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'package:docscanner/dev/fixtures/demo_qr_signature_fixtures.dart';
 import 'package:docscanner/features/annotation/application/annotation_editor_provider.dart';
 import 'package:docscanner/features/annotation/application/page_annotations_provider.dart';
-import 'package:docscanner/features/annotation/data/mock_annotations.dart';
 import 'package:docscanner/features/annotation/domain/annotation.dart';
 import 'package:docscanner/features/annotation/domain/annotation_history.dart';
 import 'package:docscanner/features/annotation/domain/annotation_palette.dart';
@@ -30,6 +30,7 @@ import 'package:docscanner/features/watermark/presentation/screens/watermark_scr
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -71,10 +72,10 @@ void main() {
       'hitTestAnnotations matches stroke, rectangle outline (not center), text, and signature',
       () {
         const List<Annotation> items = <Annotation>[
-          MockAnnotations.samplePenStroke,
-          MockAnnotations.sampleRectangle,
-          MockAnnotations.sampleText,
-          MockAnnotations.sampleSignature,
+          DemoAnnotations.samplePenStroke,
+          DemoAnnotations.sampleRectangle,
+          DemoAnnotations.sampleText,
+          DemoAnnotations.sampleSignature,
         ];
         // Stroke hit
         expect(
@@ -83,7 +84,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.samplePenStroke.id),
+          contains(DemoAnnotations.samplePenStroke.id),
         );
         // Rectangle outline hit vs interior miss
         expect(
@@ -92,7 +93,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleRectangle.id),
+          contains(DemoAnnotations.sampleRectangle.id),
         );
         expect(
           hitTestAnnotations(
@@ -100,7 +101,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          isNot(contains(MockAnnotations.sampleRectangle.id)),
+          isNot(contains(DemoAnnotations.sampleRectangle.id)),
         );
         // Text & Signature bounds
         expect(
@@ -109,7 +110,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleText.id),
+          contains(DemoAnnotations.sampleText.id),
         );
         expect(
           hitTestAnnotations(
@@ -117,7 +118,7 @@ void main() {
             0.02,
             items,
           ).map((a) => a.id),
-          contains(MockAnnotations.sampleSignature.id),
+          contains(DemoAnnotations.sampleSignature.id),
         );
       },
     );
@@ -272,7 +273,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -368,7 +369,7 @@ void main() {
           initialLocation: '${AppRoutes.signatures}?state=padLimit',
         );
         await tester.pumpWidget(
-          ProviderScope(
+          demoTestScope(
             overrides: [routerProvider.overrideWithValue(router)],
             child: const DocScannerApp(),
           ),
@@ -394,7 +395,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -449,7 +450,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -584,7 +585,7 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = createDemoContainer();
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
@@ -667,7 +668,7 @@ void main() {
         final router = createRouter(
           initialLocation: '${AppRoutes.postScanViewer}?tier=edit',
         );
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [routerProvider.overrideWithValue(router)],
         );
         addTearDown(container.dispose);
@@ -714,7 +715,7 @@ void main() {
 
         // 2. Drawer Signature -> SignatureManagerScreen
         final routerDrawer = createRouter(initialLocation: AppRoutes.home);
-        final ProviderContainer drawerContainer = ProviderContainer(
+        final ProviderContainer drawerContainer = createDemoContainer(
           overrides: [routerProvider.overrideWithValue(routerDrawer)],
         );
         addTearDown(drawerContainer.dispose);

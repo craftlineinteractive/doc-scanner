@@ -2,8 +2,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../drawer/application/drawer_providers.dart';
 import '../../drawer/domain/drawer_user.dart';
-import '../data/mock_backup_repository.dart';
-import '../data/mock_backup_snapshots.dart';
 import '../domain/backup_repository.dart';
 import '../domain/backup_settings.dart';
 import '../domain/backup_snapshot.dart';
@@ -13,7 +11,7 @@ import 'restore_controller.dart';
 
 /// Dependency provider for the swappable [BackupRepository].
 final Provider<BackupRepository> backupRepositoryProvider =
-    Provider<BackupRepository>((_) => const MockBackupRepository());
+    Provider<BackupRepository>((_) => const InMemoryBackupRepository());
 
 /// Optional step-duration override used in widget and unit tests.
 final Provider<Duration?> backupStepDurationProvider = Provider<Duration?>(
@@ -81,10 +79,10 @@ class BackupController extends Notifier<BackupState> {
 
   /// Available snapshots based on whether a backup has completed.
   List<BackupSnapshot> availableSnapshots() {
-    if (!_hasBackedUp && state is! BackupComplete) {
-      return const <BackupSnapshot>[];
-    }
-    return mockBackupSnapshots;
+    final bool backedUp = _hasBackedUp || state is BackupComplete;
+    return ref
+        .read(backupRepositoryProvider)
+        .snapshots(hasBackedUp: backedUp);
   }
 
   /// Starts a simulated Google Drive backup upload.
@@ -200,10 +198,10 @@ class BackupController extends Notifier<BackupState> {
 
   /// Starts restoring the snapshot identified by [snapshotId].
   void restore(String snapshotId) {
-    final List<BackupSnapshot> snapshots = availableSnapshots();
-    final List<BackupSnapshot> source = snapshots.isNotEmpty
-        ? snapshots
-        : mockBackupSnapshots;
+    final List<BackupSnapshot> source = ref
+        .read(backupRepositoryProvider)
+        .snapshots(hasBackedUp: true);
+    if (source.isEmpty) return;
     final BackupSnapshot target = source.firstWhere(
       (BackupSnapshot item) => item.id == snapshotId,
       orElse: () => source.first,

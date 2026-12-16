@@ -1,13 +1,23 @@
-import '../domain/pdf_page_content.dart';
+import '../../features/export/application/export_options_provider.dart';
+import '../../features/export/domain/export_format.dart';
+import '../../features/export/domain/export_job.dart';
+import '../../features/export/domain/export_options.dart';
+import '../../features/pdf_tools/domain/images_to_pdf_spec.dart';
+import '../../features/pdf_tools/domain/pdf_page_content.dart';
+import '../../features/pdf_tools/domain/pdf_password_checker.dart';
+import '../../features/pdf_tools/domain/pdf_source.dart';
+import '../../features/pdf_tools/domain/pdf_tools_repository.dart';
+import '../../features/pdf_tools/domain/tool_job.dart';
 
-/// Mock 6-page corporate PDF report matching Frame 1 & Frame 3 specs.
-class MockPdfDocument {
-  MockPdfDocument._();
+/// Demo 6-page corporate PDF report matching Frame 1 & Frame 3 specs.
+class DemoPdfDocument {
+  DemoPdfDocument._();
 
+  static const String docId = 'pdf_annual_report';
   static const String fileName = 'Annual_Report_2026_Q3.pdf';
+  static const String baseName = 'Annual_Report_2026_Q3';
 
   static const List<PdfPageContent> pages = <PdfPageContent>[
-    // Page 1: Financial Highlights
     PdfPageContent(
       pageNumber: 1,
       title: 'Financial Highlights',
@@ -29,8 +39,6 @@ class MockPdfDocument {
             'across ISO 27001 standards.',
       ],
     ),
-
-    // Page 2: Corporate Structure & Governance
     PdfPageContent(
       pageNumber: 2,
       title: 'Corporate Governance',
@@ -47,8 +55,6 @@ class MockPdfDocument {
             'across localized on-device processing and edge recognition engines.',
       ],
     ),
-
-    // Page 3: Market Expansion (Contains 3rd match)
     PdfPageContent(
       pageNumber: 3,
       title: 'Global Market Expansion',
@@ -65,8 +71,6 @@ class MockPdfDocument {
             'streamlined team subscriptions and rapid on-device document extraction.',
       ],
     ),
-
-    // Page 4: Document Pipeline Engineering
     PdfPageContent(
       pageNumber: 4,
       title: 'Pipeline Engineering',
@@ -83,8 +87,6 @@ class MockPdfDocument {
             'multi-page portfolios and high-resolution camera captures.',
       ],
     ),
-
-    // Page 5: Security Architecture & Cryptography
     PdfPageContent(
       pageNumber: 5,
       title: 'Cryptographic Security',
@@ -101,8 +103,6 @@ class MockPdfDocument {
             'remain unreadable to unauthorized external tools.',
       ],
     ),
-
-    // Page 6: Forward-Looking Outlook
     PdfPageContent(
       pageNumber: 6,
       title: 'Forward-Looking Outlook',
@@ -121,3 +121,119 @@ class MockPdfDocument {
     ),
   ];
 }
+
+const List<PdfSource> kDemoPdfSources = <PdfSource>[
+  PdfSource(
+    id: 'pdf_annual',
+    name: 'Annual_Report_2026_Q3.pdf',
+    pageCount: 6,
+    sizeMb: 2.1,
+  ),
+  PdfSource(
+    id: 'pdf_rent',
+    name: 'Rent_Agreement_2026.pdf',
+    pageCount: 12,
+    sizeMb: 3.4,
+  ),
+  PdfSource(
+    id: 'pdf_tax',
+    name: 'Tax_Filing_FY25_Receipt.pdf',
+    pageCount: 4,
+    sizeMb: 0.9,
+  ),
+  PdfSource(
+    id: 'pdf_passport',
+    name: 'Passport_Copy.pdf',
+    pageCount: 1,
+    sizeMb: 0.4,
+  ),
+  PdfSource(
+    id: 'pdf_bank',
+    name: 'Bank_Statement_Oct.pdf',
+    pageCount: 8,
+    sizeMb: 1.6,
+    isEncrypted: true,
+  ),
+  PdfSource(
+    id: 'pdf_proposal',
+    name: 'Project_Proposal.pdf',
+    pageCount: 24,
+    sizeMb: 5.8,
+  ),
+];
+
+final List<ImageItem> kDemoGalleryImages = List<ImageItem>.generate(18, (
+  int index,
+) {
+  final int num = index + 1;
+  final String padded = num.toString().padLeft(3, '0');
+  final bool landscape = index % 4 == 2;
+  return ImageItem(
+    id: 'img_$padded',
+    name: 'IMG_$padded.jpg',
+    sizeMb: double.parse((0.28 + (index % 5) * 0.11).toStringAsFixed(2)),
+    widthPx: landscape ? 1600 : 1200,
+    heightPx: landscape ? 1200 : 1600,
+  );
+});
+
+class DemoPdfToolsRepository implements PdfToolsRepository {
+  const DemoPdfToolsRepository();
+
+  @override
+  List<PdfSource> getSources() => kDemoPdfSources;
+
+  @override
+  List<ImageItem> getMockImages() => kDemoGalleryImages;
+}
+
+/// Demo password checker accepting `"demo1234"` for the encrypted sample PDF only.
+class DemoPdfPasswordChecker implements PdfPasswordChecker {
+  const DemoPdfPasswordChecker();
+
+  @override
+  bool matches(String sourceId, String password) =>
+      sourceId == 'pdf_bank' && password == 'demo1234';
+}
+
+const String kDemoTextToPdfSample =
+    'Meeting Summary — Q3 Roadmap\n\n'
+    '1. On-device OCR pipeline reached 99.4% accuracy on printed English invoices.\n'
+    '2. PDF Tools hub now groups Organise, Optimise, Create, and Convert actions.\n'
+    '3. Cloud backup stays strictly scoped to the user Google Drive app folder.';
+
+const ToolResult kDemoSplitPreviewResult = ToolResult(
+  title: '3 files created',
+  fileNames: <String>[
+    'Rent_Agreement_2026_pages_1-3.pdf',
+    'Rent_Agreement_2026_pages_4-8.pdf',
+    'Rent_Agreement_2026_pages_9-12.pdf',
+  ],
+  sizeLabel: '3.4 MB',
+  pageCount: 12,
+);
+
+const ToolResult kDemoCompressPreviewResult = ToolResult(
+  title: 'PDF compressed',
+  fileNames: <String>['Rent_Agreement_2026_compressed.pdf'],
+  sizeLabel: '1.9 MB',
+  pageCount: 12,
+  extraLine: 'Saved 44% (3.4 MB to 1.9 MB)',
+);
+
+const ExportDocumentContext kDemoExportContext = ExportDocumentContext(
+  title: 'Rent Agreement 2026',
+  pageCount: 12,
+);
+
+const ExportOptions kDemoExportOptions = ExportOptions(
+  fileName: 'Rent_Agreement_2026',
+);
+
+const ExportResult kDemoExportPreviewResult = ExportResult(
+  fileName: 'Rent_Agreement_2026.pdf',
+  sizeLabel: '3.4 MB',
+  pageCount: 12,
+  format: ExportFormat.pdf,
+  destination: ExportDestination.device,
+);

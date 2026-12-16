@@ -1,25 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/mock_empty_home_repository.dart';
-import '../data/mock_home_repository.dart';
+import '../data/in_memory_home_repository.dart';
 import '../domain/home_repository.dart';
 
 /// Available presentation modes for document collection on the Home screen.
 enum HomeViewMode { list, grid }
 
-/// Notifier managing the current HomeRepository instance.
+/// Notifier managing the current [HomeRepository] instance (starts empty).
 class HomeRepositoryNotifier extends Notifier<HomeRepository> {
   @override
-  HomeRepository build() => const MockHomeRepository();
+  HomeRepository build() => const InMemoryHomeRepository();
 
   void setRepository(HomeRepository repository) {
     state = repository;
   }
 }
 
-/// Notifier returning an empty repository for first-run empty state.
+/// Notifier returning an empty repository for explicit empty-state previews.
 class EmptyHomeRepositoryNotifier extends HomeRepositoryNotifier {
   @override
-  HomeRepository build() => const MockEmptyHomeRepository();
+  HomeRepository build() => const InMemoryHomeRepository();
 }
 
 /// Provider exposing the current [HomeRepository].

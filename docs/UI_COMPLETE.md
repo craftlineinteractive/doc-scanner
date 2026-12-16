@@ -53,4 +53,16 @@
 - **Git Tag (audit milestone):** `m20-ui-audit`
 - **Git Tag (annotated freeze):** `ui-complete`
 - **Archive Branch:** `archive/ui-complete`
-- **Next Step:** Execute **M20 Part B** (strip mock data & produce logic status list) on explicit confirmation (`continue to Part B`), then proceed into Phase 2 using [LOGIC_PHASE_HANDOFF.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/LOGIC_PHASE_HANDOFF.md).
+
+---
+
+## Part B Addendum: Demo Data Isolation (`dummy-data-cleared`)
+
+- **Fixture Isolation:** All Class A demo documents, folders, tags, OCR texts, QR history, signatures, annotations, backup snapshots, PDF sources, and seeded PIN/account data were moved to `lib/dev/fixtures/` (`demoOverrides()`), leaving production repositories (`InMemory*` / `Empty*`) starting completely empty.
+- **Gallery Toggle:** Added `lib/dev/demo_data_scope.dart` (`DemoRootScope`, `demoDataProvider`) with the UI Gallery **Demo data** switch and **Open app with empty data** button. Release builds (`kReleaseMode`) bypass `DemoRootScope` and boot with empty production providers.
+- **Privacy Cleanup:** Replaced personal-looking identity, email, phone, and sample document strings across `lib/`, `test/`, and `docs/` with neutral placeholders (`Alex Morgan`, `alex.morgan@example.com`, `Sam Taylor`, `Jordan Lee`, `Client_Ledger_2026`, `Vendor_Invoice_2026`, `Archive_Contract_2026`). Legacy files in `mockups/` were intentionally untouched.
+- **Post-Part-B Totals (`clear-dummy-data`):**
+  - `lib/` Dart lines: `72,128` | `test/` Dart lines: `7,909`
+  - Guard suites added: `test/no_dev_imports_test.dart`, `test/no_dummy_markers_test.dart`, `test/empty_app_smoke_test.dart`
+  - Documentation added: [DUMMY_DATA_INVENTORY.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/DUMMY_DATA_INVENTORY.md), [LOGIC_STATUS.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/LOGIC_STATUS.md)
+  - Ready for Phase 2 implementation starting with **Wave 1** in [LOGIC_STATUS.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/LOGIC_STATUS.md).

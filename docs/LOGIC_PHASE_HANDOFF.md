@@ -9,31 +9,36 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [ ] **Android Recent Apps `FLAG_SECURE`**: Toggle `WindowManager.LayoutParams.FLAG_SECURE` natively when `hideRecentPreview` is enabled (`lib/features/app_lock/presentation/widgets/privacy_cover.dart`).
 - [ ] **`ForgotPinSheet` Fresh Re-Authentication**: Replace cached `drawerUserProvider` check with fresh OAuth re-authentication (`reauthenticateWithCredential`) before clearing PIN (`lib/features/app_lock/presentation/widgets/forgot_pin_sheet.dart`).
 - [ ] **`MockPdfPasswordChecker` & `"demo1234"`**: Remove `MockPdfPasswordChecker` and `"demo1234"` test password (`lib/features/pdf_tools/domain/pdf_password_checker.dart`); integrate real PDF encryption/decryption check.
-- [ ] **Seeded PIN & Seeded Locked Document**: Remove gallery PIN overrides (`lib/app/app_router.dart`) and default `isLocked: true` seed on `Rent_Agreement_2026` (`lib/features/home/data/mock_home_repository.dart`).
+- [ ] **Seeded PIN & Seeded Locked Document**: Remove dev gallery PIN overrides (`lib/dev/fixtures/demo_lock_fixtures.dart`, `lib/app/app_router.dart`) and demo `isLocked: true` seed on `Rent_Agreement_2026` (`lib/dev/fixtures/demo_home_fixtures.dart`) when wiring the real encrypted vault.
 
-## 2. Storage, Database & Repositories
-- [ ] **`resolveDocument` & `kGalleryFixtureDocIds`**: Remove `kGalleryFixtureDocIds` fallback (`lib/features/system_states/domain/document_resolver.dart`) once real local DB queries back viewers.
-- [ ] **Local Database & File Repositories**: Replace all `mock_*.dart` repositories with SQLite/Drift + local file storage:
-  - `lib/features/home/data/mock_home_repository.dart`
-  - `lib/features/trash/data/mock_trash_repository.dart`
-  - `lib/features/tags/data/mock_tags_repository.dart`
-  - `lib/features/qr/data/mock_qr_history.dart`
-  - `lib/features/backup/data/mock_backup_snapshots.dart`
-  - `lib/features/pdf_tools/data/mock_pdf_sources.dart`
-  - `lib/features/signature/data/mock_signatures.dart`
-  - `lib/features/annotation/data/mock_annotations.dart`
-  - `lib/features/settings/data/mock_saved_emails.dart`
-  - `lib/features/local_backup/data/mock_local_backups.dart`
-  - `lib/features/import_export/data/mock_import_candidates.dart`
+## 2. Storage, Database & Repositories (`InMemory*` Production Defaults + Class A Dev Fixtures)
+- [ ] **`resolveDocument` & `documentFixtureIdsProvider`**: Replace empty-default `documentFixtureIdsProvider` fallback (`lib/features/system_states/domain/document_resolver.dart`, overridden only in `lib/dev/fixtures/demo_overrides.dart`) once real local DB queries back viewers.
+- [ ] **Local Database & File Repositories**: Replace all empty `InMemory*` / `Empty*` production implementations with SQLite/Drift + local file storage (sample fixtures are isolated strictly under `lib/dev/fixtures/`):
+  - `lib/features/home/application/home_providers.dart` (`InMemoryHomeRepository`)
+  - `lib/features/trash/application/trash_providers.dart` (`InMemoryTrashRepository`)
+  - `lib/features/tags/application/tags_providers.dart` (`InMemoryTagsRepository`)
+  - `lib/features/qr/application/qr_history_provider.dart` (`EmptyQrHistoryRepository`)
+  - `lib/features/backup/application/backup_providers.dart` (`InMemoryBackupRepository`)
+  - `lib/features/pdf_tools/domain/pdf_tools_repository.dart` (`InMemoryPdfToolsRepository`)
+  - `lib/features/signature/application/signatures_provider.dart` (`EmptySignatureRepository`)
+  - `lib/features/annotation/application/annotation_providers.dart` (`PageAnnotationsNotifier` starts empty)
+  - `lib/features/settings/application/settings_sub_providers.dart` (`InMemorySavedEmailsRepository`)
+  - `lib/features/local_backup/application/local_backup_providers.dart` (`EmptyLocalBackupRepository`)
+  - `lib/features/import_export/application/import_export_providers.dart` (`EmptyImportRepository`)
+  - `lib/features/ocr/application/ocr_providers.dart` (`OcrResult.empty()` baseline)
+  - `lib/features/pdf_tools/application/pdf_viewer_providers.dart` (`pdfViewerDocumentProvider` null -> empty viewer prompt)
+  - `lib/features/search/application/search_provider.dart` (`SearchNotifier` empty recents + live library index)
 - [ ] **Local Backup Archive Format & Background Scheduler**: Finalize archive format (replacing `.dsbak` placeholder in `local_backup_rules.dart`) and wire `localBackupsProvider` / `localBackupSettingsProvider` to local filesystem & WorkManager background runs.
 - [ ] **Native Import Pickers**: Replace `ImportPickerSheet` / `MockImportRepository` & `ImagePickerSheet` mock items with native `file_picker` / `image_picker` (`lib/features/import_export/`).
 - [ ] **`StubKind` Audit Cleanup**: Wire or remove remaining `showStubNotice` call sites in `lib/core/stubs/stub_action.dart` as each native capability lands.
 - [ ] **Device Storage & Cache Clearing**: Replace `storageUsageProvider`, `storageControllerProvider`, and `storageFreeMbProvider` (`lib/features/storage/application/storage_providers.dart`, `lib/features/system_states/application/system_state_providers.dart`) with real directory size calculation, OS free-space queries, and real temp cache deletion.
 
-## 3. Scan, Camera & Image Processing
-- [ ] **Live Camera & Capture**: Replace `MockCameraBackground` and simulated capture (`lib/features/camera/`) with `camera` plugin, hardware flash/grid/lens controls, and multi-mode capture (Document, ID Card, Book, Photo, Signature).
+## 3. Scan, Camera, Class B Simulations & Class C Visual Placeholders
+- [ ] **Live Camera & Placeholder Capture (`INV-C01`, `INV-C03`)**: Replace `MockCameraBackground` (`lib/core/widgets/mock/mock_camera_background.dart`) and `ScanSessionNotifier.capturePlaceholderPage()` (`lib/features/scan_review/application/scan_session_provider.dart`) with `camera` plugin capture, hardware flash/grid/lens controls, and multi-mode capture.
+- [ ] **Mock Document Page Previews (`INV-C02`)**: Replace `MockDocumentPage` vector artwork (`lib/core/widgets/mock/mock_document_page.dart`) with real rendered page bitmaps / PDF thumbnails once scan/import files exist on disk.
 - [ ] **Edge Detection & Filters**: Replace mock corner adjustment and filter previews (`lib/features/scan_review/`) with real quadrilateral edge detection, perspective warp, and image filter pipeline.
-- [ ] **Live QR Scanning & Encoding**: Connect `QrScanner` mode to live barcode stream (`lib/features/camera/`), wire OS Wi-Fi/Contact/Dialer/URL intents (`lib/features/qr/`), and encode real QR matrices/PNGs.
+- [ ] **Live QR Scanning & Encoding (`INV-B01`..`B16`)**: Connect `QrScanner` mode to live barcode stream (`lib/features/camera/`), replace QR empty-mode `StubKind.nativeFeature` notice, wire OS Wi-Fi/Contact/Dialer/URL intents (`lib/features/qr/`), and encode real QR matrices/PNGs (replacing `QrPlaceholderPainter`).
+- [ ] **Timed Simulations to Wire (`Class B` — `INV-B01`..`INV-B16`)**: Replace all simulated timers/controllers in `ExportController`, `ToolJobController`, `BackupController`, `RestoreController`, `LocalBackupListNotifier`, `ImportController`, `OcrLanguagesNotifier` (keep Class D catalog `mock_language_catalog.dart` reset to English-only until ML Kit downloads run), `SignInNotifier`, `PermissionsNotifier`, `MockBiometricAuthenticator`, `DeleteAccountController`, and `SplashScreen` timing hooks (`docs/DUMMY_DATA_INVENTORY.md` + `docs/LOGIC_STATUS.md`).
 
 ## 4. OCR & Language Packs
 - [ ] **On-Device OCR Engine**: Replace `mock_ocr_result.dart` (`lib/features/ocr/`) with `google_mlkit_text_recognition`.

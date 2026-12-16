@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../helpers/test_app_helper.dart';
 
 class _GoldenThemeModeNotifier extends ThemeModeNotifier {
   _GoldenThemeModeNotifier(this._mode);
@@ -98,7 +99,7 @@ void main() {
         });
 
         final router = createRouter(initialLocation: item.route);
-        final ProviderContainer container = ProviderContainer(
+        final ProviderContainer container = createDemoContainer(
           overrides: [
             themeModeProvider.overrideWith(
               () => _GoldenThemeModeNotifier(item.themeMode),

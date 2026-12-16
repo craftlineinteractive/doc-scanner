@@ -6,6 +6,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../ocr_languages/application/ocr_language_providers.dart';
 import '../../../ocr_languages/domain/ocr_language.dart';
 import '../../../ocr_languages/presentation/sheets/language_picker_sheet.dart';
@@ -92,35 +93,48 @@ class _OcrResultScreenState extends ConsumerState<OcrResultScreen> {
           children: <Widget>[
             // Main content
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: <Widget>[
-                    OcrSummaryCard(
-                      result: state.result,
-                      isExpanded: state.originalPreviewOpen,
-                      languageName: selectedLanguage.englishName,
-                      onLanguageTap: () => LanguagePickerSheet.show(context),
-                      onToggleExpand: () {
-                        ref.read(ocrProvider.notifier).toggleOriginalPreview();
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: OcrContentCard(
-                        text: state.result.text,
-                        isEditing: state.isEditing,
-                        onToggleEdit: () {
-                          ref.read(ocrProvider.notifier).toggleEditing();
-                        },
-                        onSaveText: (String newText) {
-                          ref.read(ocrProvider.notifier).updateText(newText);
-                        },
+              child: state.result.text.isEmpty && !state.isEditing
+                  ? const EmptyState(
+                      primaryIcon: Symbols.document_scanner_rounded,
+                      title: 'No extracted text yet',
+                      description:
+                          'Scan a page in OCR Text mode or run To Text on a document to edit text here.',
+                      showScanHints: false,
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: <Widget>[
+                          OcrSummaryCard(
+                            result: state.result,
+                            isExpanded: state.originalPreviewOpen,
+                            languageName: selectedLanguage.englishName,
+                            onLanguageTap: () =>
+                                LanguagePickerSheet.show(context),
+                            onToggleExpand: () {
+                              ref
+                                  .read(ocrProvider.notifier)
+                                  .toggleOriginalPreview();
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          Expanded(
+                            child: OcrContentCard(
+                              text: state.result.text,
+                              isEditing: state.isEditing,
+                              onToggleEdit: () {
+                                ref.read(ocrProvider.notifier).toggleEditing();
+                              },
+                              onSaveText: (String newText) {
+                                ref
+                                    .read(ocrProvider.notifier)
+                                    .updateText(newText);
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
             ),
 
             // Fixed Bottom Action Bar

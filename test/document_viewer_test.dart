@@ -11,10 +11,10 @@ import 'package:docscanner/features/document_viewer/presentation/sheets/pdf_more
 import 'package:docscanner/features/document_viewer/presentation/widgets/page_manager_search_view.dart';
 import 'package:docscanner/features/document_viewer/presentation/widgets/post_scan_ocr_panel.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'helpers/test_app_helper.dart';
 
 void main() {
   setUp(() {
@@ -23,7 +23,7 @@ void main() {
 
   Widget buildApp(String initialLocation) {
     final router = createRouter(initialLocation: initialLocation);
-    return ProviderScope(child: MaterialApp.router(routerConfig: router));
+    return demoTestScope(child: MaterialApp.router(routerConfig: router));
   }
 
   void setTestViewport(WidgetTester tester) {

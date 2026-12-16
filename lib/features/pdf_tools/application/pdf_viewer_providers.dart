@@ -1,6 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/mock_pdf_document.dart';
+import '../domain/pdf_page_content.dart';
 import '../domain/pdf_search_match.dart';
+
+/// Immutable document payload displayed by [PdfViewerScreen].
+class PdfViewerDocumentData {
+  const PdfViewerDocumentData({
+    required this.docId,
+    required this.fileName,
+    required this.pages,
+  });
+
+  final String docId;
+  final String fileName;
+  final List<PdfPageContent> pages;
+
+  String get baseName => fileName.toLowerCase().endsWith('.pdf')
+      ? fileName.substring(0, fileName.length - 4)
+      : fileName;
+}
+
+/// Active PDF document for [PdfViewerScreen] (null when no file is open).
+final Provider<PdfViewerDocumentData?> pdfViewerDocumentProvider =
+    Provider<PdfViewerDocumentData?>((Ref ref) => null);
 
 /// Immutable state container for the PDF viewer, search, and toolkit.
 class PdfViewerState {
@@ -51,9 +72,10 @@ class PdfViewerState {
 /// Riverpod 3.x Notifier managing PDF viewer interactions and text search.
 class PdfViewerNotifier extends Notifier<PdfViewerState> {
   @override
-  PdfViewerState build() {
-    return const PdfViewerState();
-  }
+  PdfViewerState build() => const PdfViewerState();
+
+  List<PdfPageContent> get _pages =>
+      ref.read(pdfViewerDocumentProvider)?.pages ?? const <PdfPageContent>[];
 
   void setCurrentPage(int page) {
     if (page == state.currentPage) return;
@@ -80,10 +102,7 @@ class PdfViewerNotifier extends Notifier<PdfViewerState> {
     }
 
     final String query = defaultQuery ?? state.searchQuery;
-    final List<PdfSearchMatch> found = findPdfSearchMatches(
-      MockPdfDocument.pages,
-      query,
-    );
+    final List<PdfSearchMatch> found = findPdfSearchMatches(_pages, query);
     state = state.copyWith(
       searchActive: true,
       searchQuery: query,
@@ -93,10 +112,7 @@ class PdfViewerNotifier extends Notifier<PdfViewerState> {
   }
 
   void setSearchQuery(String query) {
-    final List<PdfSearchMatch> found = findPdfSearchMatches(
-      MockPdfDocument.pages,
-      query,
-    );
+    final List<PdfSearchMatch> found = findPdfSearchMatches(_pages, query);
     state = state.copyWith(searchQuery: query, matchIndex: 0, matches: found);
   }
 

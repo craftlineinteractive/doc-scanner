@@ -14,6 +14,7 @@ import 'package:docscanner/features/camera/application/camera_mode_provider.dart
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
 import 'package:docscanner/features/export/application/export_options_provider.dart';
 import 'package:docscanner/features/ocr/presentation/screens/ocr_result_screen.dart';
+import 'package:docscanner/dev/fixtures/demo_ocr_fixtures.dart';
 import 'package:docscanner/features/ocr_languages/application/ocr_language_providers.dart';
 import 'package:docscanner/features/ocr_languages/data/mock_language_catalog.dart';
 import 'package:docscanner/features/ocr_languages/domain/language_rules.dart';
@@ -35,6 +36,7 @@ import 'package:docscanner/features/themes/presentation/screens/themes_screen.da
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/test_app_helper.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -67,18 +69,21 @@ void main() {
       final OcrLanguage en = mockLanguageCatalog.firstWhere(
         (OcrLanguage l) => l.code == 'en',
       );
-      final OcrLanguage hi = mockLanguageCatalog.firstWhere(
+      final List<OcrLanguage> demoCatalog =
+          const DemoOcrLanguageRepository().initialCatalog();
+      final OcrLanguage hi = demoCatalog.firstWhere(
         (OcrLanguage l) => l.code == 'hi',
       );
 
       expect(LanguageRules.canDelete(en, 'hi'), isFalse);
       expect(LanguageRules.canDelete(hi, 'hi'), isFalse);
       expect(LanguageRules.canDelete(hi, 'en'), isTrue);
-      expect(LanguageRules.storageUsedMb(mockLanguageCatalog), 28);
+      expect(LanguageRules.storageUsedMb(mockLanguageCatalog), 0);
+      expect(LanguageRules.storageUsedMb(demoCatalog), 28);
     });
 
     test('OcrLanguagesNotifier download, cancel, error/retry, and Wi-Fi gate', () async {
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createDemoContainer(
         overrides: [
           ocrDownloadStepDurationProvider.overrideWithValue(
             const Duration(milliseconds: 5),
@@ -142,7 +147,7 @@ void main() {
       );
 
       // Wi-Fi gate blocks on mobile data unless bypassWifiOnly == true
-      final ProviderContainer gatedContainer = ProviderContainer(
+      final ProviderContainer gatedContainer = createDemoContainer(
         overrides: [
           isMobileDataProvider.overrideWith(AlwaysMobileDataNotifier.new),
           ocrDownloadStepDurationProvider.overrideWithValue(
@@ -242,14 +247,14 @@ void main() {
         isNull,
       );
       final String card = buildContactPayload(
-        name: 'Aarav',
+        name: 'Sam',
         phone: '+1 415 555 0198',
       );
-      expect((parseQrPayload(card) as ContactPayload).name, 'Aarav');
+      expect((parseQrPayload(card) as ContactPayload).name, 'Sam');
     });
 
     test('QrHistoryNotifier dedupes consecutive scans, caps 100, and supports Undo', () {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = createDemoContainer();
       addTearDown(container.dispose);
 
       final QrHistoryNotifier notifier = container.read(
@@ -292,7 +297,7 @@ void main() {
     testWidgets('OCR default language stays synced between Picker and Settings', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = createDemoContainer();
       addTearDown(container.dispose);
 
       await tester.pumpWidget(
@@ -320,8 +325,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: OcrLanguageManagerScreen()),
+        demoTestScope(
+          child: const MaterialApp(home: OcrLanguageManagerScreen()),
         ),
       );
       await tester.pumpAndSettle();
@@ -352,7 +357,7 @@ void main() {
       // 1. Free user tapping Rose -> Apply opens Paywall
       final router = createRouter(initialLocation: AppRoutes.themes);
       await tester.pumpWidget(
-        ProviderScope(
+        demoTestScope(
           overrides: [routerProvider.overrideWithValue(router)],
           child: const DocScannerApp(),
         ),
@@ -374,7 +379,7 @@ void main() {
 
       // 2. Pro user applies Rose + Dark + AMOLED and updates whole DocScannerApp theme
       final routerPro = createRouter(initialLocation: AppRoutes.themes);
-      final ProviderContainer proContainer = ProviderContainer(
+      final ProviderContainer proContainer = createDemoContainer(
         overrides: [
           isPremiumProvider.overrideWith(_UnlockedProNotifier.new),
           routerProvider.overrideWithValue(routerPro),
@@ -432,7 +437,7 @@ void main() {
     testWidgets('QR Generator validates URL & saves valid QR into history', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = createDemoContainer();
       addTearDown(container.dispose);
 
       await tester.pumpWidget(
@@ -470,7 +475,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: QrHistoryScreen())),
+        demoTestScope(child: const MaterialApp(home: QrHistoryScreen())),
       );
       await tester.pumpAndSettle();
 
@@ -502,7 +507,7 @@ void main() {
       });
 
       final router = createRouter(initialLocation: AppRoutes.home);
-      final ProviderContainer container = ProviderContainer(
+      final ProviderContainer container = createDemoContainer(
         overrides: [routerProvider.overrideWithValue(router)],
       );
       addTearDown(container.dispose);
@@ -563,7 +568,7 @@ void main() {
       'Dark AMOLED regression: SavedDocumentViewer and PdfTopBar keep dark canvas, light title & SafeArea',
       (WidgetTester tester) async {
         await tester.pumpWidget(
-          ProviderScope(
+          demoTestScope(
             child: MaterialApp(
               theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
               home: const SavedDocumentViewerScreen(),
@@ -588,7 +593,7 @@ void main() {
         expect(canvasContainer.color, AppColors.amoledCanvas);
 
         await tester.pumpWidget(
-          ProviderScope(
+          demoTestScope(
             child: MaterialApp(
               theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
               home: const PdfViewerScreen(),
