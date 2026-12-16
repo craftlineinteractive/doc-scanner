@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/constants/app_config.dart';
+import '../../../core/config/app_version_info.dart';
 import '../domain/feedback_rules.dart';
 
 /// Interface for launching an email composer; replaced by `url_launcher` in Phase 2.
@@ -22,13 +22,15 @@ abstract class DeviceInfoSource {
 }
 
 class MockDeviceInfoSource implements DeviceInfoSource {
-  const MockDeviceInfoSource();
+  const MockDeviceInfoSource(this._version);
+
+  final AppVersionInfo _version;
 
   @override
   DiagnosticsInfo read() {
-    return const DiagnosticsInfo(
-      appVersion: AppConfig.versionName,
-      build: AppConfig.buildNumber,
+    return DiagnosticsInfo(
+      appVersion: _version.versionName,
+      build: _version.buildNumber,
       androidVersion: '16',
       deviceModel: 'Pixel 6 Pro',
       languageCode: 'en',
@@ -41,7 +43,7 @@ final feedbackSenderProvider = Provider<FeedbackSender>((Ref ref) {
 });
 
 final deviceInfoSourceProvider = Provider<DeviceInfoSource>((Ref ref) {
-  return const MockDeviceInfoSource();
+  return MockDeviceInfoSource(ref.watch(appVersionProvider));
 });
 
 final deviceInfoProvider = Provider<DiagnosticsInfo>((Ref ref) {

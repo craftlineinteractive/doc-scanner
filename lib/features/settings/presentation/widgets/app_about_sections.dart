@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,6 +30,7 @@ class AppAboutSections extends ConsumerWidget {
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
     final DrawerUser? user = ref.watch(drawerUserProvider);
     final StorageUsage storageUsage = ref.watch(storageUsageProvider);
+    final AppVersionInfo version = ref.watch(appVersionProvider);
 
     return Column(
       children: <Widget>[
@@ -160,7 +162,7 @@ class AppAboutSections extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xxl),
         Center(
           child: Text(
-            '${AppConfig.appName} version ${AppConfig.versionName}',
+            '${AppConfig.appName} version ${version.versionName}',
             style: AppTypography.labelMd.copyWith(
               color: AppColors.textMuted,
               fontSize: 12,

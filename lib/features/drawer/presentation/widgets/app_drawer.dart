@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/stubs/stub_action.dart';
@@ -310,27 +311,32 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   top: BorderSide(color: context.docColors.hairline, width: 1),
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      '${AppConfig.appName} v${AppConfig.versionName}',
-                      style: AppTypography.labelSm.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 11,
+              child: Builder(
+                builder: (BuildContext context) {
+                  final AppVersionInfo version = ref.watch(appVersionProvider);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '${AppConfig.appName} v${version.versionName}',
+                          style: AppTypography.labelSm.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Text(
-                    'Build ${AppConfig.buildNumber}',
-                    style: AppTypography.labelSm.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
+                      Text(
+                        'Build ${version.buildNumber}',
+                        style: AppTypography.labelSm.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

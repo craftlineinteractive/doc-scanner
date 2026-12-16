@@ -108,7 +108,7 @@ void main() {
 
         expect(
           find.text(
-            'Version ${AppConfig.versionName} (${AppConfig.buildNumber})',
+            'Version ${AppConfig.fallbackVersionName} (${AppConfig.fallbackBuildNumber})',
           ),
           findsOneWidget,
         );
@@ -244,7 +244,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AppDrawer), findsOneWidget);
       expect(
-        find.text('${AppConfig.appName} v${AppConfig.versionName}'),
+        find.text('${AppConfig.appName} v${AppConfig.fallbackVersionName}'),
         findsOneWidget,
       );
 

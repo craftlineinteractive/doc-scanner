@@ -68,13 +68,13 @@ Future<AppBootstrapResult> bootstrap(
   await runStep('logger', loggerSetup);
 
   AppVersionInfo versionInfo = AppVersionInfo.fallback();
-  if (versionLoader != null) {
-    try {
-      versionInfo = await versionLoader().timeout(stepTimeout);
-    } catch (error) {
-      recordWarning('packageInfo', error);
-      versionInfo = AppVersionInfo.fallback();
-    }
+  final BootstrapVersionLoader resolvedVersionLoader =
+      versionLoader ?? loadPlatformAppVersion;
+  try {
+    versionInfo = await resolvedVersionLoader().timeout(stepTimeout);
+  } catch (error) {
+    recordWarning('packageInfo', error);
+    versionInfo = AppVersionInfo.fallback();
   }
 
   await runStep('fonts', fontSetup);

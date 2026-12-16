@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
@@ -16,13 +18,14 @@ import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../support/domain/rating_rules.dart';
 import '../../../support/presentation/widgets/rate_app_dialog.dart';
 
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final DocColors doc = context.docColors;
+    final AppVersionInfo version = ref.watch(appVersionProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -45,7 +48,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Version ${AppConfig.versionName} (${AppConfig.buildNumber})',
+                    version.formattedVersion,
                     textAlign: TextAlign.center,
                     style: AppTypography.bodyMd.copyWith(
                       color: colors.onSurfaceVariant,
@@ -115,7 +118,7 @@ class AboutScreen extends StatelessWidget {
                         onTap: () => showLicensePage(
                           context: context,
                           applicationName: AppConfig.appName,
-                          applicationVersion: AppConfig.versionName,
+                          applicationVersion: version.versionName,
                           applicationLegalese:
                               '© ${AppConfig.copyrightYear} ${AppConfig.developerName}',
                         ),
