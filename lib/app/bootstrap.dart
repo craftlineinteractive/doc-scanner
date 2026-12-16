@@ -1,9 +1,21 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../core/config/app_version_info.dart';
 import '../core/logging/app_logger.dart';
 import '../core/widgets/feedback/app_error_view.dart';
+
+bool _interLicenseRegistered = false;
+
+const List<String> _kBundledInterAssets = <String>[
+  'assets/google_fonts/Inter-Regular.ttf',
+  'assets/google_fonts/Inter-Medium.ttf',
+  'assets/google_fonts/Inter-SemiBold.ttf',
+  'assets/google_fonts/Inter-Bold.ttf',
+  'assets/google_fonts/OFL.txt',
+];
 
 /// Runtime environment selected at application startup.
 enum AppEnvironment { dev, prod }
@@ -87,7 +99,10 @@ Future<AppBootstrapResult> bootstrap(
     versionInfo = AppVersionInfo.fallback();
   }
 
-  await runStep('fonts', fontSetup);
+  await runStep(
+    'fonts',
+    fontSetup ?? () => _configureBundledFonts(releaseMode: releaseMode),
+  );
   stopwatch.stop();
 
   return AppBootstrapResult(
@@ -96,6 +111,32 @@ Future<AppBootstrapResult> bootstrap(
     startupMillis: stopwatch.elapsedMilliseconds,
     warnings: List<String>.unmodifiable(warnings),
   );
+}
+
+Future<void> _configureBundledFonts({required bool releaseMode}) async {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  if (!_interLicenseRegistered) {
+    _interLicenseRegistered = true;
+    LicenseRegistry.addLicense(() async* {
+      final String license = await rootBundle.loadString(
+        'assets/google_fonts/OFL.txt',
+      );
+      yield LicenseEntryWithLineBreaks(<String>['google_fonts'], license);
+    });
+  }
+  // Verify bundled assets strictly in debug; never preload fonts in release.
+  if (!releaseMode) {
+    for (final String assetPath in _kBundledInterAssets) {
+      try {
+        await rootBundle.load(assetPath);
+      } catch (error) {
+        AppLogger.instance.e(
+          'Missing bundled font asset: $assetPath',
+          <String, Object?>{'errorType': error.runtimeType.toString()},
+        );
+      }
+    }
+  }
 }
 
 void _installDefaultErrorHooks({required bool releaseMode}) {
