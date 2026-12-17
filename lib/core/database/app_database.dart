@@ -25,8 +25,24 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.connect(DatabaseConnection super.connection);
 
+  bool _openedSuccessfully = false;
+
   @override
   int get schemaVersion => 1;
+
+  @override
+  Future<void> close() async {
+    try {
+      await super.close();
+    } catch (_) {
+      // Lazy opens (LazyDatabase / DatabaseConnection.delayed) replay open
+      // exceptions on close() if opening never completed. Suppress only when
+      // the database never finished opening cleanly.
+      if (_openedSuccessfully) {
+        rethrow;
+      }
+    }
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +71,7 @@ class AppDatabase extends _$AppDatabase {
       if (kDebugMode || kProfileMode) {
         await _runDebugIntegrityChecks();
       }
+      _openedSuccessfully = true;
     },
   );
 
