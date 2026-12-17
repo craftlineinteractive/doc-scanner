@@ -2767,6 +2767,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_doc_tags_tag_doc',
     'CREATE INDEX idx_doc_tags_tag_doc ON document_tags (tag_id, document_id)',
   );
+  late final FoldersDao foldersDao = FoldersDao(this as AppDatabase);
+  late final DocumentsDao documentsDao = DocumentsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

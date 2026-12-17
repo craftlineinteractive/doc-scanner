@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 
 import '../errors/app_failure.dart';
 import '../logging/app_logger.dart';
+import '../utils/id_generator.dart';
+import 'daos/documents_dao.dart';
+import 'daos/folders_dao.dart';
 import 'tables/documents_table.dart';
 import 'tables/folders_table.dart';
 import 'tables/pages_table.dart';
@@ -19,11 +22,30 @@ const int kAppSchemaVersion = 1;
 /// or with isolated test executors (`NativeDatabase.memory()`, `TempDirScope`).
 @DriftDatabase(
   tables: <Type>[Folders, Documents, Pages, Tags, DocumentTags],
+  daos: <Type>[FoldersDao, DocumentsDao],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e);
+  AppDatabase(
+    super.e, {
+    DateTime Function()? clock,
+    IdGenerator? idGenerator,
+  }) : _clock = clock ?? DateTime.now,
+       idGenerator = idGenerator ?? IdGenerator();
 
-  AppDatabase.connect(DatabaseConnection super.connection);
+  AppDatabase.connect(
+    DatabaseConnection super.connection, {
+    DateTime Function()? clock,
+    IdGenerator? idGenerator,
+  }) : _clock = clock ?? DateTime.now,
+       idGenerator = idGenerator ?? IdGenerator();
+
+  final DateTime Function() _clock;
+
+  /// Shared ID generator reused by child DAOs when none is explicitly injected.
+  final IdGenerator idGenerator;
+
+  /// Returns UTC milliseconds since epoch from the injected [clock].
+  int defaultClockMs() => _clock().toUtc().millisecondsSinceEpoch;
 
   bool _openedSuccessfully = false;
 
