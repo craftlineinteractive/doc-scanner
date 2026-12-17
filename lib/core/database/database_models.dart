@@ -167,3 +167,22 @@ class TrashPurgeOutcome {
   final List<String> deletedFolderIds;
   final List<String> relativeFilePaths;
 }
+
+/// Tag row paired with active document link count from a single aggregate query.
+class TagWithCount {
+  const TagWithCount({
+    required this.id,
+    required this.name,
+    required this.nameKey,
+    required this.colorKey,
+    required this.createdAtMs,
+    required this.activeDocumentCount,
+  });
+
+  final String id;
+  final String name;
+  final String nameKey;
+  final String colorKey;
+  final int createdAtMs;
+  final int activeDocumentCount;
+}

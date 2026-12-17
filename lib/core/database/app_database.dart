@@ -6,6 +6,9 @@ import '../logging/app_logger.dart';
 import '../utils/id_generator.dart';
 import 'daos/documents_dao.dart';
 import 'daos/folders_dao.dart';
+import 'daos/pages_dao.dart';
+import 'daos/tags_dao.dart';
+import 'daos/trash_dao.dart';
 import 'tables/documents_table.dart';
 import 'tables/folders_table.dart';
 import 'tables/pages_table.dart';
@@ -22,7 +25,7 @@ const int kAppSchemaVersion = 1;
 /// or with isolated test executors (`NativeDatabase.memory()`, `TempDirScope`).
 @DriftDatabase(
   tables: <Type>[Folders, Documents, Pages, Tags, DocumentTags],
-  daos: <Type>[FoldersDao, DocumentsDao],
+  daos: <Type>[FoldersDao, DocumentsDao, PagesDao, TagsDao, TrashDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(

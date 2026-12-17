@@ -2769,6 +2769,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final FoldersDao foldersDao = FoldersDao(this as AppDatabase);
   late final DocumentsDao documentsDao = DocumentsDao(this as AppDatabase);
+  late final PagesDao pagesDao = PagesDao(this as AppDatabase);
+  late final TagsDao tagsDao = TagsDao(this as AppDatabase);
+  late final TrashDao trashDao = TrashDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
