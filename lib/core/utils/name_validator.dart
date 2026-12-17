@@ -22,6 +22,13 @@ class NameValidationResult {
   final String? errorMessage;
 }
 
+/// Normalizes user-entered folder/document/tag names for case-insensitive lookup.
+///
+/// Trims surrounding whitespace and folds ASCII/Dart lowercase. Canonical
+/// Unicode normalization (NFC/NFD) and internal whitespace collapsing are not
+/// applied in v1.
+String normalizeNameKey(String raw) => raw.trim().toLowerCase();
+
 /// Pure Dart validator for folder and document names.
 class NameValidator {
   NameValidator._();
@@ -83,11 +90,12 @@ class NameValidator {
       );
     }
 
-    final String lower = trimmed.toLowerCase();
-    final String? excludedLower = excludeName?.trim().toLowerCase();
+    final String lower = normalizeNameKey(trimmed);
+    final String? excludedLower =
+        excludeName == null ? null : normalizeNameKey(excludeName);
     if (excludedLower != lower) {
       final bool duplicate = existingNames.any(
-        (String name) => name.trim().toLowerCase() == lower,
+        (String name) => normalizeNameKey(name) == lower,
       );
       if (duplicate) {
         return NameValidationResult.invalid(

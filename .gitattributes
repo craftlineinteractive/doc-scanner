@@ -1,0 +1,2 @@
+*.g.dart linguist-generated=true
+test/generated_migrations/** linguist-generated=true
