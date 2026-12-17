@@ -1523,7 +1523,12 @@ GoRouter createRouter({
               child: const OcrLanguageManagerScreen(),
             );
           }
-          return SystemGalleryPreviewScreen(preview: preview);
+          final String? st = readDebugStateParam(
+            state.uri,
+            'state',
+            allowDebugStates: allowDebugStates,
+          );
+          return SystemGalleryPreviewScreen(preview: preview, state: st);
         },
       ),
     ],

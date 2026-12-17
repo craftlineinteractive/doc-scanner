@@ -6,11 +6,11 @@
 abstract final class AppConfig {
   static const String appName = 'Doc Scanner';
 
-  /// Logic phase: read dynamically via `package_info_plus`.
-  static const String versionName = '1.0.0';
+  /// Static fallback only; live builds read version via `appVersionProvider`.
+  static const String fallbackVersionName = '1.0.0';
 
-  /// Logic phase: read dynamically via `package_info_plus`.
-  static const String buildNumber = '1';
+  /// Static fallback only; live builds read build number via `appVersionProvider`.
+  static const String fallbackBuildNumber = '1';
 
   static const String packageId = 'com.craftlineinteractive.docscanner';
 

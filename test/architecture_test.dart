@@ -1,0 +1,152 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Explicit domain files temporarily importing Flutter UI types.
+const Set<String> _allowedDomainUiImports = <String>{
+  'lib/features/annotation/domain/annotation_palette.dart', // remove as logic is built
+  'lib/features/pdf_tools/domain/pdf_tool.dart', // remove as logic is built
+  'lib/features/scan_review/domain/scan_filter.dart', // remove as logic is built
+};
+
+/// Explicit presentation files temporarily importing `data/` mock sources.
+const Set<String> _allowedPresentationDataImports = <String>{
+  'lib/features/legal/presentation/screens/legal_screen.dart', // remove as logic is built
+  'lib/features/ocr_languages/presentation/screens/ocr_language_manager_screen.dart', // remove as logic is built
+  'lib/features/pdf_tools/presentation/screens/pdf_tools_hub_screen.dart', // remove as logic is built
+  'lib/features/pdf_tools/presentation/sheets/pdf_toolkit_drawer.dart', // remove as logic is built
+  'lib/features/premium/presentation/screens/premium_screen.dart', // remove as logic is built
+  'lib/features/premium/presentation/widgets/premium_features_card.dart', // remove as logic is built
+};
+
+/// Explicit application files temporarily importing concrete `data/` classes.
+const Set<String> _allowedApplicationDataImports = <String>{
+  'lib/features/camera/application/photo_size_provider.dart', // remove as logic is built
+  'lib/features/help/application/help_providers.dart', // remove as logic is built
+  'lib/features/home/application/home_providers.dart', // remove as logic is built
+  'lib/features/ocr_languages/application/ocr_language_providers.dart', // remove as logic is built
+  'lib/features/settings/application/settings_provider.dart', // remove as logic is built
+};
+
+final RegExp _directivePattern = RegExp(
+  r'''(?:^|\n)\s*(?:import|export)\s+['"]([^'"]+)['"]''',
+);
+
+String _toPosix(String path) => path.replaceAll('\\', '/');
+
+String _stripComments(String source) {
+  final String withoutBlock = source.replaceAll(
+    RegExp(r'/\*[\s\S]*?\*/'),
+    '',
+  );
+  return withoutBlock.replaceAll(RegExp(r'//.*'), '');
+}
+
+List<String> _extractImports(String source, String importerPath) {
+  final String cleaned = _stripComments(source);
+  final List<String> resolved = <String>[];
+  for (final RegExpMatch match in _directivePattern.allMatches(cleaned)) {
+    final String? rawUri = match.group(1);
+    if (rawUri == null || rawUri.isEmpty) {
+      continue;
+    }
+    if (rawUri.startsWith('package:docscanner/')) {
+      resolved.add('lib/${rawUri.substring('package:docscanner/'.length)}');
+    } else if (rawUri.startsWith('package:') || rawUri.startsWith('dart:')) {
+      resolved.add(rawUri);
+    } else {
+      resolved.add(Uri.parse(importerPath).resolve(rawUri).path);
+    }
+  }
+  return resolved;
+}
+
+void _assertViolationsMatchAllowlist({
+  required String ruleName,
+  required Set<String> actual,
+  required Set<String> allowlist,
+}) {
+  final List<String> unexpected = actual.difference(allowlist).toList()..sort();
+  final List<String> stale = allowlist.difference(actual).toList()..sort();
+  expect(
+    unexpected,
+    isEmpty,
+    reason:
+        '$ruleName: new architectural violations found: ${unexpected.join(', ')}',
+  );
+  expect(
+    stale,
+    isEmpty,
+    reason:
+        '$ruleName: remove fixed files from allowlist: ${stale.join(', ')}',
+  );
+}
+
+void main() {
+  test('enforces layer boundaries and clean allowlists across lib/', () {
+    final Directory libDir = Directory('lib');
+    expect(libDir.existsSync(), isTrue);
+
+    final List<File> dartFiles = libDir
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((File f) => f.path.endsWith('.dart'))
+        .toList();
+
+    final Set<String> domainViolations = <String>{};
+    final Set<String> presentationViolations = <String>{};
+    final Set<String> nonWiringDataViolations = <String>{};
+
+    for (final File file in dartFiles) {
+      final String path = _toPosix(file.path);
+      final List<String> imports = _extractImports(file.readAsStringSync(), path);
+
+      if (path.contains('/domain/')) {
+        final bool badDomainImport = imports.any(
+          (String target) =>
+              (target.startsWith('package:flutter/') &&
+                  target != 'package:flutter/foundation.dart') ||
+              target.contains('/presentation/') ||
+              target.contains('/data/') ||
+              target.contains('/application/'),
+        );
+        if (badDomainImport) {
+          domainViolations.add(path);
+        }
+        continue;
+      }
+
+      if (path.contains('/presentation/')) {
+        if (imports.any((String target) => target.contains('/data/'))) {
+          presentationViolations.add(path);
+        }
+        continue;
+      }
+
+      final bool canWireData =
+          path.startsWith('lib/app/providers/') ||
+          path.startsWith('lib/dev/') ||
+          path.contains('/data/');
+      if (!canWireData &&
+          imports.any((String target) => target.contains('/data/'))) {
+        nonWiringDataViolations.add(path);
+      }
+    }
+
+    _assertViolationsMatchAllowlist(
+      ruleName: 'Domain purity',
+      actual: domainViolations,
+      allowlist: _allowedDomainUiImports,
+    );
+    _assertViolationsMatchAllowlist(
+      ruleName: 'Presentation -> data isolation',
+      actual: presentationViolations,
+      allowlist: _allowedPresentationDataImports,
+    );
+    _assertViolationsMatchAllowlist(
+      ruleName: 'Data wiring isolation (composition root & dev only)',
+      actual: nonWiringDataViolations,
+      allowlist: _allowedApplicationDataImports,
+    );
+  });
+}

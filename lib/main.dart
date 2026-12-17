@@ -1,22 +1,32 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
-import 'core/widgets/feedback/app_error_view.dart';
+import 'app/bootstrap.dart';
+import 'app/providers/production_overrides.dart';
 import 'dev/demo_data_scope.dart';
 import 'dev/frame_timing_logger.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  if (kReleaseMode) {
-    ErrorWidget.builder = (FlutterErrorDetails _) =>
-        const ReleaseErrorFallback();
-    runApp(const ProviderScope(child: DocScannerApp()));
+Future<void> main() async {
+  if (kReleaseMode || kProfileMode) {
+    if (kProfileMode && const bool.fromEnvironment('FRAME_TIMING')) {
+      FrameTimingLogger.instance.setEnabled(true);
+    }
+    await launchWithBootstrap(
+      env: AppEnvironment.prod,
+      onReady: (AppBootstrapResult result) => ProviderScope(
+        overrides: productionOverrides(result),
+        child: const DocScannerApp(),
+      ),
+    );
     return;
   }
-  if ((kDebugMode || kProfileMode) &&
-      const bool.fromEnvironment('FRAME_TIMING')) {
+
+  if (kDebugMode && const bool.fromEnvironment('FRAME_TIMING')) {
     FrameTimingLogger.instance.setEnabled(true);
   }
-  runApp(const DemoRootScope());
+  await launchWithBootstrap(
+    env: AppEnvironment.dev,
+    onReady: (AppBootstrapResult result) =>
+        DemoRootScope(bootstrapResult: result),
+  );
 }

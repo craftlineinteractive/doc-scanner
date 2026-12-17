@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../errors/app_failure.dart';
+import '../../errors/failure_messages.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -17,6 +19,22 @@ class AppErrorView extends StatelessWidget {
     this.errorCode,
     this.onRetry,
   });
+
+  /// Builds an error view directly from a domain [AppFailure].
+  factory AppErrorView.fromFailure(
+    AppFailure failure, {
+    Key? key,
+    VoidCallback? onRetry,
+  }) {
+    final FailureMessage msg = userMessage(failure);
+    return AppErrorView(
+      key: key,
+      title: msg.title,
+      message: msg.body,
+      errorCode: msg.code,
+      onRetry: onRetry,
+    );
+  }
 
   final String title;
   final String message;
