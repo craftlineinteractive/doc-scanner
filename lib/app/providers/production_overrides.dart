@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import '../../core/config/app_version_info.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_opener.dart';
+import '../../core/database/database_provider.dart';
 import '../../core/logging/app_logger.dart';
 import '../bootstrap.dart';
 
@@ -15,5 +19,10 @@ List<Override> productionOverrides(AppBootstrapResult result) {
   return <Override>[
     appVersionProvider.overrideWithValue(result.versionInfo),
     appLoggerProvider.overrideWithValue(AppLogger.instance),
+    appDatabaseProvider.overrideWith((Ref ref) {
+      final AppDatabase db = DatabaseOpener.openProduction();
+      ref.onDispose(db.close);
+      return db;
+    }),
   ];
 }

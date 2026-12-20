@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'app/bootstrap.dart';
+import 'app/providers/database_selftest_runner.dart';
 import 'app/providers/production_overrides.dart';
 import 'dev/demo_data_scope.dart';
 import 'dev/frame_timing_logger.dart';
@@ -18,6 +19,9 @@ Future<void> main() async {
         child: const DocScannerApp(),
       ),
     );
+    if (const bool.fromEnvironment('DB_SELFTEST')) {
+      await runBootDatabaseSelfTest();
+    }
     return;
   }
 
@@ -29,4 +33,7 @@ Future<void> main() async {
     onReady: (AppBootstrapResult result) =>
         DemoRootScope(bootstrapResult: result),
   );
+  if (const bool.fromEnvironment('DB_SELFTEST')) {
+    await runBootDatabaseSelfTest();
+  }
 }
