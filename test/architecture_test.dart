@@ -31,6 +31,15 @@ const Set<String> _allowedApplicationDataImports = <String>{
 final RegExp _directivePattern = RegExp(
   r'''(?:^|\n)\s*(?:import|export)\s+['"]([^'"]+)['"]''',
 );
+final RegExp _pathProviderCallsPattern = RegExp(
+  r'\b(?:getApplicationSupportDirectory|getApplicationCacheDirectory|getApplicationDocumentsDirectory|getTemporaryDirectory)\b',
+);
+final RegExp _vaultLiteralPattern = RegExp(
+  r'''(?:'(?:\\.|[^'\\\r\n])*(?:\.vault|vault/)(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*(?:\.vault|vault/)(?:\\.|[^"\\\r\n])*")''',
+);
+final RegExp _rawFreeMbReadPattern = RegExp(
+  r'\.(?:read|watch|listen)\(\s*storageFreeMbProvider\b',
+);
 
 String _toPosix(String path) => path.replaceAll('\\', '/');
 
@@ -83,7 +92,7 @@ void _assertViolationsMatchAllowlist({
 }
 
 void main() {
-  test('enforces layer boundaries and clean allowlists across lib/', () {
+  test('enforces layer boundaries, vault rules, and clean allowlists across lib/', () {
     final Directory libDir = Directory('lib');
     expect(libDir.existsSync(), isTrue);
 
@@ -97,16 +106,27 @@ void main() {
     final Set<String> presentationViolations = <String>{};
     final Set<String> nonWiringDataViolations = <String>{};
     final List<String> dbBoundaryViolations = <String>[];
+    final List<String> storageBoundaryViolations = <String>[];
 
     for (final File file in dartFiles) {
       final String path = _toPosix(file.path);
-      final List<String> imports = _extractImports(file.readAsStringSync(), path);
+      final String source = file.readAsStringSync();
+      final String stripped = _stripComments(source);
+      final List<String> imports = _extractImports(source, path);
 
-      if (path.startsWith('lib/core/database/') &&
-          imports.any((String target) => target.contains('lib/features/'))) {
-        dbBoundaryViolations.add(
-          '$path imports from lib/features/',
-        );
+      // Database layer boundaries
+      if (path.startsWith('lib/core/database/')) {
+        if (imports.any((String target) => target.contains('lib/features/'))) {
+          dbBoundaryViolations.add('$path imports from lib/features/');
+        }
+        for (final String target in imports) {
+          if (target.contains('core/storage/') &&
+              !target.endsWith('core/storage/vault_layout.dart')) {
+            dbBoundaryViolations.add(
+              '$path imports non-layout core/storage file: $target',
+            );
+          }
+        }
       }
 
       final bool canImportDbInternals =
@@ -137,6 +157,74 @@ void main() {
         }
       }
 
+      // Vault / storage layer rules (a)-(f) + direct storageFreeMbProvider check
+      final bool isPathProviderAllowed =
+          (path.startsWith('lib/core/storage/') &&
+              path != 'lib/core/storage/vault_layout.dart' &&
+              path != 'lib/core/storage/path_validator.dart') ||
+          path == 'lib/core/database/database_opener.dart';
+      if (!isPathProviderAllowed) {
+        if (imports.any((String t) => t.startsWith('package:path_provider/')) ||
+            _pathProviderCallsPattern.hasMatch(stripped)) {
+          storageBoundaryViolations.add(
+            '$path imports or calls path_provider outside allowed storage/db opener',
+          );
+        }
+      }
+
+      if (path.startsWith('lib/core/storage/') &&
+          imports.any((String t) => t.contains('lib/features/'))) {
+        storageBoundaryViolations.add('$path imports from lib/features/');
+      }
+
+      if (path == 'lib/core/storage/vault_layout.dart' ||
+          path == 'lib/core/storage/path_validator.dart') {
+        final bool badPureImport = imports.any(
+          (String t) =>
+              t.startsWith('dart:io') ||
+              t.startsWith('package:flutter') ||
+              (!t.startsWith('package:path/') &&
+                  !t.startsWith('dart:') &&
+                  t != 'lib/core/storage/path_validator.dart'),
+        );
+        if (badPureImport) {
+          storageBoundaryViolations.add(
+            '$path must stay pure Dart (no dart:io or Flutter): $imports',
+          );
+        }
+      }
+
+      final bool canImportVaultImpl =
+          path.startsWith('lib/core/storage/') ||
+          path.startsWith('lib/app/providers/') ||
+          path.startsWith('lib/dev/');
+      if (!canImportVaultImpl &&
+          imports.any(
+            (String t) =>
+                t.endsWith('core/storage/vault.dart') ||
+                t.endsWith('core/storage/vault_file_ops.dart'),
+          )) {
+        storageBoundaryViolations.add(
+          '$path imports vault.dart or vault_file_ops.dart directly',
+        );
+      }
+
+      if (!path.startsWith('lib/core/storage/') &&
+          _vaultLiteralPattern.hasMatch(stripped)) {
+        storageBoundaryViolations.add(
+          '$path contains raw .vault or vault/ path literal outside core/storage',
+        );
+      }
+
+      if (path !=
+              'lib/features/system_states/application/system_state_providers.dart' &&
+          _rawFreeMbReadPattern.hasMatch(stripped)) {
+        storageBoundaryViolations.add(
+          '$path reads storageFreeMbProvider directly; use effectiveFreeMbProvider',
+        );
+      }
+
+      // Layer isolation checks
       if (path.contains('/domain/')) {
         final bool badDomainImport = imports.any(
           (String target) =>
@@ -188,6 +276,12 @@ void main() {
       dbBoundaryViolations,
       isEmpty,
       reason: 'Database layer violations:\n${dbBoundaryViolations.join('\n')}',
+    );
+    expect(
+      storageBoundaryViolations,
+      isEmpty,
+      reason:
+          'Storage & Vault boundary violations:\n${storageBoundaryViolations.join('\n')}',
     );
   });
 }
