@@ -31,3 +31,4 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Configure `android:allowBackup` / `dataExtractionRules` to prevent silent cloud backup of local SQLite DB | `android/app/src/main/AndroidManifest.xml` | OPEN |
 | Database recovery UX decision (restore from backup vs start fresh with explicit user confirmation) | `lib/core/database/database_opener.dart` | OPEN |
 | Database encryption / locked-document storage decision (`F-046`, `F-090`; schema v1 is plaintext) | `lib/core/database/` | OPEN |
+| Owner decision needed before any public push or release: make the repository private, or rewrite history to remove the original mockup identity | Git history (`0574afc`, `2a3c035`, etc.) | OPEN |

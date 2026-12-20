@@ -70,3 +70,15 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [x] **Platform Package Version (`F-003` / `F-081`–`F-085`)**: Wired live version/build via `package_info_plus` (`lib/core/config/app_version_info.dart`), `bootstrap()` (`lib/app/bootstrap.dart`), `productionOverrides` (`lib/app/providers/production_overrides.dart`), redacted `AppLogger`, sealed `AppFailure` + `AppErrorView.fromFailure`, offline bundled Inter `.ttf` assets, and architecture guards (`test/architecture_test.dart`).
 - [ ] **Remaining System Plugins**: Replace mock `connectionStatusProvider` (`connectivity_plus`) and `PermissionsNotifier` (`permission_handler`).
 - [ ] **AppConfig & Legal Placeholders**: Resolve every placeholder in `lib/core/constants/app_config.dart`, `lib/features/legal/`, and `docs/RELEASE_BLOCKERS.md`, and run `flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart`.
+
+---
+
+## Owner decisions
+- **Android backup & device transfer (`allowBackup=false` + `dataExtractionRules`):** App data and SQLite databases are excluded from both Android cloud backup and direct device-to-device transfer (`targetSdk 36`). Moving to a new phone requires restoring from **Google Drive** backup.
+- **Database recovery screen:** Deferred to the repositories prompts; UX plan is `"Restore from backup"` or `"Start fresh"`, keeping a copy of the damaged file via `DatabaseRecovery.quarantine` and requiring explicit confirmation.
+- **Encryption of locked documents (`F-046` / `F-090`):** Deferred to the security wave; all file vault I/O passes solely through `Vault` so at-rest encryption is a single localized change inside `Vault`.
+- **Personal data in git history:** Do not rewrite history or push here. Owner decision needed before any public push or release: make the repository private, or rewrite history to remove the original mockup identity.
+
+## Owner assumptions (unconfirmed)
+- Version 1 targets Android only.
+- The must-have OCR languages are English, Hindi, and Gujarati.
