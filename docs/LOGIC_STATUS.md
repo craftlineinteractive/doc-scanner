@@ -12,7 +12,7 @@
 - **`SIM`** — Timed or scripted simulation exists (export progress, language download, capture/OCR/sync/billing); real engine/SDK integration remains.
 - **`UI`** — Screen, widgets, and navigation shell exist cleanly without underlying real processing engine.
 - **`NONE`** — Pure infrastructure / release plumbing not yet started (DB schema, keystore, Play Console).
-- **`DONE`** — Production-ready with real persistence/OS integration (**6 items** after Wave 1 Prompt 1).
+- **`DONE`** — Production-ready with real persistence/OS integration (**11 items** after Wave 1 Prompt 2).
 
 ---
 
@@ -21,41 +21,41 @@
 ### By Status
 | Status | Count | Meaning in Phase 2 |
 |---|---|---|
-| `DONE` | 6 | Fully wired to real persistence/OS APIs |
+| `DONE` | 11 | Fully wired to real persistence/OS APIs |
 | `RULES` | 22 | Pure domain logic + tests done; wire real I/O |
 | `STATE` | 33 | In-memory Riverpod state done; persist & connect OS |
 | `SIM` | 11 | Simulated UX flow done; replace with real engine/SDK |
 | `UI` | 9 | UI shell done; add logic/assets/legal sign-off |
 | `NONE` | 4 | New Phase 2 infra/release setup required |
-| **Total** | **85** | |
+| **Total** | **90** | |
 
 ### By Size
 | Size | Count | Approximate Scope |
 |---|---|---|
-| `S` | 30 | Small focused provider/setting/adapter wiring |
+| `S` | 34 | Small focused provider/setting/adapter wiring |
 | `M` | 26 | Medium module or OS channel + tests |
-| `L` | 22 | Multi-file subsystem or native engine feature |
+| `L` | 23 | Multi-file subsystem or native engine feature |
 | `XL` | 7 | High-complexity engine or external integration |
-| **Total** | **85** | |
+| **Total** | **90** | |
 
 ### By Suggested Wave
 | Wave | Focus | Feature Count | Estimated Focused Prompts |
 |---|---|---|---|
-| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 27 | 8–10 prompts |
+| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 31 | 8–10 prompts |
 | **Wave 2** | Camera Hardware, Edge Detection, Crop/Warp, Filters, Scan Session | 16 | 8–11 prompts |
 | **Wave 3** | On-Device OCR, Language Packs & FTS5 Search Index | 5 | 4–5 prompts |
 | **Wave 4** | Native PDF Viewer, Multi-Format Export, PDF Toolkit & Annotations | 14 | 10–14 prompts |
-| **Wave 5** | App Lock Security, File Encryption, QR Live/Intents, Auth & Backups | 13 | 8–10 prompts |
+| **Wave 5** | App Lock Security, File Encryption, QR Live/Intents, Auth & Backups | 14 | 8–10 prompts |
 | **Wave 6** | Play Billing, Account Deletion, Support, Localization, Release Gate | 10 | 6–8 prompts |
-| **Total** | **Phase 2 End-to-End** | **85** | **44–58 prompts** |
+| **Total** | **Phase 2 End-to-End** | **90** | **44–58 prompts** |
 
 ---
 
-## 2. Complete Logic Status Matrix (`F-001` – `F-085`)
+## 2. Complete Logic Status Matrix (`F-001` – `F-090`)
 
 | ID | Area | Feature | Size | Difficulty | Status | What exists | What remains | Depends on | Needs a real device | Risk notes | Package candidates | Suggested wave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `F-001` | Foundation & platform | Local relational DB (documents, folders, tags, history, settings) | L | 3 | `NONE` | Empty `InMemory*` interfaces in `lib/features/*/domain/` | Define SQLite/Drift schema, migrations, DAOs, and repository implementations | — | N | Schema changes post-launch require migration tests | `drift`, `sqlite3_flutter_libs` (`unverified`) | Wave 1 |
+| `F-001` | Foundation & platform | Local relational DB (engine, schema v1, migrations framework, DAOs, tests) | L | 3 | `DONE` | `lib/core/database/` (`AppDatabase` v1, 5 tables, 8 indexes, 5 DAOs, `DatabaseOpener`, `DB_SELFTEST`, `/dev/database`, tests) | Repositories & screen wiring remain in `F-008`..`F-013`, `F-015`, `F-016` | — | N | Schema changes post-launch require migration tests; v1 is plaintext (`F-090`) | `drift 2.36.0`, `drift_flutter 0.3.1`, `sqlite3 3.5.2` (`verified`) | Wave 1 |
 | `F-002` | Foundation & platform | App file vault & sandboxed directory structure | M | 3 | `NONE` | `AppConfig`, clean path model concepts | Create private docs, pages, thumbnails, signatures, temp cache, backups dirs + cleanup | — | N | Orphaned page files on failed writes; use atomic temp rename | `path_provider`, `path` (`unverified`) | Wave 1 |
 | `F-003` | Foundation & platform | `AppConfig` & live package version info | S | 1 | `DONE` | `lib/core/config/app_version_info.dart`, `package_info_plus ^10.2.2`, wired to Splash/Drawer/Settings/About/Feedback | Replace non-version placeholders (support email, URLs, developer name) tracked in `docs/RELEASE_BLOCKERS.md` | — | N | Release blocker test fails if placeholders remain | `package_info_plus` (`verified 10.2.2`) | Wave 1 |
 | `F-004` | Foundation & platform | Connectivity monitoring & offline banner | S | 1 | `STATE` | `lib/features/system_states/domain/connectivity_status.dart`, `ConnectivityBanner`, `NoInternetView` | Subscribe to real network interface/reachability stream | — | Y | Captive portals vs real offline state | `connectivity_plus` (`unverified`) | Wave 1 |
@@ -139,7 +139,12 @@
 | `F-082` | Foundation & platform | Redacted `AppLogger` & 300-entry ring buffer | M | 2 | `DONE` | `lib/core/logging/app_logger.dart`, `lib/core/logging/redaction.dart` | Add sanitized diagnostic export in Feedback only when opted in | — | N | Privacy tests verify PII/path scrubbing & idempotency | — | Wave 1 |
 | `F-083` | Foundation & platform | Sealed `AppFailure`, error hooks & `AppErrorView.fromFailure` | S | 2 | `DONE` | `lib/core/errors/app_failure.dart`, `failure_messages.dart`, `lib/core/widgets/feedback/app_error_view.dart` | Emit & handle `AppFailure` across repository boundaries | `F-082` | N | Error hooks chained before async init | — | Wave 1 |
 | `F-084` | Foundation & platform | Offline bundled Inter static fonts & OFL license | S | 1 | `DONE` | `assets/google_fonts/Inter-*.ttf`, `OFL.txt`, `bootstrap.dart` (`allowRuntimeFetching = false`) | Keep weights restricted to `400/500/600/700` (enforced by test) | — | N | Release assets verified offline in airplane mode | `google_fonts` (bundled) | Wave 1 |
-| `F-085` | Foundation & platform | Architecture guard tests & `test/support/` helpers | S | 2 | `DONE` | `test/architecture_test.dart`, `test/support/` (`test_container.dart`, `fake_logger.dart`, `temp_dir_scope.dart`) | Shrink the 14 allowlist entries (`3` domain + `6` presentation + `5` application) to zero | — | N | Fails on new violations or stale allowlist entries | — | Wave 1 |
+| `F-085` | Foundation & platform | Architecture guard tests & `test/support/` helpers | S | 2 | `DONE` | `test/architecture_test.dart` (incl. Rule D DB boundary), `test/support/` (`test_container.dart`, `fake_logger.dart`, `temp_dir_scope.dart`) | Shrink the 14 allowlist entries (`3` domain + `6` presentation + `5` application) to zero | — | N | Fails on new violations or stale allowlist entries | — | Wave 1 |
+| `F-086` | Foundation & platform | Database migration tests & schema snapshot verification | S | 2 | `DONE` | `drift_schemas/drift_schema_v1.json`, `test/generated_migrations/`, `test/database/schema_and_migration_test.dart` | Add `v1 -> vN` upgrade assertions on each future schema bump | `F-001` | N | Must preserve user data & constraints on upgrades | `drift_dev 2.36.0` (`verified`) | Wave 1 |
+| `F-087` | Foundation & platform | Database recovery and quarantine (no UI yet) | S | 2 | `DONE` | `DatabaseRecovery.quarantine()` in `lib/core/database/database_opener.dart` + tests | Recovery UX decision (restore backup vs fresh DB with user confirmation) | `F-001` | N | Never silently wipe user database on open failure | — | Wave 1 |
+| `F-088` | Foundation & platform | Cryptographic hex ID generator | S | 1 | `DONE` | `lib/core/utils/id_generator.dart` (`Random.secure()`, 32 lowercase hex chars) + 10k uniqueness test | Use across upcoming repositories & vault filenames | — | N | None | — | Wave 1 |
+| `F-089` | Foundation & platform | SQLite & isolate failure mapping | S | 2 | `DONE` | `lib/core/errors/app_failure.dart` unwraps `DriftRemoteException`/`DriftWrappedException`/`CouldNotRollBackException` + SQLite codes & text fallback | Wire `AppFailure` handling into upcoming repositories | `F-001`, `F-083` | N | Remote isolate error wrapping tested on real file DB | `drift 2.36.0`, `sqlite3 3.5.2` (`verified`) | Wave 1 |
+| `F-090` | Security | Database encryption for locked documents (decision needed) | L | 4 | `NONE` | Plaintext v1 guardrail documented in `L_W1_02_database.md` & `ARCHITECTURE.md` | Decide SQLCipher vs per-field/vault AES-GCM before storing locked doc content or OCR text | `F-001`, `F-046` | Y | Storing OCR text or locked content in plaintext DB leaks sensitive docs | SQLCipher / `cryptography` (`unverified`) | Wave 5 |
 
 > **Settings Coverage Note:** Every single row in `SettingsScreen` is covered cleanly: `Auto Local Backup and Restore` (`F-051`), `Cloud Sync` (`F-050`), `Theme` (`F-058`), `Accent Theme` (`F-058`), `Date and Time Format` (`F-059`), `Tools Shortcut` (`F-060`), `Tags` (`F-060`), `Favourite Documents` (`F-060`), `Recent Documents` & `Recent Documents on Home` (`F-061`), `PDF Settings` (`F-062`), `Document Import and Export` (`F-052`), `New Document Name Format` (`F-063`), `Scan Quality` (`F-064`), `Default Color Filter` (`F-064`), `Protect Document` (`F-041`/`F-044`), `Auto Save to Gallery` (`F-065`), `OCR Settings` (`F-066`), `System Camera` (`F-067`), `Set Camera as Home` (`F-068`), `Capture Sound` (`F-069`), `Volume Buttons to Capture` (`F-070`), `Account` (`F-049`/`F-055`), `Language` (`F-071`), `Analytics` (`F-072`), `Send to Email` (`F-053`), `Enable System Gallery` (`F-073`), `Folder Navigation Path` (`F-074`), `Reset Settings` (`F-075`), `Storage` (`F-057`), `Send Feedback by Email` (`F-056`), `Privacy Policy` / `Terms of Use` / `About Doc Scanner` (`F-003`/`F-078`).
 

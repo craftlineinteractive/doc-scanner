@@ -206,6 +206,15 @@ Every task must tick:
   - [x] Step 4: Bundled static Inter `.ttf` fonts (`400/500/600/700`) + `OFL.txt`, disabled runtime fetching, kept Ahem test metrics globally (`1375841`)
   - [x] Step 5–6: Added `test/architecture_test.dart` (`14` allowlist entries) and `test/support/` helpers (`39d54e1`)
   - [x] Step 7: Added `docs/ARCHITECTURE.md`, updated `docs/LOGIC_STATUS.md` (`85` rows + owner review gaps), `docs/LOGIC_PHASE_HANDOFF.md`, and `progress.md`
+- [x] **Logic Wave 1, Prompt 2: Local Database Foundation (`F-001`)** (`logic/w1-02-database`)
+  - [x] Step 0: Confirmed tag `logic-w1-01`, recorded baseline, verified W1-1 `(a)–(h)`, non-Latin glyphs offline, and `AndroidManifest.xml` backup flags (`2f22dea`)
+  - [x] Step 1–2: Database design spec `docs/design_specs/L_W1_02_database.md` (`d3720e9`)
+  - [x] Step 3: Added `drift 2.36.0`, `drift_flutter 0.3.1`, `path_provider 2.1.6`, `sqlite3 3.5.2`, `drift_dev 2.36.0`, `build_runner 2.15.1`, schema v1 tables, `drift_schemas/`, `IdGenerator`, `normalizeNameKey` (`28ba40e`)
+  - [x] Step 4: Added `DatabaseOpener`, read-only `PRAGMA user_version` guard, `DatabaseRecovery.quarantine`, recursive `DriftRemoteException`/`SqliteException` failure mapping, `appDatabaseProvider` (`47a8427`)
+  - [x] Step 5–6: Added `FoldersDao`, `DocumentsDao` (`ee4add1`) and `PagesDao`, `TagsDao`, `TrashDao` (`f991512`) with DAO tests
+  - [x] Step 7: Added `/dev/database`, `runDatabaseSelfTest`, and `DB_SELFTEST` switch (`9dbec9b`)
+  - [x] Step 8: Added schema/migration, constraints/cascades, `EXPLAIN QUERY PLAN`, perf & privacy tests + Rule D architecture guard (`a34dc5c`)
+  - [x] Step 9: Updated `docs/ARCHITECTURE.md`, `docs/LOGIC_STATUS.md` (`90` rows, `11 DONE`), `docs/LOGIC_PHASE_HANDOFF.md`, `docs/RELEASE_BLOCKERS.md`, and `progress.md`
 
 ## Verification Log
 | Date | Check | Result | Notes |

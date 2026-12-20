@@ -58,3 +58,34 @@ Follow this 4-step workflow in every later Wave 1–6 feature prompt:
 - `test_container.dart`: `createContainer(withDemo:, fixedNow:, versionInfo:, logger:, overrides:)` builds deterministic Riverpod `ProviderContainer`s.
 - `fake_logger.dart`: `FakeLogger` captures all log levels post-redaction without printing to console.
 - `temp_dir_scope.dart`: `TempDirScope` provisions isolated `Directory.systemTemp` sandboxes with clean `dispose()` cleanup.
+
+---
+
+## 6. Database (`lib/core/database/`)
+
+Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v1**): `folders`, `documents`, `pages`, `tags`, and `document_tags` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
+
+- **Private Location:** Opened via `DatabaseOpener.openProduction()` inside app-private storage (`getApplicationSupportDirectory()/db/doc_scanner.sqlite`). Never placed in external or user-visible directories.
+- **Pragmas (`beforeOpen`):** `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL`, `busy_timeout = 5000`. In debug/profile builds only, `PRAGMA integrity_check` and `PRAGMA foreign_key_check` run and log summary status/counts via `AppLogger` (never row data or paths).
+- **Conventions:**
+  - Primary keys: `TEXT` 32 lowercase hex chars (`128` random bits from `Random.secure()` via `lib/core/utils/id_generator.dart`).
+  - Timestamps: `INTEGER` UTC milliseconds since epoch (`...AtMs`) from an injected clock (`defaultClockMs()`).
+  - Normalization: `nameKey`/`titleKey` use `normalizeNameKey(raw)` (`raw.trim().toLowerCase()`); Unicode canonical normalization (NFC/NFD) and internal whitespace collapsing are deferred.
+  - Soft delete: `deletedAtMs IS NULL` means active; Trash is a query state, not a separate table.
+  - File paths: store **relative** vault paths only (`originalRelPath`, `processedRelPath`, `thumbRelPath`).
+  - Plaintext v1 guardrail (`F-046`): neither OCR text nor decrypted locked-document content may be stored in plaintext tables until encryption is implemented.
+- **Downgrade & Recovery:** `DatabaseOpener` opens existing files read-only (`OpenMode.readOnly`) and checks `PRAGMA user_version` (so WAL state counts without mutating bytes), backed by a `beforeOpen` guard on `details.versionBefore`. `DatabaseRecovery.quarantine(file)` renames the DB plus `-wal`/`-shm` companions to `.corrupt-<timestamp>`; it is never called automatically.
+- **DAO → Repository Boundary & Isolate Rule:** Enforced by Rule D in [test/architecture_test.dart](../test/architecture_test.dart). Only `lib/core/database/`, `lib/app/providers/`, and `lib/dev/` may import Drift/DAOs/`sqlite3` (except `lib/core/errors/app_failure.dart` for `SqliteException` and `DriftRemoteException` unwrapping). Feature repositories live in `lib/features/<f>/data/` and are wired in `production_overrides.dart`. Access SQLite only via the main isolate or Drift's dedicated background isolate (`NativeDatabase.createBackgroundConnection`); worker isolates never open SQLite directly.
+- **Generated Code Policy:** Generated `*.g.dart` files and `test/generated_migrations/**` are committed, marked `linguist-generated=true` in `.gitattributes`, excluded from `dart analyze` in `analysis_options.yaml`, and exempt from the 200-line guideline. Regenerate with:
+  ```sh
+  dart run build_runner build
+  ```
+  *(Note: `build_runner 2.15.1` ignores `--delete-conflicting-outputs` with a deprecation warning.)*
+- **Migration Guide (v1 → vN):**
+  1. Edit table definitions in `lib/core/database/tables/` and bump literal `schemaVersion` in `app_database.dart`.
+  2. Regenerate code: `dart run build_runner build`.
+  3. Dump the new schema snapshot: `dart run drift_dev schema dump lib/core/database/app_database.dart drift_schemas/`.
+  4. Generate step-by-step migration helpers: `dart run drift_dev schema steps drift_schemas/ lib/core/database/schema_versions.dart`.
+  5. Wire `stepByStep(...)` in `AppDatabase.migration.onUpgrade`.
+  6. Generate migration test helpers: `dart run drift_dev schema generate drift_schemas/ test/generated_migrations/`.
+  7. Add `SchemaVerifier` upgrade tests (`v1 → vN`) in `test/database/schema_and_migration_test.dart` and run `flutter test`.
