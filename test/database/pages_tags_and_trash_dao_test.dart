@@ -7,8 +7,17 @@ import 'package:docscanner/core/database/daos/tags_dao.dart';
 import 'package:docscanner/core/database/daos/trash_dao.dart';
 import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/errors/app_failure.dart';
+import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
+String _orig(int docN, int pageN, [String ext = 'jpg']) =>
+    VaultLayout.pageOriginal(_hx(docN), _hx(pageN), ext);
+String _proc(int docN, int pageN, [String ext = 'jpg']) =>
+    VaultLayout.pageProcessed(_hx(docN), _hx(pageN), ext);
+String _thumb(int docN, int pageN) =>
+    VaultLayout.pageThumb(_hx(docN), _hx(pageN));
 
 void main() {
   late AppDatabase db;
@@ -44,7 +53,7 @@ void main() {
         title: 'Report',
         pages: <NewPageInput>[
           for (int i = 0; i < 5; i++)
-            NewPageInput(originalRelPath: 'doc/p$i.jpg', sizeBytes: 100 * (i + 1)),
+            NewPageInput(originalRelPath: _orig(1, i), sizeBytes: 100 * (i + 1)),
         ],
       )) as DbWriteOk<DocumentRow>).value;
 
@@ -82,10 +91,10 @@ void main() {
     test('deletePage closes index gap and insertAll/updateProcessed/rotation/filter update parent', () async {
       final DocumentRow doc = ((await documentsDao.createWithPages(
         title: 'Scan',
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 's/0.jpg', sizeBytes: 200),
-          NewPageInput(originalRelPath: 's/1.jpg', sizeBytes: 300),
-          NewPageInput(originalRelPath: 's/2.jpg', sizeBytes: 400),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(2, 0), sizeBytes: 200),
+          NewPageInput(originalRelPath: _orig(2, 1), sizeBytes: 300),
+          NewPageInput(originalRelPath: _orig(2, 2), sizeBytes: 400),
         ],
       )) as DbWriteOk<DocumentRow>).value;
 
@@ -96,23 +105,65 @@ void main() {
       final List<PageRow> afterDelete = await pagesDao.listForDocument(doc.id);
       expect(afterDelete.map((PageRow p) => p.pageIndex).toList(), <int>[0, 1]);
       expect(afterDelete.map((PageRow p) => p.originalRelPath).toList(), <String>[
-        's/0.jpg',
-        's/2.jpg',
+        _orig(2, 0),
+        _orig(2, 2),
       ]);
 
       DocumentRow? parent = await documentsDao.getById(doc.id);
       expect(parent?.pageCount, 2);
       expect(parent?.sizeBytes, 600);
 
-      final List<PageRow> appended = await pagesDao.insertAll(doc.id, const <NewPageInput>[
-        NewPageInput(originalRelPath: 's/3.jpg', sizeBytes: 500),
+      final List<PageRow> appended = await pagesDao.insertAll(doc.id, <NewPageInput>[
+        NewPageInput(originalRelPath: _orig(2, 3), sizeBytes: 500),
       ]);
       expect(appended.single.pageIndex, 2);
 
+      // Invalid paths rejected in both insertAll and updateProcessed.
+      await expectLater(
+        () => pagesDao.insertAll(doc.id, const <NewPageInput>[
+          NewPageInput(originalRelPath: 'thumbs/not_orig.jpg', sizeBytes: 10),
+        ]),
+        throwsA(
+          predicate<Object>(
+            (Object e) => e is AppException && e.failure is InvalidDataFailure,
+          ),
+        ),
+      );
+      await expectLater(
+        () => pagesDao.updateProcessed(
+          appended.single.id,
+          processedRelPath: 'bad/proc.jpg',
+          thumbRelPath: _thumb(2, 3),
+          widthPx: 10,
+          heightPx: 10,
+          sizeBytes: 10,
+        ),
+        throwsA(
+          predicate<Object>(
+            (Object e) => e is AppException && e.failure is InvalidDataFailure,
+          ),
+        ),
+      );
+      await expectLater(
+        () => pagesDao.updateProcessed(
+          appended.single.id,
+          processedRelPath: _proc(2, 3),
+          thumbRelPath: _proc(2, 3), // must be under thumbs/
+          widthPx: 10,
+          heightPx: 10,
+          sizeBytes: 10,
+        ),
+        throwsA(
+          predicate<Object>(
+            (Object e) => e is AppException && e.failure is InvalidDataFailure,
+          ),
+        ),
+      );
+
       await pagesDao.updateProcessed(
         appended.single.id,
-        processedRelPath: 's/3_proc.jpg',
-        thumbRelPath: 's/3_thumb.jpg',
+        processedRelPath: _proc(2, 3),
+        thumbRelPath: _thumb(2, 3),
         widthPx: 1200,
         heightPx: 1600,
         sizeBytes: 900,
@@ -121,8 +172,8 @@ void main() {
       await pagesDao.setFilter(appended.single.id, 'bw');
 
       final PageRow refreshedPage = (await pagesDao.listForDocument(doc.id)).last;
-      expect(refreshedPage.processedRelPath, 's/3_proc.jpg');
-      expect(refreshedPage.thumbRelPath, 's/3_thumb.jpg');
+      expect(refreshedPage.processedRelPath, _proc(2, 3));
+      expect(refreshedPage.thumbRelPath, _thumb(2, 3));
       expect(refreshedPage.rotationQuarterTurns, 2);
       expect(refreshedPage.filterKey, 'bw');
 
@@ -204,11 +255,11 @@ void main() {
       final DocumentRow orphanDoc = ((await documentsDao.createWithPages(
         title: 'Receipt 1',
         folderId: folder.id,
-        pages: const <NewPageInput>[
+        pages: <NewPageInput>[
           NewPageInput(
-            originalRelPath: 'r1/orig.jpg',
-            processedRelPath: 'r1/proc.jpg',
-            thumbRelPath: 'r1/thumb.jpg',
+            originalRelPath: _orig(10, 1),
+            processedRelPath: _proc(10, 1),
+            thumbRelPath: _thumb(10, 1),
           ),
         ],
       )) as DbWriteOk<DocumentRow>).value;
@@ -220,6 +271,12 @@ void main() {
       // Soft-delete doc separately before deleting folder cleanly.
       await trashDao.softDeleteDocuments(<String>[orphanDoc.id], nowMs: baseMs);
       await foldersDao.softDelete(folder.id, nowMs: baseMs + 5000);
+
+      // Trash trap check: allReferencedRelPaths includes trashed document pages.
+      expect(
+        await pagesDao.allReferencedRelPaths(),
+        unorderedEquals(<String>[_orig(10, 1), _proc(10, 1), _thumb(10, 1)]),
+      );
 
       // Trash listing returns newest deleted first.
       final trashed = await trashDao.listTrashed();
@@ -236,8 +293,8 @@ void main() {
       // Re-trash doc at exact baseMs for purge boundary tests.
       final DocumentRow freshKeep = ((await documentsDao.createWithPages(
         title: 'Keep Me',
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'keep/orig.jpg'),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(11, 1)),
         ],
       )) as DbWriteOk<DocumentRow>).value;
       await trashDao.softDeleteDocuments(<String>[orphanDoc.id], nowMs: baseMs);
@@ -255,7 +312,7 @@ void main() {
       expect(boundary.deletedDocumentIds, <String>[orphanDoc.id]);
       expect(
         boundary.relativeFilePaths,
-        unorderedEquals(<String>['r1/orig.jpg', 'r1/proc.jpg', 'r1/thumb.jpg']),
+        unorderedEquals(<String>[_orig(10, 1), _proc(10, 1), _thumb(10, 1)]),
       );
       expect(await documentsDao.getById(orphanDoc.id), isNull);
       expect(await documentsDao.getById(freshKeep.id), isNotNull);
@@ -271,7 +328,7 @@ void main() {
       // Empty trash purges freshKeep and returns its paths.
       final TrashPurgeOutcome emptied = await trashDao.emptyTrash();
       expect(emptied.deletedDocumentIds, <String>[freshKeep.id]);
-      expect(emptied.relativeFilePaths, <String>['keep/orig.jpg']);
+      expect(emptied.relativeFilePaths, <String>[_orig(11, 1)]);
     });
 
     test('deletePermanently removes trashed folder together with its trashed documents & returns paths', () async {
@@ -283,8 +340,8 @@ void main() {
       await documentsDao.createWithPages(
         title: 'Child Doc',
         folderId: folder.id,
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'child/orig.jpg', thumbRelPath: 'child/t.jpg'),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(12, 1), thumbRelPath: _thumb(12, 1)),
         ],
       );
       await foldersDao.softDelete(folder.id, nowMs: 5000);
@@ -295,7 +352,7 @@ void main() {
       expect(purged.deletedFolderIds, <String>[folder.id]);
       expect(
         purged.relativeFilePaths,
-        unorderedEquals(<String>['child/orig.jpg', 'child/t.jpg']),
+        unorderedEquals(<String>[_orig(12, 1), _thumb(12, 1)]),
       );
     });
   });

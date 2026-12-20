@@ -6,6 +6,7 @@ import '../app_database.dart';
 import '../database_models.dart';
 import '../tables/documents_table.dart';
 import '../tables/pages_table.dart';
+import 'documents_helpers.dart';
 
 part 'pages_dao.g.dart';
 
@@ -31,6 +32,13 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
     int? nowMs,
   }) async {
     if (newPages.isEmpty) return const <PageRow>[];
+    for (final NewPageInput item in newPages) {
+      assertValidPageRelPaths(
+        originalRelPath: item.originalRelPath,
+        processedRelPath: item.processedRelPath,
+        thumbRelPath: item.thumbRelPath,
+      );
+    }
     final int ts = nowMs ?? _clockMs();
     return transaction<List<PageRow>>(() async {
       final List<PageRow> existing = await listForDocument(documentId);
@@ -180,6 +188,10 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
     required int sizeBytes,
     int? nowMs,
   }) async {
+    assertValidPageRelPaths(
+      processedRelPath: processedRelPath,
+      thumbRelPath: thumbRelPath,
+    );
     final int ts = nowMs ?? _clockMs();
     await transaction<void>(() async {
       final PageRow? page = await (select(
@@ -240,6 +252,29 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
             ..where(($DocumentsTable t) => t.id.equals(page.documentId)))
           .write(DocumentsCompanion(modifiedAtMs: Value<int>(ts)));
     });
+  }
+
+  /// Returns the de-duplicated set of all non-null original, processed, and
+  /// thumbnail vault relative paths across ALL pages — including pages belonging
+  /// to trashed documents (`deleted_at_ms IS NOT NULL`).
+  Future<Set<String>> allReferencedRelPaths() async {
+    final JoinedSelectStatement<HasResultSet, dynamic> q = selectOnly(pages)
+      ..addColumns(<Expression<Object>>[
+        pages.originalRelPath,
+        pages.processedRelPath,
+        pages.thumbRelPath,
+      ]);
+    final List<TypedResult> rows = await q.get();
+    final Set<String> paths = <String>{};
+    for (final TypedResult row in rows) {
+      final String? orig = row.read(pages.originalRelPath);
+      final String? proc = row.read(pages.processedRelPath);
+      final String? thumb = row.read(pages.thumbRelPath);
+      if (orig != null) paths.add(orig);
+      if (proc != null) paths.add(proc);
+      if (thumb != null) paths.add(thumb);
+    }
+    return paths;
   }
 
   Future<void> _refreshDocumentTotals(String documentId, int ts) async {

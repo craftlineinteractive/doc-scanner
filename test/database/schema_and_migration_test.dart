@@ -6,6 +6,7 @@ import 'package:docscanner/core/database/daos/folders_dao.dart';
 import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/database/database_opener.dart';
 import 'package:docscanner/core/database/database_selftest.dart';
+import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
@@ -128,8 +129,14 @@ void main() {
     await d1.createWithPages(
       title: 'Saved Doc',
       folderId: folder.id,
-      pages: const <NewPageInput>[
-        NewPageInput(originalRelPath: 'saved/p0.jpg', sizeBytes: 512),
+      pages: <NewPageInput>[
+        NewPageInput(
+          originalRelPath: VaultLayout.pageOriginal(
+            folder.id,
+            '00000000000000000000000000000001',
+          ),
+          sizeBytes: 512,
+        ),
       ],
     );
     await db1.close();

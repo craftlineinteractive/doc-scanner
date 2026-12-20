@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../constants/app_limits.dart';
+import '../storage/vault_layout.dart';
 import 'app_database.dart';
 import 'daos/documents_dao.dart';
 import 'daos/folders_dao.dart';
@@ -136,12 +137,22 @@ Future<DbSelfTestReport> runDatabaseSelfTest(AppDatabase db) async {
       completed.add(const DbSelfTestStep(name: 'insertFolder', passed: true));
 
       currentStep = 'insertDocumentAndPages';
+      final String p0 = VaultLayout.pageOriginal(
+        folder.id,
+        '00000000000000000000000000000001',
+        'jpg',
+      );
+      final String p1 = VaultLayout.pageOriginal(
+        folder.id,
+        '00000000000000000000000000000002',
+        'jpg',
+      );
       final DbWriteResult<DocumentRow> dRes = await docs.createWithPages(
         title: '__selftest_doc',
         folderId: folder.id,
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'selftest/p0.jpg', sizeBytes: 120),
-          NewPageInput(originalRelPath: 'selftest/p1.jpg', sizeBytes: 180),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: p0, sizeBytes: 120),
+          NewPageInput(originalRelPath: p1, sizeBytes: 180),
         ],
       );
       if (dRes is! DbWriteOk<DocumentRow>) {
