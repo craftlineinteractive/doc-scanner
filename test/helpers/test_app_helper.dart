@@ -19,6 +19,8 @@ Widget demoTestScope({
 }
 
 /// Shared [ProviderScope] with NO demo fixtures (simulating a fresh install).
+/// Note: `startupTempCleanupDelayProvider` defaults to `null` (disabled) so
+/// UI tests never accumulate pending maintenance timers.
 Widget emptyTestScope({
   List<Override> overrides = const <Override>[],
   required Widget child,

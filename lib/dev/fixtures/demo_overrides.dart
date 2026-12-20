@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import '../../app/providers/vault_providers.dart';
 import '../../features/backup/application/backup_controller.dart';
 import '../../features/document_viewer/application/viewer_providers.dart';
 import '../../features/drawer/application/drawer_providers.dart';
@@ -93,6 +94,7 @@ List<Override> demoOverrides() {
     ),
     importRepositoryProvider.overrideWithValue(const DemoImportRepository()),
     storageInitialCacheMbProvider.overrideWithValue(kDemoCacheMb),
+    startupTempCleanupDelayProvider.overrideWithValue(null),
     drawerUserProvider.overrideWith(DemoSignedInDrawerUserNotifier.new),
   ];
 }

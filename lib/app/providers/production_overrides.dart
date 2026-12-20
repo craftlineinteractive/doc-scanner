@@ -5,7 +5,9 @@ import '../../core/database/app_database.dart';
 import '../../core/database/database_opener.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/storage/app_directories.dart';
 import '../bootstrap.dart';
+import 'vault_providers.dart';
 
 /// Single composition-root registry mapping domain interfaces to real
 /// production data implementations.
@@ -24,5 +26,14 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       ref.onDispose(db.close);
       return db;
     }),
+    appDirectoriesProvider.overrideWith(
+      (Ref ref) => AppDirectories.resolveProduction(),
+    ),
+    referencedPathsSourceProvider.overrideWith(
+      (Ref ref) => DbReferencedPathsSource(ref.watch(appDatabaseProvider)),
+    ),
+    startupTempCleanupDelayProvider.overrideWithValue(
+      const Duration(seconds: 10),
+    ),
   ];
 }
