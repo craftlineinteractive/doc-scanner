@@ -102,7 +102,7 @@ class LocalBackupScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    final double freeMb = ref.read(storageFreeMbProvider);
+    final double? freeMb = ref.read(effectiveFreeMbProvider);
     if (!canRestoreBackup(backup, freeMb)) {
       await LowStorageDialog.show(
         context,

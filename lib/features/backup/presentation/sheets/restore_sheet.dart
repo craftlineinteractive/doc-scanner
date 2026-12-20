@@ -144,7 +144,7 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
                     final double requiredMb =
                         double.tryParse(chosen.sizeLabel.split(' ').first) ??
                         150.0;
-                    final double freeMb = ref.read(storageFreeMbProvider);
+                    final double? freeMb = ref.read(effectiveFreeMbProvider);
                     final NavigatorState nav = Navigator.of(context);
                     if (!hasEnoughSpace(requiredMb, freeMb)) {
                       nav.pop();

@@ -18,6 +18,7 @@ import '../../features/search/application/search_providers.dart';
 import '../../features/settings/application/settings_sub_providers.dart';
 import '../../features/signature/application/saved_signatures_provider.dart';
 import '../../features/storage/application/storage_providers.dart';
+import '../../features/storage/application/storage_telemetry_provider.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/trash/application/trash_providers.dart';
 import '../demo_data_scope.dart';
@@ -94,6 +95,7 @@ List<Override> demoOverrides() {
     ),
     importRepositoryProvider.overrideWithValue(const DemoImportRepository()),
     storageInitialCacheMbProvider.overrideWithValue(kDemoCacheMb),
+    storageUseFixedDemoValuesProvider.overrideWithValue(true),
     startupTempCleanupDelayProvider.overrideWithValue(null),
     drawerUserProvider.overrideWith(DemoSignedInDrawerUserNotifier.new),
   ];

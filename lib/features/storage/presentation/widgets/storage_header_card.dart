@@ -14,7 +14,7 @@ class StorageHeaderCard extends StatelessWidget {
   });
 
   final StorageUsage usage;
-  final double freeMb;
+  final double? freeMb;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +75,9 @@ class StorageHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '${formatSize(freeMb)} free on this device',
+            freeMb == null
+                ? 'Device free space unavailable'
+                : '${formatSize(freeMb!)} free on this device',
             style: AppTypography.bodyMd.copyWith(
               color: colors.onSurfaceVariant,
             ),

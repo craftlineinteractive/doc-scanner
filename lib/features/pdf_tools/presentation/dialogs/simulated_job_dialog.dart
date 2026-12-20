@@ -54,7 +54,7 @@ class SimulatedJobDialog extends ConsumerStatefulWidget {
       listen: false,
     );
     final double requiredMb = pageCount * 0.5;
-    final double freeMb = container.read(storageFreeMbProvider);
+    final double? freeMb = container.read(effectiveFreeMbProvider);
     if (!hasEnoughSpace(requiredMb, freeMb)) {
       await LowStorageDialog.show(
         context,
