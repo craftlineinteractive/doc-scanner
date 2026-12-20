@@ -42,6 +42,7 @@ class AppDirectories {
   final File markerFile;
 
   bool _initialized = false;
+  Future<void>? _initFuture;
 
   /// Resolves a vault-relative POSIX path to a child [File] inside [vaultDir].
   File resolveVaultFile(String relPath) {
@@ -56,17 +57,38 @@ class AppDirectories {
     return Directory(p.joinAll(<String>[vaultDir.path, ...segments]));
   }
 
-  /// Lazily creates `vault/` and the `.vault-v1` marker file on first use.
+  /// Lazily creates `vault/` and atomically writes `.vault-v1` on first use.
   ///
-  /// Throws [AppException] with [UnsupportedFailure] if an unrecognized layout
-  /// marker version is present on disk.
+  /// Concurrent calls coalesce onto a single in-flight future so callers never
+  /// observe a partially written marker file. Throws [AppException] with
+  /// [UnsupportedFailure] if an unrecognized layout marker version exists.
   Future<void> ensureVaultInitialized() async {
     if (_initialized && await markerFile.exists()) return;
+    final Future<void>? inFlight = _initFuture;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+
+    final Future<void> run = _doInitialize();
+    _initFuture = run;
+    try {
+      await run;
+    } finally {
+      if (identical(_initFuture, run)) {
+        _initFuture = null;
+      }
+    }
+  }
+
+  Future<void> _doInitialize() async {
     if (!await vaultDir.exists()) {
       await vaultDir.create(recursive: true);
     }
     if (!await markerFile.exists()) {
-      await markerFile.writeAsString(kVaultLayoutVersionText, flush: true);
+      final File staged = File('${markerFile.path}.init');
+      await staged.writeAsString(kVaultLayoutVersionText, flush: true);
+      await staged.rename(markerFile.path);
     } else {
       final String raw = (await markerFile.readAsString()).trim();
       if (raw != kVaultLayoutVersionText) {
