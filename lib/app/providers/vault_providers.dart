@@ -66,3 +66,9 @@ final FutureProvider<VaultMaintenance> vaultMaintenanceProvider =
 final Provider<Duration?> startupTempCleanupDelayProvider = Provider<Duration?>(
   (Ref ref) => null,
 );
+
+/// Set to `true` by `demoOverrides()` so [DemoRootScope] suppresses startup
+/// maintenance timers cleanly without duplicating [startupTempCleanupDelayProvider].
+final Provider<bool> disableStartupMaintenanceProvider = Provider<bool>(
+  (Ref ref) => false,
+);

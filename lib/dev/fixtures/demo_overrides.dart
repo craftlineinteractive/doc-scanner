@@ -96,7 +96,7 @@ List<Override> demoOverrides() {
     importRepositoryProvider.overrideWithValue(const DemoImportRepository()),
     storageInitialCacheMbProvider.overrideWithValue(kDemoCacheMb),
     storageUseFixedDemoValuesProvider.overrideWithValue(true),
-    startupTempCleanupDelayProvider.overrideWithValue(null),
+    disableStartupMaintenanceProvider.overrideWithValue(true),
     drawerUserProvider.overrideWith(DemoSignedInDrawerUserNotifier.new),
   ];
 }

@@ -98,6 +98,10 @@ void main() {
         '/dev/system-preview?type=noInternet',
         'docscanner:///dev/gallery',
         'docscanner://${AppRoutes.lock}',
+        AppRoutes.storageDev,
+        'docscanner://${AppRoutes.storageDev}',
+        AppRoutes.databaseDev,
+        'docscanner://${AppRoutes.databaseDev}',
       ]) {
         final GoRouter router = createRouter(
           initialLocation: route,

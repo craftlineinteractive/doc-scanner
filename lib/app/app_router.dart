@@ -6,6 +6,7 @@ import '../dev/debug_state_params.dart';
 import '../dev/database/database_dev_screen.dart';
 import '../dev/fixtures/demo_lock_fixtures.dart';
 import '../dev/fixtures/demo_qr_signature_fixtures.dart';
+import '../dev/storage/storage_dev_screen.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
 import '../features/annotation/application/annotation_editor_provider.dart';
@@ -180,6 +181,12 @@ GoRouter createRouter({
         path: AppRoutes.databaseDev,
         builder: (context, state) => allowDebugStates
             ? const DatabaseDevScreen()
+            : const NotFoundScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storageDev,
+        builder: (context, state) => allowDebugStates
+            ? const StorageDevScreen()
             : const NotFoundScreen(),
       ),
 

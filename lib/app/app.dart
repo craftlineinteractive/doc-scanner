@@ -53,6 +53,7 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ref.read(disableStartupMaintenanceProvider)) return;
       final Duration? delay = ref.read(startupTempCleanupDelayProvider);
       if (delay == null) return;
       _startupCleanupTimer = Timer(delay, () {

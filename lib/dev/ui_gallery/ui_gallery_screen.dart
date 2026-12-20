@@ -91,6 +91,7 @@ class UiGalleryScreen extends ConsumerWidget {
             return _DeveloperToolsCard(
               docColors: docColors,
               onOpenDatabase: () => context.push(AppRoutes.databaseDev),
+              onOpenStorage: () => context.push(AppRoutes.storageDev),
             );
           }
           final GallerySection section = kGallerySections[index - 2];
@@ -259,10 +260,12 @@ class _DeveloperToolsCard extends StatelessWidget {
   const _DeveloperToolsCard({
     required this.docColors,
     required this.onOpenDatabase,
+    required this.onOpenStorage,
   });
 
   final DocColors docColors;
   final VoidCallback onOpenDatabase;
+  final VoidCallback onOpenStorage;
 
   @override
   Widget build(BuildContext context) {
@@ -291,33 +294,67 @@ class _DeveloperToolsCard extends StatelessWidget {
               side: BorderSide(color: docColors.hairline),
             ),
             clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              leading: Icon(
-                Symbols.database_rounded,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(
-                'Database Diagnostics',
-                style: AppTypography.labelMd.copyWith(
-                  fontWeight: FontWeight.w600,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  leading: Icon(
+                    Symbols.database_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Database Diagnostics',
+                    style: AppTypography.labelMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Schema version, pragmas, counts & rolled-back self-test',
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Symbols.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                  onTap: onOpenDatabase,
                 ),
-              ),
-              subtitle: Text(
-                'Schema version, pragmas, counts & rolled-back self-test',
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColors.textMuted,
+                Divider(color: docColors.hairline, height: 1),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  leading: Icon(
+                    Symbols.folder_managed_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Vault & Storage Diagnostics',
+                    style: AppTypography.labelMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Layout v1, area byte counts, free space & self-test',
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Symbols.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                  onTap: onOpenStorage,
                 ),
-              ),
-              trailing: const Icon(
-                Symbols.chevron_right_rounded,
-                size: 20,
-                color: AppColors.textMuted,
-              ),
-              onTap: onOpenDatabase,
+              ],
             ),
           ),
         ],
