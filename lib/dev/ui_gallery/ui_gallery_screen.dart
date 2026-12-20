@@ -12,6 +12,7 @@ import '../../core/widgets/buttons/secondary_button.dart';
 import '../../core/widgets/inputs/app_switch.dart';
 import '../demo_data_scope.dart';
 import '../frame_timing_logger.dart';
+import '../../app/routes.dart';
 import 'gallery_entries.dart';
 
 /// Debug-only gallery listing every screen and modal grouped by numbered mockup folder.
@@ -71,7 +72,7 @@ class UiGalleryScreen extends ConsumerWidget {
       ),
       body: ListView.builder(
         padding: AppSpacing.screenListPadding,
-        itemCount: kGallerySections.length + 1,
+        itemCount: kGallerySections.length + 2,
         itemBuilder: (BuildContext context, int index) {
           if (index == 0) {
             return _DemoDataControlCard(
@@ -86,7 +87,13 @@ class UiGalleryScreen extends ConsumerWidget {
               },
             );
           }
-          final GallerySection section = kGallerySections[index - 1];
+          if (index == 1) {
+            return _DeveloperToolsCard(
+              docColors: docColors,
+              onOpenDatabase: () => context.push(AppRoutes.databaseDev),
+            );
+          }
+          final GallerySection section = kGallerySections[index - 2];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -241,6 +248,77 @@ class _DemoDataControlCard extends StatelessWidget {
             label: 'Open app with empty data',
             icon: const Icon(Symbols.restart_alt_rounded, size: 18),
             onPressed: onOpenEmptyApp,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeveloperToolsCard extends StatelessWidget {
+  const _DeveloperToolsCard({
+    required this.docColors,
+    required this.onOpenDatabase,
+  });
+
+  final DocColors docColors;
+  final VoidCallback onOpenDatabase;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(
+              bottom: AppSpacing.sm,
+              left: AppSpacing.xs,
+            ),
+            child: Text(
+              'Developer tools',
+              style: AppTypography.labelMd.copyWith(
+                color: AppColors.textMuted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Material(
+            color: Theme.of(context).cardTheme.color,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadii.roundedCard,
+              side: BorderSide(color: docColors.hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              leading: Icon(
+                Symbols.database_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(
+                'Database Diagnostics',
+                style: AppTypography.labelMd.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'Schema version, pragmas, counts & rolled-back self-test',
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+              trailing: const Icon(
+                Symbols.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: onOpenDatabase,
+            ),
           ),
         ],
       ),

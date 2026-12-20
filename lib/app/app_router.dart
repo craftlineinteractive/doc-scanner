@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../dev/debug_state_params.dart';
+import '../dev/database/database_dev_screen.dart';
 import '../dev/fixtures/demo_lock_fixtures.dart';
 import '../dev/fixtures/demo_qr_signature_fixtures.dart';
 import '../dev/ui_gallery/components_page.dart';
@@ -174,6 +175,12 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.components,
         builder: (context, state) => const ComponentsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.databaseDev,
+        builder: (context, state) => allowDebugStates
+            ? const DatabaseDevScreen()
+            : const NotFoundScreen(),
       ),
 
       // 01 Home
