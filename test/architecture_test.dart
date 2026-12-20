@@ -96,10 +96,46 @@ void main() {
     final Set<String> domainViolations = <String>{};
     final Set<String> presentationViolations = <String>{};
     final Set<String> nonWiringDataViolations = <String>{};
+    final List<String> dbBoundaryViolations = <String>[];
 
     for (final File file in dartFiles) {
       final String path = _toPosix(file.path);
       final List<String> imports = _extractImports(file.readAsStringSync(), path);
+
+      if (path.startsWith('lib/core/database/') &&
+          imports.any((String target) => target.contains('lib/features/'))) {
+        dbBoundaryViolations.add(
+          '$path imports from lib/features/',
+        );
+      }
+
+      final bool canImportDbInternals =
+          path.startsWith('lib/core/database/') ||
+          path.startsWith('lib/app/providers/') ||
+          path.startsWith('lib/dev/');
+      if (!canImportDbInternals) {
+        final bool importsDbImpl = imports.any(
+          (String target) =>
+              target.contains('core/database/app_database.dart') ||
+              target.contains('core/database/daos/') ||
+              target.contains('core/database/database_opener.dart') ||
+              target.contains('core/database/database_provider.dart') ||
+              target.contains('core/database/database_selftest.dart'),
+        );
+        if (importsDbImpl) {
+          dbBoundaryViolations.add('$path imports database/DAO directly');
+        }
+        final bool isFailureMapper = path == 'lib/core/errors/app_failure.dart';
+        if (!isFailureMapper &&
+            imports.any(
+              (String target) =>
+                  target.startsWith('package:drift/') ||
+                  target.startsWith('package:drift_flutter/') ||
+                  target.startsWith('package:sqlite3/'),
+            )) {
+          dbBoundaryViolations.add('$path imports drift/sqlite3 directly');
+        }
+      }
 
       if (path.contains('/domain/')) {
         final bool badDomainImport = imports.any(
@@ -147,6 +183,11 @@ void main() {
       ruleName: 'Data wiring isolation (composition root & dev only)',
       actual: nonWiringDataViolations,
       allowlist: _allowedApplicationDataImports,
+    );
+    expect(
+      dbBoundaryViolations,
+      isEmpty,
+      reason: 'Database layer violations:\n${dbBoundaryViolations.join('\n')}',
     );
   });
 }
