@@ -12,7 +12,7 @@
 - **`SIM`** — Timed or scripted simulation exists (export progress, language download, capture/OCR/sync/billing); real engine/SDK integration remains.
 - **`UI`** — Screen, widgets, and navigation shell exist cleanly without underlying real processing engine.
 - **`NONE`** — Pure infrastructure / release plumbing not yet started (DB schema, keystore, Play Console).
-- **`DONE`** — Production-ready with real persistence/OS integration (**11 items** after Wave 1 Prompt 2).
+- **`DONE`** — Production-ready with real persistence/OS integration (**16 items** after Wave 1 Prompt 3).
 
 ---
 
@@ -21,42 +21,42 @@
 ### By Status
 | Status | Count | Meaning in Phase 2 |
 |---|---|---|
-| `DONE` | 11 | Fully wired to real persistence/OS APIs |
+| `DONE` | 16 | Fully wired to real persistence/OS APIs |
 | `RULES` | 22 | Pure domain logic + tests done; wire real I/O |
 | `STATE` | 33 | In-memory Riverpod state done; persist & connect OS |
 | `SIM` | 11 | Simulated UX flow done; replace with real engine/SDK |
 | `UI` | 9 | UI shell done; add logic/assets/legal sign-off |
-| `NONE` | 4 | New Phase 2 infra/release setup required |
-| **Total** | **90** | |
+| `NONE` | 7 | New Phase 2 infra/release setup required |
+| **Total** | **98** | |
 
 ### By Size
 | Size | Count | Approximate Scope |
 |---|---|---|
-| `S` | 34 | Small focused provider/setting/adapter wiring |
-| `M` | 26 | Medium module or OS channel + tests |
-| `L` | 23 | Multi-file subsystem or native engine feature |
+| `S` | 39 | Small focused provider/setting/adapter wiring |
+| `M` | 28 | Medium module or OS channel + tests |
+| `L` | 24 | Multi-file subsystem or native engine feature |
 | `XL` | 7 | High-complexity engine or external integration |
-| **Total** | **90** | |
+| **Total** | **98** | |
 
 ### By Suggested Wave
 | Wave | Focus | Feature Count | Estimated Focused Prompts |
 |---|---|---|---|
-| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 31 | 8–10 prompts |
+| **Wave 1** | Foundation, DB, File Vault, Library CRUD, Trash, Settings Persistence | 38 | 8–10 prompts |
 | **Wave 2** | Camera Hardware, Edge Detection, Crop/Warp, Filters, Scan Session | 16 | 8–11 prompts |
 | **Wave 3** | On-Device OCR, Language Packs & FTS5 Search Index | 5 | 4–5 prompts |
 | **Wave 4** | Native PDF Viewer, Multi-Format Export, PDF Toolkit & Annotations | 14 | 10–14 prompts |
-| **Wave 5** | App Lock Security, File Encryption, QR Live/Intents, Auth & Backups | 14 | 8–10 prompts |
+| **Wave 5** | App Lock Security, File Encryption, QR Live/Intents, Auth & Backups | 15 | 8–10 prompts |
 | **Wave 6** | Play Billing, Account Deletion, Support, Localization, Release Gate | 10 | 6–8 prompts |
-| **Total** | **Phase 2 End-to-End** | **90** | **44–58 prompts** |
+| **Total** | **Phase 2 End-to-End** | **98** | **44–58 prompts** |
 
 ---
 
-## 2. Complete Logic Status Matrix (`F-001` – `F-090`)
+## 2. Complete Logic Status Matrix (`F-001` – `F-098`)
 
 | ID | Area | Feature | Size | Difficulty | Status | What exists | What remains | Depends on | Needs a real device | Risk notes | Package candidates | Suggested wave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `F-001` | Foundation & platform | Local relational DB (engine, schema v1, migrations framework, DAOs, tests) | L | 3 | `DONE` | `lib/core/database/` (`AppDatabase` v1, 5 tables, 8 indexes, 5 DAOs, `DatabaseOpener`, `DB_SELFTEST`, `/dev/database`, tests) | Repositories & screen wiring remain in `F-008`..`F-013`, `F-015`, `F-016` | — | N | Schema changes post-launch require migration tests; v1 is plaintext (`F-090`) | `drift 2.36.0`, `drift_flutter 0.3.1`, `sqlite3 3.5.2` (`verified`) | Wave 1 |
-| `F-002` | Foundation & platform | App file vault & sandboxed directory structure | M | 3 | `NONE` | `AppConfig`, clean path model concepts | Create private docs, pages, thumbnails, signatures, temp cache, backups dirs + cleanup | — | N | Orphaned page files on failed writes; use atomic temp rename | `path_provider`, `path` (`unverified`) | Wave 1 |
+| `F-002` | Foundation & platform | App file vault & sandboxed directory structure | M | 3 | `DONE` | `lib/core/storage/` (`Vault`, `VaultLayout`, `PathValidator`, `AppDirectories`, atomic writes/copy/delete, `VaultMaintenance` orphan & temp cleanup, `/dev/storage`, `STORAGE_SELFTEST`) | Wiring `Vault` into `LibraryStore`/camera/export repositories (`F-008`..`F-013`, `F-020`) | `F-001` | N | All writes stage in `tmp/*.part` and check 50 MB reserve; symlinks skipped | `path 1.9.1`, `path_provider 2.1.6` (`verified`) | Wave 1 |
 | `F-003` | Foundation & platform | `AppConfig` & live package version info | S | 1 | `DONE` | `lib/core/config/app_version_info.dart`, `package_info_plus ^10.2.2`, wired to Splash/Drawer/Settings/About/Feedback | Replace non-version placeholders (support email, URLs, developer name) tracked in `docs/RELEASE_BLOCKERS.md` | — | N | Release blocker test fails if placeholders remain | `package_info_plus` (`verified 10.2.2`) | Wave 1 |
 | `F-004` | Foundation & platform | Connectivity monitoring & offline banner | S | 1 | `STATE` | `lib/features/system_states/domain/connectivity_status.dart`, `ConnectivityBanner`, `NoInternetView` | Subscribe to real network interface/reachability stream | — | Y | Captive portals vs real offline state | `connectivity_plus` (`unverified`) | Wave 1 |
 | `F-005` | Foundation & platform | OS runtime permissions (Camera, Photos/Media) | M | 2 | `SIM` | `lib/features/onboarding/application/permissions_provider.dart`, `lib/features/system_states/domain/permission_service.dart`, `PermissionDeniedView` | Request Android runtime permissions & handle permanently-denied settings deep link | — | Y | Android 13+ scoped `READ_MEDIA_IMAGES` vs API <33 `STORAGE` | `permission_handler` (`unverified`) | Wave 1 |
@@ -111,7 +111,7 @@
 | `F-054` | Backup & accounts | Pro Subscription Billing (`in_app_purchase`) & entitlement sync | XL | 4 | `SIM` | `lib/features/premium/`, `isPremiumProvider` | Integrate Google Play Billing (`Monthly`, `Yearly`, `Weekly` SKUs), purchase verification, restore purchases | `F-004` | Y | Real billing cannot run on emulator without Play Store setup & test tracks | `in_app_purchase` (`unverified`) | Wave 6 |
 | `F-055` | Backup & accounts | Delete Account (fresh re-auth, backend purge, Drive delete, Play link) | L | 4 | `RULES` | `lib/features/account/` (`account_rules.dart`, `DeleteAccountController`, `DeleteAccountScreen`) | Wire fresh OAuth re-auth, delete account/billing link & Drive `appdata` folder; host mandatory web deletion URL | `F-049`, `F-050`, `F-054` | Y | Google Play rejects apps lacking working in-app & web account deletion | `googleapis`, backend API (`unverified`) | Wave 6 |
 | `F-056` | Backup & accounts | Feedback email (`mailto:`), real device info & Play In-App Review | S | 2 | `RULES` | `lib/features/support/` (`feedback_rules.dart`, `rating_rules.dart`, `FeedbackScreen`) | Populate real device model/OS (`device_info_plus`), open `mailto:` / backend ticket, call Play Review API | `F-003` | Y | Never include PII/file paths in diagnostics; Play In-App Review quota throttling | `device_info_plus`, `url_launcher`, `in_app_review` (`unverified`) | Wave 6 |
-| `F-057` | Backup & accounts | Real device storage telemetry, free space check & cache clearing | M | 2 | `STATE` | `lib/features/storage/`, `lib/features/system_states/domain/storage_check.dart` | Compute real folder sizes (docs, trash, OCR packs, local backups, cache) + OS `StatFs` free space + unlink temp cache | `F-002`, `F-013` | Y | Stale storage stats if not invalidated after export/delete/cache clear | Native MethodChannel or `disk_space_2` (`unverified`) | Wave 1 |
+| `F-057` | Backup & accounts | Real device storage telemetry, free space check & cache clearing | M | 2 | `STATE` | `VaultStats` (`Isolate.run`), `MethodChannelFreeSpaceSource` (`StatFs`), `effectiveFreeMbProvider`, `StorageScreen` OS cache + vault totals | Wire real persisted Documents, Trash, OCR packs & Local backups byte totals from DB/vault | `F-002`, `F-013` | Y | Null free space hides low-space warnings safely | Kotlin `StatFs` `MethodChannel` (`verified`) | Wave 1 |
 | `F-058` | Settings effects | `Theme` & `Accent Theme` (+ AMOLED) persistence | S | 1 | `STATE` | `lib/app/app.dart`, `lib/features/themes/`, `settingsProvider` | Save & restore theme mode, accent preset, and AMOLED flag on boot before first frame | `F-001` | N | Splash flash of light theme before dark preference loads | `shared_preferences` (`unverified`) | Wave 1 |
 | `F-059` | Settings effects | `Date and Time Format` global formatter & persistence | S | 2 | `STATE` | `lib/features/settings/domain/app_settings.dart` | Format all real `DateTime` values in Home/Search/Details/Folders using selected pattern & persist | `F-001`, `F-008` | N | Locale 12/24-hr edge cases across dates | `intl` (`unverified`) | Wave 1 |
 | `F-060` | Settings effects | `Tools Shortcut`, `Tags`, `Favourite Documents` home toggles | S | 1 | `STATE` | `lib/features/settings/`, `lib/features/library/domain/home_sections.dart` | Persist toggles in prefs/DB (`Home` already responds reactively) | `F-001` | N | Keep `Favourite Documents` dependent on `Tags` invariant | `shared_preferences` (`unverified`) | Wave 1 |
@@ -145,6 +145,14 @@
 | `F-088` | Foundation & platform | Cryptographic hex ID generator | S | 1 | `DONE` | `lib/core/utils/id_generator.dart` (`Random.secure()`, 32 lowercase hex chars) + 10k uniqueness test | Use across upcoming repositories & vault filenames | — | N | None | — | Wave 1 |
 | `F-089` | Foundation & platform | SQLite & isolate failure mapping | S | 2 | `DONE` | `lib/core/errors/app_failure.dart` unwraps `DriftRemoteException`/`DriftWrappedException`/`CouldNotRollBackException` + SQLite codes & text fallback | Wire `AppFailure` handling into upcoming repositories | `F-001`, `F-083` | N | Remote isolate error wrapping tested on real file DB | `drift 2.36.0`, `sqlite3 3.5.2` (`verified`) | Wave 1 |
 | `F-090` | Security | Database encryption for locked documents (decision needed) | L | 4 | `NONE` | Plaintext v1 guardrail documented in `L_W1_02_database.md` & `ARCHITECTURE.md` | Decide SQLCipher vs per-field/vault AES-GCM before storing locked doc content or OCR text | `F-001`, `F-046` | Y | Storing OCR text or locked content in plaintext DB leaks sensitive docs | SQLCipher / `cryptography` (`unverified`) | Wave 5 |
+| `F-091` | Foundation & platform | Vault relative path validation & DAO path guards | S | 1 | `DONE` | `lib/core/storage/path_validator.dart`, `vault_layout.dart`, `DocumentsDao`/`PagesDao` checks | Enforce across future thumbnail/export file adapters | `F-001`, `F-002` | N | Prevents `..`, traversal, backslash & symlink escapes | `path 1.9.1` (`verified`) | Wave 1 |
+| `F-092` | Foundation & platform | Duplicate path hazard fix (`planDuplicate` + `Vault.copyMany`) | S | 2 | `DONE` | `DocumentsDao.planDuplicate` / `commitDuplicate`, `Vault.copyMany` | Call from `LibraryStore.duplicateDocument` repository (`F-008`) | `F-001`, `F-002` | N | Guarantees duplicated pages never share target files | — | Wave 1 |
+| `F-093` | Foundation & platform | Free space source & Kotlin `StatFs` channel | S | 2 | `DONE` | `FreeSpaceSource`, `MethodChannelFreeSpaceSource`, `MainActivity.kt` `getFreeBytes`, `effectiveFreeMbProvider` | Invalidate telemetry automatically after exports/imports | `F-002` | Y | Tested under R8 release (`STORAGE_SELFTEST`) | Native `StatFs` (`verified`) | Wave 1 |
+| `F-094` | Security | Android backup & device transfer disabled | S | 1 | `DONE` | `allowBackup="false"`, `res/xml/data_extraction_rules.xml` (`F-094` / `F-002`) | Ensure Google Drive backup serves phone migration (`F-050`) | `F-002` | Y | Verified via `dumpsys package` & `aapt2` | Android manifest (`verified`) | Wave 1 |
+| `F-095` | Foundation & platform | Periodic orphan sweeper scheduling | S | 2 | `NONE` | `VaultMaintenance.sweepOrphans` engine & dry-run UI in `/dev/storage` | Schedule periodic background/idle orphan sweep once `LibraryStore` uses DB | `F-002`, `F-008` | N | Guarded by active-ref & non-empty `dbRefs` check + 500-file cap | `workmanager` (`unverified`) | Wave 1 |
+| `F-096` | Library | Dangling file reference handling in UI | M | 3 | `NONE` | DB/vault separation keeps broken links detectable | Handle missing vault files gracefully in viewers/thumbnails with re-scan/recovery prompt | `F-002`, `F-008` | N | Prevents unhandled I/O error crashes if OS/cache clears externally | — | Wave 1 |
+| `F-097` | Foundation & platform | Vault layout migrations (`v1 -> vN`) | M | 3 | `NONE` | `.vault-v1` marker written by `AppDirectories` | Add idempotent directory layout upgrade steps when vault structure changes | `F-002` | N | Must recover cleanly if interrupted mid-migration | — | Wave 1 |
+| `F-098` | Security | Vault file encryption (pages & thumbnails) | L | 4 | `NONE` | All I/O funnels solely through `Vault` | Encrypt locked-doc or all vault files at rest (`cryptography` / Keystore key) | `F-002`, `F-046`, `F-090` | Y | Links closely to `F-046` & `F-090` | `cryptography` (`unverified`) | Wave 5 |
 
 > **Settings Coverage Note:** Every single row in `SettingsScreen` is covered cleanly: `Auto Local Backup and Restore` (`F-051`), `Cloud Sync` (`F-050`), `Theme` (`F-058`), `Accent Theme` (`F-058`), `Date and Time Format` (`F-059`), `Tools Shortcut` (`F-060`), `Tags` (`F-060`), `Favourite Documents` (`F-060`), `Recent Documents` & `Recent Documents on Home` (`F-061`), `PDF Settings` (`F-062`), `Document Import and Export` (`F-052`), `New Document Name Format` (`F-063`), `Scan Quality` (`F-064`), `Default Color Filter` (`F-064`), `Protect Document` (`F-041`/`F-044`), `Auto Save to Gallery` (`F-065`), `OCR Settings` (`F-066`), `System Camera` (`F-067`), `Set Camera as Home` (`F-068`), `Capture Sound` (`F-069`), `Volume Buttons to Capture` (`F-070`), `Account` (`F-049`/`F-055`), `Language` (`F-071`), `Analytics` (`F-072`), `Send to Email` (`F-053`), `Enable System Gallery` (`F-073`), `Folder Navigation Path` (`F-074`), `Reset Settings` (`F-075`), `Storage` (`F-057`), `Send Feedback by Email` (`F-056`), `Privacy Policy` / `Terms of Use` / `About Doc Scanner` (`F-003`/`F-078`).
 

@@ -89,3 +89,18 @@ Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relati
   5. Wire `stepByStep(...)` in `AppDatabase.migration.onUpgrade`.
   6. Generate migration test helpers: `dart run drift_dev schema generate drift_schemas/ test/generated_migrations/`.
   7. Add `SchemaVerifier` upgrade tests (`v1 → vN`) in `test/database/schema_and_migration_test.dart` and run `flutter test`.
+
+---
+
+## 7. Private File Vault & Storage (`lib/core/storage/`)
+
+Scanned pages, thumbnails, exports, local backups, and scratch staging live in private app-support storage (`getApplicationSupportDirectory()/vault/`, layout **v1** marked by `.vault-v1`), completely separated from user-visible external storage (see [L_W1_03_vault.md](design_specs/L_W1_03_vault.md)).
+
+- **Layout & Pure Validation (`path_validator.dart`, `vault_layout.dart`):** Fixed areas `docs/<docId>/...`, `thumbs/<docId>/...`, `tmp/<uuid>.part`, `exports/` (lazy on demand), `backups/` (lazy on demand). Relative paths are POSIX-normalized (`package:path`), must stay single-level or fixed-depth, reject `\`, `..`, `%`, drive letters, control characters, and symlinks (`followLinks: false`).
+- **Atomic File Writes & Duplicate Safety (`vault.dart`, `vault_file_ops.dart`, `vault_locks.dart`):** Every byte/stream/file copy stages into `vault/tmp/<uuid>.part`, verifies pre-write free space (requiring `needed + 50 MB` reserve; unknown free space `null` never blocks), closes `RandomAccessFile` handles cleanly on failure, removes `.part` on error, and atomically renames into `docs/`/`thumbs/`. Per-target in-process locks serialize concurrent writes/deletes. `DocumentsDao.planDuplicate` + `commitDuplicate` + `Vault.copyMany` guarantee duplicated documents own independent vault files rather than sharing page paths.
+- **Safeguarded Orphan Cleanup & Telemetry (`vault_orphans.dart`, `vault_maintenance.dart`, `vault_stats.dart`):**
+  - Startup schedules `VaultMaintenance.cleanupStaleTmp()` 10 seconds after the first frame (reclaimed only for files older than 24h; disabled in demo/widget tests via `disableStartupMaintenanceProvider`).
+  - `sweepOrphans` enforces an initialized `.vault-v1` marker, an active reference-set sanity guard, non-empty `dbRefs` before sweeping, 1h age cutoff, symlink skipping, and a 500-file cap per pass (currently manual/dev-triggered; periodic scheduling tracked in `F-095`).
+  - `VaultStats.measure(dirs)` walks the vault and OS cache in `Isolate.run` (`followLinks: false`, 5s time budget) feeding `storageTelemetryProvider` and `effectiveFreeMbProvider` (Kotlin `StatFs` over `MethodChannel('com.craftlineinteractive.docscanner/storage')`; `null` when unknown).
+- **Android Backup Exclusion:** `android/app/src/main/AndroidManifest.xml` and `res/xml/data_extraction_rules.xml` disable both Android cloud backup (`android:allowBackup="false"`) and device-to-device transfer so unencrypted SQLite DB and vault files never leave the device silently. Moving phones uses Google Drive backup.
+- **Vault Boundary Guard:** Enforced by [test/architecture_test.dart](../test/architecture_test.dart) — only `lib/core/storage/`, `lib/app/`, and `lib/dev/` may construct/call `Vault`, `VaultMaintenance`, or `MethodChannelFreeSpaceSource`; only `VaultLayout` / `path_validator` may be imported by pure `database/` helpers; all screens/controllers read `effectiveFreeMbProvider` rather than `storageFreeMbProvider` directly.
