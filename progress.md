@@ -228,6 +228,7 @@ Every task must tick:
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| 2026-12-21 | Wave 1 Prompt 4 Baseline (`logic/w1-04-library`) | PASS (`0 issues` / `718 passed, 5 skipped` in `1m12s` on `main` @ `eb33ec0`) | Merged W1-3 (`eb33ec0`), tagged `logic-w1-03`; 70 routes, 318 gallery entries; Release APK `68,883,238 bytes` (`65.7 MB`); cold start Debug `4840 ms`, Release `1488 ms` |
 | 2026-12-20 | Wave 1 Prompt 3 Gate (`logic/w1-03-vault`) | PASS (`0 issues` / `718 passed, 5 skipped` in `1m13s`) | `dart analyze lib test` 0 issues, `tool/audit_navigation.dart` 70/70 routes, 48 goldens untouched, `VAULT_PERF`: 500 writes `1884 ms`, 5000-file stats `334 ms`, 20k orphans `95 ms` |
 | 2026-12-20 | Wave 1 Prompt 3 Baseline (`logic/w1-03-vault`) | PASS (`0 issues` / `683 passed, 4 skipped` in `1m14s`) | Release APK `68,751,618 bytes` (`65.6 MB`); cold start Debug `4569 ms`, Release `1238 ms` |
 | 2026-12-17 | Wave 1 Prompt 2 Baseline (`logic/w1-02-database`) | PASS (`0 issues` / `655 passed, 4 skipped` in `1m15s`) | Release APK `62,202,732 bytes` (`59.3 MB`); cold start Debug `7946 ms`, Release `1078 ms`; W1-1 `(a)-(h)` `PASS-TEST`; Non-Latin glyphs offline `PASS-TOUCH`; `AndroidManifest` has no `allowBackup`/`dataExtractionRules` |
