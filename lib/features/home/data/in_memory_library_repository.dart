@@ -74,10 +74,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
   @override
   bool get runsHeavyOpsAsync => false;
 
-  DateTime _nowDateOnly() {
-    final DateTime n = _clock();
-    return DateTime(n.year, n.month, n.day);
-  }
+  DateTime _nowTimestamp() => _clock();
 
   int _totalActiveBytes() => _state.documents.fold<int>(
     0,
@@ -191,7 +188,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
       id: id ?? 'folder_custom_${_state.nextId}',
       name: validation.trimmed,
       itemCount: 0,
-      lastModified: _nowDateOnly(),
+      lastModified: _nowTimestamp(),
       categoryColorKey: categoryColorKey,
       icon: FolderStyleTokens.iconForKey(iconKey),
     );
@@ -539,7 +536,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     int preIdx = 0;
     final List<ScanDocument> nextDocs = <ScanDocument>[];
     final List<ScanDocument> created = <ScanDocument>[];
-    final DateTime now = _nowDateOnly();
+    final DateTime now = _nowTimestamp();
 
     for (final ScanDocument doc in _state.documents) {
       nextDocs.add(doc);
@@ -630,15 +627,64 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
       name: validation.trimmed,
       keepOriginals: keepOriginals,
       mergedDocId: preallocatedDocId,
-      now: _nowDateOnly(),
+      now: _nowTimestamp(),
     );
     if (result == null) return null;
+    final List<LibraryPageRecord> mergedPages = <LibraryPageRecord>[];
+    int mergedBytes = 0;
+    bool allExact = true;
+    int pageIdx = 0;
+    for (final String srcId in orderedIds) {
+      final ScanDocument? srcDoc = _state.documents
+          .where((ScanDocument d) => d.id == srcId)
+          .firstOrNull;
+      if (srcDoc?.sizeBytesExact == null) {
+        allExact = false;
+      } else {
+        mergedBytes += srcDoc!.sizeBytesExact!;
+      }
+      final List<LibraryPageRecord>? srcPages = _pagesByDoc[srcId];
+      if (srcPages != null) {
+        for (final LibraryPageRecord p in srcPages) {
+          mergedPages.add(
+            LibraryPageRecord(
+              id: '${result.merged.id}_p$pageIdx',
+              documentId: result.merged.id,
+              pageIndex: pageIdx,
+              originalRelPath: p.originalRelPath,
+              processedRelPath: p.processedRelPath,
+              thumbRelPath: p.thumbRelPath,
+              widthPx: p.widthPx,
+              heightPx: p.heightPx,
+              sizeBytes: p.sizeBytes,
+              rotationQuarterTurns: p.rotationQuarterTurns,
+              filterKey: p.filterKey,
+              createdAtMs: _nowTimestamp().millisecondsSinceEpoch,
+            ),
+          );
+          pageIdx++;
+        }
+      }
+    }
+    ScanDocument mergedDoc = result.merged.copyWith(
+      createdAt: _nowTimestamp(),
+      sizeBytesExact: allExact ? mergedBytes : null,
+      sizeMb: allExact ? mergedBytes / (1024.0 * 1024.0) : null,
+    );
+    if (mergedPages.isNotEmpty) {
+      _pagesByDoc[mergedDoc.id] = mergedPages;
+    }
+    final LibraryState updatedState = result.state.copyWith(
+      documents: result.state.documents
+          .map((ScanDocument d) => d.id == mergedDoc.id ? mergedDoc : d)
+          .toList(),
+    );
     if (result.trashItems.isNotEmpty) {
       onAddTrashItems?.call(result.trashItems);
     }
-    _state = result.state;
+    _state = updatedState;
     _emit();
-    return result.merged;
+    return mergedDoc;
   }
 
   @override
@@ -715,7 +761,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
         .map((ScanDocument d) => d.title)
         .toList();
     final List<ScanDocument> created = <ScanDocument>[];
-    final DateTime now = _nowDateOnly();
+    final DateTime now = _nowTimestamp();
     for (final AcceptedImport item in items) {
       final String title = uniqueName(item.finalTitle, existingRootNames);
       existingRootNames.add(title);
