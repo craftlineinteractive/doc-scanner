@@ -15,17 +15,25 @@ import '../domain/library_types.dart';
 class DatabaseLibraryOps {
   DatabaseLibraryOps({
     required this.db,
-    required this.vault,
+    Vault? vault,
+    Future<Vault> Function()? vaultResolver,
     required this.clock,
     required this.ids,
-    this.perFileDelay = Duration.zero,
-  });
+    Duration perFileDelay = Duration.zero,
+    Duration Function()? perFileDelayReader,
+  }) : assert(vault != null || vaultResolver != null),
+       _vault = vault,
+       _vaultResolver = vaultResolver,
+       _perFileDelayReader = perFileDelayReader ?? (() => perFileDelay);
 
   final AppDatabase db;
-  final Vault vault;
+  Vault? _vault;
+  final Future<Vault> Function()? _vaultResolver;
   final AppClock clock;
   final IdGenerator ids;
-  final Duration perFileDelay;
+  final Duration Function() _perFileDelayReader;
+
+  Future<Vault> _resolveVault() async => _vault ??= await _vaultResolver!();
 
   int _nowMs() => clock().millisecondsSinceEpoch;
 
@@ -57,11 +65,13 @@ class DatabaseLibraryOps {
     CancellationToken? cancelToken,
   }) async {
     cancelToken?.throwIfCancelled();
-    if (perFileDelay > Duration.zero) {
-      await Future<void>.delayed(perFileDelay);
+    final Duration delay = _perFileDelayReader();
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
     }
     cancelToken?.throwIfCancelled();
 
+    final Vault vault = await _resolveVault();
     final int? origBytes = await vault.lengthOf(srcPage.originalRelPath);
     if (origBytes == null) {
       throw const AppException(AppFailure.notFound());
@@ -126,6 +136,7 @@ class DatabaseLibraryOps {
 
   Future<void> _rollbackFiles(List<String> relPaths) async {
     if (relPaths.isEmpty) return;
+    final Vault vault = await _resolveVault();
     await vault.deleteMany(relPaths);
   }
 

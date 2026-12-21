@@ -144,7 +144,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
 
   void _reportError(Object error, StackTrace stackTrace) {
     final AppFailure failure = failureFromError(error, stackTrace);
-    if (_disposed) return;
+    if (_disposed || failure is CancelledFailure) return;
     ref.read(libraryFailureQueueProvider.notifier).enqueue(failure);
   }
 

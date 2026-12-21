@@ -7,6 +7,9 @@ import '../../core/database/database_provider.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/storage/app_directories.dart';
 import '../../core/storage/method_channel_free_space.dart';
+import '../../core/utils/clock_provider.dart';
+import '../../features/home/application/home_providers.dart';
+import '../../features/home/data/database_library_repository.dart';
 import '../bootstrap.dart';
 import 'vault_providers.dart';
 
@@ -39,5 +42,16 @@ List<Override> productionOverrides(AppBootstrapResult result) {
     startupTempCleanupDelayProvider.overrideWithValue(
       const Duration(seconds: 10),
     ),
+    productionLibraryRepositoryProvider.overrideWith((Ref ref) {
+      final AppDatabase db = ref.watch(appDatabaseProvider);
+      final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
+        db: db,
+        vaultResolver: () => ref.read(vaultProvider.future),
+        clock: ref.watch(clockProvider),
+        perFileDelayReader: () => ref.read(libraryOpsPerFileDelayProvider),
+      );
+      ref.onDispose(repo.dispose);
+      return repo;
+    }),
   ];
 }

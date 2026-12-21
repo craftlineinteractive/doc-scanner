@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
@@ -16,6 +17,7 @@ import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
+import '../widgets/async_library_op_runner.dart';
 
 /// Overflow sheet from the selection action bar (Favourites, Duplicate, Export).
 class SelectionMoreSheet extends ConsumerWidget {
@@ -82,18 +84,45 @@ class SelectionMoreSheet extends ConsumerWidget {
             'Duplicate',
             style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.w500),
           ),
-          onTap: () {
-            ref
-                .read(libraryStoreProvider.notifier)
-                .duplicateDocuments(selectedIds);
-            ref.read(selectionProvider.notifier).clear();
+          onTap: () async {
+            final Set<String> ids = Set<String>.from(selectedIds);
+            final LibraryStoreNotifier store = ref.read(
+              libraryStoreProvider.notifier,
+            );
             final NavigatorState nav = Navigator.of(context);
+            final BuildContext host = nav.context;
+            if (!store.runsHeavyOpsAsync) {
+              store.duplicateDocuments(ids);
+              ref.read(selectionProvider.notifier).clear();
+              nav.pop();
+              showAppSnackbar(
+                context: host,
+                message: ids.length == 1
+                    ? 'Document duplicated'
+                    : '${ids.length} documents duplicated',
+              );
+              return;
+            }
+            ref.read(selectionProvider.notifier).clear();
             nav.pop();
+            final List<ScanDocument>? created =
+                await runAsyncLibraryOpWithProgress<List<ScanDocument>>(
+                  hostContext: host,
+                  title: 'Duplicating...',
+                  subtitle: ids.length == 1
+                      ? '1 document'
+                      : '${ids.length} documents',
+                  action: (cancelToken) => store.duplicateDocumentsAsync(
+                    ids,
+                    cancelToken: cancelToken,
+                  ),
+                );
+            if (created == null || created.isEmpty || !host.mounted) return;
             showAppSnackbar(
-              context: nav.context,
-              message: selectedIds.length == 1
+              context: host,
+              message: created.length == 1
                   ? 'Document duplicated'
-                  : '${selectedIds.length} documents duplicated',
+                  : '${created.length} documents duplicated',
             );
           },
         ),
@@ -132,11 +161,19 @@ class SelectionMoreSheet extends ConsumerWidget {
             final LibraryStoreNotifier store = ref.read(
               libraryStoreProvider.notifier,
             );
-            final bool hasPin = ref.read(pinVaultProvider).hasPin;
-            ref.read(selectionProvider.notifier).clear();
             final NavigatorState nav = Navigator.of(context);
             final BuildContext host = nav.context;
+            ref.read(selectionProvider.notifier).clear();
             nav.pop();
+            if (store.runsHeavyOpsAsync) {
+              showStubNotice(
+                host,
+                StubKind.nativeFeature,
+                ids.length == 1 ? 'Lock document' : 'Lock documents',
+              );
+              return;
+            }
+            final bool hasPin = ref.read(pinVaultProvider).hasPin;
             if (!canLockDocument(hasPin: hasPin).allowed) {
               final bool? setup = await ConfirmDialog.show(
                 context: host,
@@ -177,11 +214,19 @@ class SelectionMoreSheet extends ConsumerWidget {
             final LibraryStoreNotifier store = ref.read(
               libraryStoreProvider.notifier,
             );
-            final bool hasPin = ref.read(pinVaultProvider).hasPin;
-            ref.read(selectionProvider.notifier).clear();
             final NavigatorState nav = Navigator.of(context);
             final BuildContext host = nav.context;
+            ref.read(selectionProvider.notifier).clear();
             nav.pop();
+            if (store.runsHeavyOpsAsync) {
+              showStubNotice(
+                host,
+                StubKind.nativeFeature,
+                ids.length == 1 ? 'Unlock document' : 'Unlock documents',
+              );
+              return;
+            }
+            final bool hasPin = ref.read(pinVaultProvider).hasPin;
             if (hasPin) {
               final bool? ok = await host.push<bool>(AppRoutes.pinVerify);
               if (ok != true) return;

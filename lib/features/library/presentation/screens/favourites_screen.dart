@@ -141,7 +141,11 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
               ),
         body: Stack(
           children: <Widget>[
-            if (docs.isEmpty)
+            if (library.isLoading && widget.initialState != 'empty')
+              const Positioned.fill(
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (docs.isEmpty)
               Positioned.fill(
                 child: Center(
                   child: EmptyState(

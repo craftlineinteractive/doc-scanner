@@ -27,29 +27,37 @@ import 'database_library_ops.dart';
 class DatabaseLibraryRepository implements LibraryRepository {
   DatabaseLibraryRepository({
     required AppDatabase db,
-    required Vault vault,
+    Vault? vault,
+    Future<Vault> Function()? vaultResolver,
     AppClock? clock,
     IdGenerator? idGenerator,
     Duration perFileDelay = Duration.zero,
-  }) : _db = db,
-       // ignore: prefer_initializing_formals
+    Duration Function()? perFileDelayReader,
+  }) : assert(vault != null || vaultResolver != null),
+       _db = db,
        _vault = vault,
+       _vaultResolver = vaultResolver,
        _clock = clock ?? DateTime.now,
        _ids = idGenerator ?? db.idGenerator {
     _ops = DatabaseLibraryOps(
       db: _db,
       vault: _vault,
+      vaultResolver: _vaultResolver,
       clock: _clock,
       ids: _ids,
       perFileDelay: perFileDelay,
+      perFileDelayReader: perFileDelayReader,
     );
   }
 
   final AppDatabase _db;
-  final Vault _vault;
+  Vault? _vault;
+  final Future<Vault> Function()? _vaultResolver;
   final AppClock _clock;
   final IdGenerator _ids;
   late final DatabaseLibraryOps _ops;
+
+  Future<Vault> _resolveVault() async => _vault ??= await _vaultResolver!();
 
   /// Session-only tag overlay preserved in memory until F-011 tag persistence.
   final Map<String, Set<String>> _sessionDocTags = <String, Set<String>>{};
@@ -645,22 +653,23 @@ class DatabaseLibraryRepository implements LibraryRepository {
       throw AppException(AppFailure.validation(validation.errorMessage!));
     }
 
+    final Vault vault = await _resolveVault();
     final List<NewPageInput> verifiedPages = <NewPageInput>[];
     for (final LibraryPageInput page in pages) {
-      final int? origBytes = await _vault.lengthOf(page.originalRelPath);
+      final int? origBytes = await vault.lengthOf(page.originalRelPath);
       if (origBytes == null) {
         throw const AppException(AppFailure.notFound());
       }
       int procBytes = 0;
       if (page.processedRelPath != null) {
-        final int? pLen = await _vault.lengthOf(page.processedRelPath!);
+        final int? pLen = await vault.lengthOf(page.processedRelPath!);
         if (pLen == null) {
           throw const AppException(AppFailure.notFound());
         }
         procBytes = pLen;
       }
       String? thumbRel = page.thumbRelPath;
-      if (thumbRel != null && !await _vault.exists(thumbRel)) {
+      if (thumbRel != null && !await vault.exists(thumbRel)) {
         thumbRel = null;
       }
       verifiedPages.add(

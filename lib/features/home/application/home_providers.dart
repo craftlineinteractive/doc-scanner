@@ -58,6 +58,20 @@ final Provider<AppClock> libraryClockProvider = Provider<AppClock>((Ref ref) {
 final Provider<LibraryRepository?> productionLibraryRepositoryProvider =
     Provider<LibraryRepository?>((Ref ref) => null);
 
+/// Dev-only toggleable per-file delay for heavy duplicate/merge ops (`G3`).
+class LibraryOpsPerFileDelayNotifier extends Notifier<Duration> {
+  @override
+  Duration build() => Duration.zero;
+
+  void setDelay(Duration delay) => state = delay;
+}
+
+final NotifierProvider<LibraryOpsPerFileDelayNotifier, Duration>
+libraryOpsPerFileDelayProvider =
+    NotifierProvider<LibraryOpsPerFileDelayNotifier, Duration>(
+      LibraryOpsPerFileDelayNotifier.new,
+    );
+
 /// Active [LibraryRepository] selected cleanly without duplicate overrides:
 /// uses [InMemoryLibraryRepository] when demo fixtures are active or when no
 /// production DB repository is registered, otherwise uses production DB repo.

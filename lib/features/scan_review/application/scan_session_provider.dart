@@ -127,6 +127,8 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     state = state.copyWith(pages: updated);
   }
 
+  /// Camera-review UI placeholder: intentionally kept strictly in memory
+  /// (creates 0 SQLite rows and 0 vault files until real camera persistence).
   void capturePlaceholderPage() {
     final int nextNumber = state.pages.length + 1;
     final ScanPage newPage = ScanPage(

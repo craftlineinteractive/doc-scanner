@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -21,6 +22,7 @@ import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
 import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
 import '../dialogs/bulk_delete_dialog.dart';
+import '../widgets/async_library_op_runner.dart';
 import 'move_to_folder_sheet.dart';
 
 /// Bottom sheet presenting quick actions for a single document card.
@@ -171,6 +173,15 @@ class DocumentOptionsSheet extends ConsumerWidget {
                 final LibraryStoreNotifier store = ref.read(
                   libraryStoreProvider.notifier,
                 );
+                if (store.runsHeavyOpsAsync) {
+                  nav.pop();
+                  showStubNotice(
+                    host,
+                    StubKind.nativeFeature,
+                    doc.isLocked ? 'Unlock document' : 'Lock document',
+                  );
+                  return;
+                }
                 final bool hasPin = ref.read(pinVaultProvider).hasPin;
                 nav.pop();
                 if (!doc.isLocked) {
@@ -251,14 +262,35 @@ class DocumentOptionsSheet extends ConsumerWidget {
             _DocOptionTile(
               icon: Symbols.content_copy_rounded,
               label: 'Duplicate',
-              onTap: () {
-                ref
-                    .read(libraryStoreProvider.notifier)
-                    .duplicateDocuments(<String>{doc.id});
+              onTap: () async {
+                final LibraryStoreNotifier store = ref.read(
+                  libraryStoreProvider.notifier,
+                );
                 final NavigatorState nav = Navigator.of(context);
+                final BuildContext host = nav.context;
+                if (!store.runsHeavyOpsAsync) {
+                  store.duplicateDocuments(<String>{doc.id});
+                  nav.pop();
+                  showAppSnackbar(
+                    context: host,
+                    message: 'Document duplicated',
+                  );
+                  return;
+                }
                 nav.pop();
+                final List<ScanDocument>? created =
+                    await runAsyncLibraryOpWithProgress<List<ScanDocument>>(
+                      hostContext: host,
+                      title: 'Duplicating...',
+                      subtitle: '${doc.pageCount} ${doc.pageCount == 1 ? 'page' : 'pages'}',
+                      action: (cancelToken) => store.duplicateDocumentsAsync(
+                        <String>{doc.id},
+                        cancelToken: cancelToken,
+                      ),
+                    );
+                if (created == null || created.isEmpty || !host.mounted) return;
                 showAppSnackbar(
-                  context: nav.context,
+                  context: host,
                   message: 'Document duplicated',
                 );
               },

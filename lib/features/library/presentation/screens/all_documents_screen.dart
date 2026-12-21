@@ -84,7 +84,12 @@ class AllDocumentsScreen extends ConsumerWidget {
               ),
         body: Stack(
           children: <Widget>[
-            Positioned.fill(
+            if (library.isLoading)
+              const Positioned.fill(
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else
+              Positioned.fill(
               child: CustomScrollView(
                 slivers: <Widget>[
                   if (!isSelecting)
