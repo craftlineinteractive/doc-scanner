@@ -8,6 +8,7 @@ import '../app/app_router.dart';
 import '../app/bootstrap.dart';
 import '../app/providers/production_overrides.dart';
 import '../app/routes.dart';
+import '../features/home/application/home_providers.dart';
 import 'fixtures/demo_overrides.dart';
 
 /// Debug-only flag indicating whether demo fixture data is active.
@@ -97,7 +98,10 @@ class _DemoRootScopeState extends State<DemoRootScope> {
         final List<Override> overrides = <Override>[
           if (widget.bootstrapResult != null)
             ...productionOverrides(widget.bootstrapResult!),
-          if (state.enabled) ...demoOverrides(),
+          if (state.enabled) ...<Override>[
+            libraryUseDemoModeProvider.overrideWithValue(true),
+            ...demoOverrides(),
+          ],
           if (state.initialRoute != null)
             initialLocationOverrideProvider.overrideWithValue(
               state.initialRoute,

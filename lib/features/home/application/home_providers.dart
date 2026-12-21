@@ -1,11 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../../core/models/scan_document.dart';
+import '../../../core/utils/clock_provider.dart';
+import '../../tags/application/tags_store.dart';
+import '../../trash/application/trash_providers.dart';
 import '../data/in_memory_home_repository.dart';
+import '../data/in_memory_library_repository.dart';
 import '../domain/home_repository.dart';
+import '../domain/library_repository.dart';
 
 /// Available presentation modes for document collection on the Home screen.
 enum HomeViewMode { list, grid }
 
-/// Notifier managing the current [HomeRepository] instance (starts empty).
+/// Notifier managing the current [HomeRepository] seed source (starts empty).
 class HomeRepositoryNotifier extends Notifier<HomeRepository> {
   @override
   HomeRepository build() => const InMemoryHomeRepository();
@@ -21,12 +30,103 @@ class EmptyHomeRepositoryNotifier extends HomeRepositoryNotifier {
   HomeRepository build() => const InMemoryHomeRepository();
 }
 
-/// Provider exposing the current [HomeRepository].
+/// Provider exposing the seed [HomeRepository] for in-memory/demo mode.
 final NotifierProvider<HomeRepositoryNotifier, HomeRepository>
 homeRepositoryProvider =
     NotifierProvider<HomeRepositoryNotifier, HomeRepository>(
       HomeRepositoryNotifier.new,
     );
+
+/// Flag overridden to `true` when demo fixtures are active so `lib/features/`
+/// never imports `lib/dev/`.
+final Provider<bool> libraryUseDemoModeProvider = Provider<bool>(
+  (Ref ref) => false,
+);
+
+/// Clock used for library timestamps and relative date labels: pinned to
+/// [ScanDocument.mockToday] when demo fixtures are active, and delegates to
+/// [clockProvider] in production / empty app.
+final Provider<AppClock> libraryClockProvider = Provider<AppClock>((Ref ref) {
+  if (ref.watch(libraryUseDemoModeProvider)) {
+    return () => ScanDocument.mockToday;
+  }
+  return ref.watch(clockProvider);
+});
+
+/// Production-only database-backed [LibraryRepository], registered exclusively in
+/// `productionOverrides`. Always `null` in un-overridden tests unless injected.
+final Provider<LibraryRepository?> productionLibraryRepositoryProvider =
+    Provider<LibraryRepository?>((Ref ref) => null);
+
+/// Active [LibraryRepository] selected cleanly without duplicate overrides:
+/// uses [InMemoryLibraryRepository] when demo fixtures are active or when no
+/// production DB repository is registered, otherwise uses production DB repo.
+final Provider<LibraryRepository> libraryRepositoryProvider =
+    Provider<LibraryRepository>((Ref ref) {
+      final bool isDemo = ref.watch(libraryUseDemoModeProvider);
+      final LibraryRepository? prodRepo = ref.watch(
+        productionLibraryRepositoryProvider,
+      );
+      if (!isDemo && prodRepo != null) {
+        return prodRepo;
+      }
+      final HomeRepository seedRepo = ref.watch(homeRepositoryProvider);
+      final Map<String, Set<String>> seedTags = ref
+          .watch(tagsRepositoryProvider)
+          .loadInitialDocTags();
+      final InMemoryLibraryRepository inMem = InMemoryLibraryRepository(
+        homeRepository: seedRepo,
+        initialDocTags: seedTags,
+        clock: ref.watch(libraryClockProvider),
+        onAddTrashItems: (items) =>
+            ref.read(trashProvider.notifier).addItems(items),
+        onRemoveTrashItems: (Set<String> ids) =>
+            ref.read(trashProvider.notifier).removeByIds(ids),
+      );
+      ref.onDispose(() {
+        inMem.dispose();
+      });
+      return inMem;
+    });
+
+/// Queue of pending async library failures consumed once by the app-level
+/// snackbar host (FIFO order, zero duplicates across stacked routes).
+class LibraryFailureQueueNotifier extends Notifier<List<AppFailure>> {
+  @override
+  List<AppFailure> build() => const <AppFailure>[];
+
+  void enqueue(AppFailure failure) {
+    state = <AppFailure>[...state, failure];
+  }
+
+  /// Removes and returns the oldest queued failure, or `null` when empty.
+  AppFailure? consumeNext() {
+    if (state.isEmpty) return null;
+    final AppFailure next = state.first;
+    state = state.sublist(1);
+    return next;
+  }
+}
+
+final NotifierProvider<LibraryFailureQueueNotifier, List<AppFailure>>
+libraryFailureQueueProvider =
+    NotifierProvider<LibraryFailureQueueNotifier, List<AppFailure>>(
+      LibraryFailureQueueNotifier.new,
+    );
+
+/// Scheduler callback used to coalesce bursts of watch stream updates.
+/// Returns a cancel handle invoked on [ref.onDispose].
+typedef WatchCoalesceScheduler = void Function() Function(void Function() flush);
+
+/// Injectable coalescing scheduler (`Duration.zero` timer by default; tests may
+/// override with microtask/sync coalescing so no timers remain pending).
+final Provider<WatchCoalesceScheduler> libraryCoalesceSchedulerProvider =
+    Provider<WatchCoalesceScheduler>((Ref ref) {
+      return (void Function() flush) {
+        final Timer timer = Timer(Duration.zero, flush);
+        return timer.cancel;
+      };
+    });
 
 /// Notifier managing list vs grid layout toggle.
 class HomeViewModeNotifier extends Notifier<HomeViewMode> {

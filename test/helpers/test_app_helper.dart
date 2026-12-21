@@ -2,6 +2,7 @@ import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/dev/fixtures/demo_overrides.dart';
+import 'package:docscanner/features/home/application/home_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -13,7 +14,11 @@ Widget demoTestScope({
   required Widget child,
 }) {
   return ProviderScope(
-    overrides: <Override>[...demoOverrides(), ...overrides],
+    overrides: <Override>[
+      libraryUseDemoModeProvider.overrideWithValue(true),
+      ...demoOverrides(),
+      ...overrides,
+    ],
     child: child,
   );
 }
@@ -33,7 +38,11 @@ ProviderContainer createDemoContainer({
   List<Override> overrides = const <Override>[],
 }) {
   return ProviderContainer(
-    overrides: <Override>[...demoOverrides(), ...overrides],
+    overrides: <Override>[
+      libraryUseDemoModeProvider.overrideWithValue(true),
+      ...demoOverrides(),
+      ...overrides,
+    ],
   );
 }
 

@@ -10,6 +10,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../app_lock/application/app_lock_providers.dart';
 import '../../../app_lock/domain/document_lock_rules.dart';
+import '../../../home/application/home_providers.dart';
 import '../../../home/application/library_store.dart';
 import '../../application/search_providers.dart';
 import '../../domain/search_result.dart';
@@ -158,6 +159,7 @@ class SearchResultsView extends ConsumerWidget {
                 result: item,
                 queryText: uiState.query.text,
                 hideThumbnail: hideThumb,
+                referenceDate: ref.watch(libraryClockProvider)(),
                 onTap: () => onTapResult(item),
               );
             },

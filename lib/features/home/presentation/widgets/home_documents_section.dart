@@ -75,6 +75,7 @@ class HomeDocumentsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
+    final DateTime referenceDate = ref.watch(libraryClockProvider)();
 
     if (recentHidden) {
       return Container(
@@ -225,7 +226,7 @@ class HomeDocumentsSection extends ConsumerWidget {
               );
               return DocumentListCard(
                 title: doc.title,
-                dateText: doc.relativeDateText(),
+                dateText: doc.relativeDateText(referenceDate: referenceDate),
                 pageCount: doc.pageCount,
                 isFavorite: doc.isFavorite,
                 isLocked: doc.isLocked,
@@ -284,7 +285,7 @@ class HomeDocumentsSection extends ConsumerWidget {
               );
               return DocumentGridCard(
                 title: doc.title,
-                dateText: doc.relativeDateText(),
+                dateText: doc.relativeDateText(referenceDate: referenceDate),
                 pageCount: doc.pageCount,
                 isSelecting: isSelecting,
                 isSelected: isSelected,

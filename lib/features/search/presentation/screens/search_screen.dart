@@ -13,6 +13,7 @@ import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
+import '../../../home/application/home_providers.dart';
 import '../../../home/application/library_store.dart';
 import '../../application/search_providers.dart';
 import '../../domain/search_result.dart';
@@ -228,6 +229,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       recentSearches: uiState.recentSearches,
                       includeOcrText: uiState.query.includeOcrText,
                       recentlyOpened: recentlyOpened,
+                      referenceDate: ref.watch(libraryClockProvider)(),
                       onTapRecentTerm: _runTerm,
                       onClearRecent: () => ref
                           .read(searchProvider.notifier)

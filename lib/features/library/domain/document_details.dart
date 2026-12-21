@@ -41,7 +41,9 @@ String _formatDetailDate(DateTime date, DateTime mockToday) {
     mockToday.month,
     mockToday.day,
   );
+  if (date.isAfter(mockToday) && d.isAfter(today)) return 'Just now';
   final int diff = today.difference(d).inDays;
+  if (diff < 0) return 'Just now';
   if (diff == 0) return 'Today';
   if (diff == 1) return 'Yesterday';
   return '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -69,10 +71,17 @@ List<DocumentDetailsGroup> buildDocumentDetails({
   required bool isLocked,
   required List<Tag> tags,
   DateTime? mockToday,
+  DateTime? createdAt,
+  DateTime? lastOpenedAt,
+  bool isExactMetadata = false,
 }) {
   final DateTime today = mockToday ?? DateTime(2026, 11, 4);
   final int offsetDays = (pageCount % 9) + 1;
-  final DateTime createdAt = modifiedAt.subtract(Duration(days: offsetDays));
+  final DateTime resolvedCreatedAt =
+      createdAt ?? modifiedAt.subtract(Duration(days: offsetDays));
+  final String resolvedLastOpenedText = isExactMetadata
+      ? (lastOpenedAt == null ? 'Never' : _formatDetailDate(lastOpenedAt, today))
+      : _formatDetailDate(lastOpenedAt ?? modifiedAt, today);
   final String resolvedFolder =
       (folderName == null || folderName.trim().isEmpty)
       ? 'Uncategorized'
@@ -98,7 +107,7 @@ List<DocumentDetailsGroup> buildDocumentDetails({
       rows: <DocumentDetailRow>[
         DocumentDetailRow(
           label: 'Created',
-          value: _formatDetailDate(createdAt, today),
+          value: _formatDetailDate(resolvedCreatedAt, today),
         ),
         DocumentDetailRow(
           label: 'Modified',
@@ -106,7 +115,7 @@ List<DocumentDetailsGroup> buildDocumentDetails({
         ),
         DocumentDetailRow(
           label: 'Last opened',
-          value: _formatDetailDate(modifiedAt, today),
+          value: resolvedLastOpenedText,
         ),
       ],
     ),

@@ -25,6 +25,7 @@ class SearchEmptyHub extends StatelessWidget {
     required this.onSelectQuickFilter,
     required this.onToggleOcr,
     required this.onTapRecentDoc,
+    this.referenceDate,
   });
 
   final List<String> recentSearches;
@@ -35,6 +36,7 @@ class SearchEmptyHub extends StatelessWidget {
   final ValueChanged<SearchTypeFilter> onSelectQuickFilter;
   final ValueChanged<bool> onToggleOcr;
   final ValueChanged<ScanDocument> onTapRecentDoc;
+  final DateTime? referenceDate;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +178,9 @@ class SearchEmptyHub extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.sm),
           DocumentListCard(
             title: recentlyOpened[i].title,
-            dateText: recentlyOpened[i].relativeDateText(),
+            dateText: recentlyOpened[i].relativeDateText(
+              referenceDate: referenceDate,
+            ),
             pageCount: recentlyOpened[i].pageCount,
             isFavorite: recentlyOpened[i].isFavorite,
             isLocked: recentlyOpened[i].isLocked,

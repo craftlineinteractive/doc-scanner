@@ -9,12 +9,14 @@ class LibraryState {
     required this.documents,
     this.lastUndo,
     this.nextId = 1,
+    this.isLoading = false,
   });
 
   final List<ScanFolder> folders;
   final List<ScanDocument> documents;
   final LibraryUndoAction? lastUndo;
   final int nextId;
+  final bool isLoading;
 
   List<ScanDocument> get rootDocuments =>
       documents.where((ScanDocument d) => d.folderId == null).toList();
@@ -41,12 +43,14 @@ class LibraryState {
     LibraryUndoAction? lastUndo,
     bool clearUndo = false,
     int? nextId,
+    bool? isLoading,
   }) {
     return LibraryState(
       folders: folders ?? this.folders,
       documents: documents ?? this.documents,
       lastUndo: clearUndo ? null : (lastUndo ?? this.lastUndo),
       nextId: nextId ?? this.nextId,
+      isLoading: isLoading ?? this.isLoading,
     );
   }
 }
