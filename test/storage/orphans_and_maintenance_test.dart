@@ -420,6 +420,73 @@ void main() {
       expect(res.deletedCount, 0);
       expect(await outsideTarget.readAsString(), 'do not touch');
     });
+
+    test('preserves directory containing a referenced file when deleting same-folder orphan', () async {
+      final String refRel = VaultLayout.pageOriginal(_hx(90), _hx(1), 'jpg');
+      final String orphanRel = VaultLayout.pageOriginal(_hx(90), _hx(2), 'jpg');
+      await vault.writeBytes(refRel, Uint8List(24));
+      await vault.writeBytes(orphanRel, Uint8List(32));
+      final DateTime aged = DateTime.fromMillisecondsSinceEpoch(
+        clockMs - kDefaultOrphanGraceMs - 2000,
+        isUtc: true,
+      );
+      await dirs.resolveVaultFile(refRel).setLastModified(aged);
+      await dirs.resolveVaultFile(orphanRel).setLastModified(aged);
+
+      final VaultMaintenance maint = VaultMaintenance(
+        directories: dirs,
+        vault: vault,
+        referencedPathsSource: _MemReferencedPathsSource(<String>{refRel}),
+        clockMs: () => clockMs,
+      );
+      final SweepReport report = await maint.sweepOrphans(mode: SweepMode.delete);
+      expect(report.deletedCount, 1);
+      expect(await vault.exists(orphanRel), isFalse);
+      expect(await vault.exists(refRel), isTrue);
+      expect(
+        await dirs.resolveVaultDir(VaultLayout.documentDir(_hx(90))).exists(),
+        isTrue,
+      );
+    });
+
+    test('preserves real temp files younger than 1h and at 1h minus 1ms, deletes at 1h', () async {
+      final String youngRel = VaultLayout.pageOriginal(_hx(91), _hx(1), 'jpg');
+      final String minus1MsRel = VaultLayout.pageOriginal(_hx(91), _hx(2), 'jpg');
+      final String exactBoundaryRel = VaultLayout.pageOriginal(_hx(91), _hx(3), 'jpg');
+      final String refRel = VaultLayout.pageOriginal(_hx(92), _hx(1), 'jpg');
+
+      await vault.writeBytes(youngRel, Uint8List(10));
+      await vault.writeBytes(minus1MsRel, Uint8List(10));
+      await vault.writeBytes(exactBoundaryRel, Uint8List(10));
+      await vault.writeBytes(refRel, Uint8List(10));
+
+      final _BoundaryFileOps ops = _BoundaryFileOps(
+        mtimeOverridesMs: <String, int>{
+          dirs.resolveVaultFile(youngRel).path: clockMs - 60000,
+          dirs.resolveVaultFile(minus1MsRel).path: clockMs - kDefaultOrphanGraceMs + 1,
+          dirs.resolveVaultFile(exactBoundaryRel).path: clockMs - kDefaultOrphanGraceMs,
+        },
+      );
+      final Vault boundaryVault = Vault(
+        directories: dirs,
+        freeSpaceSource: const UnknownFreeSpace(),
+        fileOps: ops,
+        idGenerator: IdGenerator(Random(19)),
+      );
+      final VaultMaintenance maint = VaultMaintenance(
+        directories: dirs,
+        vault: boundaryVault,
+        referencedPathsSource: _MemReferencedPathsSource(<String>{refRel}),
+        fileOps: ops,
+        clockMs: () => clockMs,
+      );
+
+      final SweepReport report = await maint.sweepOrphans(mode: SweepMode.delete);
+      expect(report.deletedCount, 1);
+      expect(await boundaryVault.exists(youngRel), isTrue);
+      expect(await boundaryVault.exists(minus1MsRel), isTrue);
+      expect(await boundaryVault.exists(exactBoundaryRel), isFalse);
+    });
   });
 
   group('Startup stale temp cleanup scheduling', () {
