@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../storage/vault_layout.dart';
 import '../../utils/id_generator.dart';
 import '../../utils/name_validator.dart';
 import '../app_database.dart';
@@ -24,11 +25,15 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
 
   /// Creates an active folder, enforcing case-insensitive uniqueness in scope.
   Future<DbWriteResult<FolderRow>> create({
+    String? id,
     required String name,
     required String colorKey,
     required String iconKey,
     int? nowMs,
   }) async {
+    if (id != null && !VaultLayout.isValidHexId(id)) {
+      return const DbWriteResult.invalidInput('Invalid folder id');
+    }
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
       return const DbWriteResult.invalidInput('Enter a folder name');
@@ -44,10 +49,10 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
       if (clash != null) {
         return const DbWriteResult.duplicateName();
       }
-      final String id = _idGenerator.nextId();
+      final String folderId = id ?? _idGenerator.nextId();
       await into(folders).insert(
         FoldersCompanion.insert(
-          id: id,
+          id: folderId,
           name: trimmed,
           nameKey: key,
           colorKey: colorKey,
@@ -58,7 +63,7 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
       );
       final FolderRow created = await (select(
         folders,
-      )..where((Folders t) => t.id.equals(id))).getSingle();
+      )..where((Folders t) => t.id.equals(folderId))).getSingle();
       return DbWriteResult.ok(created);
     });
   }
@@ -137,6 +142,52 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
     return getById(folderId);
   }
 
+  /// Atomically updates an active folder's name, color, and icon.
+  Future<DbWriteResult<FolderRow>> updateStyle(
+    String folderId, {
+    required String name,
+    required String colorKey,
+    required String iconKey,
+    int? nowMs,
+  }) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      return const DbWriteResult.invalidInput('Enter a folder name');
+    }
+    if (trimmed.length > kMaxDatabaseNameLength) {
+      return const DbWriteResult.invalidInput('Folder name too long');
+    }
+    final String newKey = normalizeNameKey(trimmed);
+    final int ts = nowMs ?? _clockMs();
+
+    return transaction<DbWriteResult<FolderRow>>(() async {
+      final FolderRow? existing = await (select(folders)
+            ..where(
+              (Folders t) => t.id.equals(folderId) & t.deletedAtMs.isNull(),
+            ))
+          .getSingleOrNull();
+      if (existing == null) return const DbWriteResult.notFound();
+      if (newKey != existing.nameKey) {
+        final FolderRow? clash = await _findActiveByKey(
+          newKey,
+          excludeId: folderId,
+        );
+        if (clash != null) return const DbWriteResult.duplicateName();
+      }
+      await (update(folders)..where((Folders t) => t.id.equals(folderId)))
+          .write(
+            FoldersCompanion(
+              name: Value<String>(trimmed),
+              nameKey: Value<String>(newKey),
+              colorKey: Value<String>(colorKey),
+              iconKey: Value<String>(iconKey),
+              modifiedAtMs: Value<int>(ts),
+            ),
+          );
+      return DbWriteResult.ok((await getById(folderId))!);
+    });
+  }
+
   /// Returns active folders ordered by creation timestamp, ties broken by ID.
   Future<List<FolderRow>> listActive() {
     return (select(folders)
@@ -148,6 +199,17 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
         .get();
   }
 
+  /// Reactive stream matching [listActive].
+  Stream<List<FolderRow>> watchActive() {
+    return (select(folders)
+          ..where((Folders t) => t.deletedAtMs.isNull())
+          ..orderBy(<OrderingTerm Function(Folders)>[
+            (Folders t) => OrderingTerm.asc(t.createdAtMs),
+            (Folders t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
   /// Fetches a folder row by [folderId] regardless of trash status.
   Future<FolderRow?> getById(String folderId) {
     return (select(
@@ -157,14 +219,25 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
 
   /// Returns active document counts keyed by `folderId` via one aggregate query.
   Future<Map<String, int>> itemCounts() async {
-    final Expression<int> countCol = documents.id.count();
-    final JoinedSelectStatement<HasResultSet, dynamic> query =
-        selectOnly(documents)
-          ..addColumns(<Expression<Object>>[documents.folderId, countCol])
-          ..where(documents.deletedAtMs.isNull() & documents.folderId.isNotNull())
-          ..groupBy(<Expression<Object>>[documents.folderId]);
+    final List<TypedResult> rows = await _itemCountsQuery().get();
+    return _mapItemCounts(rows);
+  }
 
-    final List<TypedResult> rows = await query.get();
+  /// Reactive stream of active document counts keyed by `folderId`.
+  Stream<Map<String, int>> watchItemCounts() {
+    return _itemCountsQuery().watch().map(_mapItemCounts);
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _itemCountsQuery() {
+    final Expression<int> countCol = documents.id.count();
+    return selectOnly(documents)
+      ..addColumns(<Expression<Object>>[documents.folderId, countCol])
+      ..where(documents.deletedAtMs.isNull() & documents.folderId.isNotNull())
+      ..groupBy(<Expression<Object>>[documents.folderId]);
+  }
+
+  Map<String, int> _mapItemCounts(List<TypedResult> rows) {
+    final Expression<int> countCol = documents.id.count();
     final Map<String, int> counts = <String, int>{};
     for (final TypedResult row in rows) {
       final String? folderId = row.read(documents.folderId);
@@ -174,6 +247,21 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
       }
     }
     return counts;
+  }
+
+  /// Hard-deletes dev/test-seeded folders whose ID starts with an 8-char lowercase
+  /// hex [hexPrefix] (never affects user folders with random 32-hex IDs).
+  Future<int> deleteByPrefix(String hexPrefix) {
+    if (!RegExp(r'^[0-9a-f]{8}$').hasMatch(hexPrefix)) {
+      throw ArgumentError.value(
+        hexPrefix,
+        'hexPrefix',
+        'Must be an 8-char lowercase hex prefix',
+      );
+    }
+    return (delete(
+      folders,
+    )..where((Folders t) => t.id.like('$hexPrefix%'))).go();
   }
 
   /// Soft-deletes [folderId] and all active documents inside it atomically.

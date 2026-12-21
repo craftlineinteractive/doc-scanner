@@ -28,6 +28,12 @@ const Set<String> _allowedApplicationDataImports = <String>{
   'lib/features/settings/application/settings_provider.dart', // remove as logic is built
 };
 
+/// Only explicitly listed `database_*.dart` files under `lib/features/*/data/`
+/// may import `core/database/` DAOs/AppDatabase or `core/storage/vault.dart`.
+const Set<String> _allowedDatabaseDataFiles = <String>{
+  'lib/features/home/data/database_library_repository.dart',
+};
+
 final RegExp _directivePattern = RegExp(
   r'''(?:^|\n)\s*(?:import|export)\s+['"]([^'"]+)['"]''',
 );
@@ -105,6 +111,7 @@ void main() {
     final Set<String> domainViolations = <String>{};
     final Set<String> presentationViolations = <String>{};
     final Set<String> nonWiringDataViolations = <String>{};
+    final Set<String> actualDatabaseDataFiles = <String>{};
     final List<String> dbBoundaryViolations = <String>[];
     final List<String> storageBoundaryViolations = <String>[];
 
@@ -129,19 +136,25 @@ void main() {
         }
       }
 
+      final bool isAllowedFeatureDbFile =
+          _allowedDatabaseDataFiles.contains(path);
       final bool canImportDbInternals =
           path.startsWith('lib/core/database/') ||
           path.startsWith('lib/app/providers/') ||
-          path.startsWith('lib/dev/');
+          path.startsWith('lib/dev/') ||
+          isAllowedFeatureDbFile;
+      final bool importsDbImpl = imports.any(
+        (String target) =>
+            target.contains('core/database/app_database.dart') ||
+            target.contains('core/database/daos/') ||
+            target.contains('core/database/database_opener.dart') ||
+            target.contains('core/database/database_provider.dart') ||
+            target.contains('core/database/database_selftest.dart'),
+      );
+      if (importsDbImpl && isAllowedFeatureDbFile) {
+        actualDatabaseDataFiles.add(path);
+      }
       if (!canImportDbInternals) {
-        final bool importsDbImpl = imports.any(
-          (String target) =>
-              target.contains('core/database/app_database.dart') ||
-              target.contains('core/database/daos/') ||
-              target.contains('core/database/database_opener.dart') ||
-              target.contains('core/database/database_provider.dart') ||
-              target.contains('core/database/database_selftest.dart'),
-        );
         if (importsDbImpl) {
           dbBoundaryViolations.add('$path imports database/DAO directly');
         }
@@ -197,13 +210,17 @@ void main() {
       final bool canImportVaultImpl =
           path.startsWith('lib/core/storage/') ||
           path.startsWith('lib/app/providers/') ||
-          path.startsWith('lib/dev/');
-      if (!canImportVaultImpl &&
-          imports.any(
-            (String t) =>
-                t.endsWith('core/storage/vault.dart') ||
-                t.endsWith('core/storage/vault_file_ops.dart'),
-          )) {
+          path.startsWith('lib/dev/') ||
+          isAllowedFeatureDbFile;
+      final bool importsVaultImpl = imports.any(
+        (String t) =>
+            t.endsWith('core/storage/vault.dart') ||
+            t.endsWith('core/storage/vault_file_ops.dart'),
+      );
+      if (importsVaultImpl && isAllowedFeatureDbFile) {
+        actualDatabaseDataFiles.add(path);
+      }
+      if (!canImportVaultImpl && importsVaultImpl) {
         storageBoundaryViolations.add(
           '$path imports vault.dart or vault_file_ops.dart directly',
         );
@@ -271,6 +288,11 @@ void main() {
       ruleName: 'Data wiring isolation (composition root & dev only)',
       actual: nonWiringDataViolations,
       allowlist: _allowedApplicationDataImports,
+    );
+    _assertViolationsMatchAllowlist(
+      ruleName: 'Database data repository allowlist',
+      actual: actualDatabaseDataFiles,
+      allowlist: _allowedDatabaseDataFiles,
     );
     expect(
       dbBoundaryViolations,

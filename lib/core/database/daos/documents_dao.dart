@@ -537,6 +537,86 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  /// Total byte size across all active (`deletedAtMs IS NULL`) documents.
+  Future<int> totalActiveSizeBytes() async {
+    final Expression<int> sumExpr = documents.sizeBytes.sum();
+    final TypedResult row = await (selectOnly(documents)
+          ..addColumns(<Expression<Object>>[sumExpr])
+          ..where(documents.deletedAtMs.isNull()))
+        .getSingle();
+    return row.read(sumExpr) ?? 0;
+  }
+
+  /// Reactive stream of active document total byte size.
+  Stream<int> watchTotalActiveSizeBytes() {
+    final Expression<int> sumExpr = documents.sizeBytes.sum();
+    return (selectOnly(documents)
+          ..addColumns(<Expression<Object>>[sumExpr])
+          ..where(documents.deletedAtMs.isNull()))
+        .watchSingle()
+        .map((TypedResult row) => row.read(sumExpr) ?? 0);
+  }
+
+  /// Total byte size across all trashed (`deletedAtMs IS NOT NULL`) documents.
+  Future<int> totalTrashedSizeBytes() async {
+    final Expression<int> sumExpr = documents.sizeBytes.sum();
+    final TypedResult row = await (selectOnly(documents)
+          ..addColumns(<Expression<Object>>[sumExpr])
+          ..where(documents.deletedAtMs.isNotNull()))
+        .getSingle();
+    return row.read(sumExpr) ?? 0;
+  }
+
+  /// Reactive stream of trashed document total byte size.
+  Stream<int> watchTotalTrashedSizeBytes() {
+    final Expression<int> sumExpr = documents.sizeBytes.sum();
+    return (selectOnly(documents)
+          ..addColumns(<Expression<Object>>[sumExpr])
+          ..where(documents.deletedAtMs.isNotNull()))
+        .watchSingle()
+        .map((TypedResult row) => row.read(sumExpr) ?? 0);
+  }
+
+  /// Hard-deletes dev/test-seeded documents whose ID starts with an 8-char
+  /// lowercase hex [hexPrefix], returning all page vault relative paths so the
+  /// dev sweeper can unlink their files afterward.
+  Future<({List<String> docIds, List<String> pageRelPaths})>
+  collectPathsAndDeleteByPrefix(String hexPrefix) async {
+    if (!RegExp(r'^[0-9a-f]{8}$').hasMatch(hexPrefix)) {
+      throw ArgumentError.value(
+        hexPrefix,
+        'hexPrefix',
+        'Must be an 8-char lowercase hex prefix',
+      );
+    }
+    return transaction<({List<String> docIds, List<String> pageRelPaths})>(
+      () async {
+        final List<DocumentRow> seeded = await (select(
+          documents,
+        )..where((Documents t) => t.id.like('$hexPrefix%'))).get();
+        if (seeded.isEmpty) {
+          return (docIds: const <String>[], pageRelPaths: const <String>[]);
+        }
+        final List<String> docIds =
+            seeded.map((DocumentRow d) => d.id).toList();
+        final List<PageRow> pageRows = await (select(
+          pages,
+        )..where((Pages t) => t.documentId.isIn(docIds))).get();
+        final List<String> relPaths = <String>[
+          for (final PageRow p in pageRows) ...<String>[
+            p.originalRelPath,
+            if (p.processedRelPath != null) p.processedRelPath!,
+            if (p.thumbRelPath != null) p.thumbRelPath!,
+          ],
+        ];
+        await (delete(
+          documents,
+        )..where((Documents t) => t.id.isIn(docIds))).go();
+        return (docIds: docIds, pageRelPaths: relPaths);
+      },
+    );
+  }
+
   Future<DocumentRow?> _findActiveByScopeKey(
     String? folderId,
     String key, {
