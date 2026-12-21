@@ -95,6 +95,7 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
     }
 
     final int docCount = _orderedIds.length;
+    final SelectionNotifier selection = ref.read(selectionProvider.notifier);
     final NavigatorState nav = Navigator.of(context);
     final BuildContext host = nav.context;
     nav.pop(true);
@@ -110,7 +111,7 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
       ),
     );
     if (merged == null || !host.mounted) return;
-    ref.read(selectionProvider.notifier).clear();
+    selection.clear();
     showAppSnackbar(
       context: host,
       message: 'Documents merged',

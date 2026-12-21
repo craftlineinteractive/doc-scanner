@@ -141,6 +141,8 @@ void main() {
     final diagnostics = container.read(deviceInfoSourceProvider).read();
     expect(diagnostics.appVersion, '2.4.5');
     expect(diagnostics.build, '42');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
     ErrorWidget.builder = origErrorBuilder;
   });
 }
