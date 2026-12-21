@@ -100,6 +100,8 @@ void main() {
         'docscanner://${AppRoutes.lock}',
         AppRoutes.storageDev,
         'docscanner://${AppRoutes.storageDev}',
+        AppRoutes.libraryDev,
+        'docscanner://${AppRoutes.libraryDev}',
         AppRoutes.databaseDev,
         'docscanner://${AppRoutes.databaseDev}',
       ]) {
