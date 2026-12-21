@@ -28,6 +28,8 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Remove dev gallery seeded PIN overrides & fixture `isLocked` flag | `lib/dev/fixtures/demo_lock_fixtures.dart`, `lib/dev/fixtures/demo_home_fixtures.dart` | OPEN |
 | Remove `kGalleryFixtureDocIds` fallback in `resolveDocument` | `lib/features/system_states/domain/document_resolver.dart` | OPEN |
 | Re-verify Google Play review-gating & rating prompt policy | `lib/features/support/domain/rating_rules.dart`, `RateAppDialog` | OPEN |
-| Configure `android:allowBackup` / `dataExtractionRules` to prevent silent cloud backup of local SQLite DB | `android/app/src/main/AndroidManifest.xml` | OPEN |
+| Configure `android:allowBackup` / `dataExtractionRules` to prevent silent cloud backup of local SQLite DB & vault files | `android/app/src/main/AndroidManifest.xml`, `res/xml/data_extraction_rules.xml` | CLOSED (`allowBackup=false` + `data_extraction_rules.xml`) |
 | Database recovery UX decision (restore from backup vs start fresh with explicit user confirmation) | `lib/core/database/database_opener.dart` | OPEN |
-| Database encryption / locked-document storage decision (`F-046`, `F-090`; schema v1 is plaintext) | `lib/core/database/` | OPEN |
+| Database & vault encryption / locked-document storage decision (`F-046`, `F-090`, `F-098`; v1 is plaintext) | `lib/core/database/`, `lib/core/storage/` | OPEN |
+| Owner decision needed before any public push or release: make the repository private, or rewrite history to remove the original mockup identity (`10` historical commits on `main` & `origin`) | Git history (`0574afc`, `2a3c035`, etc.) | OPEN |
+| Clean-build prebuilt `sqlite3` hook download from GitHub requires warm `.dart_tool/hooks_runner/` cache or CI mirror for offline builds | `pubspec.lock` (`sqlite3 3.5.2`) | OPEN |

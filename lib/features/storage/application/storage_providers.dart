@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/providers/vault_providers.dart';
 import '../../../core/models/scan_document.dart';
+import '../../../core/storage/vault_maintenance.dart';
 import '../../home/application/library_store.dart';
 import '../../local_backup/application/local_backup_providers.dart';
 import '../../local_backup/domain/local_backup_rules.dart';
@@ -8,6 +10,7 @@ import '../../ocr_languages/domain/language_rules.dart';
 import '../../trash/application/trash_providers.dart';
 import '../../trash/domain/trash_item.dart';
 import '../domain/storage_usage.dart';
+import 'storage_telemetry_provider.dart';
 
 /// Initial cache size in MB (0.0 in production; seeded only in demo mode).
 final Provider<double> storageInitialCacheMbProvider = Provider<double>(
@@ -42,8 +45,30 @@ class StorageController extends Notifier<StorageMockMutableState> {
     );
   }
 
-  void clearCache() {
-    state = state.copyWith(cacheMb: 0.0);
+  /// Clears OS temporary cache contents via [VaultMaintenance.clearCache] when
+  /// running outside demo mode; keeps numbers unchanged if clearing fails.
+  Future<bool> clearCache() async {
+    if (ref.read(storageUseFixedDemoValuesProvider)) {
+      state = state.copyWith(cacheMb: 0.0);
+      return true;
+    }
+
+    try {
+      final VaultMaintenance maintenance = await ref.read(
+        vaultMaintenanceProvider.future,
+      );
+      final CacheClearReport report = await maintenance.clearCache();
+      if (!report.succeeded) {
+        return false;
+      }
+      ref.read(storageTelemetryProvider.notifier).setCacheBytes(0);
+      state = state.copyWith(cacheMb: 0.0);
+      return true;
+    } on UnimplementedError {
+      ref.read(storageTelemetryProvider.notifier).setCacheBytes(0);
+      state = state.copyWith(cacheMb: 0.0);
+      return true;
+    }
   }
 
   void setMockSizes({double? cacheMb, double? localBackupsMb}) {
@@ -75,7 +100,15 @@ final storageUsageProvider = Provider<StorageUsage>((Ref ref) {
     (double sum, TrashItem item) => sum + ((item.pageCount ?? 0) * 0.35),
   );
 
+  final bool useFixedDemo = ref.watch(storageUseFixedDemoValuesProvider);
   final StorageMockMutableState mock = ref.watch(storageControllerProvider);
+  final int telemetryCacheBytes = ref.watch(
+    storageTelemetryProvider.select((StorageTelemetryState s) => s.cacheBytes),
+  );
+  final double effectiveCacheMb = useFixedDemo
+      ? mock.cacheMb
+      : (telemetryCacheBytes / (1024.0 * 1024.0));
+
   final List<LocalBackup> localBackups = ref.watch(localBackupsProvider);
   final double localBackupsMb = localBackups.fold<double>(
     0.0,
@@ -85,7 +118,7 @@ final storageUsageProvider = Provider<StorageUsage>((Ref ref) {
   return StorageUsage(
     documentsMb: docsMb,
     ocrLanguagesMb: ocrMb,
-    cacheMb: mock.cacheMb,
+    cacheMb: effectiveCacheMb,
     trashMb: trashMb,
     localBackupsMb: mock.localBackupsMb > 0
         ? mock.localBackupsMb

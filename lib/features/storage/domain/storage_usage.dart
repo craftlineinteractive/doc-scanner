@@ -56,7 +56,9 @@ class StorageUsage {
 }
 
 /// Returns true when free device storage is below [StorageUsage.lowSpaceThresholdMb].
-bool isLowSpace(double freeMb) => freeMb < StorageUsage.lowSpaceThresholdMb;
+/// Unknown free space (`null`) never triggers a low-space warning.
+bool isLowSpace(double? freeMb) =>
+    freeMb != null && freeMb < StorageUsage.lowSpaceThresholdMb;
 
 /// Returns a copy of [usage] with cache cleared to `0`.
 StorageUsage clearCache(StorageUsage usage) {

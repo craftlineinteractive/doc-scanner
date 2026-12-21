@@ -147,7 +147,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     }
     final ExportDraftState draft = ref.read(exportOptionsProvider);
     final double requiredMb = estimateSizeMb(draft.document.pageCount, opts);
-    final double freeMb = ref.read(storageFreeMbProvider);
+    final double? freeMb = ref.read(effectiveFreeMbProvider);
     final NavigatorState nav = Navigator.of(context);
     if (!hasEnoughSpace(requiredMb, freeMb)) {
       nav.pop();

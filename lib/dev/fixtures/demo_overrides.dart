@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import '../../app/providers/vault_providers.dart';
 import '../../features/backup/application/backup_controller.dart';
 import '../../features/document_viewer/application/viewer_providers.dart';
 import '../../features/drawer/application/drawer_providers.dart';
@@ -17,6 +18,7 @@ import '../../features/search/application/search_providers.dart';
 import '../../features/settings/application/settings_sub_providers.dart';
 import '../../features/signature/application/saved_signatures_provider.dart';
 import '../../features/storage/application/storage_providers.dart';
+import '../../features/storage/application/storage_telemetry_provider.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/trash/application/trash_providers.dart';
 import '../demo_data_scope.dart';
@@ -93,6 +95,8 @@ List<Override> demoOverrides() {
     ),
     importRepositoryProvider.overrideWithValue(const DemoImportRepository()),
     storageInitialCacheMbProvider.overrideWithValue(kDemoCacheMb),
+    storageUseFixedDemoValuesProvider.overrideWithValue(true),
+    disableStartupMaintenanceProvider.overrideWithValue(true),
     drawerUserProvider.overrideWith(DemoSignedInDrawerUserNotifier.new),
   ];
 }

@@ -89,7 +89,7 @@ double estimateBackupSizeMb(double documentsMbTotal) {
 }
 
 /// Returns true when [freeMb] covers [backup.sizeMb] plus the 50 MB reserve.
-bool canRestoreBackup(LocalBackup backup, double freeMb) {
+bool canRestoreBackup(LocalBackup backup, double? freeMb) {
   return hasEnoughSpace(backup.sizeMb, freeMb);
 }
 

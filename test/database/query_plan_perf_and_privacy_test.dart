@@ -6,6 +6,7 @@ import 'package:docscanner/core/database/daos/trash_dao.dart';
 import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/database/database_selftest.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
+import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:docscanner/core/utils/id_generator.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -159,8 +160,11 @@ void main() {
     final DocumentRow d = ((await docs.createWithPages(
       title: secretDoc,
       folderId: f.id,
-      pages: const <NewPageInput>[
-        NewPageInput(originalRelPath: 'secret/page0.jpg', sizeBytes: 100),
+      pages: <NewPageInput>[
+        NewPageInput(
+          originalRelPath: VaultLayout.pageOriginal(f.id, '00000000000000000000000000000001'),
+          sizeBytes: 100,
+        ),
       ],
     )) as DbWriteOk<DocumentRow>).value;
     final TagRow t = ((await tags.create(
@@ -169,7 +173,20 @@ void main() {
     )) as DbWriteOk<TagRow>).value;
     await tags.assign(<String>[d.id], t.id);
     await docs.rename(d.id, '${secretDoc}_RENAMED');
-    await docs.duplicate(d.id);
+    final DuplicatePlan plan = (await docs.planDuplicate(d.id))!;
+    final String copyDocId = '00000000000000000000000000000099';
+    final String copyPageId = '00000000000000000000000000000098';
+    await docs.commitDuplicate(
+      plan,
+      copyDocId,
+      <DuplicatePageCopy>[
+        DuplicatePageCopy(
+          sourcePageId: (plan.sourcePages.single as PageRow).id,
+          newPageId: copyPageId,
+          originalRelPath: VaultLayout.pageOriginal(copyDocId, copyPageId),
+        ),
+      ],
+    );
     await folders.softDelete(f.id);
     await folders.restore(f.id);
     await trash.softDeleteDocuments(<String>[d.id]);

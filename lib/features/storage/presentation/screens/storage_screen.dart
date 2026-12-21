@@ -14,13 +14,29 @@ import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../system_states/application/system_state_providers.dart';
 import '../../application/storage_providers.dart';
+import '../../application/storage_telemetry_provider.dart';
 import '../../domain/storage_usage.dart';
 import '../widgets/storage_header_card.dart';
 
-class StorageScreen extends ConsumerWidget {
+class StorageScreen extends ConsumerStatefulWidget {
   const StorageScreen({super.key});
 
-  Future<void> _confirmClearCache(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<StorageScreen> createState() => _StorageScreenState();
+}
+
+class _StorageScreenState extends ConsumerState<StorageScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(storageTelemetryProvider.notifier).refresh();
+      }
+    });
+  }
+
+  Future<void> _confirmClearCache(BuildContext context) async {
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: 'Clear cache?',
@@ -30,15 +46,18 @@ class StorageScreen extends ConsumerWidget {
       isDestructive: false,
     );
     if (confirmed == true && context.mounted) {
-      ref.read(storageControllerProvider.notifier).clearCache();
-      showAppSnackbar(context: context, message: 'Cache cleared');
+      final bool cleared =
+          await ref.read(storageControllerProvider.notifier).clearCache();
+      if (cleared && context.mounted) {
+        showAppSnackbar(context: context, message: 'Cache cleared');
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final StorageUsage usage = ref.watch(storageUsageProvider);
-    final double freeMb = ref.watch(storageFreeMbProvider);
+    final double? freeMb = ref.watch(effectiveFreeMbProvider);
     final ColorScheme colors = Theme.of(context).colorScheme;
     final DocColors doc = context.docColors;
 
@@ -90,7 +109,7 @@ class StorageScreen extends ConsumerWidget {
                         subtitle: 'Temporary preview and render files',
                         valueText: formatSize(usage.cacheMb),
                         icon: const Icon(Symbols.cleaning_services_rounded),
-                        onTap: () => _confirmClearCache(context, ref),
+                        onTap: () => _confirmClearCache(context),
                       ),
                       SettingsTile(
                         title: 'Empty trash',

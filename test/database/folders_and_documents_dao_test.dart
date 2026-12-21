@@ -2,9 +2,17 @@ import 'package:docscanner/core/database/app_database.dart';
 import 'package:docscanner/core/database/daos/documents_dao.dart';
 import 'package:docscanner/core/database/daos/folders_dao.dart';
 import 'package:docscanner/core/database/database_models.dart';
+import 'package:docscanner/core/errors/app_failure.dart';
+import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:docscanner/core/utils/id_generator.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
+String _orig(int docN, int pageN, [String ext = 'jpg']) =>
+    VaultLayout.pageOriginal(_hx(docN), _hx(pageN), ext);
+String _thumb(int docN, int pageN) =>
+    VaultLayout.pageThumb(_hx(docN), _hx(pageN));
 
 void main() {
   late AppDatabase db;
@@ -163,13 +171,33 @@ void main() {
         () => documentsDao.createWithPages(
           title: 'Broken Doc',
           folderId: f.id,
-          pages: const <NewPageInput>[
-            NewPageInput(originalRelPath: 'pages/p1.jpg', sizeBytes: 100),
-            NewPageInput(originalRelPath: 'pages/p2.jpg', sizeBytes: 100),
-            NewPageInput(originalRelPath: '', sizeBytes: 100),
+          pages: <NewPageInput>[
+            NewPageInput(originalRelPath: _orig(1, 1), sizeBytes: 100),
+            NewPageInput(originalRelPath: _orig(1, 2), sizeBytes: 100),
+            const NewPageInput(originalRelPath: '', sizeBytes: 100),
           ],
         ),
-        throwsException,
+        throwsA(
+          predicate<Object>(
+            (Object e) => e is AppException && e.failure is InvalidDataFailure,
+          ),
+        ),
+      );
+
+      // Hostile path traversal / backslash / non-vault paths also rejected.
+      await expectLater(
+        () => documentsDao.createWithPages(
+          title: 'Bad Path Doc',
+          folderId: f.id,
+          pages: const <NewPageInput>[
+            NewPageInput(originalRelPath: '../escape.jpg', sizeBytes: 100),
+          ],
+        ),
+        throwsA(
+          predicate<Object>(
+            (Object e) => e is AppException && e.failure is InvalidDataFailure,
+          ),
+        ),
       );
 
       expect(await documentsDao.countActive(), 0);
@@ -221,26 +249,26 @@ void main() {
       final DocumentRow dBeta = ((await documentsDao.createWithPages(
         title: 'beta',
         isFavorite: true,
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'b1.jpg', sizeBytes: 500),
-          NewPageInput(originalRelPath: 'b2.jpg', sizeBytes: 500),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(2, 1), sizeBytes: 500),
+          NewPageInput(originalRelPath: _orig(2, 2), sizeBytes: 500),
         ],
         nowMs: 2000,
       )) as DbWriteOk<DocumentRow>).value;
       final DocumentRow dAlpha = ((await documentsDao.createWithPages(
         title: 'Alpha',
         folderId: f.id,
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'a1.jpg', sizeBytes: 3000),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(3, 1), sizeBytes: 3000),
         ],
         nowMs: 2000, // intentional tie on modifiedAtMs
       )) as DbWriteOk<DocumentRow>).value;
       final DocumentRow dGamma = ((await documentsDao.createWithPages(
         title: 'Gamma',
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'g1.jpg', sizeBytes: 100),
-          NewPageInput(originalRelPath: 'g2.jpg', sizeBytes: 100),
-          NewPageInput(originalRelPath: 'g3.jpg', sizeBytes: 100),
+        pages: <NewPageInput>[
+          NewPageInput(originalRelPath: _orig(4, 1), sizeBytes: 100),
+          NewPageInput(originalRelPath: _orig(4, 2), sizeBytes: 100),
+          NewPageInput(originalRelPath: _orig(4, 3), sizeBytes: 100),
         ],
         nowMs: 5000,
       )) as DbWriteOk<DocumentRow>).value;
@@ -340,30 +368,166 @@ void main() {
       await documentsDao.setFavourite(<String>[dAlpha.id], true);
     });
 
-    test('duplicate creates unique copy title and copies page rows cleanly', () async {
+    test('planDuplicate + commitDuplicate enforce distinct new paths, uniqueness, and atomic rollback', () async {
       final DocumentRow orig = ((await documentsDao.createWithPages(
+        id: _hx(10),
         title: 'Contract',
-        pages: const <NewPageInput>[
-          NewPageInput(originalRelPath: 'c/p1.jpg', thumbRelPath: 'c/t1.jpg', sizeBytes: 400),
-          NewPageInput(originalRelPath: 'c/p2.jpg', thumbRelPath: 'c/t2.jpg', sizeBytes: 600),
+        pages: <NewPageInput>[
+          NewPageInput(
+            originalRelPath: _orig(10, 1),
+            thumbRelPath: _thumb(10, 1),
+            sizeBytes: 400,
+          ),
+          NewPageInput(
+            originalRelPath: _orig(10, 2),
+            thumbRelPath: _thumb(10, 2),
+            sizeBytes: 600,
+          ),
         ],
       )) as DbWriteOk<DocumentRow>).value;
 
-      final DocumentRow? copy1 = await documentsDao.duplicate(orig.id);
-      expect(copy1?.title, 'Contract (copy)');
-      expect(copy1?.pageCount, 2);
-      expect(copy1?.sizeBytes, 1000);
+      final DuplicatePlan? plan1 = await documentsDao.planDuplicate(orig.id);
+      expect(plan1, isNotNull);
+      expect(plan1!.copyTitle, 'Contract (copy)');
+      final List<PageRow> srcPages = plan1.sourcePages.cast<PageRow>();
 
-      final DocumentRow? copy2 = await documentsDao.duplicate(orig.id);
-      expect(copy2?.title, 'Contract (copy 2)');
+      // Rejects invalid path.
+      final DbWriteResult<DocumentRow> badPath = await documentsDao.commitDuplicate(
+        plan1,
+        _hx(11),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(101),
+            originalRelPath: 'not/a/vault/path.jpg',
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(102),
+            originalRelPath: _orig(11, 102),
+          ),
+        ],
+      );
+      expect(badPath, isA<DbWriteInvalid<DocumentRow>>());
+      expect(await documentsDao.countActive(), 1);
 
-      final List<PageRow> copiedPages = await (db.select(db.pages)
-            ..where(($PagesTable t) => t.documentId.equals(copy1!.id)))
-          .get();
-      expect(copiedPages.map((PageRow p) => p.originalRelPath).toSet(), <String>{
-        'c/p1.jpg',
-        'c/p2.jpg',
-      });
+      // Rejects source-equal path (even on thumb slot).
+      final DbWriteResult<DocumentRow> sameAsSource =
+          await documentsDao.commitDuplicate(
+        plan1,
+        _hx(11),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(101),
+            originalRelPath: srcPages[0].originalRelPath,
+            thumbRelPath: _thumb(11, 101),
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(102),
+            originalRelPath: _orig(11, 102),
+            thumbRelPath: _thumb(11, 102),
+          ),
+        ],
+      );
+      expect(sameAsSource, isA<DbWriteInvalid<DocumentRow>>());
+      expect(await documentsDao.countActive(), 1);
+
+      // Rejects duplicate new path shared between two copied pages.
+      final String sharedPath = _orig(11, 101);
+      final DbWriteResult<DocumentRow> sharedInside =
+          await documentsDao.commitDuplicate(
+        plan1,
+        _hx(11),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(101),
+            originalRelPath: sharedPath,
+            thumbRelPath: _thumb(11, 101),
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(102),
+            originalRelPath: sharedPath,
+            thumbRelPath: _thumb(11, 102),
+          ),
+        ],
+      );
+      expect(sharedInside, isA<DbWriteInvalid<DocumentRow>>());
+      expect(await documentsDao.countActive(), 1);
+
+      // Valid commitDuplicate creates distinct document and distinct page paths.
+      final DbWriteResult<DocumentRow> ok1 = await documentsDao.commitDuplicate(
+        plan1,
+        _hx(11),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(101),
+            originalRelPath: _orig(11, 101),
+            thumbRelPath: _thumb(11, 101),
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(102),
+            originalRelPath: _orig(11, 102),
+            thumbRelPath: _thumb(11, 102),
+          ),
+        ],
+      );
+      expect(ok1, isA<DbWriteOk<DocumentRow>>());
+      final DocumentRow copy1 = (ok1 as DbWriteOk<DocumentRow>).value;
+      expect(copy1.title, 'Contract (copy)');
+      expect(copy1.pageCount, 2);
+      expect(copy1.sizeBytes, 1000);
+
+      // Second plan picks "(copy 2)", and committing twice with stale plan refuses duplicate title.
+      final DuplicatePlan plan2 = (await documentsDao.planDuplicate(orig.id))!;
+      expect(plan2.copyTitle, 'Contract (copy 2)');
+      final DbWriteResult<DocumentRow> ok2 = await documentsDao.commitDuplicate(
+        plan2,
+        _hx(12),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(201),
+            originalRelPath: _orig(12, 201),
+            thumbRelPath: _thumb(12, 201),
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(202),
+            originalRelPath: _orig(12, 202),
+            thumbRelPath: _thumb(12, 202),
+          ),
+        ],
+      );
+      expect(ok2, isA<DbWriteOk<DocumentRow>>());
+
+      // Repeating plan2 fails title uniqueness cleanly inside transaction.
+      final DbWriteResult<DocumentRow> raceConflict =
+          await documentsDao.commitDuplicate(
+        plan2,
+        _hx(13),
+        <DuplicatePageCopy>[
+          DuplicatePageCopy(
+            sourcePageId: srcPages[0].id,
+            newPageId: _hx(301),
+            originalRelPath: _orig(13, 301),
+            thumbRelPath: _thumb(13, 301),
+          ),
+          DuplicatePageCopy(
+            sourcePageId: srcPages[1].id,
+            newPageId: _hx(302),
+            originalRelPath: _orig(13, 302),
+            thumbRelPath: _thumb(13, 302),
+          ),
+        ],
+      );
+      expect(raceConflict, isA<DbWriteDuplicateName<DocumentRow>>());
+      expect(await documentsDao.getById(_hx(13)), isNull);
     });
   });
 }

@@ -186,3 +186,41 @@ class TagWithCount {
   final int createdAtMs;
   final int activeDocumentCount;
 }
+
+/// Read-only duplication plan produced by `DocumentsDao.planDuplicate`.
+class DuplicatePlan {
+  const DuplicatePlan({
+    required this.sourceDocId,
+    required this.copyTitle,
+    required this.folderId,
+    required this.isFavorite,
+    required this.isLocked,
+    required this.totalSizeBytes,
+    required this.sourcePages,
+  });
+
+  final String sourceDocId;
+  final String copyTitle;
+  final String? folderId;
+  final bool isFavorite;
+  final bool isLocked;
+  final int totalSizeBytes;
+  final List<Object> sourcePages;
+}
+
+/// Newly copied vault paths paired 1:1 with a source page in [DuplicatePlan].
+class DuplicatePageCopy {
+  const DuplicatePageCopy({
+    required this.sourcePageId,
+    required this.newPageId,
+    required this.originalRelPath,
+    this.processedRelPath,
+    this.thumbRelPath,
+  });
+
+  final String sourcePageId;
+  final String newPageId;
+  final String originalRelPath;
+  final String? processedRelPath;
+  final String? thumbRelPath;
+}

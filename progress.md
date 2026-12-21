@@ -214,11 +214,22 @@ Every task must tick:
   - [x] Step 5–6: Added `FoldersDao`, `DocumentsDao` (`ee4add1`) and `PagesDao`, `TagsDao`, `TrashDao` (`f991512`) with DAO tests
   - [x] Step 7: Added `/dev/database`, `runDatabaseSelfTest`, and `DB_SELFTEST` switch (`9dbec9b`)
   - [x] Step 8: Added schema/migration, constraints/cascades, `EXPLAIN QUERY PLAN`, perf & privacy tests + Rule D architecture guard (`a34dc5c`)
-  - [x] Step 9: Updated `docs/ARCHITECTURE.md`, `docs/LOGIC_STATUS.md` (`90` rows, `11 DONE`), `docs/LOGIC_PHASE_HANDOFF.md`, `docs/RELEASE_BLOCKERS.md`, and `progress.md`
+  - [x] Step 9: Updated `docs/ARCHITECTURE.md`, `docs/LOGIC_STATUS.md` (`90` rows, `11 DONE`), `docs/LOGIC_PHASE_HANDOFF.md`, `docs/RELEASE_BLOCKERS.md`, and `progress.md` (`main` merged `486fd55`, tag `logic-w1-02`)
+- [x] **Logic Wave 1, Prompt 3: Private File Vault & Storage Measurement (`F-002`, `F-057` partial)** (`logic/w1-03-vault`)
+  - [x] Step 0–1: Merged W1-2 (`486fd55`, tag `logic-w1-02`), recorded baseline & host/git/hook info (`4fff4c7`), disabled Android backup & device transfer (`allowBackup="false"`, `data_extraction_rules.xml`, `a0c5d59`), added `docs/design_specs/L_W1_03_vault.md` (`1b2f10b`)
+  - [x] Step 2–3: Added `path 1.9.1`, pure `PathValidator`, `VaultLayout`, `AppDirectories`, `storage_check` (`eaea103`), atomic `Vault` file ops (`writeBytes`/`writeStream`/`readBytes`/`deleteSafe`/`copyMany`) with serialized `.vault-v1` marker init (`fdd9d15`, `57063bb`)
+  - [x] Step 4: Added DAO relative path validation, `planDuplicate`/`commitDuplicate`, and `PagesDao.allReferencedRelPaths` (`cb4ffe7`)
+  - [x] Step 5: Added orphan detection & safeguarded sweeper, startup 10s temp cleanup, `vault_providers.dart`, and `productionOverrides` / `demoOverrides` wiring (`5bf123d`)
+  - [x] Step 6: Added Kotlin `StatFs` `MethodChannel`, `MethodChannelFreeSpaceSource`, background-isolate `VaultStats`, `storageTelemetryProvider`, `effectiveFreeMbProvider`, and live `StorageScreen` wiring (`c525244`)
+  - [x] Step 7: Added `runVaultSelfTest`, `STORAGE_SELFTEST` hook, `/dev/storage` (`StorageDevScreen`), and route gating (`c31c75d`)
+  - [x] Step 8: Added vault architecture rules (`architecture_test.dart`), privacy, perf (`VAULT_PERF`), and null/demo screen wiring tests (`80443fd`)
+  - [x] Step 9: Updated `docs/ARCHITECTURE.md`, `docs/LOGIC_STATUS.md` (`98` rows, `16 DONE`), `docs/LOGIC_PHASE_HANDOFF.md`, `docs/RELEASE_BLOCKERS.md`, and `progress.md`
 
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| 2026-12-20 | Wave 1 Prompt 3 Gate (`logic/w1-03-vault`) | PASS (`0 issues` / `718 passed, 5 skipped` in `1m13s`) | `dart analyze lib test` 0 issues, `tool/audit_navigation.dart` 70/70 routes, 48 goldens untouched, `VAULT_PERF`: 500 writes `1884 ms`, 5000-file stats `334 ms`, 20k orphans `95 ms` |
+| 2026-12-20 | Wave 1 Prompt 3 Baseline (`logic/w1-03-vault`) | PASS (`0 issues` / `683 passed, 4 skipped` in `1m14s`) | Release APK `68,751,618 bytes` (`65.6 MB`); cold start Debug `4569 ms`, Release `1238 ms` |
 | 2026-12-17 | Wave 1 Prompt 2 Baseline (`logic/w1-02-database`) | PASS (`0 issues` / `655 passed, 4 skipped` in `1m15s`) | Release APK `62,202,732 bytes` (`59.3 MB`); cold start Debug `7946 ms`, Release `1078 ms`; W1-1 `(a)-(h)` `PASS-TEST`; Non-Latin glyphs offline `PASS-TOUCH`; `AndroidManifest` has no `allowBackup`/`dataExtractionRules` |
 | 2026-12-16 | Wave 1 Prompt 1 Baseline (`logic/w1-01-platform-foundation`) | PASS (`0 issues` / `631 passed, 4 skipped` in `1m12s`) | `dart analyze lib test`, `tool/audit_navigation.dart` (68/68), `flutter test`; `AndroidManifest.xml` has NO `INTERNET` permission |
 | 2026-12-14 | `dart analyze lib test` | PASS (0 issues) | Post-final M20 edits |
