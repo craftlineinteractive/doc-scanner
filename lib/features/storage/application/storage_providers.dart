@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers/vault_providers.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/storage/vault_maintenance.dart';
+import '../../home/application/home_providers.dart';
 import '../../home/application/library_store.dart';
 import '../../local_backup/application/local_backup_providers.dart';
 import '../../local_backup/domain/local_backup_rules.dart';
@@ -84,23 +85,44 @@ final storageControllerProvider =
       StorageController.new,
     );
 
+/// Live active library byte size (`SUM(sizeBytes)` on active SQLite documents).
+final StreamProvider<int> libraryActiveBytesProvider = StreamProvider<int>((
+  Ref ref,
+) {
+  return ref.watch(libraryRepositoryProvider).watchTotalActiveSizeBytes();
+});
+
+/// Live trashed library byte size (`SUM(sizeBytes)` on trashed SQLite docs).
+final StreamProvider<int> libraryTrashedBytesProvider = StreamProvider<int>((
+  Ref ref,
+) {
+  return ref.watch(libraryRepositoryProvider).watchTotalTrashedSizeBytes();
+});
+
 final storageUsageProvider = Provider<StorageUsage>((Ref ref) {
+  final bool useFixedDemo = ref.watch(storageUseFixedDemoValuesProvider);
   final LibraryState library = ref.watch(libraryStoreProvider);
-  final double docsMb = library.documents.fold<double>(
-    0.0,
-    (double sum, ScanDocument d) => sum + d.sizeMb,
-  );
+  final int? activeBytes = ref.watch(libraryActiveBytesProvider).asData?.value;
+  final double docsMb = !useFixedDemo && activeBytes != null
+      ? (activeBytes / (1024.0 * 1024.0))
+      : library.documents.fold<double>(
+          0.0,
+          (double sum, ScanDocument d) => sum + d.sizeMb,
+        );
 
   final languages = ref.watch(ocrLanguagesProvider);
   final double ocrMb = LanguageRules.storageUsedMb(languages).toDouble();
 
   final TrashState trash = ref.watch(trashProvider);
-  final double trashMb = trash.items.fold<double>(
-    0.0,
-    (double sum, TrashItem item) => sum + ((item.pageCount ?? 0) * 0.35),
-  );
+  final int? trashedBytes =
+      ref.watch(libraryTrashedBytesProvider).asData?.value;
+  final double trashMb = useFixedDemo
+      ? trash.items.fold<double>(
+          0.0,
+          (double sum, TrashItem item) => sum + ((item.pageCount ?? 0) * 0.35),
+        )
+      : ((trashedBytes ?? 0) / (1024.0 * 1024.0));
 
-  final bool useFixedDemo = ref.watch(storageUseFixedDemoValuesProvider);
   final StorageMockMutableState mock = ref.watch(storageControllerProvider);
   final int telemetryCacheBytes = ref.watch(
     storageTelemetryProvider.select((StorageTelemetryState s) => s.cacheBytes),

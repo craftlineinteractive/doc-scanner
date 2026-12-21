@@ -10,6 +10,8 @@ import '../../core/storage/method_channel_free_space.dart';
 import '../../core/utils/clock_provider.dart';
 import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
+import '../../features/trash/application/trash_providers.dart';
+import '../../features/trash/data/database_trash_bridge.dart';
 import '../bootstrap.dart';
 import 'vault_providers.dart';
 
@@ -52,6 +54,14 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       );
       ref.onDispose(repo.dispose);
       return repo;
+    }),
+    productionTrashBridgeProvider.overrideWith((Ref ref) {
+      final DatabaseTrashBridge bridge = DatabaseTrashBridge(
+        db: ref.watch(appDatabaseProvider),
+        clock: ref.watch(clockProvider),
+      );
+      ref.onDispose(bridge.dispose);
+      return bridge;
     }),
   ];
 }
