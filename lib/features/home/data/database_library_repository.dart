@@ -19,6 +19,7 @@ import '../../trash/domain/trash_item.dart';
 import '../domain/library_repository.dart';
 import '../domain/library_types.dart';
 import '../domain/sort_option.dart';
+import 'database_library_ops.dart';
 
 /// Persistent Drift + [Vault] implementation of [LibraryRepository].
 ///
@@ -29,16 +30,26 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required Vault vault,
     AppClock? clock,
     IdGenerator? idGenerator,
+    Duration perFileDelay = Duration.zero,
   }) : _db = db,
        // ignore: prefer_initializing_formals
        _vault = vault,
        _clock = clock ?? DateTime.now,
-       _ids = idGenerator ?? db.idGenerator;
+       _ids = idGenerator ?? db.idGenerator {
+    _ops = DatabaseLibraryOps(
+      db: _db,
+      vault: _vault,
+      clock: _clock,
+      ids: _ids,
+      perFileDelay: perFileDelay,
+    );
+  }
 
   final AppDatabase _db;
   final Vault _vault;
   final AppClock _clock;
   final IdGenerator _ids;
+  late final DatabaseLibraryOps _ops;
 
   /// Session-only tag overlay preserved in memory until F-011 tag persistence.
   final Map<String, Set<String>> _sessionDocTags = <String, Set<String>>{};
@@ -697,7 +708,14 @@ class DatabaseLibraryRepository implements LibraryRepository {
     Set<String> ids, {
     List<String>? preallocatedDocIds,
     CancellationToken? cancelToken,
-  }) => throw UnimplementedError('Implemented in Commit 7 DatabaseLibraryOps');
+  }) => _runSafe('duplicateDocuments', () async {
+    final List<DocumentRow> rows = await _ops.duplicateDocuments(
+      ids,
+      preallocatedDocIds: preallocatedDocIds,
+      cancelToken: cancelToken,
+    );
+    return rows.map(_mapDocument).toList();
+  });
 
   @override
   Future<ScanDocument?> mergeDocuments(
@@ -706,7 +724,20 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required String name,
     required bool keepOriginals,
     CancellationToken? cancelToken,
-  }) => throw UnimplementedError('Implemented in Commit 7 DatabaseLibraryOps');
+  }) => _runSafe('mergeDocuments', () async {
+    final res = await _ops.mergeDocuments(
+      orderedIds,
+      preallocatedDocId: preallocatedDocId,
+      name: name,
+      keepOriginals: keepOriginals,
+      cancelToken: cancelToken,
+    );
+    if (res.merged == null) return null;
+    if (res.deletedOriginalIds.isNotEmpty) {
+      _lastUndo = _UndoMerge(res.merged!.id, res.deletedOriginalIds);
+    }
+    return _mapDocument(res.merged!);
+  });
 
   @override
   Future<void> addImportedDocuments(List<AcceptedImport> items) async {
@@ -770,6 +801,23 @@ class DatabaseLibraryRepository implements LibraryRepository {
         }
         _notifyTagOverlayChanged();
         return true;
+      case _UndoMerge(
+        :final String mergedDocId,
+        :final List<String> deletedOriginalIds,
+      ):
+        return _db.transaction<bool>(() async {
+          await _db.trashDao.softDeleteDocuments(
+            <String>[mergedDocId],
+            nowMs: _nowMs(),
+          );
+          if (deletedOriginalIds.isNotEmpty) {
+            await _db.trashDao.restoreDocuments(
+              deletedOriginalIds,
+              nowMs: _nowMs(),
+            );
+          }
+          return true;
+        });
     }
   });
 
@@ -861,4 +909,10 @@ final class _UndoLock extends _DbUndoAction {
 final class _UndoAssignTags extends _DbUndoAction {
   const _UndoAssignTags(this.prevTagsByDocId);
   final Map<String, Set<String>> prevTagsByDocId;
+}
+
+final class _UndoMerge extends _DbUndoAction {
+  const _UndoMerge(this.mergedDocId, this.deletedOriginalIds);
+  final String mergedDocId;
+  final List<String> deletedOriginalIds;
 }

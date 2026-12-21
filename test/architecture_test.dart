@@ -31,6 +31,7 @@ const Set<String> _allowedApplicationDataImports = <String>{
 /// Only explicitly listed `database_*.dart` files under `lib/features/*/data/`
 /// may import `core/database/` DAOs/AppDatabase or `core/storage/vault.dart`.
 const Set<String> _allowedDatabaseDataFiles = <String>{
+  'lib/features/home/data/database_library_ops.dart',
   'lib/features/home/data/database_library_repository.dart',
 };
 
