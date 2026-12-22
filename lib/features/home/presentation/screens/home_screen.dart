@@ -14,7 +14,6 @@ import '../../../../core/widgets/buttons/dual_pill_fab.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
-import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/feedback/skeletons.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
@@ -248,7 +247,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       config: sectionConfig,
       favouriteCount: favs.length,
     );
-    final bool isEmpty = folders.isEmpty && library.rootDocuments.isEmpty;
     final bool isSelecting = selection.isSelecting && documents.isNotEmpty;
     final bool allSelected =
         documents.isNotEmpty &&
@@ -301,15 +299,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : Stack(
                       children: <Widget>[
                         Positioned.fill(
-                          child: isEmpty
-                  ? EmptyState(
-                      title: AppStrings.scanFirstDoc,
-                      description:
-                          'Digitize receipts, ID cards, notes, or import existing files effortlessly.',
-                      onCameraHintTap: () => context.push(AppRoutes.camera),
-                      onPlusHintTap: () => AddDocumentSheet.show(context),
-                    )
-                  : ListView(
+                          child: ListView(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.screenMargin,
                         AppSpacing.md,

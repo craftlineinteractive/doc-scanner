@@ -27,20 +27,28 @@ class NewFolderSheet extends ConsumerStatefulWidget {
   final ScanFolder? editingFolder;
   final bool initialDuplicateError;
 
+  static bool _isShowing = false;
+
   static Future<ScanFolder?> show(
     BuildContext context, {
     ScanFolder? editingFolder,
     bool initialDuplicateError = false,
-  }) {
+  }) async {
+    if (_isShowing) return null;
+    _isShowing = true;
     final bool isEdit = editingFolder != null;
-    return AppBottomSheet.show<ScanFolder>(
-      context: context,
-      title: isEdit ? 'Edit Folder' : 'New Folder',
-      child: NewFolderSheet(
-        editingFolder: editingFolder,
-        initialDuplicateError: initialDuplicateError,
-      ),
-    );
+    try {
+      return await AppBottomSheet.show<ScanFolder>(
+        context: context,
+        title: isEdit ? 'Edit Folder' : 'New Folder',
+        child: NewFolderSheet(
+          editingFolder: editingFolder,
+          initialDuplicateError: initialDuplicateError,
+        ),
+      );
+    } finally {
+      _isShowing = false;
+    }
   }
 
   @override

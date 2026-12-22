@@ -26,6 +26,7 @@ import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
 import '../sheets/document_options_sheet.dart';
 import '../sheets/sort_sheet.dart';
+import 'home_empty_hint.dart';
 
 /// Documents section displaying document collection in list or grid layout.
 class HomeDocumentsSection extends ConsumerWidget {
@@ -104,8 +105,6 @@ class HomeDocumentsSection extends ConsumerWidget {
         ),
       );
     }
-
-    if (documents.isEmpty && activeTag == null) return const SizedBox.shrink();
 
     final bool hasPin = ref.watch(pinVaultProvider).hasPin;
     final Set<String> sessionUnlocked = ref.watch(
@@ -210,6 +209,8 @@ class HomeDocumentsSection extends ConsumerWidget {
               ),
             ),
           )
+        else if (documents.isEmpty)
+          const HomeEmptyHint()
         else if (viewMode == HomeViewMode.list)
           ListView.separated(
             shrinkWrap: true,

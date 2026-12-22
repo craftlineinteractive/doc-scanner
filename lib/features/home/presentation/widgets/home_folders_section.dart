@@ -28,8 +28,6 @@ class HomeFoldersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (folders.isEmpty) return const SizedBox.shrink();
-
     final DocColors docColors = context.docColors;
 
     return Column(
@@ -54,61 +52,64 @@ class HomeFoldersSection extends StatelessWidget {
             IconButton(
               icon: const Icon(Symbols.create_new_folder_rounded, size: 20),
               color: Theme.of(context).colorScheme.primary,
-              tooltip: 'New Folder',
+              tooltip: 'New folder',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: () => NewFolderSheet.show(context),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
+        if (folders.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.xs),
 
-        // 3-column folder grid wrapped into rows of 3
-        for (int start = 0; start < folders.length; start += 3) ...<Widget>[
-          if (start > 0) const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: List<Widget>.generate(3, (int col) {
-              final int index = start + col;
-              if (index >= folders.length) {
-                return const Expanded(child: SizedBox.shrink());
-              }
-              final ScanFolder folder = folders[index];
-              final (Color accent, Color pastel) =
-                  FolderStyleTokens.resolveColors(
-                    folder.categoryColorKey,
-                    docColors,
-                  );
+          // 3-column folder grid wrapped into rows of 3
+          for (int start = 0; start < folders.length; start += 3) ...<Widget>[
+            if (start > 0) const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: List<Widget>.generate(3, (int col) {
+                final int index = start + col;
+                if (index >= folders.length) {
+                  return const Expanded(child: SizedBox.shrink());
+                }
+                final ScanFolder folder = folders[index];
+                final (Color accent, Color pastel) =
+                    FolderStyleTokens.resolveColors(
+                      folder.categoryColorKey,
+                      docColors,
+                    );
 
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: col < 2 ? AppSpacing.sm : 0),
-                  child: FolderTile(
-                    title: folder.name,
-                    itemCountText: folder.summaryText,
-                    icon: Icon(folder.icon),
-                    accentColor: accent,
-                    pastelBackgroundColor: pastel,
-                    onTap: () {
-                      if (onFolderTap != null) {
-                        onFolderTap!(folder);
-                      } else {
-                        context.push(AppRoutes.folderDetailPath(folder.id));
-                      }
-                    },
-                    onLongPress: () {
-                      if (onFolderLongPress != null) {
-                        onFolderLongPress!(folder);
-                      } else {
-                        FolderOptionsSheet.show(
-                          context,
-                          folder: folder,
-                          itemCount: folder.itemCount,
-                        );
-                      }
-                    },
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: col < 2 ? AppSpacing.sm : 0),
+                    child: FolderTile(
+                      title: folder.name,
+                      itemCountText: folder.summaryText,
+                      icon: Icon(folder.icon),
+                      accentColor: accent,
+                      pastelBackgroundColor: pastel,
+                      onTap: () {
+                        if (onFolderTap != null) {
+                          onFolderTap!(folder);
+                        } else {
+                          context.push(AppRoutes.folderDetailPath(folder.id));
+                        }
+                      },
+                      onLongPress: () {
+                        if (onFolderLongPress != null) {
+                          onFolderLongPress!(folder);
+                        } else {
+                          FolderOptionsSheet.show(
+                            context,
+                            folder: folder,
+                            itemCount: folder.itemCount,
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
-              );
-            }),
-          ),
+                );
+              }),
+            ),
+          ],
         ],
       ],
     );
