@@ -4,7 +4,6 @@ import 'package:docscanner/app/route_registry.dart';
 import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/widgets/dialogs/low_storage_dialog.dart';
-import 'package:docscanner/core/widgets/inputs/app_search_field.dart';
 import 'package:docscanner/features/app_lock/presentation/screens/app_lock_settings_screen.dart';
 import 'package:docscanner/features/backup/presentation/screens/backup_sync_screen.dart';
 import 'package:docscanner/features/home/presentation/sheets/home_overflow_menu.dart';
@@ -132,7 +131,7 @@ void main() {
       await tester.pump();
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      await tester.tap(find.byType(AppSearchField));
+      await tester.tap(find.byTooltip('Search'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(SearchScreen), findsOneWidget);
       router.pop();

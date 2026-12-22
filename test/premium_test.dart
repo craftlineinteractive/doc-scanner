@@ -6,6 +6,7 @@ import 'package:docscanner/features/premium/presentation/screens/premium_screen.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 Widget _buildPremiumApp({String? initialPlan}) {
   return ProviderScope(
@@ -199,6 +200,49 @@ void main() {
           find.text('Billed \$6.99 every month. Cancel anytime.'),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'Header has no user avatar, balances leading close button, and stays centered at 360w 1.3x scale',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        FlutterErrorDetails? layoutError;
+        final void Function(FlutterErrorDetails)? prevOnError =
+            FlutterError.onError;
+        FlutterError.onError = (FlutterErrorDetails d) {
+          layoutError = d;
+          prevOnError?.call(d);
+        };
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(360, 800),
+              textScaler: TextScaler.linear(1.3),
+            ),
+            child: ProviderScope(
+              child: MaterialApp.router(
+                theme: AppTheme.light,
+                routerConfig: createRouter(initialLocation: '/premium'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        FlutterError.onError = prevOnError;
+
+        expect(layoutError, isNull);
+        expect(find.byIcon(Symbols.person_rounded), findsNothing);
+        expect(find.byTooltip('Close paywall'), findsOneWidget);
+
+        // Verify title stays roughly centered horizontally.
+        final Offset titleCenter = tester.getCenter(find.text('Premium Paywall'));
+        expect((titleCenter.dx - 180.0).abs(), lessThanOrEqualTo(24.0));
       },
     );
   });

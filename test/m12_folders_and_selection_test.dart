@@ -128,7 +128,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpApp(tester);
-      await tester.tap(find.byTooltip('New Folder'));
+      await tester.tap(find.byTooltip('New folder'));
       await tester.pumpAndSettle();
 
       // Initially disabled

@@ -419,6 +419,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PdfToolsHubScreen), findsOneWidget);
 
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pump();
       await tester.enterText(find.byType(TextField).first, 'xyz');
       await tester.pump();
       expect(find.text('No tools found'), findsOneWidget);

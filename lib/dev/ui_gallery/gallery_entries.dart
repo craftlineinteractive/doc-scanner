@@ -58,9 +58,10 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '01_home',
         title: '01 Home Screen (List)',
-        subtitle: 'Main screen, search, OCR banner, folders & doc cards',
+        subtitle: 'Main screen, OCR banner, folders & doc cards (top-bar search icon)',
         route: '${AppRoutes.home}?mode=list',
-        mockupFolder: 'mockups/DocScanner/01_home/01_home_screen',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/01_home/01_home_screen (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '01 (List)',
         badge: 'List',
       ),
@@ -69,7 +70,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         title: '01 Home Screen (Grid)',
         subtitle: '2-column documents grid layout with preview tiles',
         route: '${AppRoutes.home}?mode=grid',
-        mockupFolder: 'mockups/DocScanner/01_home/01_home_screen',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/01_home/01_home_screen (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '02 (Grid)',
         badge: 'Grid',
       ),
@@ -93,10 +95,11 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       ),
       GalleryEntry(
         group: '01_home',
-        title: '03 Home Empty State',
-        subtitle: 'First-run onboarding illustration and hints',
+        title: 'Home with no folders and no documents',
+        subtitle: 'Normal Home sections with Folders create icon and compact inline hint',
         route: AppRoutes.homeEmpty,
-        mockupFolder: 'mockups/DocScanner/01_home/03_home_empty_state',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/01_home/03_home_empty_state (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '01 (Empty)',
         badge: 'Empty',
       ),
@@ -776,7 +779,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         subtitle:
             'Hero crown, 8-feature grid, yearly access (\$2.50/mo, \$29.99/yr), trial CTA',
         route: AppRoutes.premium,
-        mockupFolder: 'mockups/DocScanner/10_premium/01_premium_paywall',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/10_premium/01_premium_paywall (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '01 (Yearly Plan)',
         badge: 'Default',
       ),
@@ -785,7 +789,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         title: '02 Premium Paywall (Monthly Selected)',
         subtitle: 'Monthly plan active (\$6.99/mo), Subscribe Monthly CTA',
         route: '${AppRoutes.premium}?plan=monthly',
-        mockupFolder: 'mockups/DocScanner/10_premium/01_premium_paywall',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/10_premium/01_premium_paywall (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '01 (Monthly Plan)',
         badge: 'Monthly',
       ),
@@ -794,7 +799,8 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         title: '03 Premium Paywall (Weekly Selected)',
         subtitle: 'Weekly plan active (\$2.99/wk), Subscribe Weekly CTA',
         route: '${AppRoutes.premium}?plan=weekly',
-        mockupFolder: 'mockups/DocScanner/10_premium/01_premium_paywall',
+        mockupFolder:
+            'Owner change v2: differs from mockups/DocScanner/10_premium/01_premium_paywall (see docs/UI_CHANGES_V2.md)',
         mockupFrame: '01 (Weekly Plan)',
         badge: 'Weekly',
       ),

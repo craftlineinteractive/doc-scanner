@@ -319,8 +319,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Tap Home search field to navigate to /search
-        await tester.tap(find.byType(TextField));
+        // Tap Home top bar search icon to navigate to /search
+        await tester.tap(find.byTooltip('Search'));
         await tester.pumpAndSettle();
         expect(find.text('Recent searches'), findsOneWidget);
 

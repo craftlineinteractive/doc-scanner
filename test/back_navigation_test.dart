@@ -388,5 +388,71 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.byType(HomeScreen), findsOneWidget);
     });
+
+    testWidgets('Home Search icon pushes SearchScreen and Back returns to Home', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = createRouter(initialLocation: AppRoutes.home);
+      await tester.pumpWidget(_app(router));
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(SearchScreen), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets(
+      'ExpandableSearchTitleBar closes search & clears query on Back before popping (Help, PDF Hub, App Language)',
+      (WidgetTester tester) async {
+        final List<({String route, Type screen, String query})> targets =
+            <({String route, Type screen, String query})>[
+              (route: AppRoutes.help, screen: HelpScreen, query: 'backup'),
+              (
+                route: AppRoutes.pdfToolsHub,
+                screen: PdfToolsHubScreen,
+                query: 'merge',
+              ),
+              (
+                route: AppRoutes.appLanguage,
+                screen: AppLanguageScreen,
+                query: 'Hindi',
+              ),
+            ];
+
+        for (final ({String route, Type screen, String query}) t in targets) {
+          final GoRouter router = createRouter(initialLocation: AppRoutes.home);
+          await tester.pumpWidget(_app(router));
+          await tester.pump();
+
+          router.push(t.route);
+          await tester.pump(const Duration(milliseconds: 350));
+          expect(find.byType(t.screen), findsOneWidget);
+          expect(find.byType(TextField), findsNothing);
+
+          // Open search and type a query.
+          await tester.tap(find.byTooltip('Search'));
+          await tester.pump();
+          await tester.enterText(find.byType(TextField), t.query);
+          await tester.pump();
+          expect(find.byTooltip('Close search'), findsOneWidget);
+
+          // First Back closes search & clears query, staying on screen.
+          await tester.binding.handlePopRoute();
+          await tester.pump();
+          expect(find.byType(t.screen), findsOneWidget);
+          expect(find.byType(TextField), findsNothing);
+          expect(find.byTooltip('Search'), findsOneWidget);
+
+          // Second Back leaves the screen back to Home.
+          await tester.binding.handlePopRoute();
+          await tester.pump(const Duration(milliseconds: 350));
+          expect(find.byType(HomeScreen), findsOneWidget);
+        }
+      },
+    );
   });
 }

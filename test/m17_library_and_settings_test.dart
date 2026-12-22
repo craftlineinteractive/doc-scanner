@@ -292,6 +292,8 @@ void main() {
       await tester.pumpWidget(buildApp(AppRoutes.appLanguage));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Hindi');
       await tester.pumpAndSettle();
       expect(find.text('हिन्दी'), findsOneWidget);
