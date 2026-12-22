@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
-import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
-import '../../../../core/widgets/inputs/app_search_field.dart';
-import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/navigation/expandable_search_title_bar.dart';
 import '../../application/ocr_language_providers.dart';
 import '../../data/mock_language_catalog.dart';
 import '../../domain/language_rules.dart';
@@ -38,9 +35,7 @@ class OcrLanguageManagerScreen extends ConsumerStatefulWidget {
 
 class _OcrLanguageManagerScreenState
     extends ConsumerState<OcrLanguageManagerScreen> {
-  final TextEditingController _searchController = TextEditingController();
   late OcrLanguageTab _tab;
-  bool _searchOpen = false;
   String _query = '';
 
   @override
@@ -48,9 +43,7 @@ class _OcrLanguageManagerScreenState
     super.initState();
     _tab = _initialTabForState(widget.initialState);
     if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
-      _searchOpen = true;
       _query = widget.initialQuery!;
-      _searchController.text = _query;
     }
     if (widget.initialState != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
@@ -65,8 +58,6 @@ class _OcrLanguageManagerScreenState
       setState(() {
         _tab = _initialTabForState(widget.initialState);
         _query = widget.initialQuery ?? '';
-        _searchController.text = _query;
-        _searchOpen = _query.isNotEmpty;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -125,9 +116,7 @@ class _OcrLanguageManagerScreenState
       case 'noResults':
         controller.freezeState(mockLanguageCatalog);
         setState(() {
-          _searchOpen = true;
           _query = 'klingon';
-          _searchController.text = _query;
         });
       case 'mobileDataDialog':
         controller.freezeState(mockLanguageCatalog);
@@ -142,12 +131,6 @@ class _OcrLanguageManagerScreenState
           mockLanguageCatalog.firstWhere((OcrLanguage l) => l.code == 'hi'),
         );
     }
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -175,44 +158,15 @@ class _OcrLanguageManagerScreenState
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            BackTitleBar(
+            ExpandableSearchTitleBar(
               title: 'OCR Languages',
-              actions: <Widget>[
-                IconCircleButton(
-                  icon: Icon(
-                    _searchOpen
-                        ? Symbols.close_rounded
-                        : Symbols.search_rounded,
-                  ),
-                  tooltip: _searchOpen ? 'Close search' : 'Search languages',
-                  onPressed: () {
-                    setState(() {
-                      _searchOpen = !_searchOpen;
-                      if (!_searchOpen) {
-                        _query = '';
-                        _searchController.clear();
-                      }
-                    });
-                  },
-                ),
-              ],
+              hintText: 'Search languages',
+              initialQuery: _query,
+              forceOpen: widget.initialState == 'noResults',
+              autofocusOnOpen: widget.initialState != 'noResults',
+              betweenBarAndSearch: const ConnectivityBanner(),
+              onQueryChanged: (String v) => setState(() => _query = v),
             ),
-            const ConnectivityBanner(),
-            if (_searchOpen)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenMargin,
-                  0,
-                  AppSpacing.screenMargin,
-                  AppSpacing.sm,
-                ),
-                child: AppSearchField(
-                  controller: _searchController,
-                  autofocus: widget.initialState != 'noResults',
-                  hintText: 'Search languages',
-                  onChanged: (String v) => setState(() => _query = v),
-                ),
-              ),
             LanguageSummaryBanner(
               downloadedTotal: downloadedTotal,
               usedMb: usedMb,

@@ -13,6 +13,7 @@ import '../../core/widgets/navigation/app_top_bar.dart';
 import '../../core/widgets/navigation/drawer_header_signed_in.dart';
 import '../../core/widgets/navigation/drawer_header_signed_out.dart';
 import '../../core/widgets/navigation/drawer_item.dart';
+import '../../core/widgets/navigation/expandable_search_title_bar.dart';
 import '../../core/widgets/navigation/expandable_section.dart';
 import '../../core/widgets/navigation/premium_upsell_card.dart';
 import 'components_buttons_section.dart';
@@ -74,6 +75,12 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 Text('Navigation Primitives', style: AppTypography.headlineSm),
                 const SizedBox(height: AppSpacing.sm),
                 const AppTopBar(),
+                const SizedBox(height: AppSpacing.sm),
+                ExpandableSearchTitleBar(
+                  title: 'Expandable Search',
+                  hintText: 'Search items...',
+                  onQueryChanged: (_) {},
+                ),
                 const SizedBox(height: AppSpacing.md),
                 Container(
                   decoration: BoxDecoration(
