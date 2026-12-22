@@ -103,6 +103,16 @@ final Provider<LibraryRepository> libraryRepositoryProvider =
       return inMem;
     });
 
+/// Factory returning an empty in-memory [LibraryRepository] for `/home/empty`.
+LibraryRepository buildEmptyLibraryRepository(Ref ref) {
+  final InMemoryLibraryRepository repo = InMemoryLibraryRepository(
+    homeRepository: const InMemoryHomeRepository(),
+    clock: ref.watch(libraryClockProvider),
+  );
+  ref.onDispose(repo.dispose);
+  return repo;
+}
+
 /// Queue of pending async library failures consumed once by the app-level
 /// snackbar host (FIFO order, zero duplicates across stacked routes).
 class LibraryFailureQueueNotifier extends Notifier<List<AppFailure>> {

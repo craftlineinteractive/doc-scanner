@@ -54,6 +54,7 @@ import '../features/export/domain/export_format.dart';
 import '../features/export/presentation/screens/export_host_screen.dart';
 import '../features/export/presentation/screens/export_success_screen.dart';
 import '../features/home/application/home_providers.dart';
+import '../features/home/application/library_store.dart';
 import '../features/folders/presentation/screens/folder_detail_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/library/presentation/screens/all_documents_screen.dart';
@@ -337,6 +338,8 @@ GoRouter createRouter({
             homeRepositoryProvider.overrideWith(
               EmptyHomeRepositoryNotifier.new,
             ),
+            libraryRepositoryProvider.overrideWith(buildEmptyLibraryRepository),
+            libraryStoreProvider.overrideWith(LibraryStoreNotifier.new),
           ],
           child: const HomeScreen(),
         ),
