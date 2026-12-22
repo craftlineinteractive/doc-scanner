@@ -7,8 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
-import '../../../../core/widgets/inputs/app_search_field.dart';
-import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/navigation/expandable_search_title_bar.dart';
 import '../../data/mock_pdf_tools.dart';
 import '../../domain/pdf_tool.dart';
 import '../flows/pdf_tool_dispatcher.dart';
@@ -38,7 +37,7 @@ class PdfToolsHubScreen extends ConsumerStatefulWidget {
 }
 
 class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
-  late final TextEditingController _searchController;
+  String _query = '';
 
   static final List<_HubSection> _sections = <_HubSection>[
     _HubSection('Organise', <PdfTool>[
@@ -70,18 +69,20 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(text: widget.initialQuery);
+    _query = widget.initialQuery;
   }
 
   @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+  void didUpdateWidget(covariant PdfToolsHubScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialQuery != widget.initialQuery) {
+      setState(() => _query = widget.initialQuery);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final String q = _searchController.text.trim().toLowerCase();
+    final String q = _query.trim().toLowerCase();
     final List<_HubSection> visible = <_HubSection>[];
     for (final _HubSection section in _sections) {
       final List<PdfTool> matched = q.isEmpty
@@ -96,36 +97,30 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: const BackTitleBar(title: 'PDF Tools'),
       body: Column(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenMargin,
-              AppSpacing.sm,
-              AppSpacing.screenMargin,
-              AppSpacing.xs,
-            ),
-            child: AppSearchField(
-              controller: _searchController,
-              hintText: 'Search PDF tools...',
-              onChanged: (_) => setState(() {}),
-            ),
+          ExpandableSearchTitleBar(
+            title: 'PDF Tools',
+            hintText: 'Search PDF tools...',
+            initialQuery: _query,
+            onQueryChanged: (String v) => setState(() => _query = v),
           ),
           Expanded(
-            child: visible.isEmpty
-                ? EmptyState(
-                    illustration: Icon(
-                      Symbols.search_off_rounded,
-                      size: 48,
-                      color: AppColors.textMuted,
-                    ),
-                    title: 'No tools found',
-                    description:
-                        'Try a different keyword like Merge, Split, or ZIP.',
-                    showScanHints: false,
-                  )
-                : ListView.builder(
+            child: SafeArea(
+              top: false,
+              child: visible.isEmpty
+                  ? EmptyState(
+                      illustration: Icon(
+                        Symbols.search_off_rounded,
+                        size: 48,
+                        color: AppColors.textMuted,
+                      ),
+                      title: 'No tools found',
+                      description:
+                          'Try a different keyword like Merge, Split, or ZIP.',
+                      showScanHints: false,
+                    )
+                  : ListView.builder(
                     padding: const EdgeInsets.all(AppSpacing.screenMargin),
                     itemCount: visible.length,
                     itemBuilder: (BuildContext context, int index) {
@@ -167,6 +162,7 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
                       );
                     },
                   ),
+            ),
           ),
         ],
       ),

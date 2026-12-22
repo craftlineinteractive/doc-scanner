@@ -7,8 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
-import '../../../../core/widgets/inputs/app_search_field.dart';
-import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/navigation/expandable_search_title_bar.dart';
 import '../../application/help_providers.dart';
 import '../../domain/faq.dart';
 import '../widgets/faq_accordion_card.dart';
@@ -30,13 +29,11 @@ class HelpScreen extends ConsumerStatefulWidget {
 }
 
 class _HelpScreenState extends ConsumerState<HelpScreen> {
-  late final TextEditingController _searchController;
   final Set<String> _expandedIds = <String>{};
 
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(text: widget.initialQuery ?? '');
     if (widget.initialOpenId != null && widget.initialOpenId!.isNotEmpty) {
       _expandedIds.add(widget.initialOpenId!);
     }
@@ -49,7 +46,6 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     if (oldWidget.initialQuery != widget.initialQuery ||
         oldWidget.initialCategory != widget.initialCategory ||
         oldWidget.initialOpenId != widget.initialOpenId) {
-      _searchController.text = widget.initialQuery ?? '';
       _expandedIds.clear();
       if (widget.initialOpenId != null && widget.initialOpenId!.isNotEmpty) {
         _expandedIds.add(widget.initialOpenId!);
@@ -73,12 +69,6 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     return null;
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
   void _openFeedback(String type) {
     context.push('${AppRoutes.feedback}?type=$type');
   }
@@ -91,47 +81,34 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     final bool isSearching = search.query.trim().isNotEmpty;
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const BackTitleBar(title: 'Help and FAQ'),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.sm,
-              ),
-              child: AppSearchField(
-                controller: _searchController,
-                hintText: 'Search help',
-                onChanged: ref.read(helpSearchProvider.notifier).setQuery,
-                trailingAction: isSearching
-                    ? IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Symbols.close_rounded, size: 20),
-                        onPressed: () {
-                          _searchController.clear();
-                          ref.read(helpSearchProvider.notifier).setQuery('');
-                        },
-                      )
-                    : null,
-              ),
-            ),
-            if (isSearching)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.xs,
-                ),
-                child: Text(
-                  '${items.length} ${items.length == 1 ? 'answer' : 'answers'}',
-                  style: AppTypography.labelMd.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ExpandableSearchTitleBar(
+            title: 'Help and FAQ',
+            hintText: 'Search help',
+            initialQuery: widget.initialQuery ?? '',
+            onQueryChanged: ref.read(helpSearchProvider.notifier).setQuery,
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (isSearching)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Text(
+                        '${items.length} ${items.length == 1 ? 'answer' : 'answers'}',
+                        style: AppTypography.labelMd.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
             SizedBox(
               height: 48,
               child: ListView(
@@ -212,7 +189,10 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                     ),
             ),
           ],
-        ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

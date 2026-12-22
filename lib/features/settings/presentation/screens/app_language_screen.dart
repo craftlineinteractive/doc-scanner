@@ -6,12 +6,10 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
-import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
-import '../../../../core/widgets/inputs/app_search_field.dart';
-import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/navigation/expandable_search_title_bar.dart';
 import '../../application/settings_sub_providers.dart';
 import '../../domain/app_language.dart';
 
@@ -26,20 +24,20 @@ class AppLanguageScreen extends ConsumerStatefulWidget {
 }
 
 class _AppLanguageScreenState extends ConsumerState<AppLanguageScreen> {
-  late final TextEditingController _searchController;
   String _query = '';
 
   @override
   void initState() {
     super.initState();
     _query = widget.initialQuery;
-    _searchController = TextEditingController(text: widget.initialQuery);
   }
 
   @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+  void didUpdateWidget(covariant AppLanguageScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialQuery != widget.initialQuery) {
+      setState(() => _query = widget.initialQuery);
+    }
   }
 
   @override
@@ -49,44 +47,35 @@ class _AppLanguageScreenState extends ConsumerState<AppLanguageScreen> {
     final List<AppLanguage> filtered = searchAppLanguages(_query);
 
     return Scaffold(
-      appBar: const BackTitleBar(title: 'App Language'),
       body: Column(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenMargin,
-              AppSpacing.sm,
-              AppSpacing.screenMargin,
-              AppSpacing.sm,
-            ),
-            child: AppSearchField(
-              controller: _searchController,
-              hintText: 'Search languages',
-              onChanged: (String v) => setState(() => _query = v),
-              trailingAction: _query.isEmpty
-                  ? null
-                  : IconCircleButton(
-                      icon: const Icon(Symbols.close_rounded, size: 18),
-                      tooltip: 'Clear search',
-                      size: 36,
-                      onPressed: () => setState(() {
-                        _searchController.clear();
-                        _query = '';
-                      }),
-                    ),
-            ),
+          ExpandableSearchTitleBar(
+            title: 'App Language',
+            hintText: 'Search languages',
+            initialQuery: _query,
+            onQueryChanged: (String v) => setState(() => _query = v),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin),
-            child: InfoBanner(
-              icon: Icon(Symbols.info_rounded),
-              title: 'Preview only',
-              subtitle: 'App text stays in English while testing.',
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
           Expanded(
-            child: filtered.isEmpty
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: <Widget>[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.screenMargin,
+                      AppSpacing.sm,
+                      AppSpacing.screenMargin,
+                      0,
+                    ),
+                    child: InfoBanner(
+                      icon: Icon(Symbols.info_rounded),
+                      title: 'Preview only',
+                      subtitle: 'App text stays in English while testing.',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Expanded(
+                    child: filtered.isEmpty
                 ? const Center(
                     child: EmptyState(
                       showScanHints: false,
@@ -178,6 +167,10 @@ class _AppLanguageScreenState extends ConsumerState<AppLanguageScreen> {
                       );
                     },
                   ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
