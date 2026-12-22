@@ -11,8 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: M20 Part B (Clear Dummy Data & Logic Status) Complete
-- **Status**: UI frozen at `ui-complete` (`m20-ui-audit`, `archive/ui-complete`) and dummy data cleared at `dummy-data-cleared`; production repositories start empty (`lib/dev/fixtures/` isolated for debug gallery); personal-looking strings replaced across `lib/`, `test/`, and `docs/` (`mockups/` left untouched); `dart analyze lib test` 0 issues; `flutter test` passing (`631 passed, 4 skipped`); fresh emulator empty-app walkthrough & `flutter build apk --release` (`58.6MB`) verified. Phase 2 backlog mapped in `docs/LOGIC_STATUS.md` (80 items across 6 waves).
+- **Current Milestone**: UI v2 (`ui-v2`) & Logic Wave 1 Prompt 4 Merged (`logic-w1-04`)
+- **Status**: `logic/w1-04-library` merged into `main` (`61cca6f`, tagged `logic-w1-04`), merged local Wave 1 branches safely cleaned (`archive/ui-complete` preserved), W1-4 verification completed ([W1_04_verification.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/reports/W1_04_verification.md)), and **UI v2** owner changes implemented, tested, and emulator-verified ([UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md), tagged `ui-v2`). `dart analyze lib test`: 0 issues; all 48 goldens passing (`845,945` bytes).
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -242,6 +242,7 @@ Every task must tick:
 | 2026-12-16 | `flutter build apk --release` | PASS (`58.6MB`) | Release build compiles cleanly; `lib/main.dart` & `lib/app/app.dart` zero fixture references |
 | 2026-12-16 | Empty-app emulator walkthrough | PASS-TOUCH | Fresh uninstall/install on `emulator-5554`: empty Home, empty Drawer/Trash/Favourites/Tags/Search/Backup/Storage (`0 MB`)/Account/Merge/Import-Export, Camera placeholder shutter, in-memory tag+folder creation, Onboarding flow, Gallery `Demo data` toggle |
 | 2026-12-16 | `dart analyze lib test` & `flutter test` | PASS (0 issues / 631 passed, 4 skipped) | Includes `no_dev_imports_test.dart`, `no_dummy_markers_test.dart`, `empty_app_smoke_test.dart`, `stub_helper_test.dart`, `navigation_audit_test.dart`, 48 layout goldens |
+| 2026-12-22 | **UI v2** (`ui-v2` tag) & **W1-4 Verification** | PASS | Merged W1-4 (`61cca6f`, `logic-w1-04`), verified `LIBRARY_SELFTEST` & 3k watch perf (`6ms`/`55ms`/`58ms`), removed Home launcher search & chrome avatars, extracted `ExpandableSearchTitleBar`, updated empty Home, verified 7 regenerated goldens (48/48 pass), and verified on `emulator-5554`. |
 | 2026-12-14 | `flutter test test/goldens/layout_goldens_test.dart` | PASS (48/48) | 40 light + 8 dark @ 360×800 (`0.819 MB`) |
 | 2026-12-14 | Emulator back/deep-link/M19 touch audit | PASS | `sdk_gphone64_x86_64` (Android 16 / API 36) |
 | M19 | `dart analyze lib test` | 0 issues found | Clean static analysis across all features, pure domain, and tests |

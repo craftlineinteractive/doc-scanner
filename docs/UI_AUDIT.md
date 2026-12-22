@@ -5,11 +5,11 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | # | Section | Gallery Entry | Mockup Folder & Frame | Status | Notes |
 |---|---------|---------------|-----------------------|--------|-------|
 | 1 | 00 Design System & Primitives | Components Gallery | `00_design_system` (DESIGN.md primitives) | Match | Aligned with mockup layout, typography, and tokens. |
-| 2 | 01 01_home | 01 Home Screen (List) | `01_home/01_home_screen` (01 (List)) | Match | Aligned with mockup layout, typography, and tokens. |
-| 3 | 01 01_home | 01 Home Screen (Grid) | `01_home/01_home_screen` (02 (Grid)) | Match | Aligned with mockup layout, typography, and tokens. |
+| 2 | 01 01_home | 01 Home Screen (List) | `01_home/01_home_screen` (01 (List)) | Fixed in UI v2 | Differs from mockup by owner decision: inline search bar & chrome avatar removed (top-bar `Search` icon remains; see [UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)). |
+| 3 | 01 01_home | 01 Home Screen (Grid) | `01_home/01_home_screen` (02 (Grid)) | Fixed in UI v2 | Differs from mockup by owner decision: inline search bar & chrome avatar removed (see [UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)). |
 | 4 | 01 01_home | 02 Home Overflow Menu | `01_home/02_home_overflow_menu` (01 (Menu)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 5 | 01 01_home | 02 Home Overflow (Import Expanded) | `01_home/02_home_overflow_menu` (02 (Import Expanded)) | Match | Aligned with mockup layout, typography, and tokens. |
-| 6 | 01 01_home | 03 Home Empty State | `01_home/03_home_empty_state` (01 (Empty)) | Match | Aligned with mockup layout, typography, and tokens. |
+| 6 | 01 01_home | Home with no folders and no documents | `01_home/03_home_empty_state` (01 (Empty)) | Fixed in UI v2 | Differs from mockup by owner decision: renders normal Home sections (`Folders 0` + `New folder`, `Documents 0` + `HomeEmptyHint`, no illustration/footer; see [UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)). |
 | 7 | 01 01_home | 04 Add Document Sheet | `01_home/04_add_document_sheet` (01 (Add Sheet)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 8 | 02 02_navigation_drawer | 01 Drawer Default (General Expanded) | `02_navigation_drawer/01_drawer_default_general_expanded` (01 (Default)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 9 | 02 02_navigation_drawer | 02 Drawer Signed Out | `02_navigation_drawer/02_drawer_signed_out` (01 (Signed Out)) | Match | Aligned with mockup layout, typography, and tokens. |
@@ -73,9 +73,9 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 67 | 09 09_settings | 07 Date and Time Format Picker | `09_settings/01_settings_suite_6_frames` (06 (Format Picker)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 68 | 09 09_settings | 08 Reset Settings Confirmation | `09_settings/01_settings_suite_6_frames` (06 (Reset Dialog)) | Match | Aligned with mockup layout, typography, and tokens. |
 | 69 | 09 09_settings | 09 Hint Toast Notification | `09_settings/01_settings_suite_6_frames` (06 (Hint Toast)) | Match | Aligned with mockup layout, typography, and tokens. |
-| 70 | 10 10_premium | 01 Premium Paywall (Yearly - Default) | `10_premium/01_premium_paywall` (01 (Yearly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
-| 71 | 10 10_premium | 02 Premium Paywall (Monthly Selected) | `10_premium/01_premium_paywall` (01 (Monthly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
-| 72 | 10 10_premium | 03 Premium Paywall (Weekly Selected) | `10_premium/01_premium_paywall` (01 (Weekly Plan)) | Match | Aligned with mockup layout, typography, and tokens. |
+| 70 | 10 10_premium | 01 Premium Paywall (Yearly - Default) | `10_premium/01_premium_paywall` (01 (Yearly Plan)) | Fixed in UI v2 | Differs from mockup by owner decision: trailing header chrome avatar removed, title balanced with `48 dp` spacer (see [UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)). |
+| 71 | 10 10_premium | 02 Premium Paywall (Monthly Selected) | `10_premium/01_premium_paywall` (01 (Monthly Plan)) | Fixed in UI v2 | Same UI v2 header change as entry 70. |
+| 72 | 10 10_premium | 03 Premium Paywall (Weekly Selected) | `10_premium/01_premium_paywall` (01 (Weekly Plan)) | Fixed in UI v2 | Same UI v2 header change as entry 70. |
 | 73 | 11 11_first_run | Splash | `docs/design_specs/M11_first_run_and_search.md` (Splash) | Spec Match | Custom AppLogo (96px), gradient, tagline, progress line, version. |
 | 74 | 11 11_first_run | Onboarding 1 | `docs/design_specs/M11_first_run_and_search.md` (Page 1) | Spec Match | Scan illustration painter, dot 1/3, Skip, Continue CTA. |
 | 75 | 11 11_first_run | Onboarding 2 | `docs/design_specs/M11_first_run_and_search.md` (Page 2) | Spec Match | Split filter illustration, 3 pastel folders, dot 2/3, Skip, Continue. |
@@ -173,7 +173,7 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
 | 167 | 22 22_watermark | Watermark: Invalid Start Number | `docs/design_specs/M15_signature_annotation_watermark.md` (WatermarkScreen Validation) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 168 | 22 22_watermark | Watermark: Applied (Remove) | `docs/design_specs/M15_signature_annotation_watermark.md` (WatermarkScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
 | 169 | 22 22_watermark | Watermark: Remove Dialog | `docs/design_specs/M15_signature_annotation_watermark.md` (ConfirmDialog) | Not visually compared | Covered by `gallery_smoke_test.dart` and M15 widget tests. |
-| 170 | 23 23_pdf_hub | PDF Tools Hub: Default | `docs/design_specs/M16_pdf_tools.md` (PdfToolsHubScreen) | Spec Match | Verified on emulator at 1.0x and 1.3x scale; search bar & 5 categorized sections clean. |
+| 170 | 23 23_pdf_hub | PDF Tools Hub: Default | `docs/design_specs/M16_pdf_tools.md` & `UI_V2_home_cleanup.md` | Spec Match | UI v2 (`ui-v2`): moved body search field into top-bar `ExpandableSearchTitleBar`; verified on emulator with & without `?q=`. |
 | 171 | 23 23_pdf_hub | PDF Tools Hub: Search Result | `docs/design_specs/M16_pdf_tools.md` (PdfToolsHubScreen Search) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
 | 172 | 23 23_pdf_hub | PDF Tools Hub: No Results | `docs/design_specs/M16_pdf_tools.md` (EmptyState) | Not visually compared | Covered by `gallery_smoke_test.dart` and M16 widget tests. |
 | 173 | 24 24_pdf_organize | Merge PDFs: 3 Files (Valid) | `docs/design_specs/M16_pdf_tools.md` (MergePdfScreen) | Not visually compared | Covered by `gallery_smoke_test.dart`. |
@@ -244,5 +244,9 @@ Audit of all gallery screens against the source design mockups in `mockups/DocSc
   - Dedicated `AppTheme.camera` retains fixed high-contrast dark palette (`#000000` / `#0A0D14` / `#1E2340`) across both light and dark system settings, matching physical camera viewfinder standards.
 - **Automated Validation**:
   - Every gallery entry is executed against light/dark/large/1.3x configurations and 20 representative groups under Dark AMOLED + Rose in `test/gallery_smoke_test.dart`, ensuring zero overflows or unhandled exceptions.
+
+## UI v2 Addendum (`ui-v2`)
+- **Owner-Requested Changes (`docs/UI_CHANGES_V2.md`)**: Home inline search launcher removed; `Help`, `PDF Tools Hub`, and `App Language` body search fields consolidated into `ExpandableSearchTitleBar` (keeping `OcrLanguageManagerScreen` pixel-identical); chrome avatars removed from `AppTopBar` and `PremiumScreen`; empty Home renders normal sections (`Folders 0` + double-tap-guarded `New folder`, `Documents 0` + compact `HomeEmptyHint`, no `EmptyState` / footer).
+- **Golden Verification**: Ran all 48 goldens (`test/goldens/layout_goldens_test.dart`); 41 passed untouched (`28_ocr_languages.png` unchanged), and only the 7 expected PNGs (`01_home_list`, `02_home_grid`, `03_home_empty`, `17_premium`, `34_pdf_tools_hub`, `41_dark_home`, `44_dark_premium`) were regenerated (`845,945` bytes total).
 
 

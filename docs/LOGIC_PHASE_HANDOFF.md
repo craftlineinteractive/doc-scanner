@@ -82,6 +82,7 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - **Clean-build `sqlite3` cache dependency:** `sqlite3 3.5.2` downloads prebuilt native binaries from GitHub on a fresh machine without a warm `.dart_tool/hooks_runner/shared/sqlite3/build/` cache (`test` & APK builds fail offline without it).
 - **Personal data in git history & remote workflow:** The GitHub repository is PUBLIC. Its history contains the original mockup identity (names, email, sample document names) on every remote-tracking ref. A history clean-up prompt is planned before any release. The owner's network sometimes cannot reach GitHub; pushes are deferred; local commits and tags are authoritative.
 - **Branching & tagging policy:** Work directly on `main` and create an annotated tag after each reviewed prompt. A feature branch is created only when a prompt explicitly marks work as risky (e.g., scan engine, backup sync, billing).
+- **Post-`ui-complete` UI v2 (`ui-v2`, [UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)):** After `logic-w1-04` landed, Home's launcher search field and top-bar/paywall chrome avatars were removed, page-level filters (`Help`, `PDF Tools Hub`, `App Language`) moved into `ExpandableSearchTitleBar`, and empty Home always renders normal sections (`Folders 0` + `New folder`, compact `HomeEmptyHint`). Existing `ui-complete` and `logic-w1-04` tags stay intact.
 
 ## Owner assumptions (unconfirmed)
 - Version 1 targets Android only.

@@ -1,6 +1,6 @@
 # Doc Scanner Navigation Map
 
-Verified statically via `dart run tool/audit_navigation.dart` and `test/navigation_audit_test.dart` against all **68** `AppRoutes` constants.
+Verified statically via `dart run tool/audit_navigation.dart` and `test/navigation_audit_test.dart` against all **71** `AppRoutes` constants.
 
 ## 1. First-Run Flow
 ```
@@ -16,7 +16,7 @@ App Start (Release /Splash) ──(1.8s Timer)──▶ /onboarding (Pages 1-3 o
 | Route | Constant | Entry Points in Live App | Hops from Home |
 |---|---|---|---|
 | `/home` | `home` | First-run finish, all "Back to home" buttons | 0 |
-| `/search` | `search` | Home search field, Folder search button, Favourites/AllDocs Search | 1 |
+| `/search` | `search` | Home top-bar Search icon, Folder search button, Favourites/AllDocs Search | 1 |
 | `/folders/:id` | `folderDetail` | Home folder card, Search folder hit | 1 |
 | `/favourites` | `favourites` | Drawer -> Favourites, Home Favourites -> See all | 1 |
 | `/documents` | `allDocuments` | Home footer -> View all | 1 |

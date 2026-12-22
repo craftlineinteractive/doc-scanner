@@ -66,3 +66,15 @@
   - Guard suites added: `test/no_dev_imports_test.dart`, `test/no_dummy_markers_test.dart`, `test/empty_app_smoke_test.dart`
   - Documentation added: [DUMMY_DATA_INVENTORY.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/DUMMY_DATA_INVENTORY.md), [LOGIC_STATUS.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/LOGIC_STATUS.md)
   - Ready for Phase 2 implementation starting with **Wave 1** in [LOGIC_STATUS.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/LOGIC_STATUS.md).
+
+---
+
+## UI v2 Addendum (`ui-v2`)
+
+- **Owner Updates ([UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md)):** Removed Home's inline search launcher bar and top-bar/paywall chrome avatars (`AppTopBar`, `PremiumScreen`), extracted `ExpandableSearchTitleBar` across OCR Languages / Help / PDF Tools Hub / App Language, and converted empty Home to render normal sections with `Folders (0)` + `New folder` and compact `HomeEmptyHint`.
+- **Golden Tag Preservation:** `ui-complete` (`m20-ui-audit`) remains unchanged; UI v2 is tagged separately as `ui-v2` (following `logic-w1-04`).
+- **UI v2 Snapshot Metrics:**
+  - `AppRoutes` constants (`lib/app/routes.dart`): `71` (`PASSED: All 71 routes verified`)
+  - Layout golden PNGs (`test/goldens/pngs/`): `48` (`845,945` bytes total; `7` regenerated for UI v2)
+  - Lines of Dart (`lib/` / `test/`): `87,949` / `15,681`
+  - `dart analyze lib test`: `0 issues`
