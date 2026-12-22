@@ -16,7 +16,6 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/feedback/skeletons.dart';
-import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
 import '../../../drawer/presentation/widgets/app_drawer.dart';
@@ -289,7 +288,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             : AppTopBar(
                 title: AppStrings.appName,
                 onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-                onAvatarTap: () => _scaffoldKey.currentState?.openDrawer(),
                 onProTap: () => context.push(AppRoutes.premium),
                 onSearchTap: () => context.push(AppRoutes.search),
                 onMoreTap: () => HomeOverflowMenu.show(context: context),
@@ -320,14 +318,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       children: <Widget>[
                         if (!isSelecting) ...<Widget>[
-                          AppSearchField(
-                            hintText: AppStrings.searchHint,
-                            readOnly: true,
-                            onTap: () => context.push(AppRoutes.search),
-                            onFilterTap: () =>
-                                context.push('${AppRoutes.search}?state=filters'),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
                           for (final HomeSectionType sec
                               in sections) ...<Widget>[
                             if (sec == HomeSectionType.banner) ...<Widget>[

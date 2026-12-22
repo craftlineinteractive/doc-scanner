@@ -110,22 +110,8 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   ),
                 ),
 
-                // Trailing profile avatar
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: context.docColors.accentButton,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Symbols.person_rounded,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                // Balance leading close IconButton to keep title centered.
+                const SizedBox(width: 48),
               ],
             ),
           ),

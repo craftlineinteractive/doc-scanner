@@ -3,11 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
-import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
 import 'pro_pill.dart';
 
-/// Top application bar implementing the primary navigation row from the Home mockup.
+/// Top application bar implementing the primary navigation row.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({
     super.key,
@@ -16,10 +15,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.onProTap,
     this.onSearchTap,
     this.onMoreTap,
-    this.onAvatarTap,
     this.showProPill = true,
-    this.showAvatar = true,
-    this.avatarUrl,
   });
 
   final String title;
@@ -27,10 +23,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onProTap;
   final VoidCallback? onSearchTap;
   final VoidCallback? onMoreTap;
-  final VoidCallback? onAvatarTap;
   final bool showProPill;
-  final bool showAvatar;
-  final String? avatarUrl;
 
   @override
   Size get preferredSize => const Size.fromHeight(60.0);
@@ -85,37 +78,6 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                     onPressed: onMoreTap,
                     tooltip: 'More options',
                   ),
-                if (showAvatar) ...<Widget>[
-                  const SizedBox(width: AppSpacing.xs),
-                  GestureDetector(
-                    onTap: onAvatarTap,
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: context.docColors.accentButton,
-                        shape: BoxShape.circle,
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: avatarUrl != null
-                          ? Image.network(
-                              avatarUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                    Symbols.person_rounded,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                            )
-                          : const Icon(
-                              Symbols.person_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
