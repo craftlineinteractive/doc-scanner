@@ -1,11 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../home/application/home_providers.dart';
 import '../../home/application/library_store.dart';
+import '../../home/domain/library_types.dart';
+import '../domain/trash_bridge.dart';
 import '../domain/trash_item.dart';
 import '../domain/trash_repository.dart';
 
-/// Provider for the TrashRepository dependency.
+/// Provider for the in-memory/demo [TrashRepository] dependency.
 final Provider<TrashRepository> trashRepositoryProvider =
     Provider<TrashRepository>((ref) => const InMemoryTrashRepository());
+
+/// Production-only DB [TrashBridge], registered exclusively in
+/// `productionOverrides`. Always `null` in demo mode and legacy tests.
+final Provider<TrashBridge?> productionTrashBridgeProvider =
+    Provider<TrashBridge?>((Ref ref) => null);
+
+/// Active [TrashBridge] when persistent DB is running outside demo mode.
+final Provider<TrashBridge?> trashBridgeProvider = Provider<TrashBridge?>((
+  Ref ref,
+) {
+  if (ref.watch(libraryUseDemoModeProvider)) return null;
+  return ref.watch(productionTrashBridgeProvider);
+});
 
 /// State class for the Trash feature.
 class TrashState {
@@ -13,6 +32,7 @@ class TrashState {
     required this.items,
     this.selectedIds = const <String>{},
     this.isSelecting = false,
+    this.isLoading = false,
     this.lastRestored = const <TrashItem>[],
     this.lastRestoredIndices = const <String, int>{},
   });
@@ -20,6 +40,7 @@ class TrashState {
   final List<TrashItem> items;
   final Set<String> selectedIds;
   final bool isSelecting;
+  final bool isLoading;
   final List<TrashItem> lastRestored;
   final Map<String, int> lastRestoredIndices;
 
@@ -31,6 +52,7 @@ class TrashState {
     List<TrashItem>? items,
     Set<String>? selectedIds,
     bool? isSelecting,
+    bool? isLoading,
     List<TrashItem>? lastRestored,
     Map<String, int>? lastRestoredIndices,
   }) {
@@ -38,6 +60,7 @@ class TrashState {
       items: items ?? this.items,
       selectedIds: selectedIds ?? this.selectedIds,
       isSelecting: isSelecting ?? this.isSelecting,
+      isLoading: isLoading ?? this.isLoading,
       lastRestored: lastRestored ?? this.lastRestored,
       lastRestoredIndices: lastRestoredIndices ?? this.lastRestoredIndices,
     );
@@ -46,21 +69,68 @@ class TrashState {
 
 /// Riverpod 3.x Notifier managing trash items, batch selection, and restorations.
 class TrashNotifier extends Notifier<TrashState> {
+  TrashBridge? _bridge;
+  StreamSubscription<List<TrashItem>>? _sub;
+  List<String> _lastDbRestoredDocIds = const <String>[];
+  List<String> _lastDbRestoredFolderIds = const <String>[];
+  bool _disposed = false;
+
+  bool get isPersistent => _bridge != null;
+
   @override
   TrashState build() {
+    _sub?.cancel();
+    _sub = null;
+    _disposed = false;
+    _lastDbRestoredDocIds = const <String>[];
+    _lastDbRestoredFolderIds = const <String>[];
+
+    ref.onDispose(() {
+      _disposed = true;
+      _sub?.cancel();
+      _sub = null;
+    });
+
+    final TrashBridge? bridge = ref.watch(trashBridgeProvider);
+    _bridge = bridge;
+    if (bridge != null) {
+      _sub = bridge.watchTrashedItems().listen(
+        (List<TrashItem> nextItems) {
+          if (_disposed) return;
+          final Set<String> liveIds = nextItems.map((e) => e.id).toSet();
+          final Set<String> nextSelected =
+              state.selectedIds.where(liveIds.contains).toSet();
+          state = state.copyWith(
+            items: nextItems,
+            selectedIds: nextSelected,
+            isSelecting: nextSelected.isNotEmpty && state.isSelecting,
+            isLoading: false,
+          );
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (_disposed) return;
+          ref
+              .read(libraryFailureQueueProvider.notifier)
+              .enqueue(failureFromError(error, stackTrace));
+        },
+      );
+      return const TrashState(items: <TrashItem>[], isLoading: true);
+    }
+
     final TrashRepository repo = ref.watch(trashRepositoryProvider);
     return TrashState(items: repo.getTrashItems());
   }
 
-  /// Adds newly trashed items from the library store to the top of Trash.
+  /// Adds newly trashed items from the library store to the top of Trash
+  /// (in-memory/demo only; persistent mode receives DB stream updates cleanly).
   void addItems(List<TrashItem> newItems) {
-    if (newItems.isEmpty) return;
+    if (_bridge != null || newItems.isEmpty) return;
     state = state.copyWith(items: <TrashItem>[...newItems, ...state.items]);
   }
 
   /// Removes items by ID (used when undoing a library delete/merge).
   void removeByIds(Set<String> ids) {
-    if (ids.isEmpty) return;
+    if (_bridge != null || ids.isEmpty) return;
     final List<TrashItem> remaining = state.items
         .where((item) => !ids.contains(item.id))
         .toList();
@@ -73,11 +143,95 @@ class TrashNotifier extends Notifier<TrashState> {
     );
   }
 
-  /// Restores a single item and returns it for toast dispatching.
+  /// Persistent DB single-item restore with conflict & missing-folder handling.
+  Future<LibraryRestoreResult> restoreItemAsync(TrashItem item) async {
+    final TrashBridge? bridge = _bridge;
+    if (bridge == null) {
+      final TrashItem? restored = restore(item.id);
+      if (restored == null) {
+        return const LibraryRestoreResult(restoredIds: <String>[]);
+      }
+      return LibraryRestoreResult(
+        restoredIds: <String>[restored.id],
+        restoredToRootIds:
+            restored.originalFolderMissing ? <String>[restored.id] : const [],
+      );
+    }
+    try {
+      final LibraryRestoreResult res = await bridge.restoreItem(item);
+      if (!res.hasConflict && res.restoredIds.isNotEmpty) {
+        _recordDbRestored(item, res.restoredIds);
+        clearSelection();
+      }
+      return res;
+    } catch (error, stackTrace) {
+      ref
+          .read(libraryFailureQueueProvider.notifier)
+          .enqueue(failureFromError(error, stackTrace));
+      return const LibraryRestoreResult(restoredIds: <String>[]);
+    }
+  }
+
+  /// Persistent DB batch restore for selected items.
+  Future<LibraryRestoreResult> restoreSelectedAsync(Set<String> ids) async {
+    final List<TrashItem> targets = state.items
+        .where((TrashItem i) => ids.contains(i.id))
+        .toList();
+    return _restoreListAsync(targets);
+  }
+
+  /// Persistent DB restore-all.
+  Future<LibraryRestoreResult> restoreAllAsync() async {
+    return _restoreListAsync(List<TrashItem>.from(state.items));
+  }
+
+  Future<LibraryRestoreResult> _restoreListAsync(List<TrashItem> targets) async {
+    final TrashBridge? bridge = _bridge;
+    if (bridge == null) {
+      return const LibraryRestoreResult(restoredIds: <String>[]);
+    }
+    try {
+      final LibraryRestoreResult res = await bridge.restoreAll(targets);
+      if (res.restoredIds.isNotEmpty) {
+        _lastDbRestoredFolderIds = targets
+            .where((i) => i.isFolder && res.restoredIds.contains(i.id))
+            .map((i) => i.id)
+            .toList();
+        _lastDbRestoredDocIds = targets
+            .where((i) => !i.isFolder && res.restoredIds.contains(i.id))
+            .map((i) => i.id)
+            .toList();
+        clearSelection();
+      }
+      return res;
+    } catch (error, stackTrace) {
+      ref
+          .read(libraryFailureQueueProvider.notifier)
+          .enqueue(failureFromError(error, stackTrace));
+      return const LibraryRestoreResult(restoredIds: <String>[]);
+    }
+  }
+
+  void _recordDbRestored(TrashItem item, List<String> restoredIds) {
+    if (item.isFolder) {
+      _lastDbRestoredFolderIds = <String>[item.id];
+      _lastDbRestoredDocIds = const <String>[];
+    } else {
+      _lastDbRestoredFolderIds = const <String>[];
+      _lastDbRestoredDocIds = restoredIds;
+    }
+  }
+
+  /// Restores a single item synchronously (in-memory/demo) and returns it.
   TrashItem? restore(String id) {
     final int index = state.items.indexWhere((item) => item.id == id);
     if (index == -1) return null;
     final TrashItem item = state.items[index];
+
+    if (_bridge != null) {
+      restoreItemAsync(item).ignore();
+      return item;
+    }
 
     final List<TrashItem> nextItems = List<TrashItem>.from(state.items)
       ..removeAt(index);
@@ -100,8 +254,14 @@ class TrashNotifier extends Notifier<TrashState> {
     return item;
   }
 
-  /// Restores all items in trash.
+  /// Restores all items in trash (in-memory/demo path).
   List<TrashItem> restoreAll() {
+    if (_bridge != null) {
+      final List<TrashItem> snapshot = List<TrashItem>.from(state.items);
+      restoreAllAsync().ignore();
+      return snapshot;
+    }
+
     final List<TrashItem> all = List<TrashItem>.from(state.items);
     final Map<String, int> indices = <String, int>{
       for (int i = 0; i < all.length; i++) all[i].id: i,
@@ -124,8 +284,29 @@ class TrashNotifier extends Notifier<TrashState> {
     return all;
   }
 
-  /// Re-inserts the last restored item(s) back into their prior index positions.
+  /// Re-inserts the last restored item(s) back into Trash.
   void undoRestore() {
+    if (_bridge != null) {
+      final List<String> docs = _lastDbRestoredDocIds;
+      final List<String> folders = _lastDbRestoredFolderIds;
+      _lastDbRestoredDocIds = const <String>[];
+      _lastDbRestoredFolderIds = const <String>[];
+      if (docs.isEmpty && folders.isEmpty) return;
+      _bridge!
+          .revertRestore(
+            restoredDocIds: docs,
+            restoredFolderIds: folders,
+          )
+          .catchError((Object error, StackTrace stackTrace) {
+            if (!_disposed) {
+              ref
+                  .read(libraryFailureQueueProvider.notifier)
+                  .enqueue(failureFromError(error, stackTrace));
+            }
+          });
+      return;
+    }
+
     if (state.lastRestored.isEmpty) return;
 
     final List<TrashItem> libraryLinked = state.lastRestored
@@ -149,8 +330,9 @@ class TrashNotifier extends Notifier<TrashState> {
     );
   }
 
-  /// Permanently removes the items with the provided IDs.
+  /// Permanently removes the items with the provided IDs (in-memory only).
   void deleteForever(Set<String> ids) {
+    if (_bridge != null) return;
     final List<TrashItem> remaining = state.items
         .where((item) => !ids.contains(item.id))
         .toList();
@@ -164,8 +346,9 @@ class TrashNotifier extends Notifier<TrashState> {
     );
   }
 
-  /// Permanently empties all items from the trash.
+  /// Permanently empties all items from trash (in-memory only).
   void emptyTrash() {
+    if (_bridge != null) return;
     state = state.copyWith(
       items: const <TrashItem>[],
       selectedIds: const <String>{},

@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/errors/app_failure.dart';
+import '../core/errors/failure_messages.dart';
 import '../core/logging/app_logger.dart';
 import '../core/storage/vault_maintenance.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
+import '../core/widgets/feedback/app_snackbar.dart';
+import '../features/home/application/home_providers.dart';
 import '../features/themes/application/theme_providers.dart';
 import 'app_lock_gate.dart';
 import 'app_router.dart';
@@ -46,6 +49,8 @@ class DocScannerApp extends ConsumerStatefulWidget {
 }
 
 class _DocScannerAppState extends ConsumerState<DocScannerApp> {
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
   Timer? _startupCleanupTimer;
 
   @override
@@ -90,9 +95,36 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
     final AccentPreset accent = ref.watch(accentPresetProvider);
     final bool amoled = ref.watch(amoledProvider);
 
+    // Single app-level consume-once failure snackbar listener (FIFO order).
+    ref.listen<List<AppFailure>>(libraryFailureQueueProvider, (
+      List<AppFailure>? _,
+      List<AppFailure> next,
+    ) {
+      if (next.isEmpty) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ScaffoldMessengerState? messenger =
+            _scaffoldMessengerKey.currentState;
+        if (messenger == null) return;
+        final LibraryFailureQueueNotifier queue = ref.read(
+          libraryFailureQueueProvider.notifier,
+        );
+        while (true) {
+          final AppFailure? failure = queue.consumeNext();
+          if (failure == null) break;
+          final FailureMessage msg = userMessage(failure);
+          final String text = failure is ValidationFailure
+              ? msg.body
+              : '${msg.title}: ${msg.body}';
+          showAppSnackbarOnMessenger(messenger: messenger, message: text);
+        }
+      });
+    });
+
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _scaffoldMessengerKey,
       theme: AppTheme.lightFor(accent),
       darkTheme: AppTheme.darkFor(accent, amoled: amoled),
       themeMode: themeMode,

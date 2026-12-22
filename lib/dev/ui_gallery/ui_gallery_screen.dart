@@ -91,6 +91,7 @@ class UiGalleryScreen extends ConsumerWidget {
             return _DeveloperToolsCard(
               docColors: docColors,
               onOpenDatabase: () => context.push(AppRoutes.databaseDev),
+              onOpenLibrary: () => context.push(AppRoutes.libraryDev),
               onOpenStorage: () => context.push(AppRoutes.storageDev),
             );
           }
@@ -260,11 +261,13 @@ class _DeveloperToolsCard extends StatelessWidget {
   const _DeveloperToolsCard({
     required this.docColors,
     required this.onOpenDatabase,
+    required this.onOpenLibrary,
     required this.onOpenStorage,
   });
 
   final DocColors docColors;
   final VoidCallback onOpenDatabase;
+  final VoidCallback onOpenLibrary;
   final VoidCallback onOpenStorage;
 
   @override
@@ -324,6 +327,35 @@ class _DeveloperToolsCard extends StatelessWidget {
                     color: AppColors.textMuted,
                   ),
                   onTap: onOpenDatabase,
+                ),
+                Divider(color: docColors.hairline, height: 1),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  leading: Icon(
+                    Symbols.library_books_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Library Diagnostics',
+                    style: AppTypography.labelMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Seed dead5eed data, wipe, check invariants & slow merge',
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Symbols.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                  onTap: onOpenLibrary,
                 ),
                 Divider(color: docColors.hairline, height: 1),
                 ListTile(

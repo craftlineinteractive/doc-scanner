@@ -113,6 +113,12 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
     final DocColors docColors = context.docColors;
+    if (library.isLoading && widget.initialState != 'empty') {
+      return const Scaffold(
+        appBar: BackTitleBar(title: 'Folder'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final ScanFolder? folder = _resolveFolder(library);
 
     if (folder == null) {

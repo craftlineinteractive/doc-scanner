@@ -21,12 +21,14 @@ class SearchResultCard extends StatelessWidget {
     required this.queryText,
     required this.onTap,
     this.hideThumbnail = false,
+    this.referenceDate,
   });
 
   final SearchResult result;
   final String queryText;
   final VoidCallback onTap;
   final bool hideThumbnail;
+  final DateTime? referenceDate;
 
   String _formatDate(DateTime dt) {
     final ScanDocument temp = ScanDocument(
@@ -35,7 +37,7 @@ class SearchResultCard extends StatelessWidget {
       modifiedAt: dt,
       pageCount: result.pageCount,
     );
-    return temp.relativeDateText();
+    return temp.relativeDateText(referenceDate: referenceDate);
   }
 
   @override

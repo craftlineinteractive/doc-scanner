@@ -1,7 +1,9 @@
 import 'package:docscanner/core/config/app_version_info.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
+import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/dev/fixtures/demo_overrides.dart';
 import 'package:docscanner/features/app_lock/application/app_lock_providers.dart';
+import 'package:docscanner/features/home/application/home_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
@@ -19,10 +21,15 @@ ProviderContainer createContainer({
   AppVersionInfo? versionInfo,
   FakeLogger? logger,
 }) {
+  final DateTime? effectiveNow =
+      fixedNow ?? (withDemo ? ScanDocument.mockToday : null);
   return ProviderContainer(
     overrides: <Override>[
-      if (withDemo) ...demoOverrides(),
-      if (fixedNow != null) clockProvider.overrideWithValue(() => fixedNow),
+      if (withDemo) ...<Override>[
+        libraryUseDemoModeProvider.overrideWithValue(true),
+        ...demoOverrides(),
+      ],
+      if (effectiveNow != null) clockProvider.overrideWithValue(() => effectiveNow),
       if (versionInfo != null) appVersionProvider.overrideWithValue(versionInfo),
       if (logger != null) appLoggerProvider.overrideWithValue(logger),
       ...overrides,

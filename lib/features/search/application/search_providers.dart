@@ -5,6 +5,7 @@ import '../../../core/models/scan_folder.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
 import '../../app_lock/application/app_lock_providers.dart';
 import '../../app_lock/domain/document_lock_rules.dart';
+import '../../home/application/home_providers.dart';
 import '../../home/application/library_store.dart';
 import '../../tags/application/tags_store.dart';
 import '../../tags/domain/tag.dart';
@@ -158,7 +159,11 @@ class SearchNotifier extends Notifier<SearchUiState> {
     state = state.copyWith(
       query: nextQuery,
       response: nextQuery.isSearchActive
-          ? search(_index, nextQuery)
+          ? search(
+              _index,
+              nextQuery,
+              referenceDate: ref.read(libraryClockProvider)(),
+            )
           : SearchResponse.empty,
       recentSearches: updatedRecent,
     );
@@ -245,7 +250,11 @@ class SearchNotifier extends Notifier<SearchUiState> {
     }).toList();
 
     final SearchResponse response = nextQuery.isSearchActive
-        ? search(effectiveIndex, nextQuery)
+        ? search(
+            effectiveIndex,
+            nextQuery,
+            referenceDate: ref.read(libraryClockProvider)(),
+          )
         : SearchResponse.empty;
     state = state.copyWith(query: nextQuery, response: response);
   }

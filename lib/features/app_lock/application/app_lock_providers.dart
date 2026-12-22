@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/clock_provider.dart';
 import '../domain/app_lock_settings.dart';
 import '../domain/auto_lock_policy.dart';
 import '../domain/biometric_policy.dart';
 import '../domain/lockout_policy.dart';
 
-/// Overridable clock provider for deterministic lockout and auto-lock tests.
-final Provider<DateTime Function()> clockProvider =
-    Provider<DateTime Function()>((Ref ref) => DateTime.now);
+export '../../../core/utils/clock_provider.dart' show AppClock, clockProvider;
 
 /// Overridable in-memory PIN vault (replaced by secure storage in logic phase).
 final Provider<PinVault> pinVaultProvider = Provider<PinVault>(

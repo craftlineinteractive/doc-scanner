@@ -255,7 +255,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         documents.isNotEmpty &&
         documents.every((d) => selection.selectedIds.contains(d.id));
 
-    final bool isHomeLoading = ref.watch(homeLoadingProvider);
+    final bool isHomeLoading =
+        library.isLoading || ref.watch(homeLoadingProvider);
 
     return PopScope(
       canPop: !isSelecting && !_isDrawerOpen,

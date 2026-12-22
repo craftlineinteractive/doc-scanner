@@ -126,6 +126,7 @@ class FolderDocumentsSliver extends ConsumerWidget {
     final Set<String> sessionUnlocked = ref.watch(
       sessionUnlockedDocumentsProvider,
     );
+    final DateTime referenceDate = ref.watch(libraryClockProvider)();
     if (viewMode == HomeViewMode.list) {
       return SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -152,7 +153,7 @@ class FolderDocumentsSliver extends ConsumerWidget {
                 : const <Tag>[];
             return DocumentListCard(
               title: doc.title,
-              dateText: doc.relativeDateText(),
+              dateText: doc.relativeDateText(referenceDate: referenceDate),
               pageCount: doc.pageCount,
               isFavorite: doc.isFavorite,
               isLocked: doc.isLocked,
@@ -218,7 +219,7 @@ class FolderDocumentsSliver extends ConsumerWidget {
               : const <Tag>[];
           return DocumentGridCard(
             title: doc.title,
-            dateText: doc.relativeDateText(),
+            dateText: doc.relativeDateText(referenceDate: referenceDate),
             pageCount: doc.pageCount,
             isSelecting: isSelecting,
             isSelected: selectedIds.contains(doc.id),

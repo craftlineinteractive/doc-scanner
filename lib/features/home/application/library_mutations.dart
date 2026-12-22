@@ -55,6 +55,8 @@ computeMergeState(
   List<String> orderedIds, {
   required String name,
   required bool keepOriginals,
+  String? mergedDocId,
+  DateTime? now,
 }) {
   final Map<String, ScanDocument> byId = <String, ScanDocument>{
     for (final d in current.documents) d.id: d,
@@ -69,9 +71,9 @@ computeMergeState(
     ordered.fold<double>(0, (s, d) => s + d.sizeMb).toStringAsFixed(1),
   );
   final ScanDocument merged = ScanDocument(
-    id: 'doc_merged_${current.nextId}',
+    id: mergedDocId ?? 'doc_merged_${current.nextId}',
     title: name.trim(),
-    modifiedAt: ScanDocument.mockToday,
+    modifiedAt: now ?? ScanDocument.mockToday,
     pageCount: totalPages,
     sizeMb: totalMb,
     thumbnailVariant: ordered.first.thumbnailVariant,

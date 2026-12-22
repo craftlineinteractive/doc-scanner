@@ -1,0 +1,269 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:docscanner/core/database/app_database.dart';
+import 'package:docscanner/core/errors/app_failure.dart';
+import 'package:docscanner/core/models/scan_document.dart';
+import 'package:docscanner/core/models/scan_folder.dart';
+import 'package:docscanner/core/storage/app_directories.dart';
+import 'package:docscanner/core/storage/free_space_source.dart';
+import 'package:docscanner/core/storage/vault.dart';
+import 'package:docscanner/core/storage/vault_layout.dart';
+import 'package:docscanner/core/utils/id_generator.dart';
+import 'package:docscanner/dev/library/library_selftest.dart';
+import 'package:docscanner/features/home/data/database_library_repository.dart';
+import 'package:docscanner/features/home/domain/library_types.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/temp_dir_scope.dart';
+
+class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
+  const _UnlimitedFreeSpaceSource();
+  @override
+  Future<int?> freeBytes() async => 1024 * 1024 * 1024;
+}
+
+void main() {
+  test('300-op deterministic random library sequence passes all 6 invariants every 10 ops', () async {
+    final TempDirScope temp = await TempDirScope.create(prefix: 'lib_rand300_');
+    final AppDirectories dirs = AppDirectories.fromRoots(
+      supportDir: temp.subDir('support', create: true),
+      cacheDir: temp.subDir('cache', create: true),
+    );
+    await dirs.ensureVaultInitialized();
+    final Random rng = Random(4242);
+    final IdGenerator ids = IdGenerator(rng);
+    final Vault vault = Vault(
+      directories: dirs,
+      freeSpaceSource: const _UnlimitedFreeSpaceSource(),
+      idGenerator: ids,
+    );
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
+      db: db,
+      vault: vault,
+      idGenerator: ids,
+    );
+    addTearDown(() async {
+      await repo.dispose();
+      await db.close();
+      await temp.dispose();
+    });
+
+    int seq = 0;
+
+    Future<void> safeRun(Future<void> Function() block) async {
+      try {
+        await block();
+      } on AppException {
+        // Expected on random duplicate name / validation / not-found collisions.
+      }
+    }
+
+    for (int step = 1; step <= 300; step++) {
+      seq++;
+      final int op = rng.nextInt(13);
+      final List<ScanFolder> folders = await repo.listFolders();
+      final List<ScanDocument> docs = await repo.listDocuments();
+
+      switch (op) {
+        case 0: // Create folder
+          await safeRun(
+            () => repo.createFolder(
+              name: 'F_${seq % 20}_${rng.nextInt(100)}',
+              categoryColorKey: 'indigo',
+              iconKey: 'folder',
+            ),
+          );
+          break;
+        case 1: // Rename / restyle folder
+          if (folders.isNotEmpty) {
+            final f = folders[rng.nextInt(folders.length)];
+            await safeRun(
+              () => repo.updateFolderStyle(
+                f.id,
+                name: 'FR_${seq}_${rng.nextInt(50)}',
+                categoryColorKey: 'teal',
+                iconKey: 'work',
+              ),
+            );
+          }
+          break;
+        case 2: // Soft delete folder
+          if (folders.length > 2) {
+            final f = folders[rng.nextInt(folders.length)];
+            await repo.softDeleteFolder(f.id);
+          }
+          break;
+        case 3: // Create 1..3 page document with real vault files
+        case 4:
+          final String docId = ids.nextId();
+          final int pageCount = 1 + rng.nextInt(3);
+          final List<LibraryPageInput> pages = <LibraryPageInput>[];
+          for (int p = 0; p < pageCount; p++) {
+            final String pId = ids.nextId();
+            final String orig = VaultLayout.pageOriginal(docId, pId);
+            final String? proc = rng.nextBool()
+                ? VaultLayout.pageProcessed(docId, pId)
+                : null;
+            await vault.writeBytes(orig, Uint8List(80 + rng.nextInt(200)));
+            if (proc != null) {
+              await vault.writeBytes(proc, Uint8List(40 + rng.nextInt(100)));
+            }
+            pages.add(
+              LibraryPageInput(
+                originalRelPath: orig,
+                processedRelPath: proc,
+              ),
+            );
+          }
+          final String? targetFolder =
+              folders.isNotEmpty && rng.nextBool()
+                  ? folders[rng.nextInt(folders.length)].id
+                  : null;
+          await repo.createDocumentFromPageFiles(
+            id: docId,
+            title: 'Doc_${seq}_${rng.nextInt(999)}',
+            folderId: targetFolder,
+            pages: pages,
+          );
+          break;
+        case 5: // Rename doc
+          if (docs.isNotEmpty) {
+            final d = docs[rng.nextInt(docs.length)];
+            await safeRun(
+              () => repo.renameDocument(d.id, 'Renamed_${seq}_${rng.nextInt(30)}'),
+            );
+          }
+          break;
+        case 6: // Move docs
+          if (docs.isNotEmpty) {
+            final d = docs[rng.nextInt(docs.length)];
+            final String? dest =
+                folders.isNotEmpty && rng.nextBool()
+                    ? folders[rng.nextInt(folders.length)].id
+                    : null;
+            await repo.moveDocuments(<String>{d.id}, dest);
+          }
+          break;
+        case 7: // Toggle fav / lock / markOpened
+          if (docs.isNotEmpty) {
+            final d = docs[rng.nextInt(docs.length)];
+            await repo.toggleFavourite(<String>{d.id});
+            await repo.setLocked(<String>{d.id}, rng.nextBool());
+            await repo.markOpened(d.id);
+          }
+          break;
+        case 8: // Duplicate
+          if (docs.isNotEmpty && docs.length < 40) {
+            final d = docs[rng.nextInt(docs.length)];
+            await safeRun(() => repo.duplicateDocuments(<String>{d.id}));
+          }
+          break;
+        case 9: // Merge 2 docs
+          if (docs.length >= 2 && docs.length < 40) {
+            final d1 = docs[rng.nextInt(docs.length)];
+            final d2 = docs[rng.nextInt(docs.length)];
+            if (d1.id != d2.id) {
+              await safeRun(
+                () => repo.mergeDocuments(
+                  <String>[d1.id, d2.id],
+                  name: 'Merged_$seq',
+                  keepOriginals: rng.nextBool(),
+                ),
+              );
+            }
+          }
+          break;
+        case 10: // Soft delete doc
+          if (docs.isNotEmpty) {
+            final d = docs[rng.nextInt(docs.length)];
+            await repo.softDeleteDocuments(<String>{d.id});
+          }
+          break;
+        case 11: // Undo last
+          await repo.undoLast();
+          break;
+        case 12: // Restore random trashed item
+          final trashed = await db.trashDao.listTrashed();
+          if (trashed.documents.isNotEmpty) {
+            await repo.restoreDocuments(<String>{trashed.documents.first.id});
+          } else if (trashed.folders.isNotEmpty) {
+            await repo.restoreFolder(trashed.folders.first.id);
+          }
+          break;
+      }
+
+      if (step % 10 == 0) {
+        final LibraryInvariantReport rep = await runLibraryInvariants(
+          db,
+          vault,
+        );
+        expect(
+          rep.passed,
+          isTrue,
+          reason: 'Invariant failed at step $step: ${rep.violations}',
+        );
+      }
+    }
+  });
+
+  test('wipeDevSeededLibrary removes ONLY dead5eed items while keeping user docs, and runLibrarySelfTest passes', () async {
+    final TempDirScope temp = await TempDirScope.create(prefix: 'lib_wipe_');
+    final AppDirectories dirs = AppDirectories.fromRoots(
+      supportDir: temp.subDir('support', create: true),
+      cacheDir: temp.subDir('cache', create: true),
+    );
+    await dirs.ensureVaultInitialized();
+    final IdGenerator ids = IdGenerator(Random(88));
+    final Vault vault = Vault(
+      directories: dirs,
+      freeSpaceSource: const _UnlimitedFreeSpaceSource(),
+      idGenerator: ids,
+    );
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
+      db: db,
+      vault: vault,
+      idGenerator: ids,
+    );
+    addTearDown(() async {
+      await repo.dispose();
+      await db.close();
+      await temp.dispose();
+    });
+
+    final userFolder = await repo.createFolder(
+      name: 'My Real Folder',
+      categoryColorKey: 'indigo',
+      iconKey: 'folder',
+    );
+    final String uId = ids.nextId();
+    final String uOrig = VaultLayout.pageOriginal(uId, ids.nextId());
+    await vault.writeBytes(uOrig, Uint8List(512));
+    final userDoc = await repo.createDocumentFromPageFiles(
+      id: uId,
+      title: 'Passport Real',
+      folderId: userFolder.id,
+      pages: <LibraryPageInput>[LibraryPageInput(originalRelPath: uOrig)],
+    );
+
+    final SeedResult seeded = await seedDevLibrary(db, vault, docCount: 25);
+    expect(seeded.docsAffected, 25);
+    expect((await repo.listDocuments()).length, 26);
+
+    final SeedResult wiped = await wipeDevSeededLibrary(db, vault);
+    expect(wiped.docsAffected, 25);
+    expect((await repo.listDocuments()).map((d) => d.id), <String>[userDoc.id]);
+    expect((await repo.listFolders()).map((f) => f.id), <String>[userFolder.id]);
+    expect(await vault.exists(uOrig), isTrue);
+
+    final LibrarySelfTestReport selfReport = await runLibrarySelfTest(
+      cacheRoot: Directory('${temp.dir.path}${Platform.pathSeparator}cache'),
+      freeSpace: const _UnlimitedFreeSpaceSource(),
+    );
+    expect(selfReport.passed, isTrue, reason: selfReport.failedStep);
+  });
+}

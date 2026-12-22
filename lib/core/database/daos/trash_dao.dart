@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../../constants/app_limits.dart';
@@ -39,6 +41,70 @@ class TrashDao extends DatabaseAccessor<AppDatabase> with _$TrashDaoMixin {
           ]))
         .get();
     return (folders: trashedFolders, documents: trashedDocs);
+  }
+
+  /// Reactive broadcast stream combining trashed folders & documents cleanly.
+  Stream<({List<FolderRow> folders, List<DocumentRow> documents})>
+  watchTrashed() {
+    late StreamController<
+      ({List<FolderRow> folders, List<DocumentRow> documents})
+    >
+    controller;
+    StreamSubscription<List<FolderRow>>? foldersSub;
+    StreamSubscription<List<DocumentRow>>? docsSub;
+    List<FolderRow>? latestFolders;
+    List<DocumentRow>? latestDocs;
+
+    void tryEmit() {
+      if (controller.isClosed) return;
+      if (latestFolders != null && latestDocs != null) {
+        controller.add((folders: latestFolders!, documents: latestDocs!));
+      }
+    }
+
+    controller = StreamController<
+      ({List<FolderRow> folders, List<DocumentRow> documents})
+    >.broadcast(
+      onListen: () {
+        foldersSub =
+            (select(folders)
+                  ..where(($FoldersTable t) => t.deletedAtMs.isNotNull())
+                  ..orderBy(<OrderingTerm Function($FoldersTable)>[
+                    ($FoldersTable t) => OrderingTerm.desc(t.deletedAtMs),
+                    ($FoldersTable t) => OrderingTerm.asc(t.id),
+                  ]))
+                .watch()
+                .listen(
+                  (List<FolderRow> rows) {
+                    latestFolders = rows;
+                    tryEmit();
+                  },
+                  onError: controller.addError,
+                );
+        docsSub =
+            (select(documents)
+                  ..where(($DocumentsTable t) => t.deletedAtMs.isNotNull())
+                  ..orderBy(<OrderingTerm Function($DocumentsTable)>[
+                    ($DocumentsTable t) => OrderingTerm.desc(t.deletedAtMs),
+                    ($DocumentsTable t) => OrderingTerm.asc(t.id),
+                  ]))
+                .watch()
+                .listen(
+                  (List<DocumentRow> rows) {
+                    latestDocs = rows;
+                    tryEmit();
+                  },
+                  onError: controller.addError,
+                );
+      },
+      onCancel: () async {
+        await foldersSub?.cancel();
+        await docsSub?.cancel();
+        foldersSub = null;
+        docsSub = null;
+      },
+    );
+    return controller.stream;
   }
 
   /// Soft-deletes active [documentIds] directly (`deletedWithFolderId == null`).

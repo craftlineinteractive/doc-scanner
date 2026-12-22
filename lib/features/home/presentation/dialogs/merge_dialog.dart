@@ -16,6 +16,7 @@ import '../../../../core/widgets/inputs/app_switch.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
+import '../widgets/async_library_op_runner.dart';
 
 /// Modal dialog to reorder, name, and merge multiple selected documents.
 class MergeDialog extends ConsumerStatefulWidget {
@@ -66,7 +67,7 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final LibraryState library = ref.read(libraryStoreProvider);
     final NameValidationResult validation = _validateName(library);
     if (!validation.isValid) {
@@ -75,17 +76,44 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
     }
 
     final LibraryStoreNotifier store = ref.read(libraryStoreProvider.notifier);
-    store.mergeDocuments(
-      _orderedIds,
-      name: validation.trimmed,
-      keepOriginals: _keepOriginals,
-    );
-    ref.read(selectionProvider.notifier).clear();
+    if (!store.runsHeavyOpsAsync) {
+      store.mergeDocuments(
+        _orderedIds,
+        name: validation.trimmed,
+        keepOriginals: _keepOriginals,
+      );
+      ref.read(selectionProvider.notifier).clear();
 
+      final NavigatorState nav = Navigator.of(context);
+      nav.pop(true);
+      showAppSnackbar(
+        context: nav.context,
+        message: 'Documents merged',
+        onUndo: () => store.undoLastAction(),
+      );
+      return;
+    }
+
+    final int docCount = _orderedIds.length;
+    final SelectionNotifier selection = ref.read(selectionProvider.notifier);
     final NavigatorState nav = Navigator.of(context);
+    final BuildContext host = nav.context;
     nav.pop(true);
+    final ScanDocument? merged = await runAsyncLibraryOpWithProgress<ScanDocument?>(
+      hostContext: host,
+      title: 'Merging documents...',
+      subtitle: 'Combining $docCount documents',
+      action: (cancelToken) => store.mergeDocumentsAsync(
+        _orderedIds,
+        name: validation.trimmed,
+        keepOriginals: _keepOriginals,
+        cancelToken: cancelToken,
+      ),
+    );
+    if (merged == null || !host.mounted) return;
+    selection.clear();
     showAppSnackbar(
-      context: nav.context,
+      context: host,
       message: 'Documents merged',
       onUndo: () => store.undoLastAction(),
     );

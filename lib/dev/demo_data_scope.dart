@@ -8,6 +8,8 @@ import '../app/app_router.dart';
 import '../app/bootstrap.dart';
 import '../app/providers/production_overrides.dart';
 import '../app/routes.dart';
+import '../core/database/database_opener.dart';
+import '../features/home/application/home_providers.dart';
 import 'fixtures/demo_overrides.dart';
 
 /// Debug-only flag indicating whether demo fixture data is active.
@@ -74,16 +76,51 @@ class DemoRootScope extends StatefulWidget {
 }
 
 class _DemoRootScopeState extends State<DemoRootScope> {
+  DemoDataState? _renderedState;
+  bool _waitingDbClose = false;
+
   @override
   void initState() {
     super.initState();
     DemoDataController.instance._rootMounted = true;
+    _renderedState = DemoDataController.instance.value;
+    DemoDataController.instance.addListener(_onDemoStateChanged);
   }
 
   @override
   void dispose() {
+    DemoDataController.instance.removeListener(_onDemoStateChanged);
     DemoDataController.instance._rootMounted = false;
     super.dispose();
+  }
+
+  Future<void> _onDemoStateChanged() async {
+    final DemoDataState next = DemoDataController.instance.value;
+    if (widget.bootstrapResult == null ||
+        !DatabaseOpener.hasActiveOrClosingProductionDb) {
+      if (mounted) {
+        setState(() {
+          _waitingDbClose = false;
+          _renderedState = next;
+        });
+      }
+      return;
+    }
+
+    // Unmount the active ProviderScope first so ref.onDispose schedules DB
+    // closure, then wait for SQLite shutdown before mounting the next scope.
+    if (mounted) {
+      setState(() => _waitingDbClose = true);
+    }
+    await Future<void>.delayed(Duration.zero);
+    await DatabaseOpener.closeActiveProduction();
+    if (!mounted) return;
+    if (DemoDataController.instance.value.revision == next.revision) {
+      setState(() {
+        _waitingDbClose = false;
+        _renderedState = next;
+      });
+    }
   }
 
   @override
@@ -91,24 +128,29 @@ class _DemoRootScopeState extends State<DemoRootScope> {
     if (kReleaseMode) {
       return const ProviderScope(child: DocScannerApp());
     }
-    return ValueListenableBuilder<DemoDataState>(
-      valueListenable: DemoDataController.instance,
-      builder: (BuildContext context, DemoDataState state, Widget? _) {
-        final List<Override> overrides = <Override>[
-          if (widget.bootstrapResult != null)
-            ...productionOverrides(widget.bootstrapResult!),
-          if (state.enabled) ...demoOverrides(),
-          if (state.initialRoute != null)
-            initialLocationOverrideProvider.overrideWithValue(
-              state.initialRoute,
-            ),
-        ];
-        return ProviderScope(
-          key: ValueKey<String>('demo_${state.enabled}_${state.revision}'),
-          overrides: overrides,
-          child: const DocScannerApp(),
-        );
-      },
+    if (_waitingDbClose || _renderedState == null) {
+      return const Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox.expand(),
+      );
+    }
+    final DemoDataState state = _renderedState!;
+    final List<Override> overrides = <Override>[
+      if (widget.bootstrapResult != null)
+        ...productionOverrides(widget.bootstrapResult!),
+      if (state.enabled) ...<Override>[
+        libraryUseDemoModeProvider.overrideWithValue(true),
+        ...demoOverrides(),
+      ],
+      if (state.initialRoute != null)
+        initialLocationOverrideProvider.overrideWithValue(
+          state.initialRoute,
+        ),
+    ];
+    return ProviderScope(
+      key: ValueKey<String>('demo_${state.enabled}_${state.revision}'),
+      overrides: overrides,
+      child: const DocScannerApp(),
     );
   }
 }

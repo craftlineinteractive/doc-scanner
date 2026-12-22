@@ -16,6 +16,7 @@ import '../../../../core/widgets/chips/tag_chip.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../home/application/home_providers.dart';
 import '../../../home/application/library_store.dart';
 import '../../../home/presentation/sheets/document_options_sheet.dart';
 import '../../../home/presentation/sheets/move_to_folder_sheet.dart';
@@ -72,6 +73,10 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
       isSynced: current.isSynced,
       isLocked: current.isLocked,
       tags: docTags,
+      mockToday: ref.watch(libraryClockProvider)(),
+      createdAt: current.createdAt,
+      lastOpenedAt: current.lastOpenedAt,
+      isExactMetadata: current.createdAt != null,
     );
 
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.85;

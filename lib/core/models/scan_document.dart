@@ -14,6 +14,10 @@ class ScanDocument {
     this.thumbnailVariant = MockDocumentVariant.invoice,
     this.folderId,
     this.tagIds = const <String>{},
+    this.createdAt,
+    this.lastOpenedAt,
+    this.syncedAt,
+    this.sizeBytesExact,
   });
 
   final String id;
@@ -27,6 +31,10 @@ class ScanDocument {
   final MockDocumentVariant thumbnailVariant;
   final String? folderId;
   final Set<String> tagIds;
+  final DateTime? createdAt;
+  final DateTime? lastOpenedAt;
+  final DateTime? syncedAt;
+  final int? sizeBytesExact;
 
   ScanDocument copyWith({
     String? id,
@@ -41,6 +49,10 @@ class ScanDocument {
     String? folderId,
     bool clearFolderId = false,
     Set<String>? tagIds,
+    DateTime? createdAt,
+    DateTime? lastOpenedAt,
+    DateTime? syncedAt,
+    int? sizeBytesExact,
   }) {
     return ScanDocument(
       id: id ?? this.id,
@@ -54,6 +66,10 @@ class ScanDocument {
       thumbnailVariant: thumbnailVariant ?? this.thumbnailVariant,
       folderId: clearFolderId ? null : (folderId ?? this.folderId),
       tagIds: tagIds ?? this.tagIds,
+      createdAt: createdAt ?? this.createdAt,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      sizeBytesExact: sizeBytesExact ?? this.sizeBytesExact,
     );
   }
 
@@ -62,11 +78,16 @@ class ScanDocument {
 
   /// Computes human-friendly relative date text (e.g. "2 days ago", "3 weeks ago")
   /// or absolute date (e.g. "30 Jul 2026") when older than 30 days.
+  ///
+  /// Future timestamps (clock skew) clamp cleanly to `'Just now'`, while
+  /// same-day ages under 24 hours render `'Today'`.
   String relativeDateText({DateTime? referenceDate}) {
     final DateTime now = referenceDate ?? mockToday;
     final Duration diff = now.difference(modifiedAt);
 
-    if (diff.isNegative || diff.inDays == 0) {
+    if (diff.isNegative) {
+      return 'Just now';
+    } else if (diff.inDays == 0) {
       return 'Today';
     } else if (diff.inDays == 1) {
       return 'Yesterday';

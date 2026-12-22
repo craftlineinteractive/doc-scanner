@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../home/domain/library_types.dart';
 import '../../application/trash_providers.dart';
 import '../../domain/trash_item.dart';
 import '../sheets/trash_item_options_sheet.dart';
@@ -84,37 +86,68 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
   }
 
-  void _restoreSingleItem(TrashItem item) {
-    final TrashItem? restored = ref
-        .read(trashProvider.notifier)
-        .restore(item.id);
-    if (restored != null) {
-      _showRestoredToast(hasMissingFolder: restored.originalFolderMissing);
-    }
-  }
-
-  void _restoreSelected() {
-    final TrashState state = ref.read(trashProvider);
-    final Set<String> ids = Set<String>.from(state.selectedIds);
-    bool missingFolder = false;
-
-    for (final String id in ids) {
-      final TrashItem? restored = ref.read(trashProvider.notifier).restore(id);
-      if (restored != null && restored.originalFolderMissing) {
-        missingFolder = true;
+  Future<void> _restoreSingleItem(TrashItem item) async {
+    final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    if (!notifier.isPersistent) {
+      final TrashItem? restored = notifier.restore(item.id);
+      if (restored != null) {
+        _showRestoredToast(hasMissingFolder: restored.originalFolderMissing);
       }
+      return;
     }
-    _showRestoredToast(hasMissingFolder: missingFolder);
+    final LibraryRestoreResult res = await notifier.restoreItemAsync(item);
+    if (!mounted) return;
+    _handlePersistentRestoreOutcome(res);
   }
 
-  void _restoreAll() {
-    final List<TrashItem> restored = ref
-        .read(trashProvider.notifier)
-        .restoreAll();
-    final bool missingFolder = restored.any(
-      (item) => item.originalFolderMissing,
-    );
-    _showRestoredToast(hasMissingFolder: missingFolder);
+  Future<void> _restoreSelected() async {
+    final TrashState state = ref.read(trashProvider);
+    final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    final Set<String> ids = Set<String>.from(state.selectedIds);
+    if (!notifier.isPersistent) {
+      bool missingFolder = false;
+      for (final String id in ids) {
+        final TrashItem? restored = notifier.restore(id);
+        if (restored != null && restored.originalFolderMissing) {
+          missingFolder = true;
+        }
+      }
+      _showRestoredToast(hasMissingFolder: missingFolder);
+      return;
+    }
+    final LibraryRestoreResult res = await notifier.restoreSelectedAsync(ids);
+    if (!mounted) return;
+    _handlePersistentRestoreOutcome(res);
+  }
+
+  Future<void> _restoreAll() async {
+    final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    if (!notifier.isPersistent) {
+      final List<TrashItem> restored = notifier.restoreAll();
+      final bool missingFolder = restored.any(
+        (item) => item.originalFolderMissing,
+      );
+      _showRestoredToast(hasMissingFolder: missingFolder);
+      return;
+    }
+    final LibraryRestoreResult res = await notifier.restoreAllAsync();
+    if (!mounted) return;
+    _handlePersistentRestoreOutcome(res);
+  }
+
+  void _handlePersistentRestoreOutcome(LibraryRestoreResult res) {
+    if (res.hasConflict) {
+      showAppSnackbar(
+        context: context,
+        message: res.conflictMessage!,
+      );
+      return;
+    }
+    if (res.restoredIds.isNotEmpty) {
+      _showRestoredToast(
+        hasMissingFolder: res.restoredToRootIds.isNotEmpty,
+      );
+    }
   }
 
   void _showRestoredToast({required bool hasMissingFolder}) {
@@ -128,6 +161,15 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   }
 
   Future<void> _showDeleteForeverDialog(Set<String> targetIds) async {
+    final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    if (notifier.isPersistent) {
+      showStubNotice(
+        context,
+        StubKind.nativeFeature,
+        targetIds.length > 1 ? 'Delete selected forever' : 'Delete forever',
+      );
+      return;
+    }
     final bool multi = targetIds.length > 1;
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
@@ -140,11 +182,16 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
 
     if (confirmed == true) {
-      ref.read(trashProvider.notifier).deleteForever(targetIds);
+      notifier.deleteForever(targetIds);
     }
   }
 
   Future<void> _showEmptyTrashDialog() async {
+    final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    if (notifier.isPersistent) {
+      showStubNotice(context, StubKind.nativeFeature, 'Empty trash');
+      return;
+    }
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: 'Empty trash?',
@@ -154,7 +201,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
 
     if (confirmed == true) {
-      ref.read(trashProvider.notifier).emptyTrash();
+      notifier.emptyTrash();
     }
   }
 
@@ -175,7 +222,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         appBar: state.isSelecting
             ? _buildSelectionAppBar(state, notifier)
             : _buildStandardAppBar(state, notifier),
-        body: state.isEmpty
+        body: (state.isLoading && widget.initialState != 'empty')
+            ? const Center(child: CircularProgressIndicator())
+            : state.isEmpty
             ? const TrashEmptyState()
             : _buildTrashList(state, notifier),
         bottomNavigationBar: state.isSelecting
