@@ -29,7 +29,7 @@ List<Override> productionOverrides(AppBootstrapResult result) {
     appLoggerProvider.overrideWithValue(AppLogger.instance),
     appDatabaseProvider.overrideWith((Ref ref) {
       final AppDatabase db = DatabaseOpener.openProduction();
-      ref.onDispose(db.close);
+      ref.onDispose(() => DatabaseOpener.scheduleProductionClose(db));
       return db;
     }),
     appDirectoriesProvider.overrideWith(

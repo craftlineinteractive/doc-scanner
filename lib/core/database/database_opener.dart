@@ -21,6 +21,66 @@ const String kDatabaseFileName = 'doc_scanner.sqlite';
 class DatabaseOpener {
   const DatabaseOpener._();
 
+  static AppDatabase? _activeProductionDb;
+  static Future<void>? _pendingClose;
+
+  /// True while a production [AppDatabase] instance is active or closing.
+  static bool get hasActiveOrClosingProductionDb =>
+      _activeProductionDb != null || _pendingClose != null;
+
+  /// Closes any active production [AppDatabase] and awaits in-flight closes
+  /// before another instance opens the same SQLite file.
+  static Future<void> closeActiveProduction() async {
+    while (_pendingClose != null) {
+      try {
+        await _pendingClose;
+      } catch (_) {}
+    }
+    final AppDatabase? active = _activeProductionDb;
+    if (active != null) {
+      _activeProductionDb = null;
+      final Future<void> closing = active.close();
+      _pendingClose = closing;
+      try {
+        await closing;
+      } finally {
+        if (identical(_pendingClose, closing)) {
+          _pendingClose = null;
+        }
+      }
+    }
+  }
+
+  /// Registers [db] closure when its owning provider container disposes.
+  static void scheduleProductionClose(AppDatabase db) {
+    if (identical(_activeProductionDb, db)) {
+      _activeProductionDb = null;
+    }
+    final Future<void>? previous = _pendingClose;
+    final Future<void> closing = Future<void>(() async {
+      if (previous != null) {
+        try {
+          await previous;
+        } catch (_) {}
+      }
+      await db.close();
+    });
+    _pendingClose = closing;
+    closing.whenComplete(() {
+      if (identical(_pendingClose, closing)) {
+        _pendingClose = null;
+      }
+    });
+  }
+
+  static Future<void> _waitForPendingClose() async {
+    while (_pendingClose != null) {
+      try {
+        await _pendingClose;
+      } catch (_) {}
+    }
+  }
+
   /// Resolves the private application support file path (`ApplicationSupportDirectory`).
   static Future<File> resolveProductionDatabaseFile() async {
     final Directory supportDir = await getApplicationSupportDirectory();
@@ -38,8 +98,10 @@ class DatabaseOpener {
   /// Lazily opens the production database using [driftDatabase] background
   /// isolate configuration and app-private support storage.
   static AppDatabase openProduction({String name = 'doc_scanner'}) {
-    return AppDatabase(
+    late final AppDatabase db;
+    db = AppDatabase(
       LazyDatabase(() async {
+        await _waitForPendingClose();
         final File file = await resolveProductionDatabaseFile();
         await _verifyVersionCompatibleReadOnly(file);
         AppLogger.instance.d(
@@ -54,6 +116,8 @@ class DatabaseOpener {
         );
       }),
     );
+    _activeProductionDb = db;
+    return db;
   }
 
   /// Lazily opens [file] in a Drift background isolate with read-only
@@ -84,6 +148,7 @@ class DatabaseOpener {
     Database? readOnlyDb;
     try {
       readOnlyDb = sqlite3.open(file.path, mode: OpenMode.readOnly);
+      readOnlyDb.execute('PRAGMA busy_timeout = 5000');
       final ResultSet rows = readOnlyDb.select('PRAGMA user_version');
       final int userVersion = rows.isEmpty
           ? 0
