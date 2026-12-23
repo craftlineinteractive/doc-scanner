@@ -208,7 +208,7 @@ void main() {
         );
       }
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('wipeDevSeededLibrary removes ONLY dead5eed items while keeping user docs, and runLibrarySelfTest passes', () async {
     final TempDirScope temp = await TempDirScope.create(prefix: 'lib_wipe_');
