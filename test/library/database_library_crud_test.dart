@@ -299,4 +299,68 @@ void main() {
     expect(activeBytesLog, containsAll(<int>[450, 0]));
     expect(trashedBytesLog, contains(450));
   });
+
+  test('duplicate copies tags, merge takes deterministic <=10 union, and failure rolls back cleanly', () async {
+    final env = await openRepo();
+    addTearDown(() async {
+      await env.repo.dispose();
+      await env.db.close();
+      await env.temp.dispose();
+    });
+
+    final IdGenerator gen = IdGenerator(Random(91));
+    Future<ScanDocument> makeDocWithPage(String title) async {
+      final String id = gen.nextId();
+      final String rel = VaultLayout.pageOriginal(id, gen.nextId());
+      await env.vault.writeBytes(rel, Uint8List(300));
+      return env.repo.createDocumentFromPageFiles(
+        id: id,
+        title: title,
+        pages: <LibraryPageInput>[LibraryPageInput(originalRelPath: rel)],
+      );
+    }
+
+    final ScanDocument d1 = await makeDocWithPage('Doc1');
+    final ScanDocument d2 = await makeDocWithPage('Doc2');
+    final List<TagRow> tagRows = <TagRow>[];
+    for (int i = 0; i < 12; i++) {
+      final TagRow t =
+          (await env.db.tagsDao.createWithLimit(
+                    name: 'Tag${i.toString().padLeft(2, '0')}',
+                    colorKey: 'blue',
+                    nowMs: 1000 + i * 10,
+                  )
+                  as TagWriteOk<TagRow>)
+              .value;
+      tagRows.add(t);
+    }
+    await env.repo.assignTagsAsync(<String>{d1.id}, <String, TriChoice>{
+      for (int i = 0; i < 6; i++) tagRows[i].id: TriChoice.all,
+    });
+    await env.repo.assignTagsAsync(<String>{d2.id}, <String, TriChoice>{
+      for (int i = 6; i < 12; i++) tagRows[i].id: TriChoice.all,
+    });
+
+    // Duplicate copies d1's 6 tags atomically.
+    final List<ScanDocument> dups = await env.repo.duplicateDocuments(<String>{d1.id});
+    expect(dups.single.tagIds, tagRows.take(6).map((t) => t.id).toSet());
+
+    // Merge unions 12 -> capped deterministically at first 10.
+    final ScanDocument? merged = await env.repo.mergeDocuments(
+      <String>[d1.id, d2.id],
+      name: 'Combined',
+      keepOriginals: true,
+    );
+    expect(merged, isNotNull);
+    expect(merged!.tagIds.length, 10);
+    expect(merged.tagIds, tagRows.take(10).map((t) => t.id).toSet());
+
+    // Collision name during merge rolls back Vault copies and DB links cleanly.
+    final int filesBefore = (await env.vault.listAreaFiles('docs')).length;
+    await expectLater(
+      env.repo.mergeDocuments(<String>[d1.id, d2.id], name: 'Combined', keepOriginals: true),
+      throwsA(isA<AppException>()),
+    );
+    expect((await env.vault.listAreaFiles('docs')).length, filesBefore);
+  });
 }

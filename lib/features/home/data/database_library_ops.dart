@@ -7,6 +7,7 @@ import '../../../core/storage/vault_layout.dart';
 import '../../../core/utils/clock_provider.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/name_validator.dart';
+import '../../tags/domain/tag_rules.dart';
 import '../domain/library_types.dart';
 
 /// Multi-file Vault + SQLite atomic duplicate and merge operations.
@@ -198,6 +199,8 @@ class DatabaseLibraryOps {
             adjustedPlan,
             newDocId,
             pageCopies,
+            copyTags: true,
+            maxTagsPerDocument: TagLimits.maxTagsPerDocument,
             nowMs: _nowMs(),
           ),
         );
@@ -300,6 +303,10 @@ class DatabaseLibraryOps {
           title: validation.trimmed,
           folderId: null,
           pages: mergedPages,
+          unionTagSourceDocIds: sources
+              .map((DocumentRow d) => d.id)
+              .toList(),
+          maxTagsPerDocument: TagLimits.maxTagsPerDocument,
           nowMs: _nowMs(),
         ),
       );
