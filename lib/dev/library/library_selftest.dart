@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/database/daos/trash_dev_aging.dart';
 import '../../core/database/database_models.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/models/scan_document.dart';
@@ -18,6 +19,11 @@ import '../../core/utils/id_generator.dart';
 import '../../core/utils/name_validator.dart';
 import '../../features/home/data/database_library_repository.dart';
 import '../../features/home/domain/library_types.dart';
+import '../../features/tags/data/database_tags_repository.dart';
+import '../../features/tags/domain/tag_rules.dart';
+import '../../features/trash/application/trash_purge_scheduler.dart';
+import '../../features/trash/data/database_trash_repository.dart';
+import '../../features/trash/domain/trash_item.dart';
 
 /// 8-hex prefix marking all dev/benchmark-seeded folders & documents (`G1`).
 const String kDevSeedIdPrefix = 'dead5eed';
@@ -263,7 +269,7 @@ Future<SeedResult> seedDevLibrary(
   );
 }
 
-/// Hard-deletes ONLY `dead5eed*` documents, pages, files, and folders (`G1`).
+/// Hard-deletes ONLY `dead5eed*` documents, pages, files, folders & tags (`G1`).
 Future<SeedResult> wipeDevSeededLibrary(AppDatabase db, Vault vault) async {
   final Stopwatch sw = Stopwatch()..start();
   final docRes = await db.documentsDao.collectPathsAndDeleteByPrefix(
@@ -275,6 +281,12 @@ Future<SeedResult> wipeDevSeededLibrary(AppDatabase db, Vault vault) async {
   final int foldersRemoved = await db.foldersDao.deleteByPrefix(
     kDevSeedIdPrefix,
   );
+  await db.customUpdate(
+    'DELETE FROM tags WHERE id LIKE ?',
+    variables: <Variable<Object>>[Variable<String>('$kDevSeedIdPrefix%')],
+    updates: <TableInfo<Table, Object?>>{db.tags},
+    updateKind: UpdateKind.delete,
+  );
   sw.stop();
   return SeedResult(
     foldersAffected: foldersRemoved,
@@ -284,7 +296,7 @@ Future<SeedResult> wipeDevSeededLibrary(AppDatabase db, Vault vault) async {
   );
 }
 
-/// Checks all 6 consistency invariants across SQLite rows and Vault files.
+/// Checks all 13 consistency invariants across SQLite rows, tags, trash & Vault.
 Future<LibraryInvariantReport> runLibraryInvariants(
   AppDatabase db,
   Vault vault,
@@ -294,10 +306,16 @@ Future<LibraryInvariantReport> runLibraryInvariants(
   final List<DocumentRow> allDocs = await db.select(db.documents).get();
   final List<FolderRow> allFolders = await db.select(db.folders).get();
   final List<PageRow> allPages = await db.select(db.pages).get();
+  final List<TagRow> allTags = await db.select(db.tags).get();
+  final List<DocumentTagRow> allLinks = await db.select(db.documentTags).get();
 
   final Map<String, List<PageRow>> pagesByDoc = <String, List<PageRow>>{};
+  final Set<String> referencedPaths = <String>{};
   for (final PageRow p in allPages) {
     pagesByDoc.putIfAbsent(p.documentId, () => <PageRow>[]).add(p);
+    referencedPaths.add(p.originalRelPath);
+    if (p.processedRelPath != null) referencedPaths.add(p.processedRelPath!);
+    if (p.thumbRelPath != null) referencedPaths.add(p.thumbRelPath!);
 
     final int? origLen = await vault.lengthOf(p.originalRelPath);
     if (origLen == null) {
@@ -319,7 +337,9 @@ Future<LibraryInvariantReport> runLibraryInvariants(
     }
   }
 
-  final Set<String> folderIds = allFolders.map((f) => f.id).toSet();
+  final Map<String, FolderRow> foldersById = <String, FolderRow>{
+    for (final FolderRow f in allFolders) f.id: f,
+  };
   final Set<String> activeFolderKeys = <String>{};
   for (final FolderRow f in allFolders) {
     if (f.deletedAtMs == null && !activeFolderKeys.add(f.nameKey)) {
@@ -327,6 +347,7 @@ Future<LibraryInvariantReport> runLibraryInvariants(
     }
   }
 
+  final Set<String> docIds = allDocs.map((d) => d.id).toSet();
   final Set<String> activeDocKeys = <String>{};
   for (final DocumentRow d in allDocs) {
     final List<PageRow> docPages = pagesByDoc[d.id] ?? const <PageRow>[];
@@ -337,13 +358,57 @@ Future<LibraryInvariantReport> runLibraryInvariants(
     if (d.sizeBytes != sumBytes) {
       violations.add('Doc ${d.id} sizeBytes ${d.sizeBytes} != $sumBytes');
     }
-    if (d.folderId != null && !folderIds.contains(d.folderId)) {
+    if (d.folderId != null && !foldersById.containsKey(d.folderId)) {
       violations.add('Doc ${d.id} points to missing folder ${d.folderId}');
     }
     if (d.deletedAtMs == null) {
       final String scopeKey = '${d.folderId ?? 'ROOT'}::${d.titleKey}';
       if (!activeDocKeys.add(scopeKey)) {
         violations.add('Duplicate active doc key in scope for ${d.id}');
+      }
+    }
+    if (d.deletedWithFolderId != null) {
+      if (d.deletedAtMs == null) {
+        violations.add('Active doc ${d.id} has deletedWithFolderId set');
+      }
+      final FolderRow? parent = foldersById[d.deletedWithFolderId];
+      if (parent == null || parent.deletedAtMs == null) {
+        violations.add('Doc ${d.id} deletedWithFolderId parent missing or active');
+      }
+    }
+  }
+
+  // Invariants 7-10: tag uniqueness, 30 tag cap, 10 tags/doc cap, zero orphan links
+  if (allTags.length > TagLimits.maxTags) {
+    violations.add('Tag count ${allTags.length} exceeds ${TagLimits.maxTags}');
+  }
+  final Set<String> tagKeys = <String>{};
+  final Set<String> tagIds = <String>{};
+  for (final TagRow t in allTags) {
+    tagIds.add(t.id);
+    if (!tagKeys.add(t.nameKey)) {
+      violations.add('Duplicate tag nameKey for ${t.id}');
+    }
+  }
+  final Map<String, int> tagCountByDoc = <String, int>{};
+  for (final DocumentTagRow link in allLinks) {
+    if (!docIds.contains(link.documentId) || !tagIds.contains(link.tagId)) {
+      violations.add('Orphan document_tags row');
+    }
+    tagCountByDoc[link.documentId] = (tagCountByDoc[link.documentId] ?? 0) + 1;
+  }
+  for (final MapEntry<String, int> e in tagCountByDoc.entries) {
+    if (e.value > TagLimits.maxTagsPerDocument) {
+      violations.add('Doc ${e.key} has ${e.value} tags (>10)');
+    }
+  }
+
+  // Invariant 13: zero vault orphan files inside docs/ & thumbs/
+  for (final String area in const <String>[kVaultDocsDir, kVaultThumbsDir]) {
+    final files = await vault.listAreaFiles(area);
+    for (final f in files) {
+      if (!referencedPaths.contains(f.relPath)) {
+        violations.add('Orphan vault file detected in $area');
       }
     }
   }
@@ -470,7 +535,63 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
       );
     }
 
-    // 6. All 6 invariants pass on isolated DB + Vault
+    // 6. Persistent Tags create, assign, update, delete & undo restore
+    stepCount++;
+    final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db);
+    final tWork = await tagsRepo.createTag(name: 'Work', colorKey: 'indigo');
+    final tTax = await tagsRepo.createTag(name: 'Tax', colorKey: 'teal');
+    await repo.assignTagsAsync(<String>{docs[0].id}, <String, TriChoice>{
+      tWork.id: TriChoice.all,
+    });
+    await repo.assignTagsAsync(<String>{docs[1].id}, <String, TriChoice>{
+      tTax.id: TriChoice.all,
+    });
+    await tagsRepo.updateTag(tWork.id, name: 'Business', colorKey: 'blue');
+    final delTag = await tagsRepo.deleteTag(tWork.id);
+    await tagsRepo.restoreTag(
+      id: tWork.id,
+      name: 'Business',
+      colorKey: 'blue',
+      createdAtMs: tWork.createdAtMs ?? DateTime.now().millisecondsSinceEpoch,
+      documentIds: delTag.documentIds,
+    );
+
+    // 7. Duplicate preserves tags cleanly (both source + copy carry tag)
+    stepCount++;
+    final List<ScanDocument> tagDup = await repo.duplicateDocuments(<String>{docs[0].id});
+    if (!tagDup.single.tagIds.contains(tWork.id)) {
+      return LibrarySelfTestReport(passed: false, stepCount: stepCount, failedStep: 'dupTags');
+    }
+
+    // 8. Soft-delete + real permanent delete removes DB row + Vault file cleanly
+    stepCount++;
+    final DatabaseTrashRepository trashRepo = DatabaseTrashRepository(db: db, vault: vault);
+    await repo.softDeleteDocuments(<String>{tagDup.single.id});
+    final delRes = await trashRepo.hardDeleteItems(<TrashItem>[
+      TrashItem(
+        id: tagDup.single.id,
+        title: tagDup.single.title,
+        pageCount: tagDup.single.pageCount,
+        typeBadge: 'A4 PDF',
+        deletedLabel: 'Now',
+        shortDeletedLabel: 'Now',
+        daysLeft: 30,
+      ),
+    ]);
+    if (delRes.refused || delRes.deletedDocuments != 1) {
+      return LibrarySelfTestReport(passed: false, stepCount: stepCount, failedStep: 'hardDelete');
+    }
+
+    // 9. Age trash by 31d & 30-day purge expires it while skipping clock-behind
+    stepCount++;
+    await repo.softDeleteDocuments(<String>{docs[1].id});
+    await DevTrashAging.ageTrashForDev(db, days: 31);
+    final purgeRes = await TrashPurgeScheduler(repository: trashRepo).runNow(bypassDedup: true);
+    if (purgeRes.deletedDocuments < 1) {
+      return LibrarySelfTestReport(passed: false, stepCount: stepCount, failedStep: 'purgeExpired');
+    }
+
+    // 10. All 13 invariants pass on isolated DB + Vault
     stepCount++;
     final LibraryInvariantReport inv = await runLibraryInvariants(db, vault);
     if (!inv.passed) {

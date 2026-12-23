@@ -20,7 +20,9 @@ import '../../core/widgets/buttons/secondary_button.dart';
 import '../../core/widgets/chips/status_chip.dart';
 import '../../core/widgets/navigation/back_title_bar.dart';
 import '../../features/home/application/home_providers.dart';
+import '../../features/trash/application/trash_providers.dart';
 import '../demo_data_scope.dart';
+import 'library_dev_trash_ops.dart';
 import 'library_selftest.dart';
 
 /// Debug/profile diagnostics & benchmark screen for the persistent library.
@@ -102,6 +104,8 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
     final bool isDemo = ref.watch(demoDataProvider);
     final Duration delay = ref.watch(libraryOpsPerFileDelayProvider);
     final bool slowMergeOn = delay > Duration.zero;
+    final Duration deleteDelay = ref.watch(trashOpsPerFileDelayProvider);
+    final bool slowDeleteOn = deleteDelay > Duration.zero;
 
     return Scaffold(
       appBar: const BackTitleBar(title: 'Library Diagnostics'),
@@ -165,6 +169,28 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
               },
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          Material(
+            color: Theme.of(context).cardTheme.color,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadii.roundedCard,
+              side: BorderSide(color: docColors.hairline),
+            ),
+            child: SwitchListTile(
+              title: const Text('Slow Delete Delay (1.2s / file)'),
+              subtitle: const Text(
+                'Pause per file during permanent Trash deletion for kill tests',
+              ),
+              value: slowDeleteOn,
+              onChanged: (bool val) {
+                ref
+                    .read(trashOpsPerFileDelayProvider.notifier)
+                    .setDelay(
+                      val ? const Duration(milliseconds: 1200) : Duration.zero,
+                    );
+              },
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           PrimaryButton(
             label: 'Seed 50 Docs ($kDevSeedIdPrefix prefix)',
@@ -197,7 +223,7 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
           SecondaryButton(
-            label: 'Run 6 Invariants Check',
+            label: 'Run 13 Invariants Check',
             onPressed: _busy
                 ? null
                 : () => _runOp((db, vault) async {
@@ -206,6 +232,78 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
                     return rep.passed
                         ? 'Invariants PASS (${rep.checkedDocs} docs, ${rep.checkedPages} pages)'
                         : 'Invariants FAIL (${rep.violations.length})';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Seed 20 Tagged Docs',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final res = await seedTaggedDevDocuments(db, vault);
+                    return 'Seeded ${res.docsCreated} tagged docs, ${res.tagsCreated} tags in ${res.elapsedMs} ms';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Trash All Seeded Docs',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final n = await trashAllSeededDocuments(db);
+                    return 'Moved $n seeded docs to Trash';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Age Trash by 29 Days',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final n = await ageAllTrashDays(db, days: 29);
+                    return 'Aged $n trashed items by 29 days';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Age Trash by 31 Days',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final n = await ageAllTrashDays(db, days: 31);
+                    return 'Aged $n trashed items by 31 days';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Run Purge Now',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final res = await runPurgeNowDev(db, vault);
+                    return res.skippedDueToClock
+                        ? 'Purge skipped: device clock behind'
+                        : 'Purged ${res.deletedDocuments} docs, ${res.deletedFolders} folders, ${res.deletedFiles} files (rem=${res.remainingExpired})';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Purge Dry Run',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final res = await purgeDryRunDev(db);
+                    return 'Dry run: ${res.eligibleCount} expired (clockBehind=${res.clockBehind})';
+                  }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Slow Permanent Delete (3 Seeded Docs)',
+            onPressed: _busy
+                ? null
+                : () => _runOp((db, vault) async {
+                    final res = await slowPermanentDeleteSeededDocs(db, vault);
+                    return 'Slow deleted ${res.deletedDocuments} docs, ${res.deletedFiles} files';
                   }),
           ),
           const SizedBox(height: AppSpacing.sm),
