@@ -5,7 +5,6 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 import '../../core/database/app_database.dart';
-import '../../core/database/daos/trash_dev_aging.dart';
 import '../../core/database/database_models.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/models/scan_document.dart';
@@ -446,11 +445,18 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
       freeSpaceSource: freeSpace,
       idGenerator: ids,
     );
+    DateTime clockNow = DateTime(2026, 1, 1, 12, 0);
+    DateTime testClock() => clockNow;
     final File dbFile = File(
       '${tempRoot.path}${Platform.pathSeparator}selftest.db',
     );
-    db = AppDatabase(NativeDatabase(dbFile), idGenerator: ids);
-    repo = DatabaseLibraryRepository(db: db, vault: vault, idGenerator: ids);
+    db = AppDatabase(NativeDatabase(dbFile), clock: testClock, idGenerator: ids);
+    repo = DatabaseLibraryRepository(
+      db: db,
+      vault: vault,
+      clock: testClock,
+      idGenerator: ids,
+    );
 
     // 1. Folder create & rename
     stepCount++;
@@ -537,7 +543,7 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
 
     // 6. Persistent Tags create, assign, update, delete & undo restore
     stepCount++;
-    final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db);
+    final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db, clock: testClock);
     final tWork = await tagsRepo.createTag(name: 'Work', colorKey: 'indigo');
     final tTax = await tagsRepo.createTag(name: 'Tax', colorKey: 'teal');
     await repo.assignTagsAsync(<String>{docs[0].id}, <String, TriChoice>{
@@ -552,7 +558,7 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
       id: tWork.id,
       name: 'Business',
       colorKey: 'blue',
-      createdAtMs: tWork.createdAtMs ?? DateTime.now().millisecondsSinceEpoch,
+      createdAtMs: tWork.createdAtMs ?? clockNow.millisecondsSinceEpoch,
       documentIds: delTag.documentIds,
     );
 
@@ -565,7 +571,11 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
 
     // 8. Soft-delete + real permanent delete removes DB row + Vault file cleanly
     stepCount++;
-    final DatabaseTrashRepository trashRepo = DatabaseTrashRepository(db: db, vault: vault);
+    final DatabaseTrashRepository trashRepo = DatabaseTrashRepository(
+      db: db,
+      vault: vault,
+      clock: testClock,
+    );
     await repo.softDeleteDocuments(<String>{tagDup.single.id});
     final delRes = await trashRepo.hardDeleteItems(<TrashItem>[
       TrashItem(
@@ -582,11 +592,14 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
       return LibrarySelfTestReport(passed: false, stepCount: stepCount, failedStep: 'hardDelete');
     }
 
-    // 9. Age trash by 31d & 30-day purge expires it while skipping clock-behind
+    // 9. Advance injected clock by 31d & 30-day purge expires cleanly (works in release!)
     stepCount++;
     await repo.softDeleteDocuments(<String>{docs[1].id});
-    await DevTrashAging.ageTrashForDev(db, days: 31);
-    final purgeRes = await TrashPurgeScheduler(repository: trashRepo).runNow(bypassDedup: true);
+    clockNow = clockNow.add(const Duration(days: 31));
+    final purgeRes = await TrashPurgeScheduler(
+      repository: trashRepo,
+      clock: testClock,
+    ).runNow(bypassDedup: true);
     if (purgeRes.deletedDocuments < 1) {
       return LibrarySelfTestReport(passed: false, stepCount: stepCount, failedStep: 'purgeExpired');
     }
