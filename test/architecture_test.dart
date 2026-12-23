@@ -156,6 +156,12 @@ void main() {
       if (importsDbImpl && isAllowedFeatureDbFile) {
         actualDatabaseDataFiles.add(path);
       }
+      if (!path.startsWith('lib/dev/') &&
+          imports.any((String target) => target.contains('trash_dev_aging'))) {
+        dbBoundaryViolations.add(
+          '$path imports trash_dev_aging (restricted to lib/dev/ and tests)',
+        );
+      }
       if (!canImportDbInternals) {
         if (importsDbImpl) {
           dbBoundaryViolations.add('$path imports database/DAO directly');
