@@ -5,7 +5,6 @@ import '../../../core/errors/app_failure.dart';
 import '../../home/application/home_providers.dart';
 import '../../home/application/library_store.dart';
 import '../../home/domain/library_types.dart';
-import '../domain/trash_bridge.dart';
 import '../domain/trash_item.dart';
 import '../domain/trash_repository.dart';
 
@@ -13,18 +12,31 @@ import '../domain/trash_repository.dart';
 final Provider<TrashRepository> trashRepositoryProvider =
     Provider<TrashRepository>((ref) => const InMemoryTrashRepository());
 
-/// Production-only DB [TrashBridge], registered exclusively in
+/// Production-only DB [PersistentTrashRepository], registered exclusively in
 /// `productionOverrides`. Always `null` in demo mode and legacy tests.
-final Provider<TrashBridge?> productionTrashBridgeProvider =
-    Provider<TrashBridge?>((Ref ref) => null);
+final Provider<PersistentTrashRepository?> productionTrashRepositoryProvider =
+    Provider<PersistentTrashRepository?>((Ref ref) => null);
 
-/// Active [TrashBridge] when persistent DB is running outside demo mode.
-final Provider<TrashBridge?> trashBridgeProvider = Provider<TrashBridge?>((
-  Ref ref,
-) {
-  if (ref.watch(libraryUseDemoModeProvider)) return null;
-  return ref.watch(productionTrashBridgeProvider);
-});
+/// Active [PersistentTrashRepository] when persistent DB is running outside demo mode.
+final Provider<PersistentTrashRepository?> persistentTrashRepositoryProvider =
+    Provider<PersistentTrashRepository?>((Ref ref) {
+      if (ref.watch(libraryUseDemoModeProvider)) return null;
+      return ref.watch(productionTrashRepositoryProvider);
+    });
+
+/// Dev-only toggleable per-file delay for permanent delete kill/interleave testing.
+class TrashOpsPerFileDelayNotifier extends Notifier<Duration> {
+  @override
+  Duration build() => Duration.zero;
+
+  void setDelay(Duration delay) => state = delay;
+}
+
+final NotifierProvider<TrashOpsPerFileDelayNotifier, Duration>
+trashOpsPerFileDelayProvider =
+    NotifierProvider<TrashOpsPerFileDelayNotifier, Duration>(
+      TrashOpsPerFileDelayNotifier.new,
+    );
 
 /// State class for the Trash feature.
 class TrashState {
@@ -69,13 +81,13 @@ class TrashState {
 
 /// Riverpod 3.x Notifier managing trash items, batch selection, and restorations.
 class TrashNotifier extends Notifier<TrashState> {
-  TrashBridge? _bridge;
+  PersistentTrashRepository? _persistent;
   StreamSubscription<List<TrashItem>>? _sub;
   List<String> _lastDbRestoredDocIds = const <String>[];
   List<String> _lastDbRestoredFolderIds = const <String>[];
   bool _disposed = false;
 
-  bool get isPersistent => _bridge != null;
+  bool get isPersistent => _persistent != null;
 
   @override
   TrashState build() {
@@ -91,10 +103,12 @@ class TrashNotifier extends Notifier<TrashState> {
       _sub = null;
     });
 
-    final TrashBridge? bridge = ref.watch(trashBridgeProvider);
-    _bridge = bridge;
-    if (bridge != null) {
-      _sub = bridge.watchTrashedItems().listen(
+    final PersistentTrashRepository? persistent = ref.watch(
+      persistentTrashRepositoryProvider,
+    );
+    _persistent = persistent;
+    if (persistent != null) {
+      _sub = persistent.watchTrashedItems().listen(
         (List<TrashItem> nextItems) {
           if (_disposed) return;
           final Set<String> liveIds = nextItems.map((e) => e.id).toSet();
@@ -124,13 +138,13 @@ class TrashNotifier extends Notifier<TrashState> {
   /// Adds newly trashed items from the library store to the top of Trash
   /// (in-memory/demo only; persistent mode receives DB stream updates cleanly).
   void addItems(List<TrashItem> newItems) {
-    if (_bridge != null || newItems.isEmpty) return;
+    if (_persistent != null || newItems.isEmpty) return;
     state = state.copyWith(items: <TrashItem>[...newItems, ...state.items]);
   }
 
   /// Removes items by ID (used when undoing a library delete/merge).
   void removeByIds(Set<String> ids) {
-    if (_bridge != null || ids.isEmpty) return;
+    if (_persistent != null || ids.isEmpty) return;
     final List<TrashItem> remaining = state.items
         .where((item) => !ids.contains(item.id))
         .toList();
@@ -145,8 +159,8 @@ class TrashNotifier extends Notifier<TrashState> {
 
   /// Persistent DB single-item restore with conflict & missing-folder handling.
   Future<LibraryRestoreResult> restoreItemAsync(TrashItem item) async {
-    final TrashBridge? bridge = _bridge;
-    if (bridge == null) {
+    final PersistentTrashRepository? persistent = _persistent;
+    if (persistent == null) {
       final TrashItem? restored = restore(item.id);
       if (restored == null) {
         return const LibraryRestoreResult(restoredIds: <String>[]);
@@ -158,7 +172,7 @@ class TrashNotifier extends Notifier<TrashState> {
       );
     }
     try {
-      final LibraryRestoreResult res = await bridge.restoreItem(item);
+      final LibraryRestoreResult res = await persistent.restoreItem(item);
       if (!res.hasConflict && res.restoredIds.isNotEmpty) {
         _recordDbRestored(item, res.restoredIds);
         clearSelection();
@@ -186,12 +200,12 @@ class TrashNotifier extends Notifier<TrashState> {
   }
 
   Future<LibraryRestoreResult> _restoreListAsync(List<TrashItem> targets) async {
-    final TrashBridge? bridge = _bridge;
-    if (bridge == null) {
+    final PersistentTrashRepository? persistent = _persistent;
+    if (persistent == null) {
       return const LibraryRestoreResult(restoredIds: <String>[]);
     }
     try {
-      final LibraryRestoreResult res = await bridge.restoreAll(targets);
+      final LibraryRestoreResult res = await persistent.restoreAll(targets);
       if (res.restoredIds.isNotEmpty) {
         _lastDbRestoredFolderIds = targets
             .where((i) => i.isFolder && res.restoredIds.contains(i.id))
@@ -228,7 +242,7 @@ class TrashNotifier extends Notifier<TrashState> {
     if (index == -1) return null;
     final TrashItem item = state.items[index];
 
-    if (_bridge != null) {
+    if (_persistent != null) {
       restoreItemAsync(item).ignore();
       return item;
     }
@@ -256,7 +270,7 @@ class TrashNotifier extends Notifier<TrashState> {
 
   /// Restores all items in trash (in-memory/demo path).
   List<TrashItem> restoreAll() {
-    if (_bridge != null) {
+    if (_persistent != null) {
       final List<TrashItem> snapshot = List<TrashItem>.from(state.items);
       restoreAllAsync().ignore();
       return snapshot;
@@ -286,13 +300,13 @@ class TrashNotifier extends Notifier<TrashState> {
 
   /// Re-inserts the last restored item(s) back into Trash.
   void undoRestore() {
-    if (_bridge != null) {
+    if (_persistent != null) {
       final List<String> docs = _lastDbRestoredDocIds;
       final List<String> folders = _lastDbRestoredFolderIds;
       _lastDbRestoredDocIds = const <String>[];
       _lastDbRestoredFolderIds = const <String>[];
       if (docs.isEmpty && folders.isEmpty) return;
-      _bridge!
+      _persistent!
           .revertRestore(
             restoredDocIds: docs,
             restoredFolderIds: folders,
@@ -330,9 +344,9 @@ class TrashNotifier extends Notifier<TrashState> {
     );
   }
 
-  /// Permanently removes the items with the provided IDs (in-memory only).
+  /// Permanently removes the items with the provided IDs (in-memory/demo only).
   void deleteForever(Set<String> ids) {
-    if (_bridge != null) return;
+    if (_persistent != null) return;
     final List<TrashItem> remaining = state.items
         .where((item) => !ids.contains(item.id))
         .toList();
@@ -346,14 +360,73 @@ class TrashNotifier extends Notifier<TrashState> {
     );
   }
 
-  /// Permanently empties all items from trash (in-memory only).
+  /// Persistent DB permanent delete of explicit selected Trash items.
+  Future<TrashDeleteResult> deleteForeverAsync(Set<String> ids) async {
+    final PersistentTrashRepository? persistent = _persistent;
+    if (persistent == null) {
+      deleteForever(ids);
+      return TrashDeleteResult.ok(deletedDocuments: ids.length);
+    }
+    final List<TrashItem> targets = state.items
+        .where((TrashItem i) => ids.contains(i.id))
+        .toList();
+    if (targets.isEmpty) return const TrashDeleteResult.ok();
+    try {
+      final TrashDeleteResult res = await persistent.hardDeleteItems(targets);
+      if (res.refused) {
+        if (!_disposed) {
+          ref
+              .read(libraryFailureQueueProvider.notifier)
+              .enqueue(
+                const AppFailure.validation(
+                  'One or more items are no longer in Trash',
+                ),
+              );
+        }
+        return res;
+      }
+      if (!_disposed) clearSelection();
+      return res;
+    } catch (error, stackTrace) {
+      if (!_disposed) {
+        ref
+            .read(libraryFailureQueueProvider.notifier)
+            .enqueue(failureFromError(error, stackTrace));
+      }
+      return const TrashDeleteResult.refused();
+    }
+  }
+
+  /// Permanently empties all items from trash (in-memory/demo only).
   void emptyTrash() {
-    if (_bridge != null) return;
+    if (_persistent != null) return;
     state = state.copyWith(
       items: const <TrashItem>[],
       selectedIds: const <String>{},
       isSelecting: false,
     );
+  }
+
+  /// Persistent DB permanent deletion of every folder and document in Trash.
+  Future<TrashDeleteResult> emptyTrashAsync() async {
+    final PersistentTrashRepository? persistent = _persistent;
+    if (persistent == null) {
+      final int count = state.items.length;
+      emptyTrash();
+      return TrashDeleteResult.ok(deletedDocuments: count);
+    }
+    try {
+      final TrashDeleteResult res = await persistent.emptyTrash();
+      if (!_disposed) clearSelection();
+      return res;
+    } catch (error, stackTrace) {
+      if (!_disposed) {
+        ref
+            .read(libraryFailureQueueProvider.notifier)
+            .enqueue(failureFromError(error, stackTrace));
+      }
+      return const TrashDeleteResult.refused();
+    }
   }
 
   /// Toggles selection of an item.

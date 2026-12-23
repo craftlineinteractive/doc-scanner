@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/domain/library_types.dart';
 import '../../application/trash_providers.dart';
 import '../../domain/trash_item.dart';
+import '../../domain/trash_repository.dart';
 import '../sheets/trash_item_options_sheet.dart';
 import '../widgets/trash_card.dart';
 import '../widgets/trash_empty_state.dart';
@@ -160,38 +162,104 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
   }
 
+  String _buildPersistentDeleteMessage(Set<String> targetIds) {
+    final List<TrashItem> items = ref.read(trashProvider).items;
+    final List<TrashItem> targets = items
+        .where((TrashItem i) => targetIds.contains(i.id))
+        .toList();
+    if (targets.length == 1) {
+      final TrashItem single = targets.single;
+      if (single.isFolder) {
+        final int count = single.itemCount ?? 0;
+        if (count == 0) {
+          return "This empty folder will be permanently deleted. This can't be undone.";
+        }
+        if (count == 1) {
+          return "This folder and its 1 document will be permanently deleted. This can't be undone.";
+        }
+        return "This folder and its $count documents will be permanently deleted. This can't be undone.";
+      }
+      return "This document will be permanently deleted. This can't be undone.";
+    }
+    final int totalCount = targets.fold<int>(
+      0,
+      (int sum, TrashItem item) =>
+          sum + (item.isFolder ? 1 + (item.itemCount ?? 0) : 1),
+    );
+    if (totalCount == 1) {
+      return "This item will be permanently deleted. This can't be undone.";
+    }
+    return "These $totalCount items will be permanently deleted. This can't be undone.";
+  }
+
+  Future<T> _runWithDeleteProgress<T>(
+    String title,
+    Future<T> Function() action,
+  ) async {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AppDialog(
+          title: title,
+          content: const Row(
+            children: <Widget>[
+              SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+              SizedBox(width: AppSpacing.md),
+              Expanded(child: Text('Removing items from device')),
+            ],
+          ),
+          actions: const <Widget>[],
+        ),
+      ),
+    );
+    try {
+      return await action();
+    } finally {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+    }
+  }
+
   Future<void> _showDeleteForeverDialog(Set<String> targetIds) async {
     final TrashNotifier notifier = ref.read(trashProvider.notifier);
-    if (notifier.isPersistent) {
-      showStubNotice(
-        context,
-        StubKind.nativeFeature,
-        targetIds.length > 1 ? 'Delete selected forever' : 'Delete forever',
-      );
-      return;
-    }
     final bool multi = targetIds.length > 1;
+    final String message = notifier.isPersistent
+        ? _buildPersistentDeleteMessage(targetIds)
+        : (multi
+              ? "These items will be permanently deleted. This can't be undone."
+              : "This document will be permanently deleted. This can't be undone.");
+
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: 'Delete forever?',
-      message: multi
-          ? "These items will be permanently deleted. This can't be undone."
-          : "This document will be permanently deleted. This can't be undone.",
+      message: message,
       confirmLabel: 'Delete',
       isDestructive: true,
     );
+    if (confirmed != true || !mounted) return;
 
-    if (confirmed == true) {
+    if (!notifier.isPersistent) {
       notifier.deleteForever(targetIds);
+      return;
     }
+
+    final TrashDeleteResult res = await _runWithDeleteProgress(
+      'Deleting permanently...',
+      () => notifier.deleteForeverAsync(targetIds),
+    );
+    if (!mounted || res.refused) return;
+    showAppSnackbar(context: context, message: 'Deleted forever');
   }
 
   Future<void> _showEmptyTrashDialog() async {
     final TrashNotifier notifier = ref.read(trashProvider.notifier);
-    if (notifier.isPersistent) {
-      showStubNotice(context, StubKind.nativeFeature, 'Empty trash');
-      return;
-    }
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: 'Empty trash?',
@@ -199,10 +267,19 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       confirmLabel: 'Delete',
       isDestructive: true,
     );
+    if (confirmed != true || !mounted) return;
 
-    if (confirmed == true) {
+    if (!notifier.isPersistent) {
       notifier.emptyTrash();
+      return;
     }
+
+    final TrashDeleteResult res = await _runWithDeleteProgress(
+      'Emptying trash...',
+      notifier.emptyTrashAsync,
+    );
+    if (!mounted || res.refused) return;
+    showAppSnackbar(context: context, message: 'Trash emptied');
   }
 
   @override

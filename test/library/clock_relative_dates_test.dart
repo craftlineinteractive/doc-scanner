@@ -2,14 +2,14 @@ import 'package:docscanner/core/database/app_database.dart';
 import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/core/utils/id_generator.dart';
-import 'package:docscanner/features/trash/data/database_trash_bridge.dart';
+import 'package:docscanner/features/trash/data/database_trash_repository.dart';
 import 'package:docscanner/features/trash/domain/trash_item.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'ScanDocument.relativeDateText and DatabaseTrashBridge emit exact injected-clock labels',
+    'ScanDocument.relativeDateText and DatabaseTrashRepository emit exact injected-clock labels',
     () async {
       final DateTime now = DateTime(2026, 11, 10, 12, 0);
 
@@ -35,18 +35,18 @@ void main() {
       expect(doc1Day.relativeDateText(referenceDate: now), 'Yesterday');
       expect(doc3Days.relativeDateText(referenceDate: now), '3 days ago');
 
-      // DatabaseTrashBridge deleted label checks
+      // DatabaseTrashRepository deleted label checks
       final AppDatabase db = AppDatabase(
         NativeDatabase.memory(),
         clock: () => now,
         idGenerator: IdGenerator(),
       );
-      final DatabaseTrashBridge bridge = DatabaseTrashBridge(
+      final DatabaseTrashRepository repo = DatabaseTrashRepository(
         db: db,
         clock: () => now,
       );
       addTearDown(() async {
-        await bridge.dispose();
+        await repo.dispose();
         await db.close();
       });
 
@@ -88,7 +88,7 @@ void main() {
         );
       }
 
-      final List<TrashItem> trashed = await bridge.watchTrashedItems().first;
+      final List<TrashItem> trashed = await repo.watchTrashedItems().first;
       TrashItem byTitle(String t) =>
           trashed.firstWhere((TrashItem i) => i.title == t);
 

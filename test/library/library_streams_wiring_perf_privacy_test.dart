@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'package:docscanner/core/constants/app_limits.dart';
 import 'package:docscanner/core/database/app_database.dart';
 import 'package:docscanner/core/errors/app_failure.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
@@ -34,9 +35,9 @@ import 'package:docscanner/features/library/presentation/screens/favourites_scre
 import 'package:docscanner/features/scan_review/application/scan_session_provider.dart';
 import 'package:docscanner/features/storage/application/storage_providers.dart';
 import 'package:docscanner/features/trash/application/trash_providers.dart';
-import 'package:docscanner/features/trash/data/database_trash_bridge.dart';
-import 'package:docscanner/features/trash/domain/trash_bridge.dart';
+import 'package:docscanner/features/trash/data/database_trash_repository.dart';
 import 'package:docscanner/features/trash/domain/trash_item.dart';
+import 'package:docscanner/features/trash/domain/trash_repository.dart';
 import 'package:docscanner/features/trash/presentation/screens/trash_screen.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -102,7 +103,7 @@ class _FakeAsyncLibraryRepository extends InMemoryLibraryRepository {
   }
 }
 
-class _FakePersistentTrashBridge implements TrashBridge {
+class _FakePersistentTrashRepository implements PersistentTrashRepository {
   final StreamController<List<TrashItem>> _ctrl =
       StreamController<List<TrashItem>>.broadcast();
   List<TrashItem> _items = <TrashItem>[
@@ -119,6 +120,9 @@ class _FakePersistentTrashBridge implements TrashBridge {
 
   @override
   bool get isPersistent => true;
+
+  @override
+  List<TrashItem> getTrashItems() => const <TrashItem>[];
 
   @override
   Stream<List<TrashItem>> watchTrashedItems() async* {
@@ -146,6 +150,38 @@ class _FakePersistentTrashBridge implements TrashBridge {
     required List<String> restoredDocIds,
     required List<String> restoredFolderIds,
   }) async {}
+
+  @override
+  Future<TrashDeleteResult> hardDeleteItems(List<TrashItem> items) async {
+    final Set<String> ids = items.map((i) => i.id).toSet();
+    _items = _items.where((i) => !ids.contains(i.id)).toList();
+    _ctrl.add(_items);
+    return TrashDeleteResult.ok(deletedDocuments: ids.length);
+  }
+
+  @override
+  Future<TrashDeleteResult> emptyTrash() async {
+    final int count = _items.length;
+    _items = const <TrashItem>[];
+    _ctrl.add(_items);
+    return TrashDeleteResult.ok(deletedDocuments: count);
+  }
+
+  @override
+  Future<TrashPurgeResult> purgeExpiredBatch({
+    required int nowMs,
+    int retentionDays = AppLimits.trashRetentionDays,
+    int batchSize = 100,
+  }) async => const TrashPurgeResult();
+
+  @override
+  Future<int> countExpired(
+    int nowMs, {
+    int retentionDays = AppLimits.trashRetentionDays,
+  }) async => 0;
+
+  @override
+  Future<int> maxKnownTimestampMs() async => 0;
 
   @override
   Future<void> dispose() => _ctrl.close();
@@ -354,16 +390,16 @@ void main() {
     expect((await repo.listDocuments()).length, 3);
   });
 
-  testWidgets('TrashScreen in persistent mode stubs Delete forever without deleting items', (
+  testWidgets('TrashScreen in persistent mode confirms and executes Empty trash & Delete forever', (
     WidgetTester tester,
   ) async {
-    final _FakePersistentTrashBridge bridge = _FakePersistentTrashBridge();
-    addTearDown(bridge.dispose);
+    final _FakePersistentTrashRepository repo = _FakePersistentTrashRepository();
+    addTearDown(repo.dispose);
 
     await tester.pumpWidget(
       emptyTestScope(
         overrides: <Override>[
-          productionTrashBridgeProvider.overrideWithValue(bridge),
+          productionTrashRepositoryProvider.overrideWithValue(repo),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const TrashScreen()),
       ),
@@ -378,16 +414,14 @@ void main() {
     await tester.tap(find.text('Empty trash'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text("All items will be permanently deleted. This can't be undone."), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TrashScreen)),
     );
-    expect(container.read(trashProvider).items, hasLength(1));
-
-    // Delete forever must be a no-op when persistent bridge is active
-    container.read(trashProvider.notifier).deleteForever(<String>{
-      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-    });
-    expect(container.read(trashProvider).items, hasLength(1));
+    expect(container.read(trashProvider).items, isEmpty);
   });
 
   test('coalesce scheduler bursts & cancels cleanly on container dispose with 0 leaked subs (A4)', () async {
@@ -444,7 +478,7 @@ void main() {
     expect(cancelCalls, 3);
   });
 
-  test('DatabaseTrashBridge single entry, 0..30 clamp, future skew, restore clash, missing folder & exact Storage MB (B1-B3, D2)', () async {
+  test('DatabaseTrashRepository single entry, 0..30 clamp, future skew, restore clash, missing folder & exact Storage MB (B1-B3, D2)', () async {
     final TempDirScope temp = await TempDirScope.create(prefix: 'lib_tr_db_');
     final AppDirectories dirs = AppDirectories.fromRoots(
       supportDir: temp.subDir('support', create: true),
@@ -469,14 +503,15 @@ void main() {
       clock: () => now,
       idGenerator: ids,
     );
-    final DatabaseTrashBridge bridge = DatabaseTrashBridge(
+    final DatabaseTrashRepository trashRepo = DatabaseTrashRepository(
       db: db,
+      vault: vault,
       clock: () => now,
     );
     final ProviderContainer container = createContainer(
       overrides: <Override>[
         productionLibraryRepositoryProvider.overrideWithValue(repo),
-        productionTrashBridgeProvider.overrideWithValue(bridge),
+        productionTrashRepositoryProvider.overrideWithValue(trashRepo),
         libraryCoalesceSchedulerProvider.overrideWithValue((flush) {
           flush();
           return () {};
@@ -485,7 +520,7 @@ void main() {
     );
     addTearDown(() async {
       container.dispose();
-      await bridge.dispose();
+      await trashRepo.dispose();
       await repo.dispose();
       await db.close();
       await temp.dispose();

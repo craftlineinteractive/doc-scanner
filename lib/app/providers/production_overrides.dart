@@ -13,7 +13,7 @@ import '../../features/home/data/database_library_repository.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
-import '../../features/trash/data/database_trash_bridge.dart';
+import '../../features/trash/data/database_trash_repository.dart';
 import '../bootstrap.dart';
 import 'vault_providers.dart';
 
@@ -67,13 +67,16 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       ref.onDispose(repo.dispose);
       return repo;
     }),
-    productionTrashBridgeProvider.overrideWith((Ref ref) {
-      final DatabaseTrashBridge bridge = DatabaseTrashBridge(
+    productionTrashRepositoryProvider.overrideWith((Ref ref) {
+      final DatabaseTrashRepository repo = DatabaseTrashRepository(
         db: ref.watch(appDatabaseProvider),
+        vaultResolver: () => ref.read(vaultProvider.future),
+        writeQueue: ref.watch(libraryWriteQueueProvider),
         clock: ref.watch(clockProvider),
+        perFileDelayReader: () => ref.read(trashOpsPerFileDelayProvider),
       );
-      ref.onDispose(bridge.dispose);
-      return bridge;
+      ref.onDispose(repo.dispose);
+      return repo;
     }),
   ];
 }
