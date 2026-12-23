@@ -11,7 +11,8 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: UI v2 (`ui-v2`) & Logic Wave 1 Prompt 4 Merged (`logic-w1-04`)
+- **Current Milestone**: Logic Wave 1, Prompt 5 (F-011 Persistent Tags, F-012 Favourites Check, F-013 Real Trash & 30-Day Purge)
+- **W1-5 Rollback Start Commit (`ui-v2`):** `2e00f7e575121cfc30c03623da065ebcce16852f` on `main` (Baseline: `dart analyze lib test` 0 issues; `flutter test` `767 passed, 5 skipped` in `105.4 s`; Release APK `70,079,270` bytes; 3-run cold starts: Release median `1385 ms` (`1605`, `1385`, `916`), Debug median `3773 ms` (`6301`, `3773`, `3078`)).
 - **Status**: `logic/w1-04-library` merged into `main` (`61cca6f`, tagged `logic-w1-04`), merged local Wave 1 branches safely cleaned (`archive/ui-complete` preserved), W1-4 verification completed ([W1_04_verification.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/reports/W1_04_verification.md)), and **UI v2** owner changes implemented, tested, and emulator-verified ([UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md), tagged `ui-v2`). `dart analyze lib test`: 0 issues; all 48 goldens passing (`845,945` bytes).
 
 ## Milestone Checklist

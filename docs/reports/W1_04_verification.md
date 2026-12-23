@@ -29,8 +29,8 @@
 ## 3. Code, Test & Spec Audit Answers
 
 ### Shared Contract Suite Counts
-- Defined in `test/library/library_repository_contract.dart` (**6** shared tests).
-- **`InMemoryLibraryRepository`** (`test/library/in_memory_library_contract_test.dart`): **7 passed** (6 shared contract tests + 1 FIFO `createFolder -> moveDocuments` store test).
+- Defined in `test/library/library_repository_contract.dart` (**6** shared tests total: 4 core + 1 live stream + 1 DB restore).
+- **`InMemoryLibraryRepository`** (`test/library/in_memory_library_contract_test.dart`): **6 passed** (5 shared contract tests with `supportsDbRestore: false` + 1 FIFO `createFolder -> moveDocuments` store test).
 - **`DatabaseLibraryRepository`** (`test/library/database_library_contract_test.dart`): **7 passed** (6 shared contract tests + 1 mid-copy duplicate/merge cancellation rollback test).
 
 ### 300-Operation Randomised Invariant Run
