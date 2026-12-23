@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart';
 
+import '../../storage/vault_layout.dart';
 import '../../utils/id_generator.dart';
 import '../../utils/name_validator.dart';
 import '../app_database.dart';
 import '../database_models.dart';
 import '../tables/documents_table.dart';
 import '../tables/tags_table.dart';
+import 'tags_dao_helper.dart';
+import 'tags_tx_helpers.dart';
 
 part 'tags_dao.g.dart';
 
@@ -22,32 +25,85 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
   final ClockMs _clockMs;
   final IdGenerator _idGenerator;
 
-  /// Creates a globally unique tag row.
+  Stream<List<TagRow>> watchAllTags() =>
+      (select(tags)..orderBy(<OrderingTerm Function($TagsTable)>[
+            ($TagsTable t) => OrderingTerm.asc(t.createdAtMs),
+            ($TagsTable t) => OrderingTerm.asc(t.id),
+          ]))
+          .watch();
+
+  Stream<List<TagLinkPair>> watchAllLinks() =>
+      (select(documentTags)..orderBy(<OrderingTerm Function($DocumentTagsTable)>[
+            ($DocumentTagsTable t) => OrderingTerm.asc(t.documentId),
+            ($DocumentTagsTable t) => OrderingTerm.asc(t.tagId),
+          ]))
+          .watch()
+          .map(
+            (List<DocumentTagRow> rows) => rows
+                .map((r) => (documentId: r.documentId, tagId: r.tagId))
+                .toList(),
+          );
+
+  Future<int> countTags() async {
+    final Expression<int> cnt = tags.id.count();
+    final TypedResult row = await (selectOnly(
+      tags,
+    )..addColumns(<Expression<Object>>[cnt])).getSingle();
+    return row.read(cnt) ?? 0;
+  }
+
   Future<DbWriteResult<TagRow>> create({
     required String name,
     required String colorKey,
     int? nowMs,
   }) async {
+    final TagWriteResult<TagRow> res = await createWithLimit(
+      name: name,
+      colorKey: colorKey,
+      maxTags: 1 << 20,
+      nowMs: nowMs,
+    );
+    return switch (res) {
+      TagWriteOk<TagRow>(:final value) => DbWriteResult.ok(value),
+      TagWriteDuplicateName<TagRow>() => const DbWriteResult.duplicateName(),
+      TagWriteInvalid<TagRow>(:final reason) => DbWriteResult.invalidInput(reason),
+      _ => const DbWriteResult.invalidInput('Tag limit reached'),
+    };
+  }
+
+  Future<TagWriteResult<TagRow>> createWithLimit({
+    String? id,
+    required String name,
+    required String colorKey,
+    int maxTags = 30,
+    int? nowMs,
+  }) async {
+    if (id != null && !VaultLayout.isValidHexId(id)) {
+      return const TagWriteResult.invalidInput('Invalid tag id');
+    }
+    final String? err = validateTagNameInput(name, strictLength: maxTags <= 30);
+    if (err != null) return TagWriteResult.invalidInput(err);
     final String trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      return const DbWriteResult.invalidInput('Enter a tag name');
-    }
-    if (trimmed.length > kMaxDatabaseNameLength) {
-      return const DbWriteResult.invalidInput('Tag name too long');
-    }
     final String key = normalizeNameKey(trimmed);
     final int ts = nowMs ?? _clockMs();
 
-    return transaction<DbWriteResult<TagRow>>(() async {
+    return transaction<TagWriteResult<TagRow>>(() async {
+      if (await countTags() >= maxTags) return const TagWriteResult.limitReached();
       final TagRow? clash = await (select(
         tags,
       )..where(($TagsTable t) => t.nameKey.equals(key))).getSingleOrNull();
-      if (clash != null) return const DbWriteResult.duplicateName();
+      if (clash != null) return const TagWriteResult.duplicateName();
 
-      final String id = _idGenerator.nextId();
+      final String tagId = id ?? _idGenerator.nextId();
+      if (await (select(
+            tags,
+          )..where(($TagsTable t) => t.id.equals(tagId))).getSingleOrNull() !=
+          null) {
+        return const TagWriteResult.duplicateName();
+      }
       await into(tags).insert(
         TagsCompanion.insert(
-          id: id,
+          id: tagId,
           name: trimmed,
           nameKey: key,
           colorKey: colorKey,
@@ -56,20 +112,58 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
       );
       final TagRow created = await (select(
         tags,
-      )..where(($TagsTable t) => t.id.equals(id))).getSingle();
-      return DbWriteResult.ok(created);
+      )..where(($TagsTable t) => t.id.equals(tagId))).getSingle();
+      return TagWriteResult.ok(created);
     });
   }
 
-  /// Renames a tag while checking global uniqueness.
-  Future<DbWriteResult<TagRow>> rename(String tagId, String newName) async {
-    final String trimmed = newName.trim();
-    if (trimmed.isEmpty) {
-      return const DbWriteResult.invalidInput('Enter a tag name');
-    }
-    if (trimmed.length > kMaxDatabaseNameLength) {
-      return const DbWriteResult.invalidInput('Tag name too long');
-    }
+  Future<TagWriteResult<TagRow>> restoreTag({
+    required String id,
+    required String name,
+    required String colorKey,
+    required int createdAtMs,
+    required List<String> documentIds,
+    int maxTags = 30,
+    int maxPerDocument = 10,
+  }) => restoreTagInTx(
+    attachedDatabase,
+    id: id,
+    name: name,
+    colorKey: colorKey,
+    createdAtMs: createdAtMs,
+    documentIds: documentIds,
+    maxTags: maxTags,
+    maxPerDocument: maxPerDocument,
+  );
+
+  Future<DbWriteResult<TagRow>> rename(String tagId, String newName) =>
+      _updateFields(tagId, name: newName, strictLength: false);
+
+  Future<TagRow?> recolor(String tagId, String colorKey) async {
+    final int changed = await (update(tags)
+          ..where(($TagsTable t) => t.id.equals(tagId)))
+        .write(TagsCompanion(colorKey: Value<String>(colorKey)));
+    if (changed == 0) return null;
+    return (select(
+      tags,
+    )..where(($TagsTable t) => t.id.equals(tagId))).getSingleOrNull();
+  }
+
+  Future<DbWriteResult<TagRow>> updateTag(
+    String tagId, {
+    required String name,
+    required String colorKey,
+  }) => _updateFields(tagId, name: name, colorKey: colorKey);
+
+  Future<DbWriteResult<TagRow>> _updateFields(
+    String tagId, {
+    required String name,
+    String? colorKey,
+    bool strictLength = true,
+  }) async {
+    final String? err = validateTagNameInput(name, strictLength: strictLength);
+    if (err != null) return DbWriteResult.invalidInput(err);
+    final String trimmed = name.trim();
     final String newKey = normalizeNameKey(trimmed);
 
     return transaction<DbWriteResult<TagRow>>(() async {
@@ -77,7 +171,6 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
         tags,
       )..where(($TagsTable t) => t.id.equals(tagId))).getSingleOrNull();
       if (existing == null) return const DbWriteResult.notFound();
-
       if (newKey != existing.nameKey) {
         final TagRow? clash = await (select(tags)
               ..where(
@@ -91,6 +184,7 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
         TagsCompanion(
           name: Value<String>(trimmed),
           nameKey: Value<String>(newKey),
+          colorKey: colorKey != null ? Value<String>(colorKey) : const Value.absent(),
         ),
       );
       final TagRow updated = await (select(
@@ -100,61 +194,25 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
     });
   }
 
-  /// Updates [colorKey] for [tagId].
-  Future<TagRow?> recolor(String tagId, String colorKey) async {
-    final int changed = await (update(tags)
-          ..where(($TagsTable t) => t.id.equals(tagId)))
-        .write(TagsCompanion(colorKey: Value<String>(colorKey)));
-    if (changed == 0) return null;
-    return (select(
+  Future<int> deleteTag(String tagId) =>
+      (delete(tags)..where(($TagsTable t) => t.id.equals(tagId))).go();
+
+  Future<({int deletedCount, List<String> documentIds})> deleteTagReturningDocs(
+    String tagId,
+  ) => transaction(() async {
+    final List<String> linked = await documentIdsForTag(tagId);
+    final int deleted = await (delete(
       tags,
-    )..where(($TagsTable t) => t.id.equals(tagId))).getSingleOrNull();
-  }
+    )..where(($TagsTable t) => t.id.equals(tagId))).go();
+    return (deletedCount: deleted, documentIds: linked);
+  });
 
-  /// Deletes [tagId] (`document_tags` rows cascade automatically).
-  Future<int> deleteTag(String tagId) {
-    return (delete(tags)..where(($TagsTable t) => t.id.equals(tagId))).go();
-  }
+  Future<List<TagWithCount>> listWithCounts() async =>
+      mapTagsWithCounts(attachedDatabase, await buildTagsWithCountsQuery(attachedDatabase).get());
 
-  /// Lists all tags with active (non-trashed) document counts in one query.
-  Future<List<TagWithCount>> listWithCounts() async {
-    final Expression<int> activeCountExpr = documents.id.count();
-    final JoinedSelectStatement<HasResultSet, dynamic> query =
-        select(tags).join(<Join<HasResultSet, dynamic>>[
-          leftOuterJoin(
-            documentTags,
-            documentTags.tagId.equalsExp(tags.id),
-            useColumns: false,
-          ),
-          leftOuterJoin(
-            documents,
-            documents.id.equalsExp(documentTags.documentId) &
-                documents.deletedAtMs.isNull(),
-            useColumns: false,
-          ),
-        ])
-          ..addColumns(<Expression<Object>>[activeCountExpr])
-          ..groupBy(<Expression<Object>>[tags.id])
-          ..orderBy(<OrderingTerm>[
-            OrderingTerm.asc(tags.nameKey),
-            OrderingTerm.asc(tags.id),
-          ]);
+  Stream<List<TagWithCount>> watchListWithCounts() =>
+      buildTagsWithCountsQuery(attachedDatabase).watch().map((rows) => mapTagsWithCounts(attachedDatabase, rows));
 
-    final List<TypedResult> rows = await query.get();
-    return rows.map((TypedResult row) {
-      final TagRow tag = row.readTable(tags);
-      return TagWithCount(
-        id: tag.id,
-        name: tag.name,
-        nameKey: tag.nameKey,
-        colorKey: tag.colorKey,
-        createdAtMs: tag.createdAtMs,
-        activeDocumentCount: row.read(activeCountExpr) ?? 0,
-      );
-    }).toList();
-  }
-
-  /// Idempotently links [tagId] to all [documentIds].
   Future<void> assign(List<String> documentIds, String tagId) async {
     if (documentIds.isEmpty) return;
     await batch((Batch b) {
@@ -162,59 +220,58 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
         documentTags,
         documentIds
             .toSet()
-            .map(
-              (String docId) =>
-                  DocumentTagsCompanion.insert(documentId: docId, tagId: tagId),
-            )
+            .map((id) => DocumentTagsCompanion.insert(documentId: id, tagId: tagId))
             .toList(),
         mode: InsertMode.insertOrIgnore,
       );
     });
   }
 
-  /// Removes links between [documentIds] and [tagId].
-  Future<int> unassign(List<String> documentIds, String tagId) {
-    if (documentIds.isEmpty) return Future<int>.value(0);
-    return (delete(documentTags)
-          ..where(
-            ($DocumentTagsTable t) =>
-                t.tagId.equals(tagId) & t.documentId.isIn(documentIds),
-          ))
-        .go();
-  }
+  Future<TagAssignOutcome> assignWithLimit(
+    List<String> documentIds,
+    String tagId, {
+    int maxPerDocument = 10,
+  }) => applyChoicesWithLimit(
+    <String, DocTagDelta>{
+      for (final String id in documentIds)
+        id: (addTagIds: <String>{tagId}, removeTagIds: const <String>{}),
+    },
+    maxPerDocument: maxPerDocument,
+  );
 
-  /// Atomically replaces all tag assignments for [documentId].
-  Future<void> replaceTagsForDocument(
-    String documentId,
-    List<String> tagIds,
-  ) async {
+  Future<TagAssignOutcome> applyChoicesWithLimit(
+    Map<String, DocTagDelta> changesByDoc, {
+    int maxPerDocument = 10,
+  }) => applyChoicesInTx(attachedDatabase, changesByDoc, maxPerDocument: maxPerDocument);
+
+  Future<int> unassign(List<String> documentIds, String tagId) => documentIds.isEmpty
+      ? Future<int>.value(0)
+      : (delete(documentTags)
+            ..where(($DocumentTagsTable t) =>
+                t.tagId.equals(tagId) & t.documentId.isIn(documentIds)))
+          .go();
+
+  Future<void> replaceTagsForDocument(String documentId, List<String> tagIds) async {
     await transaction<void>(() async {
-      await (delete(
-        documentTags,
-      )..where(($DocumentTagsTable t) => t.documentId.equals(documentId))).go();
+      await (delete(documentTags)..where(($DocumentTagsTable t) => t.documentId.equals(documentId))).go();
       if (tagIds.isEmpty) return;
       await batch((Batch b) {
         b.insertAll(
           documentTags,
-          tagIds
-              .toSet()
-              .map(
-                (String tid) => DocumentTagsCompanion.insert(
-                  documentId: documentId,
-                  tagId: tid,
-                ),
-              )
-              .toList(),
+          tagIds.toSet().map((tid) => DocumentTagsCompanion.insert(documentId: documentId, tagId: tid)).toList(),
           mode: InsertMode.insertOrIgnore,
         );
       });
     });
   }
 
-  /// Loads tag IDs for multiple [documentIds] in a single query.
-  Future<Map<String, List<String>>> tagIdsForDocuments(
-    List<String> documentIds,
-  ) async {
+  Future<TagAssignOutcome> replaceTagsForDocumentWithLimit(
+    String documentId,
+    List<String> tagIds, {
+    int maxPerDocument = 10,
+  }) => replaceTagsInTx(attachedDatabase, documentId, tagIds, maxPerDocument: maxPerDocument);
+
+  Future<Map<String, List<String>>> tagIdsForDocuments(List<String> documentIds) async {
     if (documentIds.isEmpty) return <String, List<String>>{};
     final List<DocumentTagRow> rows = await (select(documentTags)
           ..where(($DocumentTagsTable t) => t.documentId.isIn(documentIds)))
@@ -226,11 +283,8 @@ class TagsDao extends DatabaseAccessor<AppDatabase> with _$TagsDaoMixin {
     return map;
   }
 
-  /// Returns all document IDs linked to [tagId].
-  Future<List<String>> documentIdsForTag(String tagId) async {
-    final List<DocumentTagRow> rows = await (select(
-      documentTags,
-    )..where(($DocumentTagsTable t) => t.tagId.equals(tagId))).get();
-    return rows.map((DocumentTagRow r) => r.documentId).toList();
-  }
+  Future<List<String>> documentIdsForTag(String tagId) async =>
+      (await (select(documentTags)..where(($DocumentTagsTable t) => t.tagId.equals(tagId))).get())
+          .map((r) => r.documentId)
+          .toList();
 }

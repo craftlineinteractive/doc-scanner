@@ -10,6 +10,7 @@ import '../tables/pages_table.dart';
 import '../tables/tags_table.dart';
 import 'documents_helpers.dart';
 import 'documents_query_helper.dart';
+import 'tags_dao_helper.dart';
 
 part 'documents_dao.g.dart';
 
@@ -35,6 +36,8 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
     List<NewPageInput> pages = const <NewPageInput>[],
     bool isFavorite = false,
     bool isLocked = false,
+    List<String> unionTagSourceDocIds = const <String>[],
+    int maxTagsPerDocument = 10,
     int? nowMs,
   }) async {
     if (id != null && !VaultLayout.isValidHexId(id)) {
@@ -106,6 +109,14 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
             ],
           );
         });
+      }
+      if (unionTagSourceDocIds.isNotEmpty) {
+        await copyUnionTagsInTx(
+          attachedDatabase,
+          sourceDocIds: unionTagSourceDocIds,
+          targetDocId: docId,
+          maxTagsPerDocument: maxTagsPerDocument,
+        );
       }
       final DocumentRow created = (await getById(docId))!;
       return DbWriteResult.ok(created);
@@ -391,6 +402,8 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
     DuplicatePlan plan,
     String newDocumentId,
     List<DuplicatePageCopy> pageCopies, {
+    bool copyTags = true,
+    int maxTagsPerDocument = 10,
     int? nowMs,
   }) async {
     if (!VaultLayout.isValidHexId(newDocumentId) ||
@@ -514,6 +527,15 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
             ],
           );
         });
+      }
+
+      if (copyTags) {
+        await copyUnionTagsInTx(
+          attachedDatabase,
+          sourceDocIds: <String>[plan.sourceDocId],
+          targetDocId: newDocumentId,
+          maxTagsPerDocument: maxTagsPerDocument,
+        );
       }
 
       return DbWriteResult.ok((await getById(newDocumentId))!);
