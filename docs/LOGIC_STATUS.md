@@ -12,7 +12,7 @@
 - **`SIM`** — Timed or scripted simulation exists (export progress, language download, capture/OCR/sync/billing); real engine/SDK integration remains.
 - **`UI`** — Screen, widgets, and navigation shell exist cleanly without underlying real processing engine.
 - **`NONE`** — Pure infrastructure / release plumbing not yet started (DB schema, keystore, Play Console).
-- **`DONE`** — Production-ready with real persistence/OS integration (**20 items** after Wave 1 Prompt 4).
+- **`DONE`** — Production-ready with real persistence/OS integration (**22 items** after Wave 1 Prompt 5).
 
 ---
 
@@ -21,9 +21,9 @@
 ### By Status
 | Status | Count | Meaning in Phase 2 |
 |---|---|---|
-| `DONE` | 20 | Fully wired to real persistence/OS APIs |
-| `RULES` | 19 | Pure domain logic + tests done; wire real I/O |
-| `STATE` | 32 | In-memory Riverpod state done; persist & connect OS |
+| `DONE` | 22 | Fully wired to real persistence/OS APIs |
+| `RULES` | 18 | Pure domain logic + tests done; wire real I/O |
+| `STATE` | 31 | In-memory Riverpod state done; persist & connect OS |
 | `SIM` | 11 | Simulated UX flow done; replace with real engine/SDK |
 | `UI` | 9 | UI shell done; add logic/assets/legal sign-off |
 | `NONE` | 7 | New Phase 2 infra/release setup required |
@@ -65,9 +65,9 @@
 | `F-008` | Library | Documents & folders CRUD, move, duplicate, counts | L | 3 | `DONE` | `DatabaseLibraryRepository`, `DatabaseLibraryOps`, `LibraryStoreNotifier` FIFO queue, Vault copy-before-commit duplicate/merge with `JobProgressDialog` & rollback, session Undo | Wire real scan/import producers & document `Lock`/`Unlock` (`F-046`) | `F-001`, `F-002` | N | Lock/Unlock options show stub notice in production until `F-046` | `drift 2.36.0` (`verified`) | Wave 1 |
 | `F-009` | Library | Home & folder sort order and list/grid view mode | S | 1 | `STATE` | `SortOption` pure comparators & parity tests over persisted DB rows | Persist selected `SortOption` and list/grid preference per scope | `F-001`, `F-008` | N | Keep pure comparator parity on persisted records | `shared_preferences` (`unverified`) | Wave 1 |
 | `F-010` | Library | Folder hierarchy & breadcrumb path navigation | S | 2 | `DONE` | `DatabaseLibraryRepository` + `FoldersDao` CRUD, folder styles (`colorKey`/`iconKey`), derived `itemCount` | `Folder Navigation Path` pref toggle persistence (`F-074`) & nested folders if added | `F-008` | N | Flat folder hierarchy with safe delete-to-Trash | — | Wave 1 |
-| `F-011` | Library | Tags CRUD & multi-doc tag assignment (`max 30 / 10`) | M | 2 | `RULES` | `lib/features/tags/` + session-only tag overlay on `DatabaseLibraryRepository` | Persist `tags` and `document_tags` join table in DB (F-011 prompt) | `F-001`, `F-008` | N | Preserve Undo restoration of tag + all document links | `drift` (`unverified`) | Wave 1 |
+| `F-011` | Library | Tags CRUD & multi-doc tag assignment (`max 30 / 10`) | M | 2 | `DONE` | `DatabaseTagsRepository` (`tags` & `document_tags`, `max 30 / 10`), live `watchAllLinks()` + `DatabaseLibraryRepository` stream join, Undo restoring tag id + surviving links, duplicate/merge tag union propagation | None for persistence | `F-001`, `F-008` | N | Preserve Undo restoration of tag + all document links | `drift 2.36.0` (`verified`) | Wave 1 |
 | `F-012` | Library | Favourites toggle & sorted query | S | 1 | `DONE` | Persisted `isFavorite` column via `DatabaseLibraryRepository.toggleFavorite` & reactive filtered UI | None for persistence | `F-008` | N | Instant optimistic UI update with DB reconciliation | `drift 2.36.0` (`verified`) | Wave 1 |
-| `F-013` | Library | Trash bin, 30-day retention & auto-purge | M | 3 | `STATE` | `DatabaseTrashBridge` (`watchTrashedItems`, `daysLeft` 0..30, missing-folder/conflict restore to Root) | Replace production `Delete forever`/`Empty trash` stubs & schedule 30-day WorkManager auto-purge | `F-001`, `F-002`, `F-008` | N | Permanently deleting must unlink files + OCR + annotations | `workmanager` (`unverified`) | Wave 1 |
+| `F-013` | Library | Trash bin, 30-day retention & auto-purge | M | 3 | `DONE` | `DatabaseTrashRepository` (`PersistentTrashRepository`), all-or-nothing `HardDeleteRefused`, DB-first/Vault-second `Delete forever` & `Empty trash`, `TrashPurgeScheduler` (30-day policy, 100/run cap, clock-skew guard, startup/6h-resume/open triggers) | Optional OS background `workmanager` scheduling & `F-042` monotonic clock hardening | `F-001`, `F-002`, `F-008` | N | Permanently deleting removes only pages of hard-deleted rows; OCR/annotations unlink follows Wave 3–4 tables | `drift 2.36.0` (`verified`), `workmanager` (`optional`) | Wave 1 |
 | `F-014` | Library | Full-text search index (SQLite FTS5) & locked suppression | L | 4 | `RULES` | `lib/features/search/` (snippet highlight + locked suppression rules) | Index titles, folder names, tags & extracted OCR text in FTS5; exclude locked doc text | `F-001`, `F-028`, `F-046` | N | Locked doc leakage in FTS snippets if not filtered/encrypted | `drift` FTS5 (`unverified`) | Wave 3 |
 | `F-015` | Library | Document details metadata (real size, DPI, dates, status) | S | 2 | `STATE` | `ScanDocument` backed by persisted DB `sizeBytesExact`, `pageCount`, `createdAt`, `modifiedAt`, `lastOpenedAt` | Read real image DPI dimensions & persisted non-hash OCR status | `F-002`, `F-008` | N | Remove remaining deterministic hash OCR status derivation | — | Wave 1 |
 | `F-016` | Library | Folder/document name & file name validation | S | 1 | `DONE` | `NameValidator` wired synchronously against live snapshot & DB `titleKey`/`nameKey` scope checks | `FileNameValidator` export persistence (`F-030`) remains Wave 4 | `F-008` | N | Case-insensitive uniqueness; Unicode NFC/NFD folding deferred | — | Wave 1 |

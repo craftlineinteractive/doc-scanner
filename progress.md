@@ -11,9 +11,9 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: Logic Wave 1, Prompt 5 (F-011 Persistent Tags, F-012 Favourites Check, F-013 Real Trash & 30-Day Purge)
+- **Current Milestone**: Logic Wave 1, Prompt 5 Complete (F-011 Persistent Tags, F-012 Favourites Check, F-013 Real Trash & 30-Day Purge)
 - **W1-5 Rollback Start Commit (`ui-v2`):** `2e00f7e575121cfc30c03623da065ebcce16852f` on `main` (Baseline: `dart analyze lib test` 0 issues; `flutter test` `767 passed, 5 skipped` in `105.4 s`; Release APK `70,079,270` bytes; 3-run cold starts: Release median `1385 ms` (`1605`, `1385`, `916`), Debug median `3773 ms` (`6301`, `3773`, `3078`)).
-- **Status**: `logic/w1-04-library` merged into `main` (`61cca6f`, tagged `logic-w1-04`), merged local Wave 1 branches safely cleaned (`archive/ui-complete` preserved), W1-4 verification completed ([W1_04_verification.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/reports/W1_04_verification.md)), and **UI v2** owner changes implemented, tested, and emulator-verified ([UI_CHANGES_V2.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/UI_CHANGES_V2.md), tagged `ui-v2`). `dart analyze lib test`: 0 issues; all 48 goldens passing (`845,945` bytes).
+- **Status**: Wave 1 Prompt 5 landed on `main` (`7d9bbd2`..`c082ee1` + docs commit): `DatabaseTagsRepository` (`max 30 / 10`), Undo w/ original tag `id` & surviving links, `DatabaseLibraryRepository` live tag stream join, duplicate/merge tag union propagation, `DatabaseTrashRepository` (replacing `DatabaseTrashBridge`), all-or-nothing `HardDeleteRefused`, DB-first/Vault-second permanent delete & empty trash, `TrashPurgeScheduler` (30-day purge, 100/run cap, clock-skew guard, startup/6h-resume/open triggers), shared `SerialWriteQueue` (`60 s` timeout), and `LIBRARY_SELFTEST PASS steps=10`. Wait for owner review/tag on `main`.
 
 ## Milestone Checklist
 - [x] **M0: Foundation & UI Gallery** (`4adb380`)
@@ -229,6 +229,7 @@ Every task must tick:
 ## Verification Log
 | Date | Check | Result | Notes |
 |---|---|---|---|
+| 2026-12-23 | Wave 1 Prompt 5 (`F-011`, `F-012`, `F-013` on `main`) | PASS (`0 issues` / `798 passed, 5 skipped` in `2m42s` w/ `-j 2`) | Commits `7d9bbd2`..`c082ee1` (+ docs); 48 goldens unchanged; Release APK `70,472,486` bytes (`+393,216` vs `70,079,270`); Release cold start median `913 ms` (`1291`, `913`, `733 ms`); `LIBRARY_SELFTEST PASS steps=10`; `ageTrashForDev` absent from release `libapp.so`; `RealReleaseTag` persisted across `am force-stop`; purge 29d/31d boundary + kill-mid-delete + 3,020-doc emulator bench verified |
 | 2026-12-22 | Post-W1-4 `main` Baseline (`61cca6f`, tag `logic-w1-04`) | PASS (`0 issues` / `749 passed, 5 skipped` in `1m13s`) | 71 routes, 318 gallery entries; Release APK `70,079,270 bytes` (`66.8 MB`); 3-run medians: Release `936 ms` (`2333`, `936`, `869 ms`), Debug `3185 ms` (`4625`, `3185`, `3061 ms`) |
 | 2026-12-22 | Wave 1 Prompt 4 Gate (`logic/w1-04-library`) | PASS (`emulator-5554` + DB/Vault) | `DatabaseLibraryRepository`, `DatabaseLibraryOps`, `DatabaseTrashBridge`, `/dev/library` (71 routes); Release APK `70,079,270 bytes` (`66.8 MB`, `+1.74%`); Release cold start `1468 ms` (`WaitTime 1476`); `LIBRARY_SELFTEST PASS steps=6`; 6,052-doc scroll & Demo toggle fix (`bb3f822`) verified |
 | 2026-12-21 | Wave 1 Prompt 4 Baseline (`logic/w1-04-library`) | PASS (`0 issues` / `718 passed, 5 skipped` in `1m12s` on `main` @ `eb33ec0`) | Merged W1-3 (`eb33ec0`), tagged `logic-w1-03`; 70 routes, 318 gallery entries; Release APK `68,883,238 bytes` (`65.7 MB`); cold start Debug `4840 ms`, Release `1488 ms` |
