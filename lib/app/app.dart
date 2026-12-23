@@ -13,6 +13,7 @@ import '../core/theme/theme_presets.dart';
 import '../core/widgets/feedback/app_snackbar.dart';
 import '../features/home/application/home_providers.dart';
 import '../features/themes/application/theme_providers.dart';
+import '../features/trash/application/trash_purge_scheduler.dart';
 import 'app_lock_gate.dart';
 import 'app_router.dart';
 import 'providers/vault_providers.dart';
@@ -52,10 +53,12 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
   final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
   Timer? _startupCleanupTimer;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: _handleAppResume);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(disableStartupMaintenanceProvider)) return;
@@ -65,6 +68,15 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
         unawaited(_runStartupTempCleanup());
       });
     });
+  }
+
+  void _handleAppResume() {
+    if (!mounted) return;
+    if (ref.read(disableStartupMaintenanceProvider)) return;
+    final TrashPurgeScheduler? scheduler = ref.read(trashPurgeSchedulerProvider);
+    if (scheduler != null) {
+      unawaited(scheduler.runOnResume());
+    }
   }
 
   Future<void> _runStartupTempCleanup() async {
@@ -80,11 +92,17 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
         'failure': userMessage(failure).code,
       });
     }
+    if (!mounted) return;
+    final TrashPurgeScheduler? scheduler = ref.read(trashPurgeSchedulerProvider);
+    if (scheduler != null) {
+      unawaited(scheduler.runOnStartup());
+    }
   }
 
   @override
   void dispose() {
     _startupCleanupTimer?.cancel();
+    _lifecycleListener.dispose();
     super.dispose();
   }
 

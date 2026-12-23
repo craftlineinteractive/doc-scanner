@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -9,6 +11,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/domain/library_types.dart';
 import '../../application/trash_providers.dart';
+import '../../application/trash_purge_scheduler.dart';
 import '../../domain/trash_item.dart';
 import '../../domain/trash_repository.dart';
 import '../sheets/trash_item_options_sheet.dart';
@@ -38,6 +41,12 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
   void _applyInitialState() {
     final TrashNotifier notifier = ref.read(trashProvider.notifier);
+    if (notifier.isPersistent && widget.initialState == 'list') {
+      final TrashPurgeScheduler? scheduler = ref.read(trashPurgeSchedulerProvider);
+      if (scheduler != null) {
+        unawaited(scheduler.runOnTrashOpened());
+      }
+    }
 
     switch (widget.initialState) {
       case 'empty':
