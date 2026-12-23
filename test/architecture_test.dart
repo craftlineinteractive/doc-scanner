@@ -33,6 +33,7 @@ const Set<String> _allowedApplicationDataImports = <String>{
 const Set<String> _allowedDatabaseDataFiles = <String>{
   'lib/features/home/data/database_library_ops.dart',
   'lib/features/home/data/database_library_repository.dart',
+  'lib/features/tags/data/database_tags_repository.dart',
   'lib/features/trash/data/database_trash_bridge.dart',
 };
 

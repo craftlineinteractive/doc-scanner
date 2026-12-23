@@ -4,17 +4,25 @@ class Tag {
     required this.id,
     required this.name,
     required this.colorKey,
+    this.createdAtMs,
   });
 
   final String id;
   final String name;
   final String colorKey;
+  final int? createdAtMs;
 
-  Tag copyWith({String? id, String? name, String? colorKey}) {
+  Tag copyWith({
+    String? id,
+    String? name,
+    String? colorKey,
+    int? createdAtMs,
+  }) {
     return Tag(
       id: id ?? this.id,
       name: name ?? this.name,
       colorKey: colorKey ?? this.colorKey,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
     );
   }
 }

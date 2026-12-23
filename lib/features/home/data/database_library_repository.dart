@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/daos/tags_dao_helper.dart';
 import '../../../core/database/database_models.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/logging/app_logger.dart';
@@ -12,6 +13,7 @@ import '../../../core/theme/folder_style_tokens.dart';
 import '../../../core/utils/clock_provider.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/name_validator.dart';
+import '../../../core/utils/serial_write_queue.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
 import '../../import_export/domain/import_rules.dart';
 import '../../tags/domain/tag_rules.dart';
@@ -29,6 +31,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required AppDatabase db,
     Vault? vault,
     Future<Vault> Function()? vaultResolver,
+    SerialWriteQueue? writeQueue,
     AppClock? clock,
     IdGenerator? idGenerator,
     Duration perFileDelay = Duration.zero,
@@ -37,6 +40,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
        _db = db,
        _vault = vault,
        _vaultResolver = vaultResolver,
+       _queue = writeQueue ?? SerialWriteQueue(),
        _clock = clock ?? DateTime.now,
        _ids = idGenerator ?? db.idGenerator {
     _ops = DatabaseLibraryOps(
@@ -53,16 +57,13 @@ class DatabaseLibraryRepository implements LibraryRepository {
   final AppDatabase _db;
   Vault? _vault;
   final Future<Vault> Function()? _vaultResolver;
+  final SerialWriteQueue _queue;
   final AppClock _clock;
   final IdGenerator _ids;
   late final DatabaseLibraryOps _ops;
 
   Future<Vault> _resolveVault() async => _vault ??= await _vaultResolver!();
 
-  /// Session-only tag overlay preserved in memory until F-011 tag persistence.
-  final Map<String, Set<String>> _sessionDocTags = <String, Set<String>>{};
-  final StreamController<void> _tagOverlayController =
-      StreamController<void>.broadcast();
   _DbUndoAction? _lastUndo;
   bool _disposed = false;
 
@@ -82,7 +83,10 @@ class DatabaseLibraryRepository implements LibraryRepository {
     );
   }
 
-  ScanDocument _mapDocument(DocumentRow row) {
+  ScanDocument _mapDocument(
+    DocumentRow row, [
+    Set<String> tagIds = const <String>{},
+  ]) {
     final MockDocumentVariant variant = MockDocumentVariant
         .values[row.id.hashCode.abs() % MockDocumentVariant.values.length];
     return ScanDocument(
@@ -104,9 +108,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
       isLocked: row.isLocked,
       isSynced: row.syncedAtMs != null,
       folderId: row.folderId,
-      tagIds: Set<String>.unmodifiable(
-        _sessionDocTags[row.id] ?? const <String>{},
-      ),
+      tagIds: Set<String>.unmodifiable(tagIds),
     );
   }
 
@@ -125,6 +127,23 @@ class DatabaseLibraryRepository implements LibraryRepository {
       filterKey: row.filterKey,
       createdAtMs: row.createdAtMs,
     );
+  }
+
+  Future<T> _runWrite<T>(String op, Future<T> Function() action) =>
+      _queue.run(op, () => _runSafe(op, action));
+
+  Future<List<ScanDocument>> _hydrateDocuments(List<DocumentRow> rows) async {
+    if (rows.isEmpty) return const <ScanDocument>[];
+    final Map<String, List<String>> tagsByDoc = await _db.tagsDao
+        .tagIdsForDocuments(rows.map((DocumentRow r) => r.id).toList());
+    return rows
+        .map(
+          (DocumentRow r) => _mapDocument(
+            r,
+            (tagsByDoc[r.id] ?? const <String>[]).toSet(),
+          ),
+        )
+        .toList();
   }
 
   Future<T> _runSafe<T>(String op, Future<T> Function() action) async {
@@ -218,12 +237,27 @@ class DatabaseLibraryRepository implements LibraryRepository {
   Stream<List<ScanDocument>> watchDocuments() {
     late StreamController<List<ScanDocument>> controller;
     StreamSubscription<List<DocumentRow>>? docsSub;
-    StreamSubscription<void>? tagsSub;
+    StreamSubscription<List<TagLinkPair>>? linksSub;
     List<DocumentRow>? latestRows;
+    Map<String, Set<String>>? latestTagsByDoc;
 
     void emitIfReady() {
-      if (controller.isClosed || _disposed || latestRows == null) return;
-      controller.add(latestRows!.map(_mapDocument).toList());
+      if (controller.isClosed ||
+          _disposed ||
+          latestRows == null ||
+          latestTagsByDoc == null) {
+        return;
+      }
+      controller.add(
+        latestRows!
+            .map(
+              (DocumentRow row) => _mapDocument(
+                row,
+                latestTagsByDoc![row.id] ?? const <String>{},
+              ),
+            )
+            .toList(),
+      );
     }
 
     controller = StreamController<List<ScanDocument>>.broadcast(
@@ -235,13 +269,23 @@ class DatabaseLibraryRepository implements LibraryRepository {
           },
           onError: controller.addError,
         );
-        tagsSub = _tagOverlayController.stream.listen((_) => emitIfReady());
+        linksSub = _db.tagsDao.watchAllLinks().listen(
+          (List<TagLinkPair> links) {
+            final Map<String, Set<String>> map = <String, Set<String>>{};
+            for (final TagLinkPair link in links) {
+              map.putIfAbsent(link.documentId, () => <String>{}).add(link.tagId);
+            }
+            latestTagsByDoc = map;
+            emitIfReady();
+          },
+          onError: controller.addError,
+        );
       },
       onCancel: () async {
         await docsSub?.cancel();
-        await tagsSub?.cancel();
+        await linksSub?.cancel();
         docsSub = null;
-        tagsSub = null;
+        linksSub = null;
       },
     );
     return controller.stream;
@@ -301,7 +345,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
         offset: offset,
       ),
     );
-    return rows.map(_mapDocument).toList();
+    return _hydrateDocuments(rows);
   });
 
   (DocSortColumn, SortDirection) _mapSortOption(SortOption option) {
@@ -328,7 +372,12 @@ class DatabaseLibraryRepository implements LibraryRepository {
       if (!VaultLayout.isValidHexId(documentId)) return null;
       final DocumentRow? row = await _db.documentsDao.getById(documentId);
       if (row == null || row.deletedAtMs != null) return null;
-      return _mapDocument(row);
+      final Map<String, List<String>> tagsMap = await _db.tagsDao
+          .tagIdsForDocuments(<String>[row.id]);
+      return _mapDocument(
+        row,
+        (tagsMap[row.id] ?? const <String>[]).toSet(),
+      );
     },
   );
 
@@ -362,7 +411,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
-  }) => _runSafe('createFolder', () async {
+  }) => _runWrite('library.createFolder', () async {
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
     );
@@ -388,8 +437,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   });
 
   @override
-  Future<void> renameFolder(String folderId, String newName) => _runSafe(
-    'renameFolder',
+  Future<void> renameFolder(String folderId, String newName) => _runWrite(
+    'library.renameFolder',
     () async {
       final NameValidationResult validation = NameValidator.validateFolderName(
         newName,
@@ -417,7 +466,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
-  }) => _runSafe('updateFolderStyle', () async {
+  }) => _runWrite('library.updateFolderStyle', () async {
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
     );
@@ -440,8 +489,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   });
 
   @override
-  Future<int> softDeleteFolder(String folderId) => _runSafe(
-    'softDeleteFolder',
+  Future<int> softDeleteFolder(String folderId) => _runWrite(
+    'library.softDeleteFolder',
     () async {
       final FolderRow? existing = VaultLayout.isValidHexId(folderId)
           ? await _db.foldersDao.getById(folderId)
@@ -460,8 +509,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   );
 
   @override
-  Future<LibraryRestoreResult> restoreFolder(String folderId) => _runSafe(
-    'restoreFolder',
+  Future<LibraryRestoreResult> restoreFolder(String folderId) => _runWrite(
+    'library.restoreFolder',
     () async {
       final FolderRestoreOutcome outcome = await _db.foldersDao.restore(
         folderId,
@@ -492,7 +541,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
   Future<LibraryMoveResult> moveDocuments(
     Set<String> ids,
     String? targetFolderId,
-  ) => _runSafe('moveDocuments', () async {
+  ) => _runWrite('library.moveDocuments', () async {
     if (ids.isEmpty) {
       return const LibraryMoveResult(
         movedIds: <String>[],
@@ -524,8 +573,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   });
 
   @override
-  Future<void> renameDocument(String documentId, String newTitle) => _runSafe(
-    'renameDocument',
+  Future<void> renameDocument(String documentId, String newTitle) => _runWrite(
+    'library.renameDocument',
     () async {
       final NameValidationResult validation =
           NameValidator.validateDocumentName(newTitle);
@@ -547,8 +596,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   );
 
   @override
-  Future<bool> toggleFavourite(Set<String> ids) => _runSafe(
-    'toggleFavourite',
+  Future<bool> toggleFavourite(Set<String> ids) => _runWrite(
+    'library.toggleFavourite',
     () async {
       if (ids.isEmpty) return false;
       final List<DocumentRow> activeTargets = <DocumentRow>[];
@@ -572,8 +621,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   );
 
   @override
-  Future<void> setLocked(Set<String> ids, bool locked) => _runSafe(
-    'setLocked',
+  Future<void> setLocked(Set<String> ids, bool locked) => _runWrite(
+    'library.setLocked',
     () async {
       if (ids.isEmpty) return;
       final Map<String, bool> prev = <String, bool>{};
@@ -594,14 +643,16 @@ class DatabaseLibraryRepository implements LibraryRepository {
   );
 
   @override
-  Future<void> markOpened(String documentId) => _runSafe('markOpened', () async {
+  Future<void> markOpened(String documentId) => _runWrite(
+    'library.markOpened',
+    () async {
     if (!VaultLayout.isValidHexId(documentId)) return;
     await _db.documentsDao.markOpened(documentId, nowMs: _nowMs());
   });
 
   @override
-  Future<int> softDeleteDocuments(Set<String> ids) => _runSafe(
-    'softDeleteDocuments',
+  Future<int> softDeleteDocuments(Set<String> ids) => _runWrite(
+    'library.softDeleteDocuments',
     () async {
       if (ids.isEmpty) return 0;
       final List<String> idList = ids.toList();
@@ -620,8 +671,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
   );
 
   @override
-  Future<LibraryRestoreResult> restoreDocuments(Set<String> ids) => _runSafe(
-    'restoreDocuments',
+  Future<LibraryRestoreResult> restoreDocuments(Set<String> ids) => _runWrite(
+    'library.restoreDocuments',
     () async {
       if (ids.isEmpty) {
         return const LibraryRestoreResult(restoredIds: <String>[]);
@@ -645,7 +696,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required List<LibraryPageInput> pages,
     bool isFavorite = false,
     bool isLocked = false,
-  }) => _runSafe('createDocumentFromPageFiles', () async {
+  }) => _runWrite('library.createDocumentFromPageFiles', () async {
     final NameValidationResult validation = NameValidator.validateDocumentName(
       title,
     );
@@ -717,13 +768,13 @@ class DatabaseLibraryRepository implements LibraryRepository {
     Set<String> ids, {
     List<String>? preallocatedDocIds,
     CancellationToken? cancelToken,
-  }) => _runSafe('duplicateDocuments', () async {
+  }) => _runWrite('library.duplicateDocuments', () async {
     final List<DocumentRow> rows = await _ops.duplicateDocuments(
       ids,
       preallocatedDocIds: preallocatedDocIds,
       cancelToken: cancelToken,
     );
-    return rows.map(_mapDocument).toList();
+    return _hydrateDocuments(rows);
   });
 
   @override
@@ -733,7 +784,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required String name,
     required bool keepOriginals,
     CancellationToken? cancelToken,
-  }) => _runSafe('mergeDocuments', () async {
+  }) => _runWrite('library.mergeDocuments', () async {
     final res = await _ops.mergeDocuments(
       orderedIds,
       preallocatedDocId: preallocatedDocId,
@@ -745,7 +796,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     if (res.deletedOriginalIds.isNotEmpty) {
       _lastUndo = _UndoMerge(res.merged!.id, res.deletedOriginalIds);
     }
-    return _mapDocument(res.merged!);
+    return (await _hydrateDocuments(<DocumentRow>[res.merged!])).single;
   });
 
   @override
@@ -758,7 +809,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
   // ---------------------------------------------------------------------------
 
   @override
-  Future<bool> undoLast() => _runSafe('undoLast', () async {
+  Future<bool> undoLast() => _runWrite('library.undoLast', () async {
     final _DbUndoAction? action = _lastUndo;
     if (action == null) return false;
     _lastUndo = null;
@@ -805,11 +856,22 @@ class DatabaseLibraryRepository implements LibraryRepository {
         }
         return true;
       case _UndoAssignTags(:final Map<String, Set<String>> prevTagsByDocId):
+        final Set<String> liveTagIds =
+            (await _db.tagsDao.watchAllTags().first).map((t) => t.id).toSet();
+        bool anyUpdated = false;
         for (final MapEntry<String, Set<String>> e in prevTagsByDocId.entries) {
-          _sessionDocTags[e.key] = Set<String>.from(e.value);
+          final List<String> surviving = e.value
+              .where(liveTagIds.contains)
+              .toList();
+          final TagAssignOutcome out = await _db.tagsDao
+              .replaceTagsForDocumentWithLimit(
+                e.key,
+                surviving,
+                maxPerDocument: TagLimits.maxTagsPerDocument,
+              );
+          if (out is TagAssignOk) anyUpdated = true;
         }
-        _notifyTagOverlayChanged();
-        return true;
+        return anyUpdated;
       case _UndoMerge(
         :final String mergedDocId,
         :final List<String> deletedOriginalIds,
@@ -830,53 +892,51 @@ class DatabaseLibraryRepository implements LibraryRepository {
     }
   });
 
-  void _notifyTagOverlayChanged() {
-    if (!_disposed && !_tagOverlayController.isClosed) {
-      _tagOverlayController.add(null);
-    }
-  }
+  @override
+  String? assignTags(Set<String> docIds, LibraryTagSelection desired) => null;
 
   @override
-  String? assignTags(Set<String> docIds, LibraryTagSelection desired) {
+  Future<String?> assignTagsAsync(
+    Set<String> docIds,
+    LibraryTagSelection desired,
+  ) => _runWrite('library.assignTags', () async {
     if (docIds.isEmpty) return null;
-    final Map<String, Set<String>> prev = <String, Set<String>>{
-      for (final String id in docIds)
-        id: Set<String>.from(_sessionDocTags[id] ?? const <String>{}),
+    final Set<String> addIds = <String>{
+      for (final MapEntry<String, TriChoice> e in desired.entries)
+        if (e.value == TriChoice.all) e.key,
     };
-    final TagAssignmentResult res = applyTagSelection(prev, desired);
-    if (!res.isValid) return res.error;
-    for (final MapEntry<String, Set<String>> entry in res.updated!.entries) {
-      _sessionDocTags[entry.key] = entry.value;
+    final Set<String> removeIds = <String>{
+      for (final MapEntry<String, TriChoice> e in desired.entries)
+        if (e.value == TriChoice.none) e.key,
+    };
+    final Map<String, DocTagDelta> changes = <String, DocTagDelta>{
+      for (final String id in docIds)
+        id: (addTagIds: addIds, removeTagIds: removeIds),
+    };
+    final TagAssignOutcome out = await _db.tagsDao.applyChoicesWithLimit(
+      changes,
+      maxPerDocument: TagLimits.maxTagsPerDocument,
+    );
+    switch (out) {
+      case TagAssignOk(:final Map<String, Set<String>> previousTagIdsByDocId):
+        _lastUndo = _UndoAssignTags(previousTagIdsByDocId);
+        return null;
+      case TagAssignLimitExceeded():
+        throw const AppException(
+          AppFailure.validation(
+            'A document can have up to ${TagLimits.maxTagsPerDocument} tags',
+          ),
+        );
+      case TagAssignNotFound():
+        throw const AppException(AppFailure.notFound());
     }
-    _lastUndo = _UndoAssignTags(prev);
-    _notifyTagOverlayChanged();
-    return null;
-  }
+  });
 
   @override
-  Set<String> removeTagFromAll(String tagId) {
-    final Set<String> affected = <String>{};
-    for (final MapEntry<String, Set<String>> e in _sessionDocTags.entries) {
-      if (e.value.remove(tagId)) {
-        affected.add(e.key);
-      }
-    }
-    if (affected.isNotEmpty) _notifyTagOverlayChanged();
-    return affected;
-  }
+  Set<String> removeTagFromAll(String tagId) => const <String>{};
 
   @override
-  void restoreTagOnDocs(String tagId, Set<String> docIds) {
-    bool changed = false;
-    for (final String id in docIds) {
-      final Set<String> current = _sessionDocTags.putIfAbsent(
-        id,
-        () => <String>{},
-      );
-      if (current.add(tagId)) changed = true;
-    }
-    if (changed) _notifyTagOverlayChanged();
-  }
+  void restoreTagOnDocs(String tagId, Set<String> docIds) {}
 
   @override
   void restoreFromTrash(List<TrashItem> items) {}
@@ -887,7 +947,6 @@ class DatabaseLibraryRepository implements LibraryRepository {
   @override
   Future<void> dispose() async {
     _disposed = true;
-    await _tagOverlayController.close();
   }
 }
 

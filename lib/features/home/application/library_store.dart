@@ -595,36 +595,47 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
   }
 
   String? assignTags(Set<String> docIds, Map<String, TriChoice> desired) {
-    final String? err = _repo.assignTags(docIds, desired);
-    if (err != null) return err;
-    if (_sync != null) {
+    final SyncLibraryRepository? sync = _sync;
+    if (sync != null) {
+      final String? err = sync.assignTags(docIds, desired);
+      if (err != null) return err;
       _syncFromInMemory();
-    } else {
-      final Map<String, Set<String>> prev = <String, Set<String>>{
-        for (final ScanDocument d in state.documents)
-          if (docIds.contains(d.id)) d.id: d.tagIds,
-      };
-      final TagAssignmentResult res = applyTagSelection(prev, desired);
-      if (res.isValid && res.updated != null) {
-        state = state.copyWith(
-          documents: state.documents
-              .map(
-                (ScanDocument d) => res.updated!.containsKey(d.id)
-                    ? d.copyWith(tagIds: res.updated![d.id])
-                    : d,
-              )
-              .toList(),
-        );
-      }
+      return null;
     }
+
+    final Map<String, Set<String>> prev = <String, Set<String>>{
+      for (final ScanDocument d in state.documents)
+        if (docIds.contains(d.id)) d.id: d.tagIds,
+    };
+    final TagAssignmentResult res = applyTagSelection(prev, desired);
+    if (!res.isValid) return res.error;
+    if (res.updated != null) {
+      state = state.copyWith(
+        documents: state.documents
+            .map(
+              (ScanDocument d) => res.updated!.containsKey(d.id)
+                  ? d.copyWith(tagIds: res.updated![d.id])
+                  : d,
+            )
+            .toList(),
+      );
+    }
+    _enqueue(() => _repo.assignTagsAsync(docIds, desired)).ignore();
     return null;
   }
 
   Set<String> removeTagFromAll(String tagId) {
-    final Set<String> affected = _repo.removeTagFromAll(tagId);
-    if (_sync != null) {
+    final SyncLibraryRepository? sync = _sync;
+    if (sync != null) {
+      final Set<String> affected = sync.removeTagFromAll(tagId);
       _syncFromInMemory();
-    } else if (affected.isNotEmpty) {
+      return affected;
+    }
+    final Set<String> affected = state.documents
+        .where((ScanDocument d) => d.tagIds.contains(tagId))
+        .map((ScanDocument d) => d.id)
+        .toSet();
+    if (affected.isNotEmpty) {
       state = state.copyWith(
         documents: state.documents.map((ScanDocument d) {
           if (!d.tagIds.contains(tagId)) return d;
@@ -636,10 +647,13 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
   }
 
   void restoreTagOnDocs(String tagId, Set<String> docIds) {
-    _repo.restoreTagOnDocs(tagId, docIds);
-    if (_sync != null) {
+    final SyncLibraryRepository? sync = _sync;
+    if (sync != null) {
+      sync.restoreTagOnDocs(tagId, docIds);
       _syncFromInMemory();
-    } else if (docIds.isNotEmpty) {
+      return;
+    }
+    if (docIds.isNotEmpty) {
       state = state.copyWith(
         documents: state.documents.map((ScanDocument d) {
           if (!docIds.contains(d.id)) return d;

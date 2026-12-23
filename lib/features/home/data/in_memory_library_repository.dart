@@ -828,6 +828,12 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
   }
 
   @override
+  Future<String?> assignTagsAsync(
+    Set<String> docIds,
+    LibraryTagSelection desired,
+  ) async => assignTags(docIds, desired);
+
+  @override
   Set<String> removeTagFromAll(String tagId) {
     final Set<String> affected = <String>{};
     final List<ScanDocument> next = _state.documents.map((ScanDocument d) {

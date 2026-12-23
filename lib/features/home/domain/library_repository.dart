@@ -105,6 +105,10 @@ abstract class LibraryRepository {
 
   Future<bool> undoLast();
   String? assignTags(Set<String> docIds, LibraryTagSelection desired);
+  Future<String?> assignTagsAsync(
+    Set<String> docIds,
+    LibraryTagSelection desired,
+  );
   Set<String> removeTagFromAll(String tagId);
   void restoreTagOnDocs(String tagId, Set<String> docIds);
 

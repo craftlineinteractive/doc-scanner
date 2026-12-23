@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -14,7 +13,6 @@ import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
-import '../../../home/application/library_store.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../application/tags_store.dart';
 import '../../domain/tag.dart';
@@ -31,10 +29,7 @@ class ManageTagsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Tag> tags = ref.watch(tagsStoreProvider).tags;
-    final List<ScanDocument> docs = ref.watch(libraryStoreProvider).documents;
-    final Map<String, int> counts = tagCounts(
-      docs.map((ScanDocument d) => d.tagIds),
-    );
+    final Map<String, int> counts = ref.watch(activeTagCountsProvider);
     final bool tagsEnabled = ref.watch(
       settingsProvider.select((s) => s.tags),
     );

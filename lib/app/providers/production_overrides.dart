@@ -10,6 +10,8 @@ import '../../core/storage/method_channel_free_space.dart';
 import '../../core/utils/clock_provider.dart';
 import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
+import '../../features/tags/application/tags_store.dart';
+import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
 import '../../features/trash/data/database_trash_bridge.dart';
 import '../bootstrap.dart';
@@ -49,8 +51,18 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
         db: db,
         vaultResolver: () => ref.read(vaultProvider.future),
+        writeQueue: ref.watch(libraryWriteQueueProvider),
         clock: ref.watch(clockProvider),
         perFileDelayReader: () => ref.read(libraryOpsPerFileDelayProvider),
+      );
+      ref.onDispose(repo.dispose);
+      return repo;
+    }),
+    productionTagsRepositoryProvider.overrideWith((Ref ref) {
+      final DatabaseTagsRepository repo = DatabaseTagsRepository(
+        db: ref.watch(appDatabaseProvider),
+        writeQueue: ref.watch(libraryWriteQueueProvider),
+        clock: ref.watch(clockProvider),
       );
       ref.onDispose(repo.dispose);
       return repo;

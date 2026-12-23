@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/utils/clock_provider.dart';
+import '../../../core/utils/serial_write_queue.dart';
 import '../../tags/application/tags_store.dart';
 import '../../trash/application/trash_providers.dart';
 import '../data/in_memory_home_repository.dart';
@@ -57,6 +58,10 @@ final Provider<AppClock> libraryClockProvider = Provider<AppClock>((Ref ref) {
 /// `productionOverrides`. Always `null` in un-overridden tests unless injected.
 final Provider<LibraryRepository?> productionLibraryRepositoryProvider =
     Provider<LibraryRepository?>((Ref ref) => null);
+
+/// Shared FIFO write queue serializing library, tags, trash & purge writes.
+final Provider<SerialWriteQueue> libraryWriteQueueProvider =
+    Provider<SerialWriteQueue>((Ref ref) => SerialWriteQueue());
 
 /// Dev-only toggleable per-file delay for heavy duplicate/merge ops (`G3`).
 class LibraryOpsPerFileDelayNotifier extends Notifier<Duration> {

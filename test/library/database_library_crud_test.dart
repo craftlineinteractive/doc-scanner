@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:docscanner/core/database/app_database.dart';
+import 'package:docscanner/core/database/daos/tags_dao_helper.dart';
 import 'package:docscanner/core/errors/app_failure.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
 import 'package:docscanner/core/models/scan_document.dart';
@@ -231,19 +232,24 @@ void main() {
     await env.repo.markOpened(docA.id);
     expect((await env.repo.getDocument(docA.id))?.lastOpenedAt, now);
 
-    // Session tags + privacy log check
+    // Persistent SQLite tags + privacy log check
+    final TagRow workTag =
+        (await env.db.tagsDao.createWithLimit(name: 'Work', colorKey: 'indigo')
+                as TagWriteOk<TagRow>)
+            .value;
     expect(
-      env.repo.assignTags(<String>{docA.id}, <String, TriChoice>{
-        'tag_work': TriChoice.all,
+      await env.repo.assignTagsAsync(<String>{docA.id}, <String, TriChoice>{
+        workTag.id: TriChoice.all,
       }),
       isNull,
     );
-    expect((await env.repo.getDocument(docA.id))?.tagIds, <String>{'tag_work'});
+    expect((await env.repo.getDocument(docA.id))?.tagIds, <String>{workTag.id});
     final String allLogs = fakeLogger.capturedEntries
         .map((e) => '${e.message} ${e.fields}')
         .join('\n');
     expect(allLogs, isNot(contains('Alpha Contract')));
     expect(allLogs, isNot(contains('Beta Tax')));
+    expect(allLogs, isNot(contains('Work')));
     expect(allLogs, isNot(contains(origRel)));
   });
 

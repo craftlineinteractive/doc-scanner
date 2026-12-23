@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -10,8 +9,6 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/chips/tag_chip.dart';
 import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
-import '../../../tags/domain/tag_rules.dart';
-import '../../application/library_store.dart';
 
 /// Horizontal tag filter chip row shown on Home when Tags setting is enabled.
 class HomeTagsRow extends ConsumerWidget {
@@ -21,12 +18,7 @@ class HomeTagsRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Tag> tags = ref.watch(tagsStoreProvider).tags;
     final String? activeTagId = ref.watch(homeTagFilterProvider);
-    final List<ScanDocument> docs = ref.watch(
-      libraryStoreProvider.select((s) => s.documents),
-    );
-    final Map<String, int> counts = tagCounts(
-      docs.map((ScanDocument d) => d.tagIds),
-    );
+    final Map<String, int> counts = ref.watch(activeTagCountsProvider);
     final DocColors docColors = context.docColors;
     final Color primary = Theme.of(context).colorScheme.primary;
 
