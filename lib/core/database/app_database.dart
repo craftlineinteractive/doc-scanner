@@ -7,6 +7,7 @@ import '../utils/id_generator.dart';
 import 'daos/documents_dao.dart';
 import 'daos/folders_dao.dart';
 import 'daos/pages_dao.dart';
+import 'daos/settings_dao.dart';
 import 'daos/tags_dao.dart';
 import 'daos/trash_dao.dart';
 import 'schema_versions.dart';
@@ -34,7 +35,14 @@ const int kAppSchemaVersion = 2;
     DocumentTags,
     AppSettingsTable,
   ],
-  daos: <Type>[FoldersDao, DocumentsDao, PagesDao, TagsDao, TrashDao],
+  daos: <Type>[
+    FoldersDao,
+    DocumentsDao,
+    PagesDao,
+    TagsDao,
+    TrashDao,
+    SettingsDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(

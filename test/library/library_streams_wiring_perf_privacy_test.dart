@@ -559,7 +559,9 @@ void main() {
     // Storage telemetry totals reflect active=0 MB, trash=0.5 MB (B3)
     final subUsage = container.listen(storageUsageProvider, (_, _) {});
     addTearDown(subUsage.close);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    for (int i = 0; i < 100 && subUsage.read().trashMb < 0.45; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     final usage = subUsage.read();
     expect(usage.documentsMb, 0.0);
     expect(usage.trashMb, closeTo(0.5, 0.01));

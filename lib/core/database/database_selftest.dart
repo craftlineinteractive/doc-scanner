@@ -1,13 +1,12 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
-
 import '../constants/app_limits.dart';
 import '../storage/vault_layout.dart';
 import 'app_database.dart';
 import 'daos/documents_dao.dart';
 import 'daos/folders_dao.dart';
 import 'daos/pages_dao.dart';
+import 'daos/settings_dao.dart';
 import 'daos/tags_dao.dart';
 import 'daos/trash_dao.dart';
 import 'database_models.dart';
@@ -124,6 +123,7 @@ Future<DbSelfTestReport> runDatabaseSelfTest(AppDatabase db) async {
   final PagesDao pages = PagesDao(db, clockMs: nextNow);
   final TagsDao tags = TagsDao(db, clockMs: nextNow);
   final TrashDao trash = TrashDao(db, clockMs: nextNow);
+  final SettingsDao settingsDao = SettingsDao(db, clockMs: nextNow);
 
   try {
     await db.transaction<void>(() async {
@@ -219,38 +219,18 @@ Future<DbSelfTestReport> runDatabaseSelfTest(AppDatabase db) async {
       completed.add(const DbSelfTestStep(name: 'purge', passed: true));
 
       currentStep = 'appSettings';
-      await db.into(db.appSettingsTable).insert(
-        AppSettingsTableCompanion.insert(
-          key: 'selftest.sample',
-          value: 'initial',
-          updatedAtMs: nextNow(),
-        ),
-      );
-      final AppSettingRow? insertedSetting =
-          await (db.select(db.appSettingsTable)
-                ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
-              .getSingleOrNull();
-      if (insertedSetting?.value != 'initial') {
+      await settingsDao.set('selftest.sample', 'initial');
+      if (await settingsDao.get('selftest.sample') != 'initial') {
         throw StateError('appSettings insert/read mismatch');
       }
-      await (db.update(db.appSettingsTable)
-            ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
-          .write(
-            AppSettingsTableCompanion(
-              value: const Value<String>('updated'),
-              updatedAtMs: Value<int>(nextNow()),
-            ),
-          );
-      final AppSettingRow? updatedSetting =
-          await (db.select(db.appSettingsTable)
-                ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
-              .getSingleOrNull();
-      if (updatedSetting?.value != 'updated') {
+      await settingsDao.set('selftest.sample', 'updated');
+      if (await settingsDao.get('selftest.sample') != 'updated') {
         throw StateError('appSettings update mismatch');
       }
-      await (db.delete(db.appSettingsTable)
-            ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
-          .go();
+      await settingsDao.remove('selftest.sample');
+      if (await settingsDao.get('selftest.sample') != null) {
+        throw StateError('appSettings remove mismatch');
+      }
       completed.add(const DbSelfTestStep(name: 'appSettings', passed: true));
 
       throw const _SelfTestRollback();

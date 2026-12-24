@@ -241,7 +241,13 @@ void main() {
         );
 
         controller.startBackup();
-        await Future<void>.delayed(const Duration(milliseconds: 120));
+        for (
+          int i = 0;
+          i < 60 && container.read(backupControllerProvider) is! BackupComplete;
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
         expect(container.read(backupControllerProvider), isA<BackupComplete>());
 
         // Wi-Fi only + mobile data -> waitingForWifi, retry overrides for run
