@@ -229,9 +229,16 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
                 : () => _runOp((db, vault) async {
                     final rep = await runLibraryInvariants(db, vault);
                     setState(() => _invariants = rep);
-                    return rep.passed
-                        ? 'Invariants PASS (${rep.checkedDocs} docs, ${rep.checkedPages} pages)'
-                        : 'Invariants FAIL (${rep.violations.length})';
+                    final int totalOrphans =
+                        rep.withinGraceOrphanCount + rep.staleOrphanCount;
+                    if (!rep.passed) {
+                      return 'Invariants FAIL (${rep.violations.length})'
+                          '${totalOrphans > 0 ? ', Warnings ($totalOrphans orphans)' : ''}';
+                    }
+                    return totalOrphans > 0
+                        ? 'Invariants PASS (${rep.checkedDocs} docs, ${rep.checkedPages} pages), '
+                            'Warnings ($totalOrphans orphans: ${rep.withinGraceOrphanCount} recent, ${rep.staleOrphanCount} stale)'
+                        : 'Invariants PASS (${rep.checkedDocs} docs, ${rep.checkedPages} pages)';
                   }),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -355,6 +362,16 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
                 v,
                 style: AppTypography.bodySm.copyWith(
                   color: AppColors.destructive,
+                ),
+              ),
+          ],
+          if (_invariants != null && _invariants!.warnings.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.xs),
+            for (final String w in _invariants!.warnings.take(10))
+              Text(
+                'WARNING: $w',
+                style: AppTypography.bodySm.copyWith(
+                  color: docColors.gold,
                 ),
               ),
           ],

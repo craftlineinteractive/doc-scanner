@@ -14,6 +14,7 @@ import '../../core/storage/free_space_source.dart';
 import '../../core/storage/method_channel_free_space.dart';
 import '../../core/storage/vault.dart';
 import '../../core/storage/vault_layout.dart';
+import '../../core/storage/vault_orphans.dart';
 import '../../core/utils/id_generator.dart';
 import '../../core/utils/name_validator.dart';
 import '../../features/home/data/database_library_repository.dart';
@@ -79,19 +80,25 @@ class LibraryDevSnapshot {
   final int seededDocs;
 }
 
-/// Result of verifying the 6 library + vault consistency invariants.
+/// Result of verifying library + vault consistency invariants.
 class LibraryInvariantReport {
   const LibraryInvariantReport({
     required this.passed,
     required this.checkedDocs,
     required this.checkedPages,
     required this.violations,
+    this.warnings = const <String>[],
+    this.withinGraceOrphanCount = 0,
+    this.staleOrphanCount = 0,
   });
 
   final bool passed;
   final int checkedDocs;
   final int checkedPages;
   final List<String> violations;
+  final List<String> warnings;
+  final int withinGraceOrphanCount;
+  final int staleOrphanCount;
 }
 
 /// Result of isolated temporary DB + Vault self-test (`LIBRARY_SELFTEST`).
@@ -296,11 +303,18 @@ Future<SeedResult> wipeDevSeededLibrary(AppDatabase db, Vault vault) async {
 }
 
 /// Checks all 13 consistency invariants across SQLite rows, tags, trash & Vault.
+///
+/// Missing files referenced by DB page rows are hard [violations] (`passed == false`).
+/// Unreferenced orphan files in `docs/` & `thumbs/` are reported separately in
+/// [warnings] classified by [graceMs] (expected briefly after a DB-first crash).
 Future<LibraryInvariantReport> runLibraryInvariants(
   AppDatabase db,
-  Vault vault,
-) async {
+  Vault vault, {
+  int Function()? clockMs,
+  int graceMs = kDefaultOrphanGraceMs,
+}) async {
   final List<String> violations = <String>[];
+  final List<String> warnings = <String>[];
 
   final List<DocumentRow> allDocs = await db.select(db.documents).get();
   final List<FolderRow> allFolders = await db.select(db.folders).get();
@@ -402,14 +416,33 @@ Future<LibraryInvariantReport> runLibraryInvariants(
     }
   }
 
-  // Invariant 13: zero vault orphan files inside docs/ & thumbs/
+  // Orphan vault files in docs/ & thumbs/: warn separately (never fail for
+  // expected DB-first crash leftovers), classified by the grace period rule.
+  final int nowMs = (clockMs ?? () => DateTime.now().millisecondsSinceEpoch)();
+  int withinGraceOrphans = 0;
+  int staleOrphans = 0;
   for (final String area in const <String>[kVaultDocsDir, kVaultThumbsDir]) {
     final files = await vault.listAreaFiles(area);
     for (final f in files) {
       if (!referencedPaths.contains(f.relPath)) {
-        violations.add('Orphan vault file detected in $area');
+        final int ageMs = nowMs - f.modifiedAtMs;
+        if (ageMs < graceMs) {
+          withinGraceOrphans++;
+        } else {
+          staleOrphans++;
+        }
       }
     }
+  }
+  if (withinGraceOrphans > 0) {
+    warnings.add(
+      'Orphan vault files within grace window (< ${graceMs ~/ 60000}m, expected post-crash): $withinGraceOrphans',
+    );
+  }
+  if (staleOrphans > 0) {
+    warnings.add(
+      'Stale orphan vault files (>= ${graceMs ~/ 60000}m, eligible for sweep): $staleOrphans',
+    );
   }
 
   return LibraryInvariantReport(
@@ -417,6 +450,9 @@ Future<LibraryInvariantReport> runLibraryInvariants(
     checkedDocs: allDocs.length,
     checkedPages: allPages.length,
     violations: violations,
+    warnings: warnings,
+    withinGraceOrphanCount: withinGraceOrphans,
+    staleOrphanCount: staleOrphans,
   );
 }
 

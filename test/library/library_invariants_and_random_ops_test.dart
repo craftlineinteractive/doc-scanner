@@ -9,11 +9,16 @@ import 'package:docscanner/core/models/scan_folder.dart';
 import 'package:docscanner/core/storage/app_directories.dart';
 import 'package:docscanner/core/storage/free_space_source.dart';
 import 'package:docscanner/core/storage/vault.dart';
+import 'package:docscanner/core/storage/vault_file_ops.dart';
 import 'package:docscanner/core/storage/vault_layout.dart';
+import 'package:docscanner/core/storage/vault_orphans.dart';
 import 'package:docscanner/core/utils/id_generator.dart';
 import 'package:docscanner/dev/library/library_selftest.dart';
 import 'package:docscanner/features/home/data/database_library_repository.dart';
 import 'package:docscanner/features/home/domain/library_types.dart';
+import 'package:docscanner/features/trash/data/database_trash_repository.dart';
+import 'package:docscanner/features/trash/domain/trash_item.dart';
+import 'package:docscanner/features/trash/domain/trash_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -266,4 +271,162 @@ void main() {
     );
     expect(selfReport.passed, isTrue, reason: selfReport.failedStep);
   });
+
+  test('simulated crash between DB hard-delete commit and file unlink leaves 0 missing-file rows and reports orphan warnings', () async {
+    final TempDirScope temp = await TempDirScope.create(prefix: 'kill_crash_');
+    final AppDirectories dirs = AppDirectories.fromRoots(
+      supportDir: temp.subDir('support', create: true),
+      cacheDir: temp.subDir('cache', create: true),
+    );
+    await dirs.ensureVaultInitialized();
+    final IdGenerator ids = IdGenerator(Random(777));
+    final Vault normalVault = Vault(
+      directories: dirs,
+      freeSpaceSource: const _UnlimitedFreeSpaceSource(),
+      idGenerator: ids,
+    );
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
+      db: db,
+      vault: normalVault,
+      idGenerator: ids,
+    );
+    addTearDown(() async {
+      await libRepo.dispose();
+      await db.close();
+      await temp.dispose();
+    });
+
+    final List<String> docIds = <String>[];
+    for (int i = 0; i < 3; i++) {
+      final String dId = ids.nextId();
+      final String pId = ids.nextId();
+      final String orig = VaultLayout.pageOriginal(dId, pId);
+      await normalVault.writeBytes(orig, Uint8List(64));
+      await libRepo.createDocumentFromPageFiles(
+        id: dId,
+        title: 'Kill Doc $i',
+        pages: <LibraryPageInput>[LibraryPageInput(originalRelPath: orig)],
+      );
+      docIds.add(dId);
+    }
+    await libRepo.softDeleteDocuments(docIds.toSet());
+
+    // Simulate process kill after DB hard-delete commits and 1 of 3 files unlinks.
+    final _AbortAfterOneDeleteFileOps crashOps = _AbortAfterOneDeleteFileOps();
+    final Vault crashVault = Vault(
+      directories: dirs,
+      freeSpaceSource: const _UnlimitedFreeSpaceSource(),
+      fileOps: crashOps,
+      idGenerator: ids,
+    );
+    final DatabaseTrashRepository crashTrash = DatabaseTrashRepository(
+      db: db,
+      vault: crashVault,
+    );
+    addTearDown(crashTrash.dispose);
+
+    final List<TrashItem> items = <TrashItem>[
+      for (final String dId in docIds)
+        TrashItem(
+          id: dId,
+          title: 'Kill Doc',
+          pageCount: 1,
+          typeBadge: 'A4 PDF',
+          deletedLabel: 'Now',
+          shortDeletedLabel: 'Now',
+          daysLeft: 30,
+        ),
+    ];
+    final TrashDeleteResult res = await crashTrash.hardDeleteItems(items);
+    expect(res.deletedDocuments, 3);
+    expect(res.deletedFiles, 1);
+    expect(res.vaultFailures, 2);
+
+    // Immediately after relaunch (within 1h grace): 0 invariant violations (0 rows missing files),
+    // 2 orphan files classified cleanly as within-grace warnings.
+    final List<VaultListedFile> filesOnDisk = await normalVault.listAreaFiles(
+      kVaultDocsDir,
+    );
+    final int fileTs = filesOnDisk.first.modifiedAtMs;
+    final LibraryInvariantReport immediate = await runLibraryInvariants(
+      db,
+      normalVault,
+      clockMs: () => fileTs + 1000,
+    );
+    expect(immediate.passed, isTrue);
+    expect(immediate.violations, isEmpty);
+    expect(immediate.withinGraceOrphanCount, 2);
+    expect(immediate.staleOrphanCount, 0);
+    expect(immediate.warnings, isNotEmpty);
+
+    // After grace window elapses: still passed, 2 orphans classified as stale warnings.
+    final LibraryInvariantReport aged = await runLibraryInvariants(
+      db,
+      normalVault,
+      clockMs: () => fileTs + kDefaultOrphanGraceMs + 1000,
+    );
+    expect(aged.passed, isTrue);
+    expect(aged.withinGraceOrphanCount, 0);
+    expect(aged.staleOrphanCount, 2);
+  });
+
+  test('missing physical file for an existing DB page row fails runLibraryInvariants', () async {
+    final TempDirScope temp = await TempDirScope.create(prefix: 'dangling_row_');
+    final AppDirectories dirs = AppDirectories.fromRoots(
+      supportDir: temp.subDir('support', create: true),
+      cacheDir: temp.subDir('cache', create: true),
+    );
+    await dirs.ensureVaultInitialized();
+    final IdGenerator ids = IdGenerator(Random(778));
+    final Vault vault = Vault(
+      directories: dirs,
+      freeSpaceSource: const _UnlimitedFreeSpaceSource(),
+      idGenerator: ids,
+    );
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
+      db: db,
+      vault: vault,
+      idGenerator: ids,
+    );
+    addTearDown(() async {
+      await libRepo.dispose();
+      await db.close();
+      await temp.dispose();
+    });
+
+    final String dId = ids.nextId();
+    final String orig = VaultLayout.pageOriginal(dId, ids.nextId());
+    await vault.writeBytes(orig, Uint8List(64));
+    await libRepo.createDocumentFromPageFiles(
+      id: dId,
+      title: 'Dangling Row',
+      pages: <LibraryPageInput>[LibraryPageInput(originalRelPath: orig)],
+    );
+
+    // Physically delete page file behind DB's back -> MUST be a hard FAIL violation.
+    await vault.delete(orig);
+    final LibraryInvariantReport rep = await runLibraryInvariants(db, vault);
+    expect(rep.passed, isFalse);
+    expect(
+      rep.violations.any((String v) => v.contains('Missing original file for page')),
+      isTrue,
+    );
+  });
+}
+
+class _AbortAfterOneDeleteFileOps extends RealFileOps {
+  int _deleteCount = 0;
+
+  @override
+  Future<void> deleteFile(File file) async {
+    if (file.path.endsWith('.jpg') || file.path.contains('${Platform.pathSeparator}docs${Platform.pathSeparator}')) {
+      _deleteCount++;
+      if (_deleteCount > 1) {
+        throw const FileSystemException('Simulated crash before file unlink');
+      }
+    }
+    await super.deleteFile(file);
+  }
 }
