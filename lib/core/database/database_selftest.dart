@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
+
 import '../constants/app_limits.dart';
 import '../storage/vault_layout.dart';
 import 'app_database.dart';
@@ -88,6 +90,7 @@ Future<DbDiagnosticsSnapshot> inspectDatabase(
     'pages': await tableCount('pages'),
     'tags': await tableCount('tags'),
     'document_tags': await tableCount('document_tags'),
+    'app_settings': await tableCount('app_settings'),
   };
 
   int sizeBytes = 0;
@@ -209,10 +212,46 @@ Future<DbSelfTestReport> runDatabaseSelfTest(AppDatabase db) async {
         clockNow + (AppLimits.trashRetentionDays * Duration.millisecondsPerDay),
       );
       if (!purgeOut.deletedDocumentIds.contains(doc.id) ||
-          purgeOut.relativeFilePaths.length != 2) {
+          !purgeOut.relativeFilePaths.contains(p0) ||
+          !purgeOut.relativeFilePaths.contains(p1)) {
         throw StateError('purge mismatch');
       }
       completed.add(const DbSelfTestStep(name: 'purge', passed: true));
+
+      currentStep = 'appSettings';
+      await db.into(db.appSettingsTable).insert(
+        AppSettingsTableCompanion.insert(
+          key: 'selftest.sample',
+          value: 'initial',
+          updatedAtMs: nextNow(),
+        ),
+      );
+      final AppSettingRow? insertedSetting =
+          await (db.select(db.appSettingsTable)
+                ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
+              .getSingleOrNull();
+      if (insertedSetting?.value != 'initial') {
+        throw StateError('appSettings insert/read mismatch');
+      }
+      await (db.update(db.appSettingsTable)
+            ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
+          .write(
+            AppSettingsTableCompanion(
+              value: const Value<String>('updated'),
+              updatedAtMs: Value<int>(nextNow()),
+            ),
+          );
+      final AppSettingRow? updatedSetting =
+          await (db.select(db.appSettingsTable)
+                ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
+              .getSingleOrNull();
+      if (updatedSetting?.value != 'updated') {
+        throw StateError('appSettings update mismatch');
+      }
+      await (db.delete(db.appSettingsTable)
+            ..where(($AppSettingsTableTable t) => t.key.equals('selftest.sample')))
+          .go();
+      completed.add(const DbSelfTestStep(name: 'appSettings', passed: true));
 
       throw const _SelfTestRollback();
     });

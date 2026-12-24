@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -133,6 +134,18 @@ class DatabaseOpener {
       }),
     );
   }
+
+  /// Opens an existing non-empty database strictly read-only to verify its
+  /// `PRAGMA user_version` does not exceed [expectedVersion] without altering
+  /// a single byte.
+  @visibleForTesting
+  static Future<void> verifyVersionCompatibleReadOnly(
+    File file, {
+    int expectedVersion = kAppSchemaVersion,
+  }) => _verifyVersionCompatibleReadOnly(
+    file,
+    expectedVersion: expectedVersion,
+  );
 
   /// Opens an existing non-empty database strictly read-only to inspect
   /// `PRAGMA user_version` (including active `-wal` changes) without altering

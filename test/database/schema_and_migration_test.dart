@@ -56,6 +56,7 @@ void main() {
       'pages',
       'tags',
       'document_tags',
+      'app_settings',
     ]) {
       expect(tables, contains(expected));
     }
@@ -104,14 +105,14 @@ void main() {
     expect(busy, 5000);
   });
 
-  test('generated v1 schema snapshot matches AppDatabase and passes v1->v1 harness', () async {
+  test('generated v2 schema snapshot matches AppDatabase and passes v2->v2 harness', () async {
     final db = AppDatabase(NativeDatabase.memory());
     await db.validateDatabaseSchema();
     await db.close();
 
-    final schema = await verifier.schemaAt(1);
+    final schema = await verifier.schemaAt(2);
     final migratedDb = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(migratedDb, 1);
+    await verifier.migrateAndValidate(migratedDb, 2);
     await migratedDb.close();
   });
 
