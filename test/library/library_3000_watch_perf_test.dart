@@ -27,6 +27,7 @@ class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
 void main() {
   test(
     '3000 documents (2 pages each) query, initial watch emission, and rename re-emission benchmarks',
+    tags: const <String>['perf'],
     timeout: const Timeout(Duration(seconds: 60)),
     () async {
       final TempDirScope temp = await TempDirScope.create(prefix: 'lib_3k_perf_');

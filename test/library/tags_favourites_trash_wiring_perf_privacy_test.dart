@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:docscanner/core/database/app_database.dart';
 import 'package:docscanner/core/database/daos/tags_dao_helper.dart';
+import 'package:docscanner/core/errors/app_failure.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
 import 'package:docscanner/core/models/scan_document.dart';
 import 'package:docscanner/core/models/scan_folder.dart';
@@ -238,6 +239,95 @@ void main() {
     expect(container.read(libraryStoreProvider).documents.single.tagIds.length, 9);
   });
 
+  test('two stale tag assignments on a 9-tag document cap at 10 and the second fails writing nothing', () async {
+    final TempDirScope temp = await TempDirScope.create(prefix: 'two_stale_');
+    final AppDirectories dirs = AppDirectories.fromRoots(
+      supportDir: temp.subDir('support', create: true),
+      cacheDir: temp.subDir('cache', create: true),
+    );
+    await dirs.ensureVaultInitialized();
+    final IdGenerator ids = IdGenerator(Random(106));
+    final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
+    final DateTime now = DateTime(2026, 5, 2);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(), clock: () => now, idGenerator: ids);
+    final SerialWriteQueue queue = SerialWriteQueue();
+    final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(db: db, vault: vault, writeQueue: queue, clock: () => now, idGenerator: ids);
+    final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db, writeQueue: queue, clock: () => now);
+
+    ProviderContainer makeSyncedContainer() {
+      return createContainer(
+        overrides: <Override>[
+          clockProvider.overrideWithValue(() => now),
+          productionLibraryRepositoryProvider.overrideWithValue(libRepo),
+          productionTagsRepositoryProvider.overrideWithValue(tagsRepo),
+          libraryCoalesceSchedulerProvider.overrideWithValue((f) {
+            f();
+            return () {};
+          }),
+        ],
+      );
+    }
+
+    final ProviderContainer containerA = makeSyncedContainer();
+    final ProviderContainer containerB = makeSyncedContainer();
+    addTearDown(() async {
+      containerA.dispose();
+      containerB.dispose();
+      await tagsRepo.dispose();
+      await libRepo.dispose();
+      await db.close();
+      await temp.dispose();
+    });
+
+    final String d1 = ids.nextId();
+    final String rel = VaultLayout.pageOriginal(d1, ids.nextId());
+    await vault.writeBytes(rel, Uint8List(32));
+    await libRepo.createDocumentFromPageFiles(
+      id: d1,
+      title: 'Nine Tagged Doc',
+      pages: <LibraryPageInput>[LibraryPageInput(originalRelPath: rel)],
+    );
+    for (int i = 0; i < 9; i++) {
+      final t = await tagsRepo.createTag(name: 'Init$i', colorKey: 'blue');
+      await libRepo.assignTagsAsync(<String>{d1}, <String, TriChoice>{t.id: TriChoice.all});
+    }
+    final Tag tag10 = await tagsRepo.createTag(name: 'TenSlot', colorKey: 'teal');
+    final Tag tag11 = await tagsRepo.createTag(name: 'ElevenOver', colorKey: 'amber');
+
+    containerA.read(libraryStoreProvider);
+    containerB.read(libraryStoreProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(containerA.read(libraryStoreProvider).documents.single.tagIds, hasLength(9));
+    expect(containerB.read(libraryStoreProvider).documents.single.tagIds, hasLength(9));
+
+    // Dispatch two stale assignments synchronously against 9-tag snapshots in the same frame!
+    expect(
+      containerA.read(libraryStoreProvider.notifier).assignTags(
+        <String>{d1},
+        <String, TriChoice>{tag10.id: TriChoice.all},
+      ),
+      isNull,
+    );
+    expect(
+      containerB.read(libraryStoreProvider.notifier).assignTags(
+        <String>{d1},
+        <String, TriChoice>{tag11.id: TriChoice.all},
+      ),
+      isNull,
+    );
+    await containerA.read(libraryStoreProvider.notifier).idle;
+    await containerB.read(libraryStoreProvider.notifier).idle;
+
+    // 1st assignment succeeded (10 tags); 2nd rejected cleanly and wrote nothing.
+    final Set<String> storedTags = (await libRepo.getDocument(d1))!.tagIds;
+    expect(storedTags, hasLength(10));
+    expect(storedTags, contains(tag10.id));
+    expect(storedTags, isNot(contains(tag11.id)));
+    expect(containerA.read(libraryFailureQueueProvider), isEmpty);
+    expect(containerB.read(libraryFailureQueueProvider), hasLength(1));
+    expect(containerB.read(libraryFailureQueueProvider).single, isA<ValidationFailure>());
+  });
+
   testWidgets('F-011/F-012 UI wiring: HomeTagsRow, FavouritesScreen & activeTagCountsProvider react live', (WidgetTester tester) async {
     final InMemoryLibraryRepository repo = InMemoryLibraryRepository(clock: () => DateTime(2026, 5, 2));
     final StreamController<List<ScanFolder>> fCtrl = StreamController<List<ScanFolder>>.broadcast();
@@ -326,7 +416,10 @@ void main() {
     await checkDialog(<TrashItem>[manyF, d1], <String>{'f4', 'd1'}, "These items will be permanently deleted. This can't be undone.", persistent: false);
   });
 
-  test('Perf benchmarks: 3k docs+10k tag links, 200 hard deletes & 100 auto-purges stay under budget', () async {
+  test(
+    'Perf benchmarks: 3k docs+10k tag links, 200 hard deletes & 100 auto-purges stay under budget',
+    tags: const <String>['perf'],
+    () async {
     final TempDirScope temp = await TempDirScope.create(prefix: 'perf_bench_');
     final AppDirectories dirs = AppDirectories.fromRoots(
       supportDir: temp.subDir('support', create: true),
@@ -387,6 +480,38 @@ void main() {
     allLinksSw.stop();
     expect(allLinks.length, 9750);
 
+    // Measure watchDocuments() (including tagIds across 3k docs + ~10k links) & 20-doc tag re-emission
+    final TagRow extraPerfTag =
+        (await db.tagsDao.createWithLimit(name: 'PerfExtra', colorKey: 'indigo', nowMs: nowMs)
+            as TagWriteOk<TagRow>)
+            .value;
+    final Completer<List<ScanDocument>> firstWatchDone = Completer<List<ScanDocument>>();
+    final Completer<List<ScanDocument>> tag20Done = Completer<List<ScanDocument>>();
+    final Stopwatch watchFirstSw = Stopwatch()..start();
+    final Stopwatch tag20Sw = Stopwatch();
+    final StreamSubscription<List<ScanDocument>> watchSub = libRepo.watchDocuments().listen((docs) {
+      if (!firstWatchDone.isCompleted) {
+        watchFirstSw.stop();
+        firstWatchDone.complete(docs);
+      } else if (!tag20Done.isCompleted &&
+          docs.where((d) => d.tagIds.contains(extraPerfTag.id)).length == 20) {
+        tag20Sw.stop();
+        tag20Done.complete(docs);
+      }
+    });
+    addTearDown(watchSub.cancel);
+    final List<ScanDocument> initialWatchDocs = await firstWatchDone.future;
+    expect(initialWatchDocs.length, 3000);
+    expect(initialWatchDocs.first.tagIds, isNotEmpty);
+
+    tag20Sw.start();
+    await libRepo.assignTagsAsync(
+      allDocIds.take(20).toSet(),
+      <String, TriChoice>{extraPerfTag.id: TriChoice.all},
+    );
+    await tag20Done.future;
+    await watchSub.cancel();
+
     // 200 hard deletes + 100 auto-purges with real files
     final List<TrashItem> hardTargets = <TrashItem>[];
     final List<String> purgeIds = <String>[];
@@ -418,9 +543,18 @@ void main() {
     expect(purgeRes.deletedDocuments, 100);
 
     // ignore: avoid_print
-    print('PERF_BENCH list500=${listSw.elapsedMilliseconds}ms watch9750links=${allLinksSw.elapsedMilliseconds}ms hardDelete200=${delSw.elapsedMilliseconds}ms purge100=${purgeSw.elapsedMilliseconds}ms');
+    print(
+      'PERF_BENCH list500=${listSw.elapsedMilliseconds}ms '
+      'watch9750links=${allLinksSw.elapsedMilliseconds}ms '
+      'watch3kTagsFirst=${watchFirstSw.elapsedMilliseconds}ms '
+      'watchTag20Reemit=${tag20Sw.elapsedMilliseconds}ms '
+      'hardDelete200=${delSw.elapsedMilliseconds}ms '
+      'purge100=${purgeSw.elapsedMilliseconds}ms',
+    );
     expect(listSw.elapsedMilliseconds, lessThan(300));
     expect(allLinksSw.elapsedMilliseconds, lessThan(300));
+    expect(watchFirstSw.elapsedMilliseconds, lessThan(300));
+    expect(tag20Sw.elapsedMilliseconds, lessThan(150));
     expect(delSw.elapsedMilliseconds, lessThan(3000));
     expect(purgeSw.elapsedMilliseconds, lessThan(3000));
   });

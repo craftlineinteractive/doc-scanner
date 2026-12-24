@@ -599,7 +599,20 @@ void main() {
   });
 
   test(
-    'ScanSessionNotifier capturePlaceholderPage leaves DB and Vault untouched; 3k perf & FakeLogger privacy (H)',
+    'ScanSessionNotifier capturePlaceholderPage leaves DB and Vault untouched',
+    () async {
+      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final ProviderContainer container = createContainer();
+      addTearDown(container.dispose);
+      container.read(scanSessionProvider.notifier).capturePlaceholderPage();
+      expect(await db.documentsDao.countActive(), 0);
+    },
+  );
+
+  test(
+    '3k docs watch-stream perf & FakeLogger privacy (H)',
+    tags: const <String>['perf'],
     timeout: const Timeout(Duration(seconds: 90)),
     () async {
     final AppLogger prevLogger = AppLogger.instance;
@@ -637,11 +650,6 @@ void main() {
         }
       }
     });
-
-    final container = createContainer();
-    addTearDown(container.dispose);
-    container.read(scanSessionProvider.notifier).capturePlaceholderPage();
-    expect(await db.documentsDao.countActive(), 0);
 
     await seedDevLibrary(db, vault, docCount: 3000, batchSize: 100);
 

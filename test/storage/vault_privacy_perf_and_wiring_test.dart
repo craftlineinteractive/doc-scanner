@@ -144,7 +144,10 @@ void main() {
   });
 
   group('Performance benchmarks', () {
-    test('500 writes < 10s, 5000-file VaultStats < 3s, 20k computeOrphans < 1s', () async {
+    test(
+      '500 writes < 10s, 5000-file VaultStats < 3s, 20k computeOrphans < 1s',
+      tags: const <String>['perf'],
+      () async {
       final Vault vault = Vault(
         directories: dirs,
         freeSpaceSource: const _FixedFreeSpace(500 * 1024 * 1024),

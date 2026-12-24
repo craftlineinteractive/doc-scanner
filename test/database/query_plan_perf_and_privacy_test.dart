@@ -74,7 +74,10 @@ void main() {
     }
   });
 
-  test('inserts 5,000 docs x 4 pages in batch and queries first 50 under 300 ms', () async {
+  test(
+    'inserts 5,000 docs x 4 pages in batch and queries first 50 under 300 ms',
+    tags: const <String>['perf'],
+    () async {
     final IdGenerator ids = IdGenerator();
     final Stopwatch insertWatch = Stopwatch()..start();
 

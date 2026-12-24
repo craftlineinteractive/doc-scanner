@@ -1,0 +1,12 @@
+# Heavy multi-thousand file and document benchmarks contend on Windows NTFS I/O
+# when `flutter test` spawns concurrent workers across files.
+# Marked `skip` on the `perf` tag (because package:test unions `exclude_tags` so
+# CLI flags cannot re-include an `exclude_tags` tag) so plain `flutter test`
+# skips them reliably without `-j`.
+#
+# Run the perf suite serially with:
+#   flutter test --tags perf --run-skipped -j 1
+tags:
+  perf:
+    description: Heavy multi-thousand file and document benchmarks; run serially with `flutter test --tags perf --run-skipped -j 1`.
+    skip: "Heavy perf benchmark excluded from default runs; run serially with: flutter test --tags perf --run-skipped -j 1"
