@@ -48,19 +48,23 @@ class _DualPillFabState extends State<DualPillFab> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               // Left: Camera Scan
-              InkWell(
-                onTapDown: (_) => setState(() => _isPressedCamera = true),
-                onTapUp: (_) => setState(() => _isPressedCamera = false),
-                onTapCancel: () => setState(() => _isPressedCamera = false),
-                onTap: widget.onCameraTap,
-                child: SizedBox(
-                  width: 68,
-                  height: 56,
-                  child: Center(
-                    child: Icon(
-                      Symbols.photo_camera_rounded,
-                      color: onAccent,
-                      size: 24,
+              Semantics(
+                button: true,
+                label: 'Scan document',
+                child: InkWell(
+                  onTapDown: (_) => setState(() => _isPressedCamera = true),
+                  onTapUp: (_) => setState(() => _isPressedCamera = false),
+                  onTapCancel: () => setState(() => _isPressedCamera = false),
+                  onTap: widget.onCameraTap,
+                  child: SizedBox(
+                    width: 68,
+                    height: 56,
+                    child: Center(
+                      child: Icon(
+                        Symbols.photo_camera_rounded,
+                        color: onAccent,
+                        size: 24,
+                      ),
                     ),
                   ),
                 ),
@@ -74,16 +78,24 @@ class _DualPillFabState extends State<DualPillFab> {
               ),
 
               // Right: Plus Action
-              InkWell(
-                onTapDown: (_) => setState(() => _isPressedPlus = true),
-                onTapUp: (_) => setState(() => _isPressedPlus = false),
-                onTapCancel: () => setState(() => _isPressedPlus = false),
-                onTap: widget.onPlusTap,
-                child: SizedBox(
-                  width: 68,
-                  height: 56,
-                  child: Center(
-                    child: Icon(Symbols.add_rounded, color: onAccent, size: 24),
+              Semantics(
+                button: true,
+                label: 'Add document',
+                child: InkWell(
+                  onTapDown: (_) => setState(() => _isPressedPlus = true),
+                  onTapUp: (_) => setState(() => _isPressedPlus = false),
+                  onTapCancel: () => setState(() => _isPressedPlus = false),
+                  onTap: widget.onPlusTap,
+                  child: SizedBox(
+                    width: 68,
+                    height: 56,
+                    child: Center(
+                      child: Icon(
+                        Symbols.add_rounded,
+                        color: onAccent,
+                        size: 24,
+                      ),
+                    ),
                   ),
                 ),
               ),

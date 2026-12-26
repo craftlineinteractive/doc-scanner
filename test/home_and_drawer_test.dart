@@ -50,6 +50,26 @@ void main() {
     expect(find.text('Client_Ledger_2026'), findsOneWidget);
   });
 
+  testWidgets('Home scan and add buttons are labelled for screen readers', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      demoTestScope(
+        child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+      ),
+    );
+    await tester.pump();
+
+    for (final String label in <String>['Scan document', 'Add document']) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+    }
+    handle.dispose();
+  });
+
   testWidgets('Tapping the plus half of DualPillFab opens Add Document sheet', (
     WidgetTester tester,
   ) async {
