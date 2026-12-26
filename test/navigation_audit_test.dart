@@ -146,9 +146,10 @@ void main() {
           await tester.drag(find.byType(ListView).first, const Offset(0, -250));
           await tester.pump();
         }
-        await tester.ensureVisible(find.text(label));
+        // A section title can share the row's text; the row comes last.
+        await tester.ensureVisible(find.text(label).last);
         await tester.pump();
-        await tester.tap(find.text(label));
+        await tester.tap(find.text(label).last);
       }
 
       await tapTile('Auto Local Backup and Restore');

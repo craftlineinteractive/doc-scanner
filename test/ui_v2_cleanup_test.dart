@@ -72,7 +72,7 @@ void main() {
       expect(homeScreenSrc.contains('AppSearchField'), isFalse);
       expect(homeScreenSrc.contains('searchDocsHint'), isFalse);
       expect(homeScreenSrc.contains('EmptyState'), isFalse);
-      expect(homeScreenSrc.contains('ON-DEVICE EDGE PROCESSING'), isFalse);
+      expect(homeScreenSrc.contains('On-device edge processing'), isFalse);
     });
   });
 

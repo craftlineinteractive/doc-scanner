@@ -60,7 +60,7 @@ void main() {
   testWidgets('standard tests render with Ahem font width (fontSize * chars)', (
     WidgetTester tester,
   ) async {
-    const String sample = 'HelloWorld'; // 10 chars * 14px = 140.0px in Ahem
+    const String sample = 'HelloWorld'; // 10 chars * 15px = 150.0px in Ahem
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -73,6 +73,6 @@ void main() {
     await tester.pump();
 
     final Size size = tester.getSize(find.text(sample));
-    expect(size.width, 140.0);
+    expect(size.width, 150.0);
   });
 }

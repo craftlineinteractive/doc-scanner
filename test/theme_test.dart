@@ -30,7 +30,8 @@ void main() {
             ?.height,
         equals(52),
       );
-      expect(lightTheme.bottomSheetTheme.showDragHandle, isTrue);
+      // AppBottomSheet draws the only grabber.
+      expect(lightTheme.bottomSheetTheme.showDragHandle, isFalse);
       expect(
         lightTheme.snackBarTheme.behavior,
         equals(SnackBarBehavior.floating),
@@ -40,7 +41,7 @@ void main() {
     test('Dark theme builds correctly with derived camera tokens', () {
       final ThemeData darkTheme = AppTheme.dark;
 
-      expect(darkTheme.colorScheme.primary, equals(AccentPresets.indigo.primaryDark));
+      expect(darkTheme.colorScheme.primary, equals(AccentPresets.graphite.primaryDark));
       expect(darkTheme.scaffoldBackgroundColor, equals(AppColors.darkCanvas));
 
       final DocColors? docColors = darkTheme.extension<DocColors>();

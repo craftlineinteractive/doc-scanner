@@ -247,7 +247,7 @@ void main() {
       await tester.pump();
       expect(find.byType(PdfSettingsScreen), findsOneWidget);
 
-      await tester.tap(find.byIcon(Symbols.arrow_back_rounded));
+      await tester.tap(find.byIcon(Symbols.arrow_back_ios_new_rounded));
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.byType(HomeScreen), findsOneWidget);
     });

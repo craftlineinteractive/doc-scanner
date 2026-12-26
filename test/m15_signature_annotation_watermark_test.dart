@@ -507,6 +507,8 @@ void main() {
             matching: find.byType(Scrollable),
           ),
         );
+        await tester.ensureVisible(find.text('Eraser'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Eraser'));
         await tester.pumpAndSettle();
         final Rect eraseRect = tester.getRect(pageBox);
@@ -694,6 +696,8 @@ void main() {
         // Return & tap Sign
         await tester.tap(find.byTooltip('Close'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Sign'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Sign'));
         await tester.pumpAndSettle();
         expect(find.byType(SignPlacementScreen), findsOneWidget);
@@ -709,6 +713,8 @@ void main() {
             matching: find.byType(Scrollable),
           ),
         );
+        await tester.ensureVisible(find.text('Watermark'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Watermark'));
         await tester.pumpAndSettle();
         expect(find.byType(WatermarkScreen), findsOneWidget);
@@ -733,11 +739,11 @@ void main() {
           matching: find.byType(Scrollable),
         );
         await tester.scrollUntilVisible(
-          find.text('TOOLS'),
+          find.text('Tools'),
           150,
           scrollable: drawerScroll,
         );
-        await tester.tap(find.text('TOOLS'));
+        await tester.tap(find.text('Tools'));
         await tester.pumpAndSettle();
         final Finder drawerSig = find.descendant(
           of: find.byType(Drawer),

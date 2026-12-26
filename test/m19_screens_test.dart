@@ -2,6 +2,7 @@ import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/core/constants/app_config.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/widgets/buttons/primary_button.dart';
+import 'package:docscanner/core/widgets/buttons/secondary_button.dart';
 import 'package:docscanner/features/about/presentation/screens/about_screen.dart';
 import 'package:docscanner/features/account/application/account_providers.dart';
 import 'package:docscanner/features/account/presentation/screens/delete_account_screen.dart';
@@ -116,10 +117,12 @@ void main() {
         );
 
         await tester.drag(
-          find.descendant(
-            of: find.byType(AboutScreen),
-            matching: find.byType(ListView),
-          ).first,
+          find
+              .descendant(
+                of: find.byType(AboutScreen),
+                matching: find.byType(ListView),
+              )
+              .first,
           const Offset(0, -400),
         );
         await tester.pumpAndSettle();
@@ -148,7 +151,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Your device is running low on space.'), findsOneWidget);
+        expect(
+          find.text('Your device is running low on space.'),
+          findsOneWidget,
+        );
 
         final Finder storageScrollable = find.descendant(
           of: find.byType(StorageScreen),
@@ -213,8 +219,8 @@ void main() {
           200,
           scrollable: delScrollable.first,
         );
-        final PrimaryButton delBtnDisabled = tester.widget<PrimaryButton>(
-          find.widgetWithText(PrimaryButton, 'Delete my account'),
+        final SecondaryButton delBtnDisabled = tester.widget<SecondaryButton>(
+          find.widgetWithText(SecondaryButton, 'Delete my account'),
         );
         expect(delBtnDisabled.onPressed, isNull);
 
@@ -256,7 +262,7 @@ void main() {
       );
       await tester.drag(drawerList.first, const Offset(0, -400));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OTHER'));
+      await tester.tap(find.text('Other'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Help & FAQ'));
       await tester.pumpAndSettle();
@@ -273,7 +279,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(settingsList.first, const Offset(0, -1000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Storage'));
+      // The section title and the row share this text; the row comes last.
+      await tester.tap(find.text('Storage').last);
       await tester.pumpAndSettle();
       expect(find.byType(StorageScreen), findsOneWidget);
 

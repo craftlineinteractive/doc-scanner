@@ -33,6 +33,7 @@ import 'package:docscanner/features/settings/application/settings_provider.dart'
 import 'package:docscanner/features/settings/domain/app_settings.dart';
 import 'package:docscanner/features/themes/application/theme_providers.dart';
 import 'package:docscanner/features/themes/presentation/screens/themes_screen.dart';
+import 'package:docscanner/core/widgets/buttons/secondary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -450,8 +451,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final Finder saveBtn = find.widgetWithText(OutlinedButton, 'Save image');
-      expect(tester.widget<OutlinedButton>(saveBtn).onPressed, isNull);
+      final Finder saveBtn = find.widgetWithText(SecondaryButton, 'Save image');
+      expect(tester.widget<SecondaryButton>(saveBtn).onPressed, isNull);
       await tester.enterText(find.byType(TextField), 'bad url');
       await tester.pump();
       expect(find.text('URL cannot contain spaces'), findsOneWidget);
@@ -528,11 +529,11 @@ void main() {
         matching: find.byType(Scrollable),
       );
       await tester.scrollUntilVisible(
-        find.text('TOOLS'),
+        find.text('Tools'),
         150,
         scrollable: drawerScroll,
       );
-      await tester.tap(find.text('TOOLS'));
+      await tester.tap(find.text('Tools'));
       await tester.pumpAndSettle();
       final Finder drawerQr = find.descendant(
         of: find.byType(Drawer),

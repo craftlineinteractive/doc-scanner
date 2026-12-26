@@ -222,6 +222,8 @@ void main() {
     testWidgets('ManageTagsScreen shows 6 seeded tags and supports delete + Undo', (
       WidgetTester tester,
     ) async {
+      tester.view.physicalSize = const Size(1200, 2700);
+      addTearDown(tester.view.resetPhysicalSize);
       await tester.pumpWidget(buildApp(AppRoutes.manageTags));
       await tester.pumpAndSettle();
 

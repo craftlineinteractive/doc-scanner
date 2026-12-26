@@ -86,7 +86,7 @@ void main() {
     // Open overflow menu by targeting the top bar more button
     final Finder topBarMoreBtn = find.descendant(
       of: find.byType(AppTopBar),
-      matching: find.byIcon(Symbols.more_vert_rounded),
+      matching: find.byIcon(Symbols.more_horiz_rounded),
     );
     await tester.tap(topBarMoreBtn);
     await tester.pumpAndSettle();
@@ -182,7 +182,7 @@ void main() {
       expect(find.text('Tap camera to scan'), findsOneWidget);
       expect(find.text('Tap + to import files'), findsOneWidget);
       expect(find.byType(EmptyState), findsNothing);
-      expect(find.text('ON-DEVICE EDGE PROCESSING'), findsNothing);
+      expect(find.text('On-device edge processing'), findsNothing);
       expect(find.byType(DocumentListCard), findsNothing);
       expect(find.byType(FolderTile), findsNothing);
     },
@@ -292,6 +292,8 @@ void main() {
         150,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Tap + to import files'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Tap + to import files'));
       await tester.pumpAndSettle();
 

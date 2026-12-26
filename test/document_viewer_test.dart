@@ -122,6 +122,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap Copy Text to toggle OCR panel
+        await tester.ensureVisible(find.text('Copy Text'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Copy Text'));
         await tester.pumpAndSettle();
 

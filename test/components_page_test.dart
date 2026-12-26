@@ -22,6 +22,11 @@ void main() {
 
     expect(find.text('UI Components Kit'), findsOneWidget);
     expect(find.text('Navigation Primitives'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Buttons & Actions'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Buttons & Actions'), findsOneWidget);
 
     await tester.scrollUntilVisible(

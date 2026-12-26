@@ -94,7 +94,7 @@ final Map<String, _Case> _cases = <String, _Case>{
       c.read(accentPresetProvider.notifier).applyPreset(AccentPresets.ocean);
     },
     read: (ProviderContainer c) => c.read(accentPresetProvider).id,
-    fallback: AccentPresetId.indigo,
+    fallback: AccentPresetId.graphite,
     changed: AccentPresetId.ocean,
     stored: 'ocean',
   ),

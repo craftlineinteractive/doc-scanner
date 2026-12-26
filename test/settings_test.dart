@@ -1,6 +1,7 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/settings/presentation/screens/settings_screen.dart';
+import 'package:docscanner/core/widgets/inputs/app_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,16 +43,16 @@ void main() {
       await tester.pumpWidget(_buildSettingsApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('BACKUP & SYNC'), findsOneWidget);
-      expect(find.text('APPEARANCE & HOME'), findsOneWidget);
+      expect(find.text('Backup & sync'), findsOneWidget);
+      expect(find.text('Appearance & home'), findsOneWidget);
 
       for (final String section in <String>[
         'PDF',
-        'DOCUMENT',
+        'Document',
         'OCR',
-        'CAMERA',
-        'APP',
-        'ABOUT',
+        'Camera',
+        'App',
+        'About',
         'Doc Scanner version 1.0.0',
       ]) {
         await tester.scrollUntilVisible(
@@ -87,6 +88,10 @@ void main() {
         await tester.tap(find.text('Tags'));
         await tester.pumpAndSettle();
 
+        // Move the row clear of the hint, which floats over the list bottom.
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
+        await tester.pumpAndSettle();
+
         // Tapping Favourite Documents now toggles it without showing error hint
         await tester.tap(find.text('Favourite Documents'));
         await tester.pumpAndSettle();
@@ -99,15 +104,15 @@ void main() {
                 matching: find.byType(Row),
               )
               .first,
-          matching: find.byType(Switch),
+          matching: find.byType(PillSwitch),
         );
-        expect((tester.widget(favSwitch) as Switch).value, isTrue);
+        expect((tester.widget(favSwitch) as PillSwitch).value, isTrue);
 
         // Turning Tags back off automatically resets Favourite Documents
         await tester.tap(find.text('Tags'));
         await tester.pumpAndSettle();
 
-        expect((tester.widget(favSwitch) as Switch).value, isFalse);
+        expect((tester.widget(favSwitch) as PillSwitch).value, isFalse);
       },
     );
 
@@ -194,7 +199,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recent documents on home'), findsOneWidget);
-      expect(find.text('COUNT'), findsOneWidget);
+      expect(find.text('Count'), findsOneWidget);
       expect(find.text('25'), findsOneWidget);
 
       await tester.tap(find.text('25'));

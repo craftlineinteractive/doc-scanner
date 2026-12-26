@@ -12,6 +12,7 @@ import 'package:docscanner/features/scan_review/presentation/screens/adjust_scre
 import 'package:docscanner/features/scan_review/presentation/screens/review_scan_screen.dart';
 import 'package:docscanner/features/scan_review/presentation/sheets/crop_shape_sheet.dart';
 import 'package:docscanner/features/scan_review/presentation/sheets/filter_bottom_sheet.dart';
+import 'package:docscanner/core/widgets/dialogs/app_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,7 +235,10 @@ void main() {
       expect(find.text('Delete this page?'), findsOneWidget);
 
       // Tap confirm Delete button inside dialog
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
+      await tester.tap(find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.text('Delete'),
+        ));
       await tester.pumpAndSettle();
 
       final updatedCount = container.read(scanSessionProvider).pageCount;

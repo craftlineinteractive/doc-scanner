@@ -40,8 +40,8 @@ void main() {
         find.text('Items in Trash are deleted automatically after 30 days.'),
         findsOneWidget,
       );
-      expect(find.text('FOLDERS (1)'), findsOneWidget);
-      expect(find.text('DOCUMENTS (6)'), findsOneWidget);
+      expect(find.text('Folders (1)'), findsOneWidget);
+      expect(find.text('Documents (6)'), findsOneWidget);
       expect(find.text('Old Client Files'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsOneWidget);
       expect(find.text('Vendor_Invoice_2026'), findsOneWidget);
@@ -105,13 +105,13 @@ void main() {
 
       expect(find.text('Restored to Home'), findsOneWidget);
       expect(find.text('Undo'), findsOneWidget);
-      expect(find.text('DOCUMENTS (5)'), findsOneWidget);
+      expect(find.text('Documents (5)'), findsOneWidget);
 
       // Tap Undo
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
 
-      expect(find.text('DOCUMENTS (6)'), findsOneWidget);
+      expect(find.text('Documents (6)'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsOneWidget);
 
       // Now restore Archive_Contract_2026 (has originalFolderMissing = true)
@@ -171,7 +171,7 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('DOCUMENTS (4)'), findsOneWidget);
+      expect(find.text('Documents (4)'), findsOneWidget);
       expect(find.text('Doc Scanner 10 Oct 2026 7-49 pm'), findsNothing);
       expect(find.text('Vendor_Invoice_2026'), findsNothing);
     });
@@ -206,7 +206,7 @@ void main() {
         find.text('Deleted documents appear here for 30 days.'),
         findsOneWidget,
       );
-      expect(find.text('FOLDERS (1)'), findsNothing);
+      expect(find.text('Folders (1)'), findsNothing);
     });
   });
 }

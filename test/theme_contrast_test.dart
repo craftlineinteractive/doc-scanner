@@ -77,8 +77,17 @@ void main() {
           _expectContrast('${preset.name}/${mode.name} muted on canvas', muted, canvas);
           _expectContrast('${preset.name}/${mode.name} muted on surfaceSubdued', muted, docColors.surfaceSubdued);
 
-          // Filled buttons & switches (white on accentButton)
-          _expectContrast('${preset.name}/${mode.name} white on accentButton', Colors.white, docColors.accentButton);
+          // Filled buttons & switches (onAccent on accentButton)
+          _expectContrast('${preset.name}/${mode.name} onAccent on accentButton', docColors.onAccent, docColors.accentButton);
+
+          // Button content, chips, snackbar and progress (UI v3)
+          _expectContrast('${preset.name}/${mode.name} onPrimary on primary', theme.colorScheme.onPrimary, accent);
+          _expectContrast('${preset.name}/${mode.name} onSurface on controlFill', onSurface, docColors.controlFill);
+          _expectContrast('${preset.name}/${mode.name} onSurface on surfaceSubdued', onSurface, docColors.surfaceSubdued);
+          _expectContrast('${preset.name}/${mode.name} control on surface (UI)', docColors.control, surface, minRatio: 3.0);
+          final SnackBarThemeData snack = theme.snackBarTheme;
+          _expectContrast('${preset.name}/${mode.name} snackbar text', snack.contentTextStyle!.color!, snack.backgroundColor!);
+          _expectContrast('${preset.name}/${mode.name} snackbar action', snack.actionTextColor!, snack.backgroundColor!);
 
           // Accent ink on surface, canvas, and primaryTint
           _expectContrast('${preset.name}/${mode.name} accent on surface (UI/text)', accent, surface, minRatio: mode.isDark ? 4.5 : 3.0);

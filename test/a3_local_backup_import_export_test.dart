@@ -156,8 +156,13 @@ void main() {
       expect(find.text('Backup created'), findsOneWidget);
       expect(find.textContaining('Removed 1 older backup'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Symbols.arrow_back_rounded));
+      await tester.tap(find.byIcon(Symbols.arrow_back_ios_new_rounded));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Saved Backups (3)'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Saved Backups (3)'), findsOneWidget);
     });
 

@@ -67,7 +67,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('PDF Toolkit'), findsOneWidget);
-        expect(find.text('14 TOOLS'), findsOneWidget);
+        expect(find.text('14 tools'), findsOneWidget);
         expect(find.text('9 actions'), findsOneWidget);
 
         // Check key tools
