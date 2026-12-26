@@ -1,6 +1,3 @@
+/// Connection as shown on screen. [mobile] stands for any network that may
+/// cost money per megabyte.
 enum ConnectionStatus { wifi, mobile, offline }
-
-/// Interface for observing current network connectivity.
-abstract class ConnectivityService {
-  ConnectionStatus currentStatus();
-}

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/ocr_language_providers.dart';
 import '../../domain/ocr_language.dart';
 
@@ -72,20 +74,39 @@ class DeleteLanguageDialog {
   }
 }
 
-/// Starts download/update for [language], prompting for mobile data if needed.
+/// Starts a download, update or retry for [language], asking before using
+/// mobile data and saying so when there is no connection.
 Future<void> triggerLanguageDownloadWithPrompt(
   BuildContext context,
   WidgetRef ref,
   OcrLanguage language, {
   bool isUpdate = false,
+  bool isRetry = false,
 }) async {
   final OcrLanguagesController controller = ref.read(
     ocrLanguagesProvider.notifier,
   );
-  final DownloadAttemptResult result = isUpdate
-      ? controller.update(language.code)
-      : controller.download(language.code);
+  DownloadAttemptResult start({bool bypassWifiOnly = false}) {
+    final String code = language.code;
+    if (isUpdate) {
+      return controller.update(code, bypassWifiOnly: bypassWifiOnly);
+    }
+    return isRetry
+        ? controller.retry(code, bypassWifiOnly: bypassWifiOnly)
+        : controller.download(code, bypassWifiOnly: bypassWifiOnly);
+  }
 
+  void showIfOffline(DownloadAttemptResult result) {
+    if (result != DownloadAttemptResult.offline || !context.mounted) return;
+    const FailureMessage message = FailureMessages.offline;
+    showAppSnackbar(
+      context: context,
+      message: '${message.title}: ${message.body}',
+    );
+  }
+
+  final DownloadAttemptResult result = start();
+  showIfOffline(result);
   if (result != DownloadAttemptResult.needsMobileDataConfirm ||
       !context.mounted) {
     return;
@@ -96,10 +117,6 @@ Future<void> triggerLanguageDownloadWithPrompt(
     language,
   );
   if (choice == MobileDataDownloadChoice.download) {
-    if (isUpdate) {
-      controller.update(language.code, bypassWifiOnly: true);
-    } else {
-      controller.download(language.code, bypassWifiOnly: true);
-    }
+    showIfOffline(start(bypassWifiOnly: true));
   }
 }

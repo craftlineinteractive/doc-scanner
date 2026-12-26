@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../backup/application/backup_controller.dart';
 import '../../storage/application/storage_telemetry_provider.dart';
 import '../domain/connectivity_status.dart';
+import '../domain/network_state.dart';
+import 'network_providers.dart';
 
 /// Internal sentinel returned by [StorageFreeMbNotifier] when device free space
 /// is unknown in production. Consumers must read [effectiveFreeMbProvider].
@@ -36,12 +37,23 @@ final Provider<double?> effectiveFreeMbProvider = Provider<double?>((Ref ref) {
   return raw;
 });
 
-/// Mock connectivity state derived from [isMobileDataProvider] unless overridden offline.
+/// Connection shown on screen, derived from [networkStateProvider].
 class ConnectionStatusNotifier extends Notifier<ConnectionStatus> {
   @override
   ConnectionStatus build() {
-    final bool isMobile = ref.watch(isMobileDataProvider);
-    return isMobile ? ConnectionStatus.mobile : ConnectionStatus.wifi;
+    final NetworkState? network = ref.watch(networkStateProvider);
+    // Not known yet: do not claim to be offline.
+    if (network == null) return ConnectionStatus.wifi;
+    if (!network.isOnline) return ConnectionStatus.offline;
+    return network.isUnmetered
+        ? ConnectionStatus.wifi
+        : ConnectionStatus.mobile;
+  }
+
+  /// Checks again, for the "Try again" buttons.
+  Future<void> recheck() async {
+    await ref.read(connectivityServiceProvider).refresh();
+    if (ref.mounted) ref.invalidateSelf();
   }
 
   void setStatus(ConnectionStatus status) {

@@ -27,12 +27,4 @@ class LanguageRules {
     }
     return total;
   }
-
-  /// Returns whether a download requires mobile-data confirmation first.
-  static bool needsMobileDataWarning({
-    required bool isMobileData,
-    required bool wifiOnlyEnabled,
-  }) {
-    return isMobileData && wifiOnlyEnabled;
-  }
 }

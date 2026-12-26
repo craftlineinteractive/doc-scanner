@@ -13,6 +13,7 @@ import 'package:docscanner/features/export/domain/export_job.dart';
 import 'package:docscanner/features/export/domain/export_options.dart';
 import 'package:docscanner/features/export/domain/file_name_validator.dart';
 import 'package:docscanner/features/export/domain/password_strength.dart';
+import 'package:docscanner/features/system_states/application/network_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

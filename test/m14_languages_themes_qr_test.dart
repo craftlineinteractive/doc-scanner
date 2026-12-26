@@ -8,7 +8,6 @@ import 'package:docscanner/features/document_viewer/presentation/screens/saved_d
 import 'package:docscanner/features/document_viewer/presentation/widgets/post_scan_canvas.dart';
 import 'package:docscanner/features/pdf_tools/presentation/screens/pdf_viewer_screen.dart';
 import 'package:docscanner/features/pdf_tools/presentation/widgets/pdf_top_bar.dart';
-import 'package:docscanner/features/backup/application/backup_controller.dart';
 import 'package:docscanner/features/camera/application/camera_mode.dart';
 import 'package:docscanner/features/camera/application/camera_mode_provider.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
@@ -29,6 +28,7 @@ import 'package:docscanner/features/qr/domain/qr_payload.dart';
 import 'package:docscanner/features/qr/presentation/screens/qr_generator_screen.dart';
 import 'package:docscanner/features/qr/presentation/screens/qr_history_screen.dart';
 import 'package:docscanner/features/qr/presentation/sheets/qr_result_sheet.dart';
+import 'package:docscanner/features/system_states/application/network_providers.dart';
 import 'package:docscanner/features/settings/application/settings_provider.dart';
 import 'package:docscanner/features/settings/application/settings_store_providers.dart';
 import 'package:docscanner/features/settings/domain/app_settings.dart';

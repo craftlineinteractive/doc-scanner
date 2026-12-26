@@ -217,9 +217,12 @@ class _OcrLanguageManagerScreenState
                             onCancelDownload: () => ref
                                 .read(ocrLanguagesProvider.notifier)
                                 .cancel(lang.code),
-                            onRetry: () => ref
-                                .read(ocrLanguagesProvider.notifier)
-                                .retry(lang.code),
+                            onRetry: () => triggerLanguageDownloadWithPrompt(
+                              context,
+                              ref,
+                              lang,
+                              isRetry: true,
+                            ),
                             onDelete: () => _confirmDelete(lang),
                           ),
                         );

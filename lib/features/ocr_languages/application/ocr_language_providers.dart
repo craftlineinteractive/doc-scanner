@@ -1,16 +1,22 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../backup/application/backup_controller.dart';
 import '../../settings/application/settings_coordinator.dart';
 import '../../settings/domain/settings_codec.dart';
 import '../../settings/domain/settings_keys.dart';
+import '../../system_states/application/network_providers.dart';
+import '../../system_states/domain/wifi_only_rule.dart';
 import '../data/mock_ocr_language_repository.dart';
 import '../domain/language_rules.dart';
 import '../domain/ocr_language.dart';
 import '../domain/ocr_language_repository.dart';
 
 /// Result returned when attempting to start a language download.
-enum DownloadAttemptResult { started, needsMobileDataConfirm, notApplicable }
+enum DownloadAttemptResult {
+  started,
+  needsMobileDataConfirm,
+  offline,
+  notApplicable,
+}
 
 /// Dependency provider for [OcrLanguageRepository].
 final Provider<OcrLanguageRepository> ocrLanguageRepositoryProvider =
@@ -125,13 +131,12 @@ class OcrLanguagesController extends Notifier<List<OcrLanguage>> {
       return DownloadAttemptResult.notApplicable;
     }
 
-    final bool wifiOnly = ref.read(languageDownloadSettingsProvider);
-    final bool onMobileData = ref.read(isMobileDataProvider);
-    if (!bypassWifiOnly &&
-        LanguageRules.needsMobileDataWarning(
-          isMobileData: onMobileData,
-          wifiOnlyEnabled: wifiOnly,
-        )) {
+    final NetworkUse use = decideNetworkUse(
+      wifiOnly: ref.read(languageDownloadSettingsProvider) && !bypassWifiOnly,
+      network: ref.read(networkStateProvider),
+    );
+    if (use == NetworkUse.offline) return DownloadAttemptResult.offline;
+    if (use == NetworkUse.askFirst) {
       return DownloadAttemptResult.needsMobileDataConfirm;
     }
 

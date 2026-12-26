@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../drawer/application/drawer_providers.dart';
 import '../../drawer/domain/drawer_user.dart';
+import '../../system_states/application/network_providers.dart';
+import '../../system_states/domain/network_state.dart';
+import '../../system_states/domain/wifi_only_rule.dart';
 import '../domain/backup_repository.dart';
-import '../domain/backup_settings.dart';
 import '../domain/backup_snapshot.dart';
 import '../domain/backup_status.dart';
 import 'backup_settings_provider.dart';
@@ -17,24 +19,6 @@ final Provider<BackupRepository> backupRepositoryProvider =
 final Provider<Duration?> backupStepDurationProvider = Provider<Duration?>(
   (_) => null,
 );
-
-/// Mock connectivity notifier indicating whether the device is on mobile data.
-class MobileDataNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void setMobileData(bool value) => state = value;
-}
-
-/// Always-on-mobile-data test/gallery override.
-class AlwaysMobileDataNotifier extends MobileDataNotifier {
-  @override
-  bool build() => true;
-}
-
-/// Provider exposing simulated mobile-data connectivity (`false` = Wi-Fi).
-final NotifierProvider<MobileDataNotifier, bool> isMobileDataProvider =
-    NotifierProvider<MobileDataNotifier, bool>(MobileDataNotifier.new);
 
 /// Manages the simulated Google Drive Backup & Sync state machine.
 class BackupController extends Notifier<BackupState> {
@@ -108,18 +92,26 @@ class BackupController extends Notifier<BackupState> {
       return;
     }
 
-    final BackupSettings settings = ref.read(backupSettingsProvider);
-    final bool onMobileData = ref.read(isMobileDataProvider);
-    if (settings.wifiOnly && onMobileData && !allowMobileData) {
-      state = BackupError(
-        BackupErrorKind.waitingForWifi,
-        hasCompletedBackup: _hasBackedUp,
-        lastBackupLabel: _hasBackedUp ? 'Today, 10:42 AM' : 'Never',
-      );
-      return;
-    }
+    if (_blockedByNetwork(allowMobileData: allowMobileData)) return;
+    final NetworkState? network = ref.read(networkStateProvider);
+    _runTicker(startDone: 1, overWifi: network?.isUnmetered ?? false);
+  }
 
-    _runTicker(startDone: 1, overWifi: !onMobileData);
+  /// Applies the shared Wi-Fi-only rule and shows the matching error.
+  bool _blockedByNetwork({required bool allowMobileData}) {
+    final NetworkUse use = decideNetworkUse(
+      wifiOnly: ref.read(backupSettingsProvider).wifiOnly && !allowMobileData,
+      network: ref.read(networkStateProvider),
+    );
+    if (use == NetworkUse.allowed) return false;
+    state = BackupError(
+      use == NetworkUse.offline
+          ? BackupErrorKind.unknown
+          : BackupErrorKind.waitingForWifi,
+      hasCompletedBackup: _hasBackedUp,
+      lastBackupLabel: _hasBackedUp ? 'Today, 10:42 AM' : 'Never',
+    );
+    return true;
   }
 
   void _runTicker({required int startDone, required bool overWifi}) {
@@ -175,6 +167,8 @@ class BackupController extends Notifier<BackupState> {
   void resume() {
     final BackupState current = state;
     if (current is! BackupPaused) return;
+    // A run started on mobile data was already allowed to use it.
+    if (_blockedByNetwork(allowMobileData: !current.overWifi)) return;
     _runTicker(startDone: current.done, overWifi: current.overWifi);
   }
 

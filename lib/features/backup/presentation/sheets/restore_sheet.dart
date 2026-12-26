@@ -52,9 +52,7 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
     final ConnectionStatus conn = ref.watch(connectionStatusProvider);
     if (conn == ConnectionStatus.offline) {
       return NoInternetView(
-        onRetry: () async {
-          ref.invalidate(connectionStatusProvider);
-        },
+        onRetry: ref.read(connectionStatusProvider.notifier).recheck,
       );
     }
 

@@ -94,10 +94,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       return Scaffold(
         backgroundColor: canvasBg,
         body: SafeArea(
-          child: NoInternetView(
-            onRetry: () async {
-              ref.invalidate(connectionStatusProvider);
-            },
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: NoInternetView(
+                  onRetry: ref.read(connectionStatusProvider.notifier).recheck,
+                ),
+              ),
+              // Signing in is optional, so being offline must not block Home.
+              TextActionButton(label: 'Skip for now', onPressed: _handleSkip),
+              const SizedBox(height: AppSpacing.md),
+            ],
           ),
         ),
       );
