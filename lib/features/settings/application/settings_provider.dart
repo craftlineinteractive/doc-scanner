@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app.dart';
 import '../../camera/application/camera_settings_provider.dart';
-import '../../local_backup/application/local_backup_providers.dart';
 import '../../tags/application/tags_store.dart';
 import '../data/mock_settings_repository.dart';
 import '../domain/app_language.dart';
@@ -11,7 +10,6 @@ import '../domain/settings_codec.dart';
 import '../domain/settings_keys.dart';
 import '../domain/settings_repository.dart';
 import 'settings_coordinator.dart';
-import 'settings_sub_providers.dart';
 
 /// Provider exposing the active [SettingsRepository].
 final Provider<SettingsRepository> settingsRepositoryProvider =
@@ -237,14 +235,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = state.copyWith(ocrLanguage: language);
   }
 
-  void resetSettings() {
-    state = AppSettings.defaults();
-    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
-    ref.read(cameraSettingsProvider.notifier).setCaptureSound(true);
-    ref.read(pdfDefaultsProvider.notifier).reset();
-    ref.read(localBackupSettingsProvider.notifier).reset();
-    ref.read(savedEmailsProvider.notifier).reset();
+  /// Returns every saved setting to its default. Documents, tags, trash, saved
+  /// emails, app lock and first-run progress are kept.
+  ///
+  /// Completes with `false` when storage failed and the old values came back.
+  Future<bool> resetSettings() {
     ref.read(homeTagFilterProvider.notifier).clear();
+    return ref.read(settingsCoordinatorProvider).resetSettings();
   }
 }
 

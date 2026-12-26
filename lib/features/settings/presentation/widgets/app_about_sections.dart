@@ -106,8 +106,8 @@ class AppAboutSections extends ConsumerWidget {
                   isDestructive: true,
                 );
                 if (confirmed == true) {
-                  notifier.resetSettings();
-                  if (context.mounted) {
+                  final bool done = await notifier.resetSettings();
+                  if (done && context.mounted) {
                     showAppSnackbar(
                       context: context,
                       message: 'Settings reset',

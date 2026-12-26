@@ -170,7 +170,9 @@ class SettingsCoordinator {
 
   /// Clears every `SETTING` key in memory at once and in one transaction on
   /// disk, keeping `first_run.*`. Pending edits are dropped, not saved.
-  Future<void> resetSettings() {
+  ///
+  /// Completes with `false` when storage failed and the values were restored.
+  Future<bool> resetSettings() {
     _cancelTimers();
     // First-run flags are written immediately, so nothing pending is one.
     _pending.clear();
@@ -187,19 +189,22 @@ class SettingsCoordinator {
       _editedBeforeHydration.removeWhere((String k) => !_isFirstRun(k));
     }
     _refreshProviders();
-    if (!_store.isPersistent) return Future<void>.value();
-    _track(_resetStore(versions));
-    return _lastWrite;
+    if (!_store.isPersistent) return Future<bool>.value(true);
+    final Future<bool> reset = _resetStore(versions);
+    _track(reset);
+    return reset;
   }
 
-  Future<void> _resetStore(Map<String, int?> versions) async {
+  Future<bool> _resetStore(Map<String, int?> versions) async {
     try {
       await _store.resetExcept(SettingKeys.preservedFirstRunKeys);
       _committed.removeWhere((String key, _) => !_isFirstRun(key));
+      return true;
     } catch (error, stackTrace) {
-      if (_disposed) return;
+      if (_disposed) return false;
       _revert(versions);
       _reportFailure(error, stackTrace);
+      return false;
     }
   }
 

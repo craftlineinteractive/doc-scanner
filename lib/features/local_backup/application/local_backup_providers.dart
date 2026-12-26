@@ -35,17 +35,6 @@ class LocalBackupSettingsNotifier extends Notifier<LocalBackupSettings> {
           SettingsCodec.writeInt(count),
         );
   }
-
-  void reset() {
-    state = const LocalBackupSettings();
-    ref.read(settingsCoordinatorProvider).scheduleBatch(<String, String>{
-      SettingKeys.localBackupFrequency: SettingsCodec.writeEnum(
-        LocalAutoBackupFrequency.off,
-        SettingsCodec.localBackupFreqToKey,
-      ),
-      SettingKeys.localBackupKeepCount: SettingsCodec.writeInt(5),
-    });
-  }
 }
 
 final NotifierProvider<LocalBackupSettingsNotifier, LocalBackupSettings>

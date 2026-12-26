@@ -180,8 +180,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       isDestructive: true,
     );
     if (confirmed == true) {
-      ref.read(settingsProvider.notifier).resetSettings();
-      if (mounted) {
+      final bool done = await ref
+          .read(settingsProvider.notifier)
+          .resetSettings();
+      if (done && mounted) {
         showAppSnackbar(context: context, message: 'Settings reset');
       }
     }

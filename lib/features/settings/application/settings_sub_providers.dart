@@ -43,10 +43,6 @@ class SavedEmailsNotifier extends Notifier<List<SavedEmail>> {
   void restore(List<SavedEmail> snapshot) {
     state = snapshot;
   }
-
-  void reset() {
-    state = ref.read(savedEmailsRepositoryProvider).loadInitial();
-  }
 }
 
 final NotifierProvider<SavedEmailsNotifier, List<SavedEmail>>
@@ -104,29 +100,6 @@ class PdfDefaultsNotifier extends Notifier<PdfDefaults> {
           SettingsCodec.writeBool(value),
         );
   }
-
-  void reset() {
-    state = const PdfDefaults();
-    ref.read(settingsCoordinatorProvider).scheduleBatch(<String, String>{
-      SettingKeys.pdfPageSize: SettingsCodec.writeEnum(
-        PdfDefaultPageSize.a4,
-        SettingsCodec.pdfPageSizeToKey,
-      ),
-      SettingKeys.pdfOrientation: SettingsCodec.writeEnum(
-        PdfDefaultOrientation.auto,
-        SettingsCodec.pdfOrientationToKey,
-      ),
-      SettingKeys.pdfMargin: SettingsCodec.writeEnum(
-        PdfDefaultMargin.small,
-        SettingsCodec.pdfMarginToKey,
-      ),
-      SettingKeys.pdfQuality: SettingsCodec.writeEnum(
-        PdfDefaultQuality.high,
-        SettingsCodec.pdfQualityToKey,
-      ),
-      SettingKeys.pdfSearchableByDefault: SettingsCodec.writeBool(false),
-    });
-  }
 }
 
 final NotifierProvider<PdfDefaultsNotifier, PdfDefaults> pdfDefaultsProvider =
@@ -151,13 +124,6 @@ class AppLanguageNotifier extends Notifier<AppLanguage> {
   void select(AppLanguage language) {
     state = language;
     ref.read(settingsProvider.notifier).setAppLanguage(language.englishName);
-  }
-
-  void reset() {
-    state = kAppLanguages.first;
-    ref
-        .read(settingsProvider.notifier)
-        .setAppLanguage(kAppLanguages.first.englishName);
   }
 }
 
