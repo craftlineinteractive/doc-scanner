@@ -7,6 +7,7 @@ import 'package:docscanner/features/ocr_languages/application/ocr_language_provi
 import 'package:docscanner/features/system_states/application/network_providers.dart';
 import 'package:docscanner/features/system_states/domain/connectivity_service.dart';
 import 'package:docscanner/features/system_states/domain/network_state.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -91,6 +92,27 @@ void main() {
     network.setNetwork(NetworkState.offline);
     await tester.pumpAndSettle();
     expect(_banner, findsOneWidget);
+  });
+
+  testWidgets('screen readers get the message and the close button apart', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await _open(tester, AppRoutes.home);
+    expect(
+      tester.getSemantics(_banner),
+      isSemantics(isLiveRegion: true, hasTapAction: false),
+    );
+    expect(
+      tester.getSemantics(
+        find.descendant(
+          of: find.byTooltip('Dismiss offline banner'),
+          matching: find.byType(InkWell),
+        ),
+      ),
+      isSemantics(tooltip: 'Dismiss offline banner', hasTapAction: true),
+    );
+    handle.dispose();
   });
 
   testWidgets('demo mode ignores the real network', (

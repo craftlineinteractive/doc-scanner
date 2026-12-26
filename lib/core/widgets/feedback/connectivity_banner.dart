@@ -26,7 +26,8 @@ class ConnectivityBanner extends ConsumerWidget {
 
     final DocColors docColors = context.docColors;
     return Semantics(
-      liveRegion: true,
+      // Keeps the message and its close button apart for screen readers.
+      explicitChildNodes: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenMargin,
@@ -51,11 +52,14 @@ class ConnectivityBanner extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(
-                    "You're offline. Backup and downloads resume when you're back online.",
-                    style: AppTypography.bodySm.copyWith(
-                      color: docColors.goldText,
-                      fontWeight: FontWeight.w500,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      "You're offline. Backup and downloads resume when you're back online.",
+                      style: AppTypography.bodySm.copyWith(
+                        color: docColors.goldText,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
