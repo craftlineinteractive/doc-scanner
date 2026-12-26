@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -30,9 +29,9 @@ class CountBadge extends StatelessWidget {
       child: Text(
         count.toString(),
         style: AppTypography.labelSm.copyWith(
-          color: textColor ?? AppColors.textMuted,
+          color: textColor ?? context.mutedText,
           fontWeight: FontWeight.w600,
-          fontSize: 11,
+          fontSize: 12,
         ),
       ),
     );

@@ -4,7 +4,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 
-/// Single item row inside the navigation drawer with a rounded tinted icon box and label.
+/// Single item row inside the navigation drawer with a neutral icon tile and label.
 class DrawerItem extends StatelessWidget {
   const DrawerItem({
     super.key,
@@ -26,25 +26,28 @@ class DrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color fg = iconColor ?? Theme.of(context).colorScheme.primary;
-    final Color bg = backgroundColor ?? docColors.primaryTint;
+    final Color fg = iconColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color bg = backgroundColor ?? docColors.surfaceSubdued;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 52),
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadii.roundedInput,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
+            vertical: 6,
           ),
           child: Row(
             children: <Widget>[
               Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: AppRadii.roundedTile,
+                ),
                 alignment: Alignment.center,
                 child: IconTheme(
                   data: IconThemeData(color: fg, size: 20),
@@ -55,8 +58,7 @@ class DrawerItem extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: AppTypography.labelMd.copyWith(
-                    fontWeight: FontWeight.w500,
+                  style: AppTypography.rowTitle.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),

@@ -22,13 +22,6 @@ class ProcessingOverlay extends StatelessWidget {
           decoration: const BoxDecoration(
             color: AppColors.cameraSheet,
             borderRadius: AppRadii.roundedCardLarge,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Color(0x66000000),
-                offset: Offset(0, 10),
-                blurRadius: 25,
-              ),
-            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -57,7 +50,7 @@ class ProcessingOverlay extends StatelessWidget {
                 Text(
                   subMessage!,
                   style: AppTypography.bodySm.copyWith(
-                    color: const Color(0xFF9AA0B4),
+                    color: AppColors.darkTextMuted,
                   ),
                   textAlign: TextAlign.center,
                 ),

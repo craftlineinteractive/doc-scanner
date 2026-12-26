@@ -1,8 +1,29 @@
+import '../../theme/doc_colors.dart';
+import 'secondary_button.dart';
+import 'primary_button.dart';
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+
+/// Marks an action placed in a dialog's button row, where text buttons become
+/// equal-width pills: the last one filled, the others grey.
+class DialogActionScope extends InheritedWidget {
+  const DialogActionScope({
+    super.key,
+    required this.isPrimary,
+    required super.child,
+  });
+
+  final bool isPrimary;
+
+  static bool? maybeIsPrimaryOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<DialogActionScope>()
+      ?.isPrimary;
+
+  @override
+  bool updateShouldNotify(DialogActionScope oldWidget) =>
+      isPrimary != oldWidget.isPrimary;
+}
 
 /// Text-only or icon-text action button with guaranteed 48px touch target.
 class TextActionButton extends StatelessWidget {
@@ -23,9 +44,24 @@ class TextActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool? isPrimary = DialogActionScope.maybeIsPrimaryOf(context);
+    if (isPrimary != null) {
+      if (isDestructive) {
+        return SecondaryButton(
+          label: label,
+          icon: icon,
+          onPressed: onPressed,
+          isDestructive: true,
+        );
+      }
+      return isPrimary
+          ? PrimaryButton(label: label, icon: icon, onPressed: onPressed)
+          : SecondaryButton(label: label, icon: icon, onPressed: onPressed);
+    }
+
     final Color effectiveColor = isDestructive
-        ? AppColors.destructive
-        : (color ?? Theme.of(context).colorScheme.primary);
+        ? context.docColors.destructiveText
+        : (color ?? context.docColors.link);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -37,9 +73,7 @@ class TextActionButton extends StatelessWidget {
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
-          ),
+          shape: const StadiumBorder(),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

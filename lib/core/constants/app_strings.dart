@@ -39,7 +39,7 @@ class AppStrings {
       'Digitize receipts, IDs, notes, and book pages with AI edge detection.';
   static const String hintCamera = 'Tap camera to scan';
   static const String hintPlus = 'Tap + to import files';
-  static const String onDeviceProcessing = 'ON-DEVICE EDGE PROCESSING';
+  static const String onDeviceProcessing = 'On-device edge processing';
 
   // Trash
   static const String trash = 'Trash';
@@ -54,10 +54,7 @@ class AppStrings {
   static const String synced = 'Synced';
   static const String upgradeToPremium = 'Upgrade to Premium';
   static const String unlockAllFeatures = 'Unlock all features, no ads';
-  static const String generalSection = 'GENERAL';
-  static const String toolsSection = 'TOOLS';
-  static const String otherSection = 'OTHER';
-  static const String moreSection = 'MORE';
+  static const String moreSection = 'More';
   static const String signInWithGoogle = 'Sign in with Google';
   static const String signInSubtitle = 'Sign in to sync with Google Drive';
 }

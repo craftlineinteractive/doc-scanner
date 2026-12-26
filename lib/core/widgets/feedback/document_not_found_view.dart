@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -36,10 +35,10 @@ class DocumentNotFoundView extends StatelessWidget {
                     color: docColors.surfaceSubdued,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Symbols.find_in_page_rounded,
                     size: 40,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -54,7 +53,7 @@ class DocumentNotFoundView extends StatelessWidget {
                 Text(
                   'It may have been deleted or moved.',
                   style: AppTypography.bodyMd.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -64,7 +63,8 @@ class DocumentNotFoundView extends StatelessWidget {
                   child: PrimaryButton(
                     label: 'Go to Home',
                     onPressed:
-                        onGoHome ?? () => GoRouter.maybeOf(context)?.go(homeRoute),
+                        onGoHome ??
+                        () => GoRouter.maybeOf(context)?.go(homeRoute),
                   ),
                 ),
               ],

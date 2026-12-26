@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_durations.dart';
 import '../../stubs/stub_action.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -12,6 +11,7 @@ import '../buttons/primary_button.dart';
 import '../buttons/secondary_button.dart';
 import '../buttons/text_action_button.dart';
 import 'app_snackbar.dart';
+import '../../theme/app_colors.dart';
 
 /// Shared success confirmation layout used by Export and PDF Tools results.
 class ToolResultView extends StatefulWidget {
@@ -97,7 +97,7 @@ class _ToolResultViewState extends State<ToolResultView>
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: docColors.success,
+                        color: AppColors.success,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -141,7 +141,7 @@ class _ToolResultViewState extends State<ToolResultView>
                 Text(
                   '${widget.sizeLabel} • $pagesText',
                   style: AppTypography.bodyMd.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
                 if (widget.extraLine != null) ...<Widget>[
@@ -174,11 +174,8 @@ class _ToolResultViewState extends State<ToolResultView>
                     Expanded(
                       child: SecondaryButton(
                         label: 'Share',
-                        onPressed: () => showStubNotice(
-                          context,
-                          StubKind.share,
-                          'Share',
-                        ),
+                        onPressed: () =>
+                            showStubNotice(context, StubKind.share, 'Share'),
                       ),
                     ),
                   ],
@@ -208,7 +205,6 @@ class _MultiFileList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final List<String> shown = fileNames.take(5).toList();
     final int remaining = fileNames.length - shown.length;
 
@@ -218,7 +214,6 @@ class _MultiFileList extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,9 +235,7 @@ class _MultiFileList extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 '+ $remaining more',
-                style: AppTypography.labelSm.copyWith(
-                  color: AppColors.textMuted,
-                ),
+                style: AppTypography.labelSm.copyWith(color: context.mutedText),
               ),
             ),
         ],
@@ -258,7 +251,6 @@ class _LocationChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -267,16 +259,11 @@ class _LocationChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedInput,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(
-            Symbols.folder_rounded,
-            size: 18,
-            color: AppColors.textMuted,
-          ),
+          Icon(Symbols.folder_rounded, size: 18, color: context.mutedText),
           const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(

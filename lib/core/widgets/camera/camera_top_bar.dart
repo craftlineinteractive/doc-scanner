@@ -68,9 +68,10 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               IconCircleButton(
-                icon: const Icon(Symbols.arrow_back_rounded),
+                icon: const Icon(Symbols.arrow_back_ios_new_rounded),
                 iconColor: Colors.white,
-                onPressed: onBack ??
+                onPressed:
+                    onBack ??
                     () {
                       final NavigatorState nav = Navigator.of(context);
                       if (nav.canPop()) {

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 
-/// Primary action button (52px height, 12px corner radius) with loading state and press feedback.
+/// Primary action button (52px pill) with loading state and press feedback.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -25,24 +24,12 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = backgroundColor ?? context.docColors.accentButton;
-    final Color fg = foregroundColor ?? Colors.white;
+    final Color fg = foregroundColor ?? context.docColors.onAccent;
 
     return SizedBox(
       height: 52,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          elevation: 0,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          disabledBackgroundColor: bg.withValues(alpha: 0.5),
-          disabledForegroundColor: fg.withValues(alpha: 0.7),
-        ),
         child: isLoading
             ? SizedBox(
                 width: 22,

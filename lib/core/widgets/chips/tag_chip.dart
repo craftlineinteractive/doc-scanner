@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -33,27 +32,21 @@ class TagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final (Color dotColor, Color tintColor) = FolderStyleTokens.resolveColors(
       colorKey,
       docColors,
     );
     final bool isSmall = size == TagChipSize.small;
     final Color bg = selected
-        ? docColors.primaryTint
-        : (isSmall ? tintColor : Theme.of(context).cardTheme.color ?? tintColor);
-    final Color borderColor = selected ? primary : docColors.hairline;
+        ? docColors.accentButton
+        : (isSmall ? tintColor : docColors.controlFill);
 
     final Widget chip = Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isSmall ? AppSpacing.sm : AppSpacing.md,
-        vertical: isSmall ? 3 : 7,
+        horizontal: isSmall ? AppSpacing.sm : 14,
+        vertical: isSmall ? 3 : 10,
       ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadii.roundedPill,
-        border: Border.all(color: borderColor, width: selected ? 1.5 : 1),
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadii.roundedPill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -71,9 +64,9 @@ class TagChip extends StatelessWidget {
               style: (isSmall ? AppTypography.labelSm : AppTypography.labelMd)
                   .copyWith(
                     color: selected
-                        ? primary
+                        ? docColors.onAccent
                         : Theme.of(context).colorScheme.onSurface,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: isSmall ? FontWeight.w600 : FontWeight.w500,
                   ),
             ),
           ),
@@ -85,10 +78,12 @@ class TagChip extends StatelessWidget {
               child: InkResponse(
                 onTap: onClose,
                 radius: 16,
-                child: const Icon(
+                child: Icon(
                   Symbols.close_rounded,
-                  size: 15,
-                  color: AppColors.textMuted,
+                  size: 16,
+                  color: selected
+                      ? docColors.onAccent
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),

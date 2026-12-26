@@ -25,50 +25,50 @@ class SelectionTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final Color fg = Theme.of(context).colorScheme.onSurface;
-    final Color bg =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
+    final ThemeData theme = Theme.of(context);
+    final Color bg = theme.scaffoldBackgroundColor;
 
-    return Container(
+    return ColoredBox(
       color: bg,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: <Widget>[
-              IconCircleButton(
-                icon: const Icon(Symbols.close_rounded),
-                iconColor: fg,
-                onPressed: onClose,
-                tooltip: 'Exit selection',
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    '$selectedCount selected',
-                    style: AppTypography.headlineMd.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w600,
+      child: BarButtonScope(
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: <Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                IconCircleButton(
+                  icon: const Icon(Symbols.close_rounded),
+                  iconColor: fg,
+                  onPressed: onClose,
+                  tooltip: 'Exit selection',
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      '$selectedCount selected',
+                      style: AppTypography.headlineMd.copyWith(color: fg),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ),
-              IconCircleButton(
-                icon: Icon(
-                  allSelected
-                      ? Symbols.deselect_rounded
-                      : Symbols.select_all_rounded,
+                IconCircleButton(
+                  icon: Icon(
+                    allSelected
+                        ? Symbols.deselect_rounded
+                        : Symbols.select_all_rounded,
+                  ),
+                  iconColor: fg,
+                  onPressed: onSelectAll,
+                  tooltip: allSelected ? 'Deselect all' : 'Select all',
                 ),
-                iconColor: Theme.of(context).colorScheme.primary,
-                onPressed: onSelectAll,
-                tooltip: allSelected ? 'Deselect all' : 'Select all',
-              ),
-              const SizedBox(width: AppSpacing.xs),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/text_action_button.dart';
 import 'app_dialog.dart';
+import '../../theme/doc_colors.dart';
 
 /// Confirmation modal dialog with support for destructive action styling.
 class ConfirmDialog extends StatelessWidget {
@@ -55,7 +55,7 @@ class ConfirmDialog extends StatelessWidget {
       actions: <Widget>[
         TextActionButton(
           label: cancelLabel,
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(false),
         ),
         TextActionButton(

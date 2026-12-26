@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../errors/app_failure.dart';
 import '../../errors/failure_messages.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -74,14 +73,14 @@ class AppErrorView extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               message,
-              style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodyMd.copyWith(color: context.mutedText),
               textAlign: TextAlign.center,
             ),
             if (errorCode != null) ...<Widget>[
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Code: $errorCode',
-                style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySm.copyWith(color: context.mutedText),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
@@ -111,9 +110,7 @@ class ReleaseErrorFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.all(AppSpacing.md),
-      child: Center(
-        child: Text('Unable to display this section.'),
-      ),
+      child: Center(child: Text('Unable to display this section.')),
     );
   }
 }

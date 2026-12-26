@@ -10,7 +10,7 @@ class CropOverlay extends StatefulWidget {
     this.initialTopRight = const Offset(0.88, 0.12),
     this.initialBottomRight = const Offset(0.85, 0.85),
     this.initialBottomLeft = const Offset(0.15, 0.88),
-    this.strokeColor = AppColors.cameraAccent,
+    this.strokeColor = AppColors.cropFrame,
     this.handleColor = Colors.white,
     this.onDragStateChanged,
     this.onQuadChanged,

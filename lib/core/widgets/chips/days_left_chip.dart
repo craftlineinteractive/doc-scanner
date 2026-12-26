@@ -26,14 +26,13 @@ class DaysLeftChip extends StatelessWidget {
         : '$daysRemaining days left';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: AppRadii.roundedPill),
       child: Text(
         label,
         style: AppTypography.labelSm.copyWith(
           color: fg,
           fontWeight: FontWeight.w600,
-          fontSize: 11,
         ),
       ),
     );

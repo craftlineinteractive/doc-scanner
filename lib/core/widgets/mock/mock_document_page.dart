@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/doc_colors.dart';
 
 /// Preset variants for simulated document mockups.
 enum MockDocumentVariant { invoice, idCard, contract, receipt }
@@ -25,7 +24,8 @@ class MockDocumentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accentColor = context.docColors.accentButton;
+    // Printed ink: paper looks the same in every app theme.
+    const Color accentColor = AppColors.textPrimary;
 
     return AspectRatio(
       aspectRatio: aspectRatio,
@@ -38,7 +38,7 @@ class MockDocumentPage extends StatelessWidget {
               : null,
           boxShadow: const <BoxShadow>[
             BoxShadow(
-              color: Color.fromRGBO(15, 23, 42, 0.04),
+              color: Color.fromRGBO(0, 0, 0, 0.04),
               offset: Offset(0, 2),
               blurRadius: 4,
             ),

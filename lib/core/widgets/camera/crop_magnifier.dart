@@ -24,15 +24,8 @@ class CropMagnifier extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF171B2F),
+        color: AppColors.cameraSheet,
         border: Border.all(color: borderColor, width: 2),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x80000000),
-            offset: Offset(0, 8),
-            blurRadius: 20,
-          ),
-        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -65,7 +58,7 @@ class CropMagnifier extends StatelessWidget {
                 zoomText,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.2,
                 ),

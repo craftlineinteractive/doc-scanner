@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
-import '../../theme/doc_colors.dart';
 
-/// Clean styled text input adhering to the 12px rounded input design token.
+/// Filled text input styled by the theme: no outline, 16 radius.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -40,8 +38,6 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -77,27 +73,6 @@ class AppTextField extends StatelessWidget {
             errorMaxLines: 2,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: Theme.of(context).cardTheme.color,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: AppRadii.roundedInput,
-              borderSide: BorderSide(color: docColors.hairline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadii.roundedInput,
-              borderSide: BorderSide(color: docColors.hairline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppRadii.roundedInput,
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.primary,
-                width: 1.5,
-              ),
-            ),
           ),
         ),
       ],

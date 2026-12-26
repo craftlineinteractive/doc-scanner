@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_strings.dart';
@@ -174,10 +175,17 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
       darkTheme: AppTheme.darkFor(accent, amoled: amoled),
       themeMode: themeMode,
       routerConfig: router,
-      builder: (BuildContext context, Widget? child) => AppLockGate(
-        router: router,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      // Status bar icons follow the theme on screens without a top bar.
+      builder: (BuildContext context, Widget? child) =>
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: Theme.of(context).brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: AppLockGate(
+              router: router,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
     );
   }
 }

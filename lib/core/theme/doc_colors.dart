@@ -8,6 +8,11 @@ class DocColors extends ThemeExtension<DocColors> {
     required this.primaryTint,
     this.accentButton = AppColors.primary,
     this.accentPressed = AppColors.primaryPressed,
+    this.onAccent = Colors.white,
+    this.control = AppColors.control,
+    this.link = AppColors.link,
+    this.switchOff = AppColors.switchOff,
+    this.controlFill = AppColors.surface,
     required this.gold,
     this.goldText = AppColors.goldDark,
     required this.goldTint,
@@ -43,6 +48,20 @@ class DocColors extends ThemeExtension<DocColors> {
   final Color primaryTint;
   final Color accentButton;
   final Color accentPressed;
+
+  /// Content colour on [accentButton]; dark when the accent is near white.
+  final Color onAccent;
+
+  /// Switches, sliders, progress bars and selected radios.
+  final Color control;
+
+  /// Text links and text-only actions.
+  final Color link;
+  final Color switchOff;
+
+  /// Fill for fields, chips and secondary buttons: white on the canvas, grey
+  /// inside sheets, dialogs and cards (see [SurfaceTheme]).
+  final Color controlFill;
   final Color gold;
   final Color goldText;
   final Color goldTint;
@@ -106,38 +125,50 @@ class DocColors extends ThemeExtension<DocColors> {
   );
 
   static const DocColors dark = DocColors(
-    primaryTint: Color(0xFF282B4A),
+    primaryTint: AppColors.darkSurfaceSubdued,
+    accentButton: AppColors.darkTextPrimary,
+    accentPressed: AppColors.darkSwitchOff,
+    onAccent: AppColors.textPrimary,
+    control: AppColors.darkControl,
+    link: AppColors.darkControl,
+    switchOff: AppColors.darkSwitchOff,
+    controlFill: AppColors.darkSurface,
     gold: AppColors.gold,
-    goldText: AppColors.gold,
-    goldTint: Color(0xFF382E10),
-    success: AppColors.success,
+    goldText: Color(0xFFF5CB73),
+    goldTint: Color(0xFF3A2C0C),
+    success: Color(0xFF4CC47A),
     successText: AppColors.darkSuccessText,
-    successTint: Color(0xFF063826),
+    successTint: Color(0xFF17341F),
     destructive: AppColors.darkDestructive,
     destructiveText: AppColors.darkDestructive,
-    destructiveTint: Color(0xFF451518),
-    categoryIndigo: AppColors.cameraAccent,
-    categoryIndigoTint: Color(0xFF232644),
-    categoryOrange: AppColors.categoryOrange,
-    categoryOrangeTint: Color(0xFF3A1C06),
-    categoryEmerald: AppColors.categoryEmerald,
-    categoryEmeraldTint: Color(0xFF083222),
-    categoryRose: AppColors.categoryRose,
-    categoryRoseTint: Color(0xFF3C0E16),
-    categoryAmber: Color(0xFFFBBF24),
-    categoryAmberTint: Color(0xFF3A2806),
-    categorySky: Color(0xFF38BDF8),
-    categorySkyTint: Color(0xFF092C44),
-    categoryViolet: Color(0xFFA78BFA),
-    categoryVioletTint: Color(0xFF281A49),
-    categorySlate: Color(0xFF94A3B8),
-    categorySlateTint: Color(0xFF1F2737),
+    destructiveTint: Color(0xFF3B1D1F),
+    categoryIndigo: Color(0xFF7FB2FF),
+    categoryIndigoTint: Color(0xFF1B2A42),
+    categoryOrange: Color(0xFFFF9D57),
+    categoryOrangeTint: Color(0xFF3A2413),
+    categoryEmerald: Color(0xFF7ED59B),
+    categoryEmeraldTint: Color(0xFF17341F),
+    categoryRose: Color(0xFFFF8BA5),
+    categoryRoseTint: Color(0xFF3C1A23),
+    categoryAmber: Color(0xFFF5CB73),
+    categoryAmberTint: Color(0xFF3A2C0C),
+    categorySky: Color(0xFF6CC4F2),
+    categorySkyTint: Color(0xFF14303F),
+    categoryViolet: Color(0xFF63D1C4),
+    categoryVioletTint: Color(0xFF12332F),
+    categorySlate: Color(0xFFA3A9B3),
+    categorySlateTint: Color(0xFF272A30),
     cameraBackground: AppColors.cameraBackground,
     cameraSheet: AppColors.cameraSheet,
     cameraAccent: AppColors.cameraAccent,
     hairline: AppColors.darkHairline,
-    surfaceSubdued: Color(0xFF1E2235),
+    surfaceSubdued: AppColors.darkSurfaceSubdued,
   );
+
+  /// Accent for badges on page previews; a near-white accent becomes blue so it
+  /// shows on both the paper and the dark tile around it.
+  Color get accentOnPaper =>
+      onAccent == Colors.white ? accentButton : AppColors.cropFrame;
 
   /// Derives a [DocColors] palette parameterized by [preset], [isDark], and [amoled].
   static DocColors fromAccent(
@@ -147,14 +178,36 @@ class DocColors extends ThemeExtension<DocColors> {
   }) {
     final DocColors base = isDark ? dark : light;
     return base.copyWith(
-      primaryTint: isDark ? preset.tintDark : preset.primaryTint,
-      accentButton: preset.primary,
+      primaryTint: preset.isNeutral
+          ? (isDark
+                ? (amoled
+                      ? AppColors.amoledSurfaceSubdued
+                      : AppColors.darkSurfaceSubdued)
+                : AppColors.surfaceSubdued)
+          : (isDark ? preset.tintDark : preset.primaryTint),
+      accentButton: preset.isNeutral && isDark
+          ? preset.primaryDark
+          : preset.primary,
       accentPressed: preset.primaryPressed,
+      onAccent: preset.isNeutral && isDark
+          ? AppColors.textPrimary
+          : Colors.white,
+      control: preset.isNeutral
+          ? (isDark ? AppColors.darkControl : AppColors.control)
+          : (isDark ? preset.primaryDark : preset.primary),
+      link: preset.isNeutral
+          ? (isDark ? AppColors.darkControl : AppColors.link)
+          : (isDark ? preset.primaryDark : preset.primary),
+      controlFill: isDark
+          ? (amoled ? AppColors.amoledSurface : AppColors.darkSurface)
+          : AppColors.surface,
       hairline: isDark
           ? (amoled ? AppColors.amoledHairline : AppColors.darkHairline)
           : AppColors.hairline,
       surfaceSubdued: isDark
-          ? (amoled ? AppColors.amoledSurfaceSubdued : const Color(0xFF1E2235))
+          ? (amoled
+                ? AppColors.amoledSurfaceSubdued
+                : AppColors.darkSurfaceSubdued)
           : AppColors.surfaceSubdued,
     );
   }
@@ -164,6 +217,11 @@ class DocColors extends ThemeExtension<DocColors> {
     Color? primaryTint,
     Color? accentButton,
     Color? accentPressed,
+    Color? onAccent,
+    Color? control,
+    Color? link,
+    Color? switchOff,
+    Color? controlFill,
     Color? gold,
     Color? goldText,
     Color? goldTint,
@@ -198,6 +256,11 @@ class DocColors extends ThemeExtension<DocColors> {
     primaryTint: primaryTint ?? this.primaryTint,
     accentButton: accentButton ?? this.accentButton,
     accentPressed: accentPressed ?? this.accentPressed,
+    onAccent: onAccent ?? this.onAccent,
+    control: control ?? this.control,
+    link: link ?? this.link,
+    switchOff: switchOff ?? this.switchOff,
+    controlFill: controlFill ?? this.controlFill,
     gold: gold ?? this.gold,
     goldText: goldText ?? this.goldText,
     goldTint: goldTint ?? this.goldTint,
@@ -237,6 +300,11 @@ class DocColors extends ThemeExtension<DocColors> {
       primaryTint: Color.lerp(primaryTint, other.primaryTint, t)!,
       accentButton: Color.lerp(accentButton, other.accentButton, t)!,
       accentPressed: Color.lerp(accentPressed, other.accentPressed, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      control: Color.lerp(control, other.control, t)!,
+      link: Color.lerp(link, other.link, t)!,
+      switchOff: Color.lerp(switchOff, other.switchOff, t)!,
+      controlFill: Color.lerp(controlFill, other.controlFill, t)!,
       gold: Color.lerp(gold, other.gold, t)!,
       goldText: Color.lerp(goldText, other.goldText, t)!,
       goldTint: Color.lerp(goldTint, other.goldTint, t)!,
@@ -247,22 +315,54 @@ class DocColors extends ThemeExtension<DocColors> {
       destructiveText: Color.lerp(destructiveText, other.destructiveText, t)!,
       destructiveTint: Color.lerp(destructiveTint, other.destructiveTint, t)!,
       categoryIndigo: Color.lerp(categoryIndigo, other.categoryIndigo, t)!,
-      categoryIndigoTint: Color.lerp(categoryIndigoTint, other.categoryIndigoTint, t)!,
+      categoryIndigoTint: Color.lerp(
+        categoryIndigoTint,
+        other.categoryIndigoTint,
+        t,
+      )!,
       categoryOrange: Color.lerp(categoryOrange, other.categoryOrange, t)!,
-      categoryOrangeTint: Color.lerp(categoryOrangeTint, other.categoryOrangeTint, t)!,
+      categoryOrangeTint: Color.lerp(
+        categoryOrangeTint,
+        other.categoryOrangeTint,
+        t,
+      )!,
       categoryEmerald: Color.lerp(categoryEmerald, other.categoryEmerald, t)!,
-      categoryEmeraldTint: Color.lerp(categoryEmeraldTint, other.categoryEmeraldTint, t)!,
+      categoryEmeraldTint: Color.lerp(
+        categoryEmeraldTint,
+        other.categoryEmeraldTint,
+        t,
+      )!,
       categoryRose: Color.lerp(categoryRose, other.categoryRose, t)!,
-      categoryRoseTint: Color.lerp(categoryRoseTint, other.categoryRoseTint, t)!,
+      categoryRoseTint: Color.lerp(
+        categoryRoseTint,
+        other.categoryRoseTint,
+        t,
+      )!,
       categoryAmber: Color.lerp(categoryAmber, other.categoryAmber, t)!,
-      categoryAmberTint: Color.lerp(categoryAmberTint, other.categoryAmberTint, t)!,
+      categoryAmberTint: Color.lerp(
+        categoryAmberTint,
+        other.categoryAmberTint,
+        t,
+      )!,
       categorySky: Color.lerp(categorySky, other.categorySky, t)!,
       categorySkyTint: Color.lerp(categorySkyTint, other.categorySkyTint, t)!,
       categoryViolet: Color.lerp(categoryViolet, other.categoryViolet, t)!,
-      categoryVioletTint: Color.lerp(categoryVioletTint, other.categoryVioletTint, t)!,
+      categoryVioletTint: Color.lerp(
+        categoryVioletTint,
+        other.categoryVioletTint,
+        t,
+      )!,
       categorySlate: Color.lerp(categorySlate, other.categorySlate, t)!,
-      categorySlateTint: Color.lerp(categorySlateTint, other.categorySlateTint, t)!,
-      cameraBackground: Color.lerp(cameraBackground, other.cameraBackground, t)!,
+      categorySlateTint: Color.lerp(
+        categorySlateTint,
+        other.categorySlateTint,
+        t,
+      )!,
+      cameraBackground: Color.lerp(
+        cameraBackground,
+        other.cameraBackground,
+        t,
+      )!,
       cameraSheet: Color.lerp(cameraSheet, other.cameraSheet, t)!,
       cameraAccent: Color.lerp(cameraAccent, other.cameraAccent, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
@@ -274,4 +374,7 @@ class DocColors extends ThemeExtension<DocColors> {
 extension DocColorsExtension on BuildContext {
   DocColors get docColors =>
       Theme.of(this).extension<DocColors>() ?? DocColors.light;
+
+  /// Secondary text and quiet icons, correct in light and dark.
+  Color get mutedText => Theme.of(this).colorScheme.onSurfaceVariant;
 }

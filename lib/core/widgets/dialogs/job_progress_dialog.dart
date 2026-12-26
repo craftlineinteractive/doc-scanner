@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -44,9 +43,9 @@ class JobProgressDialog extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress.clamp(0.0, 1.0),
                     minHeight: 8,
-                    backgroundColor: context.docColors.hairline,
+                    backgroundColor: context.docColors.surfaceSubdued,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Theme.of(context).colorScheme.primary,
+                      context.docColors.control,
                     ),
                   ),
                 ),
@@ -62,7 +61,7 @@ class JobProgressDialog extends StatelessWidget {
                       Text(
                         subtitle,
                         style: AppTypography.bodyMd.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                         ),
                       ),
                       Text(
@@ -82,7 +81,7 @@ class JobProgressDialog extends StatelessWidget {
         actions: <Widget>[
           TextActionButton(
             label: 'Cancel',
-            color: AppColors.textMuted,
+            color: context.mutedText,
             onPressed: onCancel,
           ),
         ],
@@ -126,7 +125,7 @@ class JobFailedDialog extends StatelessWidget {
         actions: <Widget>[
           TextActionButton(
             label: 'Close',
-            color: AppColors.textMuted,
+            color: context.mutedText,
             onPressed: onClose,
           ),
           TextActionButton(label: 'Try again', onPressed: onRetry),

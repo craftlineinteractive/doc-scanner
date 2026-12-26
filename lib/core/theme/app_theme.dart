@@ -11,8 +11,8 @@ import 'theme_presets.dart';
 class AppTheme {
   AppTheme._();
 
-  /// Light theme matching the primary mockup designs.
-  static ThemeData get light => lightFor(AccentPresets.indigo);
+  /// Light theme.
+  static ThemeData get light => lightFor(AccentPresets.defaultPreset);
 
   /// Light theme parameterized by [preset].
   static ThemeData lightFor(AccentPreset preset) {
@@ -49,33 +49,36 @@ class AppTheme {
     );
   }
 
-  /// Dark theme derived from camera UI tokens.
-  static ThemeData get dark => darkFor(AccentPresets.indigo);
+  /// Dark theme.
+  static ThemeData get dark => darkFor(AccentPresets.defaultPreset);
 
   /// Dark theme parameterized by [preset] and optional [amoled] pure black mode.
   static ThemeData darkFor(AccentPreset preset, {bool amoled = false}) {
-    final Color scaffoldBg =
-        amoled ? AppColors.amoledCanvas : AppColors.darkCanvas;
-    final Color surfaceBg =
-        amoled ? AppColors.amoledSurface : AppColors.darkSurface;
-    final Color borderColor =
-        amoled ? AppColors.amoledHairline : AppColors.darkHairline;
+    final Color scaffoldBg = amoled
+        ? AppColors.amoledCanvas
+        : AppColors.darkCanvas;
+    final Color surfaceBg = amoled
+        ? AppColors.amoledSurface
+        : AppColors.darkSurface;
+    final Color borderColor = amoled
+        ? AppColors.amoledHairline
+        : AppColors.darkHairline;
 
     final ColorScheme colorScheme = ColorScheme.dark(
       primary: preset.primaryDark,
-      onPrimary: AppColors.amoledCanvas,
+      onPrimary: AppColors.textPrimary,
       primaryContainer: preset.tintDark,
       onPrimaryContainer: preset.primaryDark,
       secondary: AppColors.categoryEmerald,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFF083222),
-      onSecondaryContainer: const Color(0xFF4EDE93),
+      secondaryContainer: const Color(0xFF17341F),
+      onSecondaryContainer: AppColors.darkSuccessText,
       tertiary: AppColors.gold,
       onTertiary: Colors.white,
-      tertiaryContainer: const Color(0xFF382E10),
-      onTertiaryContainer: AppColors.gold,
+      tertiaryContainer: const Color(0xFF3A2C0C),
+      onTertiaryContainer: const Color(0xFFF5CB73),
       error: AppColors.darkDestructive,
-      onError: Colors.white,
+      onError: AppColors.textPrimary,
       surface: surfaceBg,
       onSurface: AppColors.darkTextPrimary,
       onSurfaceVariant: AppColors.darkTextMuted,
@@ -98,7 +101,7 @@ class AppTheme {
   static ThemeData get camera {
     final ColorScheme colorScheme = const ColorScheme.dark(
       primary: AppColors.cameraAccent,
-      onPrimary: Colors.white,
+      onPrimary: AppColors.textPrimary,
       primaryContainer: AppColors.cameraSheet,
       onPrimaryContainer: AppColors.cameraAccentLight,
       secondary: AppColors.categoryEmerald,
@@ -107,7 +110,8 @@ class AppTheme {
       onError: Colors.white,
       surface: AppColors.cameraSheet,
       onSurface: Colors.white,
-      outline: AppColors.textMuted,
+      onSurfaceVariant: AppColors.darkTextMuted,
+      outline: AppColors.darkTextMuted,
       outlineVariant: AppColors.darkHairline,
     );
 
@@ -115,9 +119,9 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBg: AppColors.cameraBackground,
       textColor: Colors.white,
-      mutedTextColor: const Color(0xFF9AA0B4),
+      mutedTextColor: AppColors.darkTextMuted,
       surfaceColor: AppColors.cameraSheet,
-      borderColor: const Color(0xFF2A2E44),
+      borderColor: AppColors.darkHairline,
       docColors: DocColors.dark,
     );
   }
@@ -146,15 +150,15 @@ class AppTheme {
 
       // App bar
       appBarTheme: AppBarTheme(
-        backgroundColor: surfaceColor,
+        backgroundColor: scaffoldBg,
         foregroundColor: textColor,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: colorScheme.brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        centerTitle: false,
+        centerTitle: true,
         titleTextStyle: AppTypography.headlineMd.copyWith(color: textColor),
         iconTheme: IconThemeData(color: textColor, size: 24),
       ),
@@ -170,20 +174,21 @@ class AppTheme {
         margin: EdgeInsets.zero,
       ),
 
-      // Buttons (Height: 52px, Radius: 12px)
+      // Buttons: 52 high pills
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(0, 52),
           elevation: 0,
           backgroundColor: docColors.accentButton,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor:
-              docColors.accentButton.withValues(alpha: 0.4),
-          disabledForegroundColor: Colors.white70,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
+          foregroundColor: docColors.onAccent,
+          disabledBackgroundColor: docColors.accentButton.withValues(
+            alpha: 0.4,
           ),
-          textStyle: AppTypography.headlineSm.copyWith(color: Colors.white),
+          disabledForegroundColor: docColors.onAccent.withValues(alpha: 0.7),
+          shape: const StadiumBorder(),
+          textStyle: AppTypography.headlineSm.copyWith(
+            color: docColors.onAccent,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -192,11 +197,11 @@ class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 52),
           backgroundColor: docColors.accentButton,
-          foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
+          foregroundColor: docColors.onAccent,
+          shape: const StadiumBorder(),
+          textStyle: AppTypography.headlineSm.copyWith(
+            color: docColors.onAccent,
           ),
-          textStyle: AppTypography.headlineSm.copyWith(color: Colors.white),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -205,10 +210,9 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 52),
           foregroundColor: textColor,
-          side: BorderSide(color: borderColor),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
-          ),
+          backgroundColor: docColors.surfaceSubdued,
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
           textStyle: AppTypography.headlineSm.copyWith(color: textColor),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
@@ -216,74 +220,81 @@ class AppTheme {
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
-          ),
-          textStyle: AppTypography.headlineSm.copyWith(
-            color: colorScheme.primary,
-          ),
+          foregroundColor: docColors.link,
+          shape: const StadiumBorder(),
+          textStyle: AppTypography.headlineSm.copyWith(color: docColors.link),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         ),
       ),
 
-      // Text input fields
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: surfaceColor,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        hintStyle: AppTypography.bodyMd.copyWith(color: mutedTextColor),
-        labelStyle: AppTypography.bodyMd.copyWith(color: textColor),
-        border: OutlineInputBorder(
-          borderRadius: AppRadii.roundedInput,
-          borderSide: BorderSide(color: borderColor),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadii.roundedInput,
-          borderSide: BorderSide(color: borderColor),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadii.roundedInput,
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-        ),
-        errorBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.roundedInput,
-          borderSide: BorderSide(color: AppColors.destructive),
+      inputDecorationTheme: inputThemeFor(
+        fill: docColors.controlFill,
+        docColors: docColors,
+        text: textColor,
+        muted: mutedTextColor,
+      ),
+      chipTheme: chipThemeFor(
+        fill: docColors.controlFill,
+        docColors: docColors,
+        text: textColor,
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: docColors.control,
+        inactiveTrackColor: docColors.switchOff,
+        thumbColor: Colors.white,
+        overlayColor: docColors.control.withValues(alpha: 0.12),
+        trackHeight: 4,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: docColors.control,
+        linearTrackColor: docColors.surfaceSubdued,
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStatePropertyAll<Color>(docColors.control),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.roundedSm),
+        side: BorderSide.none,
+        checkColor: WidgetStatePropertyAll<Color>(docColors.onAccent),
+        fillColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? docColors.accentButton
+              : docColors.switchOff,
         ),
       ),
-
-      // Chips
-      chipTheme: ChipThemeData(
-        backgroundColor: docColors.surfaceSubdued,
-        labelStyle: AppTypography.labelSm.copyWith(color: textColor),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
+      popupMenuTheme: PopupMenuThemeData(
+        color: surfaceColor,
+        elevation: 12,
+        shadowColor: const Color(0x2E000000),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
+        textStyle: AppTypography.bodyMd.copyWith(color: textColor),
+      ),
+      drawerTheme: DrawerThemeData(
+        backgroundColor: surfaceColor,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadii.drawerRadius,
         ),
-        shape: const StadiumBorder(),
-        side: BorderSide.none,
       ),
 
       // Bottom Sheet
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surfaceColor,
         modalBackgroundColor: surfaceColor,
-        elevation: 8,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetRadius),
-        dragHandleColor: mutedTextColor.withValues(alpha: 0.5),
+        dragHandleColor: docColors.switchOff,
         dragHandleSize: const Size(36, 4),
-        showDragHandle: true,
+        showDragHandle: false,
       ),
 
       // Dialog
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceColor,
-        elevation: 4,
+        elevation: 12,
+        shadowColor: const Color(0x2E000000),
         shape: const RoundedRectangleBorder(
-          borderRadius: AppRadii.roundedCardLarge,
+          borderRadius: AppRadii.roundedDialog,
         ),
         titleTextStyle: AppTypography.headlineMd.copyWith(color: textColor),
         contentTextStyle: AppTypography.bodyMd.copyWith(color: textColor),
@@ -292,16 +303,13 @@ class AppTheme {
       // Switch
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return Colors.white;
-          }
-          return mutedTextColor;
+          return Colors.white;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return docColors.accentButton;
+            return docColors.control;
           }
-          return docColors.surfaceSubdued;
+          return docColors.switchOff;
         }),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
@@ -309,20 +317,94 @@ class AppTheme {
       // SnackBar
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.textPrimary,
-        contentTextStyle: AppTypography.bodyMd.copyWith(color: Colors.white),
+        backgroundColor: textColor,
+        contentTextStyle: AppTypography.bodyMd.copyWith(color: scaffoldBg),
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadii.roundedInput,
         ),
-        actionTextColor: AppColors.gold,
+        actionTextColor: scaffoldBg.computeLuminance() > 0.5
+            ? AppColors.gold
+            : AppColors.goldDark,
       ),
 
       // Divider
       dividerTheme: DividerThemeData(
         color: borderColor,
-        thickness: 1,
+        thickness: 0.5,
         space: 1,
       ),
+    );
+  }
+
+  /// Filled fields with no outline. A focused field uses a stronger fill and an
+  /// error field the red tint, plus its message.
+  static InputDecorationTheme inputThemeFor({
+    required Color fill,
+    required DocColors docColors,
+    required Color text,
+    required Color muted,
+  }) {
+    const UnderlineInputBorder none = UnderlineInputBorder(
+      borderRadius: AppRadii.roundedInput,
+      borderSide: BorderSide.none,
+    );
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: WidgetStateColor.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.error)) {
+          return docColors.destructiveTint;
+        }
+        if (states.contains(WidgetState.focused)) {
+          return Color.alphaBlend(text.withValues(alpha: 0.05), fill);
+        }
+        return fill;
+      }),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 15,
+      ),
+      hintStyle: AppTypography.bodyMd.copyWith(color: muted),
+      labelStyle: AppTypography.bodyMd.copyWith(color: text),
+      errorStyle: AppTypography.bodySm.copyWith(
+        color: docColors.destructiveText,
+      ),
+      border: none,
+      enabledBorder: none,
+      focusedBorder: none,
+      errorBorder: none,
+      focusedErrorBorder: none,
+      disabledBorder: none,
+    );
+  }
+
+  /// Pill chips; the selected chip is filled with the accent.
+  static ChipThemeData chipThemeFor({
+    required Color fill,
+    required DocColors docColors,
+    required Color text,
+  }) {
+    return ChipThemeData(
+      color: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? docColors.accentButton
+            : fill,
+      ),
+      labelStyle: AppTypography.labelMd.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (Set<WidgetState> states) =>
+              states.contains(WidgetState.selected) ? docColors.onAccent : text,
+        ),
+      ),
+      showCheckmark: false,
+      iconTheme: IconThemeData(color: text, size: 18),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 9,
+      ),
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      elevation: 0,
+      pressElevation: 0,
     );
   }
 }

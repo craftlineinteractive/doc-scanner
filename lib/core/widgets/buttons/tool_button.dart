@@ -29,7 +29,7 @@ class ToolButton extends StatelessWidget {
 
     final Color fgColor = isSelected ? activeColor : inactiveColor;
     final Color bgTile = isSelected
-        ? docColors.primaryTint
+        ? docColors.surfaceSubdued
         : Colors.transparent;
 
     return ConstrainedBox(
@@ -40,15 +40,15 @@ class ToolButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xs,
-            vertical: AppSpacing.xs,
+            vertical: 2,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Container(
-                width: 36,
-                height: 36,
+                width: 44,
+                height: 32,
                 decoration: BoxDecoration(
                   color: bgTile,
                   borderRadius: AppRadii.roundedInput,
@@ -65,7 +65,6 @@ class ToolButton extends StatelessWidget {
                 style: AppTypography.labelSm.copyWith(
                   color: fgColor,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  fontSize: 11,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -66,7 +65,7 @@ class _NoInternetViewState extends State<NoInternetView> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Check your connection and try again.',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodyMd.copyWith(color: context.mutedText),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.lg),

@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Corner radius values conforming to DESIGN.md and mockup specifications.
+/// Corner radii for UI v3: 10 thumbnail, 12 icon tile, 16 field, 20 card,
+/// 22 grouped list, 28 dialog, 32 sheet, and fully round controls.
 class AppRadii {
   AppRadii._();
 
-  static const double sm = 4.0;
-  static const double md = 8.0;
-  static const double input = 12.0;
-  static const double card = 16.0;
-  static const double cardLarge = 20.0;
-  static const double sheet = 28.0;
+  static const double sm = 6.0;
+  static const double md = 10.0;
+  static const double input = 16.0;
+  static const double card = 20.0;
+  static const double cardLarge = 22.0;
+  static const double sheet = 32.0;
+  static const double tile = 12.0;
+  static const double dialog = 28.0;
   static const double pill = 9999.0;
 
   // BorderRadius instances
@@ -24,6 +27,12 @@ class AppRadii {
   static const BorderRadius roundedCardLarge = BorderRadius.all(
     Radius.circular(cardLarge),
   );
+  static const BorderRadius roundedTile = BorderRadius.all(
+    Radius.circular(tile),
+  );
+  static const BorderRadius roundedDialog = BorderRadius.all(
+    Radius.circular(dialog),
+  );
   static const BorderRadius roundedPill = BorderRadius.all(
     Radius.circular(pill),
   );
@@ -35,7 +44,7 @@ class AppRadii {
 
   // Drawer right-only radius
   static const BorderRadius drawerRadius = BorderRadius.horizontal(
-    right: Radius.circular(24.0),
+    right: Radius.circular(sheet),
   );
 
   // Header bottom-only radius

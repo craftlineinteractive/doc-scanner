@@ -2,64 +2,68 @@ import 'package:flutter/material.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
-import '../../theme/doc_colors.dart';
+import '../../theme/surface_theme.dart';
 
-/// Card container grouping related settings tiles under a styled uppercase section header.
+/// Card container grouping related settings tiles under a small section header.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,
     required this.title,
     required this.children,
     this.titleColor,
+    this.isInset = true,
   });
 
   final String title;
   final List<Widget> children;
   final Color? titleColor;
 
+  /// Adds the screen margin. Turn off inside a list that already has one.
+  final bool isInset;
+
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color headerColor =
-        titleColor ?? Theme.of(context).colorScheme.primary;
+        titleColor ?? Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
+          padding: EdgeInsets.fromLTRB(
+            isInset ? AppSpacing.xl : AppSpacing.sm,
+            isInset ? AppSpacing.xl : AppSpacing.sm,
+            AppSpacing.xl,
             AppSpacing.sm,
           ),
           child: Text(
-            title.toUpperCase(),
+            title,
             style: AppTypography.labelSm.copyWith(
               color: headerColor,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              fontSize: 13,
             ),
           ),
         ),
         Container(
-          margin: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenMargin,
+          margin: EdgeInsets.symmetric(
+            horizontal: isInset ? AppSpacing.screenMargin : 0,
           ),
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
-            borderRadius: AppRadii.roundedCard,
-            border: Border.all(color: docColors.hairline),
+            borderRadius: AppRadii.roundedCardLarge,
           ),
           clipBehavior: Clip.antiAlias,
-          child: ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: children.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                Divider(color: docColors.hairline, height: 1),
-            itemBuilder: (BuildContext context, int index) => children[index],
+          child: SurfaceTheme(
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            ),
           ),
         ),
       ],

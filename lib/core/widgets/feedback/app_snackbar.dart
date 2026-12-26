@@ -1,25 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_durations.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/app_typography.dart';
-import '../../theme/doc_colors.dart';
 
 SnackBar _buildAppSnackBar({
   required String message,
-  required Color undoColor,
+  Color? undoColor,
   VoidCallback? onUndo,
   required String undoLabel,
   required Duration duration,
 }) {
   return SnackBar(
-    content: Text(
-      message,
-      style: AppTypography.bodyMd.copyWith(color: Colors.white),
-    ),
+    content: Text(message),
     behavior: SnackBarBehavior.floating,
-    backgroundColor: AppColors.textPrimary,
     shape: const RoundedRectangleBorder(borderRadius: AppRadii.roundedInput),
     duration: duration,
     action: onUndo != null
@@ -40,13 +33,11 @@ void showAppSnackbar({
   String undoLabel = AppStrings.undo,
   Duration duration = AppDurations.snackbarDuration,
 }) {
-  final DocColors docColors = context.docColors;
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     _buildAppSnackBar(
       message: message,
-      undoColor: docColors.gold,
       onUndo: onUndo,
       undoLabel: undoLabel,
       duration: duration,
@@ -59,7 +50,7 @@ void showAppSnackbar({
 void showAppSnackbarOnMessenger({
   required ScaffoldMessengerState messenger,
   required String message,
-  Color undoColor = AppColors.gold,
+  Color? undoColor,
   VoidCallback? onUndo,
   String undoLabel = AppStrings.undo,
   Duration duration = AppDurations.snackbarDuration,

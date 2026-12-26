@@ -13,10 +13,7 @@ class LowStorageDialog extends StatelessWidget {
 
   final double shortfall;
 
-  static Future<void> show(
-    BuildContext context, {
-    required double shortfall,
-  }) {
+  static Future<void> show(BuildContext context, {required double shortfall}) {
     return showDialog<void>(
       context: context,
       builder: (BuildContext _) => LowStorageDialog(shortfall: shortfall),

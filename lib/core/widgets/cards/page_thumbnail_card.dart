@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../mock/mock_document_page.dart';
+import '../../theme/app_colors.dart';
 
 /// Multi-page manager document tile with page number indicator and applied filter tag.
 class PageThumbnailCard extends StatelessWidget {
@@ -40,22 +40,7 @@ class PageThumbnailCard extends StatelessWidget {
           AspectRatio(
             aspectRatio: 0.707,
             child: Container(
-              decoration: BoxDecoration(
-                borderRadius: AppRadii.roundedInput,
-                border: Border.all(
-                  color: isSelected
-                      ? Theme.of(context).colorScheme.primary
-                      : docColors.hairline,
-                  width: isSelected ? 2.0 : 1.0,
-                ),
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color.fromRGBO(15, 23, 42, 0.04),
-                    offset: Offset(0, 4),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
+              decoration: BoxDecoration(borderRadius: AppRadii.roundedInput),
               clipBehavior: Clip.antiAlias,
               child: Stack(
                 fit: StackFit.expand,
@@ -72,15 +57,15 @@ class PageThumbnailCard extends StatelessWidget {
                         horizontal: 8,
                         vertical: 3,
                       ),
-                      decoration: const BoxDecoration(
-                        color: Color(0xCC0F1220),
+                      decoration: BoxDecoration(
+                        color: AppColors.textPrimary.withValues(alpha: 0.85),
                         borderRadius: AppRadii.roundedPill,
                       ),
                       child: Text(
                         '$pageNumber',
                         style: AppTypography.labelSm.copyWith(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -100,18 +85,12 @@ class PageThumbnailCard extends StatelessWidget {
                           color: isSelected
                               ? docColors.accentButton
                               : Colors.white.withValues(alpha: 0.8),
-                          border: Border.all(
-                            color: isSelected
-                                ? docColors.accentButton
-                                : AppColors.textMuted,
-                            width: 1.5,
-                          ),
                         ),
                         alignment: Alignment.center,
                         child: isSelected
-                            ? const Icon(
+                            ? Icon(
                                 Symbols.check_rounded,
-                                color: Colors.white,
+                                color: docColors.onAccent,
                                 size: 14,
                               )
                             : null,
@@ -126,8 +105,8 @@ class PageThumbnailCard extends StatelessWidget {
             Text(
               filterLabel!,
               style: AppTypography.bodySm.copyWith(
-                color: AppColors.textMuted,
-                fontSize: 11,
+                color: context.mutedText,
+                fontSize: 12,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

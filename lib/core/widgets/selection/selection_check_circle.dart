@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_durations.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/doc_colors.dart';
 
 /// Circular 24px selection indicator consistent with Trash selection mode.
@@ -13,7 +12,6 @@ class SelectionCheckCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color fill = context.docColors.accentButton;
-    final Color border = Theme.of(context).colorScheme.primary;
 
     return Semantics(
       selected: isSelected,
@@ -23,15 +21,15 @@ class SelectionCheckCircle extends StatelessWidget {
         width: 24,
         height: 24,
         decoration: BoxDecoration(
-          color: isSelected ? fill : Theme.of(context).cardTheme.color,
+          color: isSelected ? fill : context.docColors.switchOff,
           shape: BoxShape.circle,
-          border: Border.all(
-            color: isSelected ? border : AppColors.textMuted,
-            width: 1.5,
-          ),
         ),
         child: isSelected
-            ? const Icon(Symbols.check_rounded, size: 16, color: Colors.white)
+            ? Icon(
+                Symbols.check_rounded,
+                size: 16,
+                color: context.docColors.onAccent,
+              )
             : null,
       ),
     );

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_durations.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../../theme/doc_colors.dart';
 
-/// Collapsible accordion section with an uppercase header label, rotating chevron, and smooth expansion.
+/// Collapsible accordion section with a small header label, rotating chevron, and smooth expansion.
 class ExpandableSection extends StatefulWidget {
   const ExpandableSection({
     super.key,
@@ -41,26 +41,25 @@ class _ExpandableSectionState extends State<ExpandableSection> {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.md,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Text(
-                  widget.title.toUpperCase(),
-                  style: AppTypography.labelSm.copyWith(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
+                  widget.title,
+                  style: AppTypography.bodySm.copyWith(
+                    color: context.mutedText,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 AnimatedRotation(
                   turns: _isExpanded ? 0.5 : 0.0,
                   duration: AppDurations.fast,
-                  child: const Icon(
+                  child: Icon(
                     Symbols.keyboard_arrow_down_rounded,
                     size: 20,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
               ],

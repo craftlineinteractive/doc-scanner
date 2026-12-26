@@ -43,13 +43,6 @@ class _ShutterButtonState extends State<ShutterButton> {
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x33000000),
-                  offset: Offset(0, 4),
-                  blurRadius: 10,
-                ),
-              ],
             ),
           ),
         ),

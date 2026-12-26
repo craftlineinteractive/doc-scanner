@@ -35,34 +35,30 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final Color bg = isDestructive
-        ? docColors.destructiveTint.withValues(alpha: 0.7)
+        ? docColors.destructiveTint
         : isWarning
-        ? docColors.categoryAmberTint.withValues(alpha: 0.85)
-        : docColors.primaryTint.withValues(alpha: 0.6);
-    final Color borderColor = isDestructive
-        ? docColors.destructive.withValues(alpha: 0.25)
-        : isWarning
-        ? docColors.categoryAmber.withValues(alpha: 0.35)
-        : primary.withValues(alpha: 0.12);
+        ? docColors.goldTint
+        : (Theme.of(context).cardTheme.color ?? docColors.controlFill);
     final Color iconBoxColor = isDestructive
-        ? docColors.destructive
+        ? docColors.destructiveText
         : isWarning
-        ? docColors.categoryAmber
-        : docColors.accentButton;
+        ? docColors.gold
+        : docColors.surfaceSubdued;
+    final Color iconColor = isDestructive
+        ? docColors.destructiveTint
+        : isWarning
+        ? AppColors.textPrimary
+        : Theme.of(context).colorScheme.onSurface;
     final Color actionColor = isDestructive
-        ? docColors.destructive
+        ? docColors.destructiveText
         : isWarning
-        ? docColors.categoryAmber
-        : primary;
+        ? docColors.goldText
+        : docColors.link;
 
     return Material(
       color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: borderColor),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -76,11 +72,11 @@ class InfoBanner extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: iconBoxColor,
-                  borderRadius: AppRadii.roundedInput,
+                  borderRadius: AppRadii.roundedTile,
                 ),
                 alignment: Alignment.center,
                 child: IconTheme(
-                  data: const IconThemeData(color: Colors.white, size: 20),
+                  data: IconThemeData(color: iconColor, size: 20),
                   child: icon,
                 ),
               ),
@@ -92,16 +88,16 @@ class InfoBanner extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       title,
-                      style: AppTypography.labelMd.copyWith(
+                      style: AppTypography.headlineSm.copyWith(
+                        fontSize: 15,
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       maxLines: subtitleMaxLines,
                       overflow: TextOverflow.ellipsis,

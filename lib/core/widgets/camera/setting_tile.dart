@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
+import '../../theme/app_radii.dart';
 
 /// Interactive tile in the camera settings panel grid.
 class SettingTile extends StatelessWidget {
@@ -24,11 +25,11 @@ class SettingTile extends StatelessWidget {
     final iconColor = isActive ? AppColors.cameraAccent : Colors.white;
     final valueColor = isActive
         ? AppColors.cameraAccentLight
-        : const Color(0xFFD1D5DB);
+        : AppColors.darkTextMuted;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.roundedInput,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 80, minHeight: 64),
         child: Padding(
@@ -60,7 +61,7 @@ class SettingTile extends StatelessWidget {
                       ? Colors.transparent
                       : valueColor,
                   fontWeight: FontWeight.w500,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,

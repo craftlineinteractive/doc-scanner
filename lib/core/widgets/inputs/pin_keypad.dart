@@ -47,21 +47,66 @@ class PinKeypad extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         buildRow(<Widget>[
-          _DigitKey(digit: '1', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '2', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '3', size: keySize, enabled: enabled, onTap: onDigit),
+          _DigitKey(
+            digit: '1',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '2',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '3',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
         ]),
         SizedBox(height: rowGap),
         buildRow(<Widget>[
-          _DigitKey(digit: '4', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '5', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '6', size: keySize, enabled: enabled, onTap: onDigit),
+          _DigitKey(
+            digit: '4',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '5',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '6',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
         ]),
         SizedBox(height: rowGap),
         buildRow(<Widget>[
-          _DigitKey(digit: '7', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '8', size: keySize, enabled: enabled, onTap: onDigit),
-          _DigitKey(digit: '9', size: keySize, enabled: enabled, onTap: onDigit),
+          _DigitKey(
+            digit: '7',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '8',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
+          _DigitKey(
+            digit: '9',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
         ]),
         SizedBox(height: rowGap),
         buildRow(<Widget>[
@@ -75,7 +120,12 @@ class PinKeypad extends StatelessWidget {
             )
           else
             SizedBox(width: keySize, height: keySize),
-          _DigitKey(digit: '0', size: keySize, enabled: enabled, onTap: onDigit),
+          _DigitKey(
+            digit: '0',
+            size: keySize,
+            enabled: enabled,
+            onTap: onDigit,
+          ),
           _IconKey(
             icon: Symbols.backspace_rounded,
             tooltip: 'Backspace',
@@ -115,7 +165,7 @@ class _DigitKey extends StatelessWidget {
         width: size,
         height: size,
         child: Material(
-          color: docColors.surfaceSubdued,
+          color: docColors.controlFill,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -173,9 +223,7 @@ class _IconKey extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 24,
-                color: enabled
-                    ? onSurface
-                    : onSurface.withValues(alpha: 0.38),
+                color: enabled ? onSurface : onSurface.withValues(alpha: 0.38),
               ),
             ),
           ),

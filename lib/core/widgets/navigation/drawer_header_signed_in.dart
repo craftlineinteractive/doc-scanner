@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -37,20 +36,10 @@ class DrawerHeaderSignedIn extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.15),
-                width: 1,
-              ),
-            ),
-          ),
-          padding: const EdgeInsets.fromLTRB(
+          decoration: BoxDecoration(),
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            AppSpacing.xl,
+            AppSpacing.xl + MediaQuery.paddingOf(context).top,
             AppSpacing.lg,
             AppSpacing.md,
           ),
@@ -75,15 +64,15 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                                 avatarUrl!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(
+                                    Icon(
                                       Symbols.person_rounded,
-                                      color: Colors.white,
+                                      color: docColors.onAccent,
                                       size: 32,
                                     ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Symbols.person_rounded,
-                                color: Colors.white,
+                                color: docColors.onAccent,
                                 size: 32,
                               ),
                       ),
@@ -96,7 +85,6 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: docColors.success,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
                           ),
                         ),
                       ),
@@ -120,7 +108,7 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                         Text(
                           email,
                           style: AppTypography.bodySm.copyWith(
-                            color: AppColors.textMuted,
+                            color: context.mutedText,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -130,15 +118,19 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                           children: <Widget>[
                             Icon(
                               Symbols.add_to_drive_rounded,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: context.mutedText,
                               size: 16,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              'Google Drive',
-                              style: AppTypography.labelSm.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                'Google Drive',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSm.copyWith(
+                                  color: context.mutedText,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -149,15 +141,6 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              // Divider
-              Container(
-                height: 1,
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.12),
-              ),
-              const SizedBox(height: 10),
               // Backup size text and Synced chip
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -166,7 +149,7 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                     child: Text(
                       '${AppStrings.backupSizePrefix}$backupSize',
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                         fontSize: 12,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -181,16 +164,13 @@ class DrawerHeaderSignedIn extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: docColors.successTint,
                         borderRadius: AppRadii.roundedPill,
-                        border: Border.all(
-                          color: docColors.success.withValues(alpha: 0.2),
-                        ),
                       ),
                       child: Text(
                         AppStrings.synced,
                         style: AppTypography.labelSm.copyWith(
-                          color: docColors.success,
+                          color: docColors.successText,
                           fontWeight: FontWeight.w600,
-                          fontSize: 11,
+                          fontSize: 12,
                         ),
                       ),
                     ),

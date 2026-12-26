@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../stubs/stub_action.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -73,7 +72,7 @@ class PermissionDeniedView extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               body,
-              style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodyMd.copyWith(color: context.mutedText),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -83,12 +82,12 @@ class PermissionDeniedView extends StatelessWidget {
                 label: primaryLabel,
                 onPressed: permanentlyDenied
                     ? (onOpenSettings ??
-                        () => showStubNotice(
-                          context,
-                          StubKind.openSettings,
-                          'Opening Settings',
-                          preview: true,
-                        ))
+                          () => showStubNotice(
+                            context,
+                            StubKind.openSettings,
+                            'Opening Settings',
+                            preview: true,
+                          ))
                     : onAllowPressed,
               ),
             ),

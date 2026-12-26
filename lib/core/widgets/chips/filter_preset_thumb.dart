@@ -36,27 +36,22 @@ class FilterPresetThumb extends StatelessWidget {
               Container(
                 width: 72,
                 height: 96,
+                padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  borderRadius: AppRadii.roundedInput,
-                  border: Border.all(
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : docColors.hairline,
-                    width: isSelected ? 2.5 : 1.0,
-                  ),
+                  borderRadius: AppRadii.roundedMd,
+                  color: docColors.surfaceSubdued,
                 ),
                 clipBehavior: Clip.antiAlias,
                 child:
                     preview ??
                     const MockDocumentPage(
                       variant: MockDocumentVariant.receipt,
-                      showBorder: false,
                     ),
               ),
               if (isSelected)
                 Positioned(
-                  top: -4,
-                  right: -4,
+                  top: 4,
+                  right: 4,
                   child: Container(
                     width: 20,
                     height: 20,
@@ -65,9 +60,9 @@ class FilterPresetThumb extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Symbols.check_rounded,
-                      color: Colors.white,
+                      color: docColors.onAccent,
                       size: 14,
                     ),
                   ),

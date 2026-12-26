@@ -26,6 +26,7 @@ class _DualPillFabState extends State<DualPillFab> {
 
   @override
   Widget build(BuildContext context) {
+    final Color onAccent = context.docColors.onAccent;
     final bool isAnyPressed = _isPressedCamera || _isPressedPlus;
 
     return AnimatedScale(
@@ -37,7 +38,7 @@ class _DualPillFabState extends State<DualPillFab> {
         decoration: BoxDecoration(
           color: context.docColors.accentButton,
           borderRadius: AppRadii.roundedPill,
-          boxShadow: AppShadows.level3,
+          boxShadow: AppShadows.floating,
         ),
         child: Material(
           color: Colors.transparent,
@@ -52,13 +53,13 @@ class _DualPillFabState extends State<DualPillFab> {
                 onTapUp: (_) => setState(() => _isPressedCamera = false),
                 onTapCancel: () => setState(() => _isPressedCamera = false),
                 onTap: widget.onCameraTap,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 68,
                   height: 56,
                   child: Center(
                     child: Icon(
                       Symbols.photo_camera_rounded,
-                      color: Colors.white,
+                      color: onAccent,
                       size: 24,
                     ),
                   ),
@@ -69,7 +70,7 @@ class _DualPillFabState extends State<DualPillFab> {
               Container(
                 width: 1,
                 height: 24,
-                color: Colors.white.withValues(alpha: 0.25),
+                color: onAccent.withValues(alpha: 0.22),
               ),
 
               // Right: Plus Action
@@ -78,15 +79,11 @@ class _DualPillFabState extends State<DualPillFab> {
                 onTapUp: (_) => setState(() => _isPressedPlus = false),
                 onTapCancel: () => setState(() => _isPressedPlus = false),
                 onTap: widget.onPlusTap,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 68,
                   height: 56,
                   child: Center(
-                    child: Icon(
-                      Symbols.add_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+                    child: Icon(Symbols.add_rounded, color: onAccent, size: 24),
                   ),
                 ),
               ),

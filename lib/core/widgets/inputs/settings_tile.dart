@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -34,41 +34,41 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
     final Color textColor = isDestructive
-        ? AppColors.destructive
+        ? docColors.destructiveText
         : (isEnabled
               ? Theme.of(context).colorScheme.onSurface
-              : AppColors.textMuted.withValues(alpha: 0.6));
+              : context.mutedText.withValues(alpha: 0.6));
 
     final Color iconBg = isDestructive
-        ? AppColors.destructiveTint
-        : (isEnabled ? docColors.primaryTint : docColors.surfaceSubdued);
+        ? docColors.destructiveTint
+        : docColors.surfaceSubdued;
 
     final Color iconColor = isDestructive
-        ? docColors.destructive
+        ? docColors.destructiveText
         : (isEnabled
-              ? Theme.of(context).colorScheme.primary
-              : AppColors.textMuted);
+              ? Theme.of(context).colorScheme.onSurface
+              : context.mutedText);
 
     return Opacity(
       opacity: isEnabled ? 1.0 : 0.6,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: const BoxConstraints(minHeight: 58),
         child: InkWell(
           onTap: isEnabled ? onTap : onDisabledTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              vertical: 10,
             ),
             child: Row(
               children: <Widget>[
                 if (icon != null) ...<Widget>[
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: iconBg,
-                      shape: BoxShape.circle,
+                      borderRadius: AppRadii.roundedTile,
                     ),
                     alignment: Alignment.center,
                     child: IconTheme(
@@ -85,10 +85,8 @@ class SettingsTile extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: AppTypography.labelMd.copyWith(
+                        style: AppTypography.rowTitle.copyWith(
                           color: textColor,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 15,
                         ),
                       ),
                       if (subtitle != null) ...<Widget>[
@@ -96,8 +94,7 @@ class SettingsTile extends StatelessWidget {
                         Text(
                           subtitle!,
                           style: AppTypography.bodySm.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 13,
+                            color: context.mutedText,
                           ),
                         ),
                       ],
@@ -113,9 +110,8 @@ class SettingsTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: AppTypography.labelMd.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
+                      style: AppTypography.bodyMd.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -125,9 +121,9 @@ class SettingsTile extends StatelessWidget {
                   trailing!,
                 ] else if (onTap != null) ...<Widget>[
                   const SizedBox(width: AppSpacing.sm),
-                  const Icon(
+                  Icon(
                     Symbols.chevron_right_rounded,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                     size: 20,
                   ),
                 ],

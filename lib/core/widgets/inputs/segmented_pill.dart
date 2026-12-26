@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_durations.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -25,15 +24,24 @@ class SegmentedPill<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color track = isDark
+        ? docColors.surfaceSubdued
+        : Color.alphaBlend(
+            Colors.black.withValues(alpha: 0.04),
+            docColors.surfaceSubdued,
+          );
+    final Color thumb = isDark
+        ? docColors.switchOff
+        : Theme.of(context).cardTheme.color ?? Colors.white;
 
     return Container(
-      height: 38,
+      height: 44,
       decoration: BoxDecoration(
-        color: docColors.surfaceSubdued,
+        color: track,
         borderRadius: AppRadii.roundedPill,
-        border: Border.all(color: docColors.hairline),
       ),
-      padding: const EdgeInsets.all(2.0),
+      padding: const EdgeInsets.all(4.0),
       child: Row(
         mainAxisSize: expandItems ? MainAxisSize.max : MainAxisSize.min,
         children: items.map((T item) {
@@ -45,30 +53,21 @@ class SegmentedPill<T> extends StatelessWidget {
             child: AnimatedContainer(
               duration: AppDurations.fast,
               curve: Curves.easeInOut,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(horizontal: expandItems ? 6 : 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected
-                    ? context.docColors.accentButton
-                    : Colors.transparent,
+                color: isSelected ? thumb : Colors.transparent,
                 borderRadius: AppRadii.roundedPill,
-                boxShadow: isSelected
-                    ? const <BoxShadow>[
-                        BoxShadow(
-                          color: Color.fromRGBO(79, 70, 229, 0.25),
-                          offset: Offset(0, 2),
-                          blurRadius: 4,
-                        ),
-                      ]
-                    : null,
               ),
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.labelSm.copyWith(
-                  color: isSelected ? Colors.white : AppColors.textMuted,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                style: AppTypography.labelMd.copyWith(
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),

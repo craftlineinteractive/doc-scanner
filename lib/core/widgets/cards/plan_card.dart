@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -29,23 +28,21 @@ class PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final Color fg = isSelected
+        ? docColors.onAccent
+        : Theme.of(context).colorScheme.onSurface;
+    final Color quiet = isSelected
+        ? fg.withValues(alpha: 0.78)
+        : context.mutedText;
 
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
         Material(
           color: isSelected
-              ? docColors.primaryTint
+              ? docColors.accentButton
               : Theme.of(context).cardTheme.color,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedCard,
-            side: BorderSide(
-              color: isSelected
-                  ? Theme.of(context).colorScheme.primary
-                  : docColors.hairline,
-              width: isSelected ? 2.0 : 1.0,
-            ),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -59,12 +56,7 @@ class PlanCard extends StatelessWidget {
                     height: 20,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : AppColors.textMuted,
-                        width: 2.0,
-                      ),
+                      color: isSelected ? fg : docColors.surfaceSubdued,
                     ),
                     alignment: Alignment.center,
                     child: isSelected
@@ -73,7 +65,7 @@ class PlanCard extends StatelessWidget {
                             height: 10,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: docColors.accentButton,
                             ),
                           )
                         : null,
@@ -88,16 +80,14 @@ class PlanCard extends StatelessWidget {
                           style: AppTypography.headlineSm.copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: fg,
                           ),
                         ),
                         if (secondaryPriceText != null) ...<Widget>[
                           const SizedBox(height: 2),
                           Text(
                             secondaryPriceText!,
-                            style: AppTypography.bodySm.copyWith(
-                              color: AppColors.textMuted,
-                            ),
+                            style: AppTypography.bodySm.copyWith(color: quiet),
                           ),
                         ],
                       ],
@@ -110,17 +100,15 @@ class PlanCard extends StatelessWidget {
                         priceText,
                         style: AppTypography.headlineSm.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurface,
+                          color: fg,
                         ),
                       ),
                       if (periodText != null)
                         Text(
                           periodText!,
                           style: AppTypography.bodySm.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 11,
+                            color: quiet,
+                            fontSize: 12,
                           ),
                         ),
                     ],
@@ -137,15 +125,15 @@ class PlanCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: docColors.gold,
+                color: docColors.goldTint,
                 borderRadius: AppRadii.roundedPill,
               ),
               child: Text(
                 badgeText!,
                 style: AppTypography.labelSm.copyWith(
-                  color: Colors.white,
+                  color: docColors.goldText,
                   fontWeight: FontWeight.w700,
-                  fontSize: 10,
+                  fontSize: 12,
                 ),
               ),
             ),

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../features/app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../../features/tags/domain/tag.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -54,13 +52,6 @@ class DocumentGridCard extends StatelessWidget {
             ? docColors.primaryTint
             : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(
-          color: isSelected
-              ? Theme.of(context).colorScheme.primary
-              : docColors.hairline,
-          width: isSelected ? 2 : 1,
-        ),
-        boxShadow: AppShadows.level1,
       ),
       child: Material(
         color: Colors.transparent,
@@ -88,10 +79,10 @@ class DocumentGridCard extends StatelessWidget {
                                 child: LockedDocumentPlaceholder(iconSize: 24),
                               )
                             : (thumbnail ??
-                                MockDocumentPage(
-                                  variant: variant,
-                                  showBorder: true,
-                                )),
+                                  MockDocumentPage(
+                                    variant: variant,
+                                    showBorder: true,
+                                  )),
                       ),
                     ),
                     if (isSelecting)
@@ -106,7 +97,7 @@ class DocumentGridCard extends StatelessWidget {
 
               // Bottom details
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: <Widget>[
                     Expanded(
@@ -126,8 +117,7 @@ class DocumentGridCard extends StatelessWidget {
                           Text(
                             '$pageCount pgs · $dateText',
                             style: AppTypography.bodySm.copyWith(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -148,7 +138,7 @@ class DocumentGridCard extends StatelessWidget {
                                   Text(
                                     '+${tags.length - 2}',
                                     style: AppTypography.labelSm.copyWith(
-                                      color: AppColors.textMuted,
+                                      color: context.mutedText,
                                     ),
                                   ),
                               ],
@@ -160,7 +150,7 @@ class DocumentGridCard extends StatelessWidget {
                     if (onMoreTap != null)
                       IconCircleButton(
                         icon: const Icon(Symbols.more_vert_rounded),
-                        iconColor: AppColors.textMuted,
+                        iconColor: context.mutedText,
                         onPressed: onMoreTap,
                         size: 32,
                         tooltip: 'Options',

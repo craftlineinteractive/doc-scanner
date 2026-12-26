@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../theme/doc_colors.dart';
 
-/// Doc Scanner brand emblem rendered with a rounded indigo gradient tile,
-/// folded-corner document sheet, four corner brackets, and cyan-white scan line.
+/// Doc Scanner brand emblem rendered with a solid rounded accent tile,
+/// folded-corner document sheet, four corner brackets, and blue scan line.
 class AppLogo extends StatefulWidget {
-  const AppLogo({
-    super.key,
-    this.size = 96.0,
-    this.animateScanLine = false,
-  });
+  const AppLogo({super.key, this.size = 96.0, this.animateScanLine = false});
 
   final double size;
   final bool animateScanLine;
@@ -60,7 +56,9 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     if (widget.animateScanLine && !disableAnimations) {
-      if (_controller != null && !_controller!.isAnimating && !_controller!.isCompleted) {
+      if (_controller != null &&
+          !_controller!.isAnimating &&
+          !_controller!.isCompleted) {
         _controller!.forward();
       }
     } else {
@@ -78,6 +76,10 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     final DocColors docColors = context.docColors;
+    // The white brackets need a dark tile, so a near-white accent uses grey.
+    final Color tile = docColors.onAccent == Colors.white
+        ? docColors.accentButton
+        : docColors.surfaceSubdued;
 
     return Semantics(
       image: true,
@@ -92,8 +94,7 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
                   return CustomPaint(
                     painter: _AppLogoPainter(
                       scanFraction: _scanAnimation!.value,
-                      primaryColor: docColors.accentButton,
-                      pressedColor: docColors.accentPressed,
+                      primaryColor: tile,
                     ),
                   );
                 },
@@ -101,8 +102,7 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
             : CustomPaint(
                 painter: _AppLogoPainter(
                   scanFraction: 0.50,
-                  primaryColor: docColors.accentButton,
-                  pressedColor: docColors.accentPressed,
+                  primaryColor: tile,
                 ),
               ),
       ),
@@ -114,12 +114,10 @@ class _AppLogoPainter extends CustomPainter {
   const _AppLogoPainter({
     required this.scanFraction,
     required this.primaryColor,
-    required this.pressedColor,
   });
 
   final double scanFraction;
   final Color primaryColor;
-  final Color pressedColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -127,26 +125,12 @@ class _AppLogoPainter extends CustomPainter {
     final double h = size.height;
     final Rect fullRect = Offset.zero & size;
 
-    // Outer rounded square with active accent gradient.
+    // Outer rounded square in the active accent.
     final RRect tileRRect = RRect.fromRectAndRadius(
       fullRect,
       Radius.circular(w * 0.24),
     );
-    final Paint bgPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: <Color>[primaryColor, pressedColor],
-      ).createShader(fullRect);
-    canvas.drawRRect(tileRRect, bgPaint);
-
-    // Subtle top highlight sheen (allowed painter exception).
-    final Paint sheenPaint = Paint()
-      ..color = const Color(0x18FFFFFF);
-    canvas.save();
-    canvas.clipRRect(tileRRect);
-    canvas.drawCircle(Offset(w * 0.25, h * 0.12), w * 0.45, sheenPaint);
-    canvas.restore();
+    canvas.drawRRect(tileRRect, Paint()..color = primaryColor);
 
     // Inner white document page with folded top-right corner.
     final double docLeft = w * 0.28;
@@ -168,7 +152,7 @@ class _AppLogoPainter extends CustomPainter {
       ..quadraticBezierTo(docLeft, docTop, docLeft + r, docTop)
       ..close();
 
-    // Painter color exception: white document sheet on indigo brand badge.
+    // Painter color exception: white document sheet on the brand tile.
     final Paint docPaint = Paint()..color = const Color(0xFFFFFFFF);
     canvas.drawPath(docPath, docPaint);
 
@@ -178,12 +162,12 @@ class _AppLogoPainter extends CustomPainter {
       ..lineTo(docRight - fold, docTop + fold)
       ..lineTo(docRight, docTop + fold)
       ..close();
-    final Paint foldPaint = Paint()..color = const Color(0x454338CA);
+    final Paint foldPaint = Paint()..color = const Color(0xFFD3D6DB);
     canvas.drawPath(foldPath, foldPaint);
 
     // Subtle document content bars (allowed painter exception).
     final Paint linePaint = Paint()
-      ..color = const Color(0x284F46E5)
+      ..color = const Color(0xFFD3D6DB)
       ..strokeCap = StrokeCap.round
       ..strokeWidth = (h * 0.032).clamp(1.5, 4.0);
     canvas.drawLine(
@@ -234,32 +218,14 @@ class _AppLogoPainter extends CustomPainter {
       ..lineTo(bRight, bBottom - arm);
     canvas.drawPath(brackets, bracketPaint);
 
-    // Horizontal cyan-white glowing scan line extending past page edges.
+    // Horizontal blue scan line extending past page edges.
     final double scanY = docTop + (docBottom - docTop) * scanFraction;
     final double scanStartX = w * 0.19;
     final double scanEndX = w * 0.81;
 
-    // Painter color exception: cyan glow halo for active scan beam.
-    final Paint glowPaint = Paint()
-      ..color = const Color(0xAA22D3EE)
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = (h * 0.08).clamp(3.5, 9.0)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, (w * 0.04).clamp(1.5, 5.0));
-    canvas.drawLine(
-      Offset(scanStartX, scanY),
-      Offset(scanEndX, scanY),
-      glowPaint,
-    );
-
-    // Painter color exception: crisp cyan-white beam core.
+    // Painter color exception: solid scan beam.
     final Paint beamPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: <Color>[
-          Color(0xFF67E8F9),
-          Color(0xFFFFFFFF),
-          Color(0xFF67E8F9),
-        ],
-      ).createShader(Rect.fromLTRB(scanStartX, scanY, scanEndX, scanY))
+      ..color = const Color(0xFF4C9BF5)
       ..strokeCap = StrokeCap.round
       ..strokeWidth = (h * 0.036).clamp(1.8, 4.2);
     canvas.drawLine(
@@ -272,7 +238,6 @@ class _AppLogoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _AppLogoPainter oldDelegate) {
     return oldDelegate.scanFraction != scanFraction ||
-        oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.pressedColor != pressedColor;
+        oldDelegate.primaryColor != primaryColor;
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -23,7 +22,7 @@ class PlaceholderScreen extends StatelessWidget {
         title: Text(title),
         leading: canPop
             ? IconButton(
-                icon: const Icon(Symbols.arrow_back_rounded),
+                icon: const Icon(Symbols.arrow_back_ios_new_rounded),
                 onPressed: () => context.pop(),
               )
             : null,
@@ -36,7 +35,6 @@ class PlaceholderScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).cardTheme.color,
               borderRadius: AppRadii.roundedCard,
-              border: Border.all(color: context.docColors.hairline),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -66,7 +64,7 @@ class PlaceholderScreen extends StatelessWidget {
                 Text(
                   subtitle ?? 'UI layout implementation in progress',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -74,7 +72,10 @@ class PlaceholderScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   OutlinedButton.icon(
                     onPressed: () => context.pop(),
-                    icon: const Icon(Symbols.arrow_back_rounded, size: 18),
+                    icon: const Icon(
+                      Symbols.arrow_back_ios_new_rounded,
+                      size: 18,
+                    ),
                     label: const Text('Go Back'),
                   ),
                 ],

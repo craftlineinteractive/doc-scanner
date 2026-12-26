@@ -19,8 +19,7 @@ class ShimmerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final bool reduced =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final Widget box = Container(
       width: width,
       height: height,

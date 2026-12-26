@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 
-/// Gold card affordance promoting PRO membership upgrades with crown iconography.
+/// Filled card affordance promoting PRO membership upgrades with crown iconography.
 class PremiumUpsellCard extends StatelessWidget {
   const PremiumUpsellCard({super.key, this.onTap});
 
@@ -23,14 +22,8 @@ class PremiumUpsellCard extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       child: Material(
-        color: docColors.goldTint,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.roundedCard,
-          side: BorderSide(
-            color: docColors.gold.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
+        color: docColors.accentButton,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -42,14 +35,14 @@ class PremiumUpsellCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: docColors.gold.withValues(alpha: 0.2),
-                    borderRadius: AppRadii.roundedInput,
+                    color: docColors.goldTint,
+                    borderRadius: AppRadii.roundedTile,
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     Symbols.workspace_premium_rounded,
-                    color: docColors.gold,
-                    size: 24,
+                    color: docColors.goldText,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -60,16 +53,14 @@ class PremiumUpsellCard extends StatelessWidget {
                       Text(
                         AppStrings.upgradeToPremium,
                         style: AppTypography.headlineSm.copyWith(
-                          color: AppColors.goldDark,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                          color: docColors.onAccent,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         AppStrings.unlockAllFeatures,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.goldMuted,
+                          color: docColors.onAccent.withValues(alpha: 0.75),
                         ),
                       ),
                     ],
@@ -77,7 +68,7 @@ class PremiumUpsellCard extends StatelessWidget {
                 ),
                 Icon(
                   Symbols.chevron_right_rounded,
-                  color: AppColors.goldMuted,
+                  color: docColors.onAccent.withValues(alpha: 0.75),
                   size: 20,
                 ),
               ],

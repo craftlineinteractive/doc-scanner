@@ -1,42 +1,51 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 
-/// Secondary outlined action button (52px height, 12px radius) matching mockup styling.
+/// Secondary action button: a filled pill, never outlined.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
     required this.label,
     this.onPressed,
     this.icon,
-    this.borderColor,
+    this.backgroundColor,
     this.textColor,
+    this.isDestructive = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
-  final Color? borderColor;
+  final Color? backgroundColor;
   final Color? textColor;
+  final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
-    final Color border = borderColor ?? context.docColors.hairline;
-    final Color baseFg = textColor ?? Theme.of(context).colorScheme.onSurface;
-    final Color fg = onPressed == null ? baseFg.withValues(alpha: 0.38) : baseFg;
+    final DocColors docColors = context.docColors;
+    final Color bg =
+        backgroundColor ??
+        (isDestructive ? docColors.destructiveTint : docColors.controlFill);
+    final Color baseFg =
+        textColor ??
+        (isDestructive
+            ? docColors.destructiveText
+            : Theme.of(context).colorScheme.onSurface);
+    final Color fg = onPressed == null
+        ? baseFg.withValues(alpha: 0.38)
+        : baseFg;
 
     return SizedBox(
       height: 52,
-      child: OutlinedButton(
+      child: TextButton(
         onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
+        style: TextButton.styleFrom(
+          backgroundColor: bg,
+          disabledBackgroundColor: bg,
           foregroundColor: fg,
-          side: BorderSide(color: border, width: 1.0),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedInput,
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
         child: Row(
@@ -53,10 +62,7 @@ class SecondaryButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: AppTypography.headlineSm.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTypography.headlineSm.copyWith(color: fg),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

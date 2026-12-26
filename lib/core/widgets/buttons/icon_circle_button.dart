@@ -1,5 +1,18 @@
 import 'package:flutter/material.dart';
 
+/// Gives round icon buttons inside a top bar their white background.
+class BarButtonScope extends InheritedWidget {
+  const BarButtonScope({super.key, required this.color, required super.child});
+
+  final Color color;
+
+  static Color? maybeColorOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BarButtonScope>()?.color;
+
+  @override
+  bool updateShouldNotify(BarButtonScope oldWidget) => color != oldWidget.color;
+}
+
 /// Circular icon button with guaranteed 48x48 touch target and subtle hover/active states.
 class IconCircleButton extends StatelessWidget {
   const IconCircleButton({
@@ -21,10 +34,16 @@ class IconCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color fg = iconColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color base = iconColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color fg = onPressed == null
+        ? base.withValues(alpha: base.a * 0.38)
+        : base;
 
     final Widget button = Material(
-      color: backgroundColor ?? Colors.transparent,
+      color:
+          backgroundColor ??
+          BarButtonScope.maybeColorOf(context) ??
+          Colors.transparent,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

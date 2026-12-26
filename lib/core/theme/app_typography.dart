@@ -2,82 +2,106 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Typography hierarchy using Inter from Google Fonts.
-/// Line heights and weights conform strictly to DESIGN.md.
+/// No all-caps labels and nothing smaller than 12.
 class AppTypography {
   AppTypography._();
 
   static const String fontFamily = 'Inter';
 
-  // 28px / 700 (line-height: 34px, tracking: -0.02em)
+  /// Large screen title: 32/700.
+  static final TextStyle displayLarge = GoogleFonts.inter(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    height: 38 / 32,
+    letterSpacing: -0.8,
+  );
+
+  /// Hero numbers and onboarding titles: 28/700.
   static final TextStyle headlineXl = GoogleFonts.inter(
     fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 34 / 28,
-    letterSpacing: -0.56,
+    letterSpacing: -0.6,
   );
 
-  // 22px / 600 (line-height: 28px, tracking: -0.015em)
+  /// Sheet and page titles: 22/700.
   static final TextStyle headlineLg = GoogleFonts.inter(
     fontSize: 22,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 28 / 22,
-    letterSpacing: -0.33,
+    letterSpacing: -0.4,
   );
 
-  // 18px / 600 (line-height: 24px, tracking: -0.01em)
+  /// Section titles: 20/700.
+  static final TextStyle sectionTitle = GoogleFonts.inter(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 26 / 20,
+    letterSpacing: -0.3,
+  );
+
+  /// Compact bar and dialog titles: 18/600.
   static final TextStyle headlineMd = GoogleFonts.inter(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     height: 24 / 18,
-    letterSpacing: -0.18,
+    letterSpacing: -0.2,
   );
 
-  // 16px / 600 (line-height: 22px, tracking: 0em)
+  /// Buttons and emphasised rows: 16/600.
   static final TextStyle headlineSm = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 22 / 16,
-    letterSpacing: 0.0,
+    letterSpacing: -0.1,
   );
 
-  // 15px / 400 (line-height: 22px, tracking: 0em)
+  /// List row titles: 16/500.
+  static final TextStyle rowTitle = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 22 / 16,
+    letterSpacing: -0.1,
+  );
+
+  /// Long text: 16/400.
   static final TextStyle bodyLg = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 23 / 16,
+    letterSpacing: 0,
+  );
+
+  /// Body: 15/400.
+  static final TextStyle bodyMd = GoogleFonts.inter(
     fontSize: 15,
     fontWeight: FontWeight.w400,
-    height: 22 / 15,
-    letterSpacing: 0.0,
+    height: 21 / 15,
+    letterSpacing: 0,
   );
 
-  // 14px / 400 (line-height: 20px, tracking: 0em)
-  static final TextStyle bodyMd = GoogleFonts.inter(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    height: 20 / 14,
-    letterSpacing: 0.0,
-  );
-
-  // 12px / 400 (line-height: 16px, tracking: 0.01em)
+  /// Secondary text: 13/400.
   static final TextStyle bodySm = GoogleFonts.inter(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    height: 16 / 12,
-    letterSpacing: 0.12,
-  );
-
-  // 13px / 500 (line-height: 18px, tracking: 0.01em)
-  static final TextStyle labelMd = GoogleFonts.inter(
     fontSize: 13,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w400,
     height: 18 / 13,
-    letterSpacing: 0.13,
+    letterSpacing: 0,
   );
 
-  // 11px / 600 (line-height: 14px, tracking: 0.03em, uppercase style)
+  /// Chips and inline actions: 14/500.
+  static final TextStyle labelMd = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 20 / 14,
+    letterSpacing: 0,
+  );
+
+  /// Smallest label: 12/600.
   static final TextStyle labelSm = GoogleFonts.inter(
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
-    height: 14 / 11,
-    letterSpacing: 0.33,
+    height: 16 / 12,
+    letterSpacing: 0,
   );
 
   /// Generates a complete Material 3 TextTheme bound to the specified primary text color.

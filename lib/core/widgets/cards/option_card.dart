@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -33,15 +32,15 @@ class OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
     final Color effectiveIconColor =
-        iconColor ?? Theme.of(context).colorScheme.primary;
-    final Color effectiveIconBg = iconBackgroundColor ?? docColors.primaryTint;
+        iconColor ?? Theme.of(context).colorScheme.onSurface;
+    final Color effectiveIconBg =
+        iconBackgroundColor ??
+        Theme.of(context).cardTheme.color ??
+        docColors.surfaceSubdued;
 
     return Material(
-      color: Theme.of(context).cardTheme.color,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: docColors.hairline),
-      ),
+      color: docColors.controlFill,
+      shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -54,7 +53,7 @@ class OptionCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: effectiveIconBg,
-                  borderRadius: AppRadii.roundedInput,
+                  borderRadius: AppRadii.roundedTile,
                 ),
                 alignment: Alignment.center,
                 child: IconTheme(
@@ -73,8 +72,7 @@ class OptionCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             title,
-                            style: AppTypography.labelMd.copyWith(
-                              fontWeight: FontWeight.w600,
+                            style: AppTypography.headlineSm.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                             maxLines: 1,
@@ -85,21 +83,17 @@ class OptionCard extends StatelessWidget {
                           const SizedBox(width: AppSpacing.xs),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
+                              horizontal: 8,
+                              vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: (tagColor ?? docColors.success).withValues(
-                                alpha: 0.15,
-                              ),
+                              color: Theme.of(context).cardTheme.color,
                               borderRadius: AppRadii.roundedPill,
                             ),
                             child: Text(
                               tag!,
                               style: AppTypography.labelSm.copyWith(
-                                color: tagColor ?? docColors.success,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                color: tagColor ?? docColors.successText,
                               ),
                             ),
                           ),
@@ -110,17 +104,17 @@ class OptionCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Symbols.chevron_right_rounded,
-                color: AppColors.textMuted,
+                color: context.mutedText,
                 size: 20,
               ),
             ],

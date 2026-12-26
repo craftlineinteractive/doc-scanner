@@ -2,15 +2,10 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// Identifiers for selectable application accent themes.
-enum AccentPresetId {
-  indigo,
-  ocean,
-  emerald,
-  sunset,
-  violet,
-  rose,
-  graphite,
-}
+///
+/// These names are stored in settings, so they stay even where the visible
+/// label changed: indigo is "Blue", violet is "Teal", graphite is "Black".
+enum AccentPresetId { indigo, ocean, emerald, sunset, violet, rose, graphite }
 
 /// Complete light + dark token definition for an application accent theme.
 class AccentPreset {
@@ -37,6 +32,9 @@ class AccentPreset {
   /// Accessible foreground accent for dark & AMOLED surfaces / dark tints.
   final Color primaryDark;
   final Color tintDark;
+
+  /// The black accent: near-white fills in dark mode and blue controls.
+  bool get isNeutral => id == AccentPresetId.graphite;
 }
 
 /// Registry of all 7 supported accent presets.
@@ -45,13 +43,13 @@ class AccentPresets {
 
   static const AccentPreset indigo = AccentPreset(
     id: AccentPresetId.indigo,
-    name: 'Indigo',
+    name: 'Blue',
     isPremium: false,
-    primary: AppColors.primary,
-    primaryPressed: AppColors.primaryPressed,
-    primaryTint: AppColors.primaryTint,
-    primaryDark: Color(0xFF818CF8),
-    tintDark: Color(0xFF232645),
+    primary: Color(0xFF2563EB),
+    primaryPressed: Color(0xFF1D4FC4),
+    primaryTint: Color(0xFFEDF3FF),
+    primaryDark: Color(0xFF7FB2FF),
+    tintDark: Color(0xFF1B2A42),
   );
 
   static const AccentPreset ocean = AccentPreset(
@@ -89,13 +87,13 @@ class AccentPresets {
 
   static const AccentPreset violet = AccentPreset(
     id: AccentPresetId.violet,
-    name: 'Violet',
+    name: 'Teal',
     isPremium: true,
-    primary: Color(0xFF7C3AED),
-    primaryPressed: Color(0xFF6D28D9),
-    primaryTint: Color(0xFFEDE9FE),
-    primaryDark: Color(0xFFA78BFA),
-    tintDark: Color(0xFF271E45),
+    primary: Color(0xFF0F766E),
+    primaryPressed: Color(0xFF0B5C56),
+    primaryTint: Color(0xFFDDF2EF),
+    primaryDark: Color(0xFF63D1C4),
+    tintDark: Color(0xFF12332F),
   );
 
   static const AccentPreset rose = AccentPreset(
@@ -111,26 +109,32 @@ class AccentPresets {
 
   static const AccentPreset graphite = AccentPreset(
     id: AccentPresetId.graphite,
-    name: 'Graphite',
-    isPremium: true,
-    primary: Color(0xFF374151),
-    primaryPressed: Color(0xFF1F2937),
-    primaryTint: Color(0xFFE5E7EB),
-    primaryDark: Color(0xFFCBD5E1),
-    tintDark: Color(0xFF222733),
+    name: 'Black',
+    isPremium: false,
+    primary: AppColors.primary,
+    primaryPressed: AppColors.primaryPressed,
+    primaryTint: AppColors.primaryTint,
+    primaryDark: AppColors.darkTextPrimary,
+    tintDark: AppColors.darkSurfaceSubdued,
   );
 
+  /// Accent for fresh installs and after Reset Settings.
+  static const AccentPreset defaultPreset = graphite;
+
   static const List<AccentPreset> all = <AccentPreset>[
+    graphite,
     indigo,
     ocean,
     emerald,
     sunset,
     violet,
     rose,
-    graphite,
   ];
 
   static AccentPreset byId(AccentPresetId id) {
-    return all.firstWhere((AccentPreset p) => p.id == id, orElse: () => indigo);
+    return all.firstWhere(
+      (AccentPreset p) => p.id == id,
+      orElse: () => defaultPreset,
+    );
   }
 }

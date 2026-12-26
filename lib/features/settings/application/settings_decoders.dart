@@ -150,12 +150,12 @@ extension SettingsDecoders on SettingsCoordinator {
     final AccentPresetId id = SettingsCodec.readEnum(
       raw,
       SettingKeys.appAccentPreset,
-      defaultValue: AccentPresetId.indigo,
+      defaultValue: AccentPresetId.graphite,
       byKey: SettingsUiCodec.keyToAccentPresetId,
     );
     return AccentPresets.all.firstWhere(
       (AccentPreset p) => p.id == id,
-      orElse: () => AccentPresets.indigo,
+      orElse: () => AccentPresets.defaultPreset,
     );
   }
 

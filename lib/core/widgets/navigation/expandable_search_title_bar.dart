@@ -106,6 +106,7 @@ class _ExpandableSearchTitleBarState extends State<ExpandableSearchTitleBar> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           BackTitleBar(
+            large: !_searchOpen,
             title: widget.title,
             onBack: widget.onBack,
             actions: <Widget>[

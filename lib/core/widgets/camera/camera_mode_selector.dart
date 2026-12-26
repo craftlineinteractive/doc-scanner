@@ -87,21 +87,15 @@ class _CameraModeSelectorState extends State<CameraModeSelector> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.cameraAccent.withValues(alpha: 0.22)
-                    : Colors.white.withValues(alpha: 0.06),
+                    ? AppColors.cameraAccent
+                    : Colors.white.withValues(alpha: 0.12),
                 borderRadius: AppRadii.roundedPill,
-                border: Border.all(
-                  color: isSelected
-                      ? AppColors.cameraAccent.withValues(alpha: 0.5)
-                      : Colors.transparent,
-                  width: 1.2,
-                ),
               ),
               alignment: Alignment.center,
               child: Text(
                 mode.label,
                 style: AppTypography.labelSm.copyWith(
-                  color: isSelected ? Colors.white : const Color(0xFF9AA0B4),
+                  color: isSelected ? AppColors.textPrimary : Colors.white,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 13,
                 ),

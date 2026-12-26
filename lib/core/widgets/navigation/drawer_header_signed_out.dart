@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -20,20 +19,13 @@ class DrawerHeaderSignedOut extends StatelessWidget {
     final DocColors docColors = context.docColors;
 
     return Container(
-      decoration: BoxDecoration(
-        color: docColors.primaryTint,
-        borderRadius: AppRadii.headerBottomRadius,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context)
-                .colorScheme
-                .primary
-                .withValues(alpha: 0.15),
-            width: 1,
-          ),
-        ),
+      decoration: BoxDecoration(color: Theme.of(context).cardTheme.color),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg + MediaQuery.paddingOf(context).top,
+        AppSpacing.lg,
+        AppSpacing.lg,
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -49,9 +41,9 @@ class DrawerHeaderSignedOut extends StatelessWidget {
                     color: docColors.accentButton,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Symbols.cloud_off_rounded,
-                    color: Colors.white,
+                    color: docColors.onAccent,
                     size: 24,
                   ),
                 ),
@@ -71,7 +63,7 @@ class DrawerHeaderSignedOut extends StatelessWidget {
                       Text(
                         AppStrings.signInSubtitle,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                         ),
                       ),
                     ],
@@ -93,13 +85,11 @@ class DrawerHeaderSignedOut extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'G',
-                  style: TextStyle(
+                  style: AppTypography.bodySm.copyWith(
                     color: Color(0xFF4285F4),
                     fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                    fontFamily: 'Inter',
                   ),
                 ),
               ),

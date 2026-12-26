@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
-import '../../theme/doc_colors.dart';
 
 /// Semantic pastel category folder tile displaying an icon badge, title, and item count.
 class FolderTile extends StatelessWidget {
@@ -28,14 +26,10 @@ class FolderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: AppShadows.level1,
       ),
       child: Material(
         color: Colors.transparent,
@@ -54,7 +48,7 @@ class FolderTile extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: pastelBackgroundColor,
-                    borderRadius: AppRadii.roundedInput,
+                    borderRadius: AppRadii.roundedTile,
                   ),
                   alignment: Alignment.center,
                   child: IconTheme(
@@ -77,7 +71,6 @@ class FolderTile extends StatelessWidget {
                 Text(
                   itemCountText,
                   style: AppTypography.bodySm.copyWith(
-                    fontSize: 11,
                     color: Theme.of(context).colorScheme.outline,
                   ),
                   textAlign: TextAlign.center,

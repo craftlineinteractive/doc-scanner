@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -42,25 +41,13 @@ class AppSearchField extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: docColors.controlFill,
         borderRadius: AppRadii.roundedPill,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.04),
-            offset: Offset(0, 2),
-            blurRadius: 6,
-          ),
-        ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Row(
         children: <Widget>[
-          const Icon(
-            Symbols.search_rounded,
-            color: AppColors.textMuted,
-            size: 20,
-          ),
+          Icon(Symbols.search_rounded, color: context.mutedText, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: TextField(
@@ -78,7 +65,7 @@ class AppSearchField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: AppTypography.bodyMd.copyWith(
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -94,7 +81,7 @@ class AppSearchField extends StatelessWidget {
           else if (onFilterTap != null)
             IconCircleButton(
               icon: const Icon(Symbols.tune_rounded),
-              iconColor: AppColors.textMuted,
+              iconColor: context.mutedText,
               size: 36,
               onPressed: onFilterTap,
               tooltip: 'Filter',

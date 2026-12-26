@@ -26,17 +26,7 @@ class MockCameraBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.cameraBackground,
-        gradient: RadialGradient(
-          center: Alignment.center,
-          radius: 1.2,
-          colors: <Color>[
-            Color(0xFF1E1610), // Warm desk glow from mockups
-            AppColors.cameraBackground,
-          ],
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.cameraBackground),
       child: Center(child: _buildSubject(context)),
     );
   }
@@ -62,17 +52,7 @@ class MockCameraBackground extends StatelessWidget {
     return FractionallySizedBox(
       widthFactor: documentScale,
       child: Container(
-        decoration: const BoxDecoration(
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Color(0x66000000),
-              offset: Offset(0, 12),
-              blurRadius: 24,
-              spreadRadius: 4,
-            ),
-          ],
-          borderRadius: AppRadii.roundedSm,
-        ),
+        decoration: const BoxDecoration(borderRadius: AppRadii.roundedSm),
         child: MockDocumentPage(variant: variant, showBorder: false),
       ),
     );
@@ -85,14 +65,6 @@ class MockCameraBackground extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x77000000),
-            offset: Offset(0, 14),
-            blurRadius: 28,
-            spreadRadius: 4,
-          ),
-        ],
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
@@ -101,13 +73,13 @@ class MockCameraBackground extends StatelessWidget {
             width: 72,
             height: 96,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: const Color(0xFFE6E7EA),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Symbols.person_rounded,
               size: 40,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFFA3A7AE),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -120,7 +92,7 @@ class MockCameraBackground extends StatelessWidget {
                   width: 100,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF2A2D33),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -129,7 +101,7 @@ class MockCameraBackground extends StatelessWidget {
                   width: 70,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF94A3B8),
+                    color: const Color(0xFFA3A7AE),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -138,7 +110,7 @@ class MockCameraBackground extends StatelessWidget {
                   width: 110,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFD3D6DB),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -147,7 +119,7 @@ class MockCameraBackground extends StatelessWidget {
                   width: 85,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFD3D6DB),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -166,13 +138,6 @@ class MockCameraBackground extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(6),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x77000000),
-            offset: Offset(0, 14),
-            blurRadius: 28,
-          ),
-        ],
       ),
       child: Row(
         children: <Widget>[
@@ -221,19 +186,12 @@ class MockCameraBackground extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 320),
       height: 210,
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFBFD),
+        color: const Color(0xFFFAFAFB),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AppColors.cameraAccent.withValues(alpha: 0.4),
           width: 1.8,
         ),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x66000000),
-            offset: Offset(0, 16),
-            blurRadius: 32,
-          ),
-        ],
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -246,7 +204,7 @@ class MockCameraBackground extends StatelessWidget {
                 child: Text(
                   'SIGNATURE PAPER',
                   style: AppTypography.labelSm.copyWith(
-                    color: const Color(0xFF8A90A6),
+                    color: const Color(0xFF8B9098),
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
@@ -257,13 +215,13 @@ class MockCameraBackground extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF0FF),
+                  color: const Color(0xFFECEDF0),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   'Auto Crop',
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.cameraAccent,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -274,7 +232,7 @@ class MockCameraBackground extends StatelessWidget {
           Text(
             'Place signature inside box',
             style: AppTypography.bodySm.copyWith(
-              color: const Color(0xFF8A90A6),
+              color: const Color(0xFF8B9098),
               fontSize: 10,
             ),
           ),
@@ -301,7 +259,7 @@ class _SignaturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF1E2340)
+      ..color = const Color(0xFF14171C)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
@@ -318,7 +276,7 @@ class _SignaturePainter extends CustomPainter {
     canvas.drawPath(path, paint);
 
     final linePaint = Paint()
-      ..color = const Color(0xFFCBD5E1)
+      ..color = const Color(0xFFD3D6DB)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     canvas.drawLine(const Offset(40, 58), const Offset(190, 58), linePaint);

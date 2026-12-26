@@ -17,31 +17,26 @@ class ProPill extends StatelessWidget {
     final DocColors docColors = context.docColors;
 
     final Widget pill = Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
         color: docColors.goldTint,
         borderRadius: AppRadii.roundedPill,
-        border: Border.all(
-          color: docColors.gold.withValues(alpha: 0.35),
-          width: 1.0,
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(
             Symbols.workspace_premium_rounded,
-            color: docColors.gold,
-            size: 16,
+            color: docColors.goldText,
+            size: 18,
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,
-            style: AppTypography.labelSm.copyWith(
+            style: AppTypography.labelMd.copyWith(
               color: docColors.goldText,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
             ),
           ),
         ],
@@ -52,7 +47,10 @@ class ProPill extends StatelessWidget {
       return InkWell(
         onTap: onTap,
         borderRadius: AppRadii.roundedPill,
-        child: pill,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(widthFactor: 1, child: pill),
+        ),
       );
     }
     return pill;

@@ -7,14 +7,11 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
 import '../buttons/icon_circle_button.dart';
+import '../../theme/app_radii.dart';
 
 /// Slim warning banner shown when the device is offline, dismissible for the session.
 class ConnectivityBanner extends ConsumerWidget {
-  const ConnectivityBanner({
-    super.key,
-    this.forceVisible,
-    this.onDismiss,
-  });
+  const ConnectivityBanner({super.key, this.forceVisible, this.onDismiss});
 
   final bool? forceVisible;
   final VoidCallback? onDismiss;
@@ -30,41 +27,54 @@ class ConnectivityBanner extends ConsumerWidget {
     final DocColors docColors = context.docColors;
     return Semantics(
       liveRegion: true,
-      child: Material(
-        color: docColors.goldTint,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenMargin,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(Symbols.wifi_off_rounded, size: 18, color: docColors.goldText),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  "You're offline. Backup and downloads resume when you're back online.",
-                  style: AppTypography.bodySm.copyWith(
-                    color: docColors.goldText,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              IconCircleButton(
-                icon: Icon(
-                  Symbols.close_rounded,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          0,
+          AppSpacing.screenMargin,
+          AppSpacing.sm,
+        ),
+        child: Material(
+          color: docColors.goldTint,
+          borderRadius: AppRadii.roundedCard,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Symbols.wifi_off_rounded,
                   size: 18,
                   color: docColors.goldText,
                 ),
-                tooltip: 'Dismiss offline banner',
-                size: 40,
-                onPressed:
-                    onDismiss ??
-                    () => ref
-                        .read(offlineBannerDismissedProvider.notifier)
-                        .dismiss(),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    "You're offline. Backup and downloads resume when you're back online.",
+                    style: AppTypography.bodySm.copyWith(
+                      color: docColors.goldText,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                IconCircleButton(
+                  icon: Icon(
+                    Symbols.close_rounded,
+                    size: 18,
+                    color: docColors.goldText,
+                  ),
+                  tooltip: 'Dismiss offline banner',
+                  size: 40,
+                  onPressed:
+                      onDismiss ??
+                      () => ref
+                          .read(offlineBannerDismissedProvider.notifier)
+                          .dismiss(),
+                ),
+              ],
+            ),
           ),
         ),
       ),

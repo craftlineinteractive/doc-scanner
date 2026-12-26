@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../features/app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../../features/tags/domain/tag.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -62,13 +60,6 @@ class DocumentListCard extends StatelessWidget {
             ? docColors.primaryTint
             : Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(
-          color: isSelected
-              ? Theme.of(context).colorScheme.primary
-              : docColors.hairline,
-          width: isSelected ? 2 : 1,
-        ),
-        boxShadow: AppShadows.level1,
       ),
       child: Material(
         color: Colors.transparent,
@@ -87,15 +78,15 @@ class DocumentListCard extends StatelessWidget {
                 ],
                 // Document thumbnail
                 SizedBox(
-                  width: 44,
-                  height: 56,
+                  width: 48,
+                  height: 60,
                   child: hideThumbnail
                       ? const LockedDocumentPlaceholder(iconSize: 20)
                       : (thumbnail ??
-                          MockDocumentPage(
-                            variant: documentVariant,
-                            showBorder: true,
-                          )),
+                            MockDocumentPage(
+                              variant: documentVariant,
+                              showBorder: true,
+                            )),
                 ),
                 const SizedBox(width: AppSpacing.md),
 
@@ -108,8 +99,6 @@ class DocumentListCard extends StatelessWidget {
                       Text(
                         title,
                         style: AppTypography.headlineSm.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                         maxLines: 1,
@@ -118,22 +107,12 @@ class DocumentListCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: docColors.primaryTint,
-                              borderRadius: AppRadii.roundedPill,
-                            ),
-                            child: Text(
-                              '$pageCount ${pageCount == 1 ? 'page' : 'pages'}',
-                              style: AppTypography.labelSm.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          Text(
+                            '$pageCount ${pageCount == 1 ? 'page' : 'pages'}',
+                            style: AppTypography.bodySm.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xs),
@@ -141,8 +120,9 @@ class DocumentListCard extends StatelessWidget {
                             child: Text(
                               '· $dateText',
                               style: AppTypography.bodySm.copyWith(
-                                color: AppColors.textMuted,
-                                fontSize: 12,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -157,10 +137,10 @@ class DocumentListCard extends StatelessWidget {
                           ],
                           if (isLocked) ...<Widget>[
                             const SizedBox(width: 4),
-                            const Icon(
+                            Icon(
                               Symbols.lock_rounded,
                               size: 14,
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                           ],
                           if (isSynced) ...<Widget>[
@@ -194,12 +174,11 @@ class DocumentListCard extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: docColors.surfaceSubdued,
                                   borderRadius: AppRadii.roundedPill,
-                                  border: Border.all(color: docColors.hairline),
                                 ),
                                 child: Text(
                                   '+${tags.length - 2}',
                                   style: AppTypography.labelSm.copyWith(
-                                    color: AppColors.textMuted,
+                                    color: context.mutedText,
                                   ),
                                 ),
                               ),
@@ -219,9 +198,7 @@ class DocumentListCard extends StatelessWidget {
                           : Symbols.star_outline_rounded,
                       fill: isFavorite ? 1 : 0,
                     ),
-                    iconColor: isFavorite
-                        ? docColors.gold
-                        : AppColors.textMuted,
+                    iconColor: isFavorite ? docColors.gold : context.mutedText,
                     onPressed: onFavoriteTap,
                     size: 40,
                     tooltip: isFavorite
@@ -231,7 +208,7 @@ class DocumentListCard extends StatelessWidget {
                 if (onMoreTap != null)
                   IconCircleButton(
                     icon: const Icon(Symbols.more_vert_rounded),
-                    iconColor: AppColors.textMuted,
+                    iconColor: context.mutedText,
                     onPressed: onMoreTap,
                     size: 40,
                     tooltip: 'Options',

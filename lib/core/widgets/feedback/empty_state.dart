@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../constants/app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
-import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
+import '../../theme/app_colors.dart';
 
 /// Clean empty state placeholder built from vector symbols, heading, body,
 /// interactive guidance chips, and on-device privacy guarantee.
@@ -67,7 +66,7 @@ class EmptyState extends StatelessWidget {
               child: Text(
                 description,
                 style: AppTypography.bodyMd.copyWith(
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                   height: 1.4,
                 ),
                 textAlign: TextAlign.center,
@@ -107,18 +106,17 @@ class EmptyState extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Symbols.lock_rounded,
                     size: 14,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: Text(
                       footerText!,
                       style: AppTypography.labelSm.copyWith(
-                        color: AppColors.textMuted,
-                        letterSpacing: 0.8,
+                        color: context.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -170,8 +168,6 @@ class EmptyState extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: AppRadii.roundedCard,
-              boxShadow: AppShadows.level2,
-              border: Border.all(color: docColors.hairline),
             ),
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Column(
@@ -184,18 +180,18 @@ class EmptyState extends StatelessWidget {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: docColors.primaryTint,
-                        borderRadius: BorderRadius.circular(6),
+                        color: AppColors.primaryTint,
+                        borderRadius: AppRadii.roundedSm,
                       ),
                       child: Icon(
                         Symbols.description_rounded,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: AppColors.textPrimary,
                         size: 14,
                       ),
                     ),
                     Icon(
                       Symbols.verified_rounded,
-                      color: docColors.success,
+                      color: AppColors.success,
                       size: 16,
                     ),
                   ],
@@ -233,7 +229,7 @@ class EmptyState extends StatelessWidget {
                   width: double.infinity,
                   height: 2,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: AppColors.textPrimary,
                     borderRadius: AppRadii.roundedPill,
                   ),
                 ),
@@ -253,12 +249,12 @@ class EmptyState extends StatelessWidget {
                       width: 16,
                       height: 16,
                       decoration: BoxDecoration(
-                        color: docColors.successTint,
+                        color: AppColors.successTint,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Symbols.check_rounded,
-                        color: docColors.success,
+                        color: AppColors.success,
                         size: 12,
                       ),
                     ),
@@ -277,11 +273,10 @@ class EmptyState extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                boxShadow: AppShadows.level2,
               ),
               child: Icon(
                 Symbols.auto_awesome_rounded,
-                color: docColors.accentButton,
+                color: AppColors.textPrimary,
                 size: 18,
               ),
             ),
@@ -296,11 +291,10 @@ class EmptyState extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                boxShadow: AppShadows.level2,
               ),
               child: Icon(
                 Symbols.qr_code_scanner_rounded,
-                color: docColors.success,
+                color: AppColors.success,
                 size: 16,
               ),
             ),
@@ -323,10 +317,7 @@ class EmptyState extends StatelessWidget {
       child: Material(
         color: Theme.of(context).cardTheme.color,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.roundedPill,
-          side: BorderSide(color: context.docColors.hairline),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedPill),
         child: InkWell(
           onTap: onTap,
           borderRadius: AppRadii.roundedPill,
@@ -353,9 +344,9 @@ class EmptyState extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Symbols.arrow_forward_rounded,
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                   size: 18,
                 ),
               ],

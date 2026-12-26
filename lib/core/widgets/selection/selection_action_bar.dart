@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/app_radii.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/doc_colors.dart';
@@ -33,50 +33,55 @@ class SelectionActionBar extends StatelessWidget {
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: docColors.hairline)),
-        boxShadow: AppShadows.level2,
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: <Widget>[
-              _BarAction(
-                icon: Symbols.share_rounded,
-                label: 'Share',
-                enabled: hasAny,
-                onTap: onShare,
-              ),
-              _BarAction(
-                icon: Symbols.merge_rounded,
-                label: 'Merge',
-                enabled: canMerge,
-                onTap: onMerge,
-              ),
-              _BarAction(
-                icon: Symbols.drive_file_move_rounded,
-                label: 'Move',
-                enabled: hasAny,
-                onTap: onMove,
-              ),
-              _BarAction(
-                icon: Symbols.delete_rounded,
-                label: 'Delete',
-                enabled: hasAny,
-                activeColor: docColors.destructive,
-                onTap: onDelete,
-              ),
-              _BarAction(
-                icon: Symbols.more_vert_rounded,
-                label: 'More',
-                enabled: hasAny,
-                onTap: onMore,
-              ),
-            ],
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: AppRadii.roundedCardLarge,
+          boxShadow: AppShadows.floating,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: <Widget>[
+                _BarAction(
+                  icon: Symbols.share_rounded,
+                  label: 'Share',
+                  enabled: hasAny,
+                  onTap: onShare,
+                ),
+                _BarAction(
+                  icon: Symbols.merge_rounded,
+                  label: 'Merge',
+                  enabled: canMerge,
+                  onTap: onMerge,
+                ),
+                _BarAction(
+                  icon: Symbols.drive_file_move_rounded,
+                  label: 'Move',
+                  enabled: hasAny,
+                  onTap: onMove,
+                ),
+                _BarAction(
+                  icon: Symbols.delete_rounded,
+                  label: 'Delete',
+                  enabled: hasAny,
+                  activeColor: docColors.destructiveText,
+                  onTap: onDelete,
+                ),
+                _BarAction(
+                  icon: Symbols.more_vert_rounded,
+                  label: 'More',
+                  enabled: hasAny,
+                  onTap: onMore,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -105,7 +110,7 @@ class _BarAction extends StatelessWidget {
         activeColor ?? Theme.of(context).colorScheme.onSurface;
     final Color color = enabled
         ? enabledColor
-        : AppColors.textMuted.withValues(alpha: 0.45);
+        : context.mutedText.withValues(alpha: 0.45);
 
     return Expanded(
       child: Semantics(
@@ -125,7 +130,6 @@ class _BarAction extends StatelessWidget {
                   label,
                   style: AppTypography.labelSm.copyWith(
                     color: color,
-                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,

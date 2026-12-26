@@ -88,11 +88,7 @@ class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
                 height: 14,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: filled ? activeColor : Colors.transparent,
-                  border: Border.all(
-                    color: filled ? activeColor : docColors.hairline,
-                    width: 2,
-                  ),
+                  color: filled ? activeColor : docColors.switchOff,
                 ),
               ),
             );

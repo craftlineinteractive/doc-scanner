@@ -59,11 +59,7 @@ class IllustrationFrame extends StatelessWidget {
                 Positioned.fill(
                   child: FittedBox(
                     fit: BoxFit.contain,
-                    child: SizedBox(
-                      width: 240,
-                      height: 240,
-                      child: child,
-                    ),
+                    child: SizedBox(width: 240, height: 240, child: child),
                   ),
                 ),
               ],

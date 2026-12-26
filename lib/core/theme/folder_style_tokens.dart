@@ -32,10 +32,7 @@ class FolderStyleTokens {
     FolderIconOption(label: 'ID Card', icon: Symbols.badge_rounded),
     FolderIconOption(label: 'Receipt', icon: Symbols.receipt_long_rounded),
     FolderIconOption(label: 'School', icon: Symbols.school_rounded),
-    FolderIconOption(
-      label: 'Medical',
-      icon: Symbols.medical_services_rounded,
-    ),
+    FolderIconOption(label: 'Medical', icon: Symbols.medical_services_rounded),
     FolderIconOption(label: 'Travel', icon: Symbols.flight_rounded),
   ];
 
