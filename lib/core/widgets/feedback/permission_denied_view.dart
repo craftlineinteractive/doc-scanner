@@ -34,7 +34,9 @@ class PermissionDeniedView extends StatelessWidget {
         ? 'Camera access is off'
         : 'Photo access is off';
     final String body = isCamera
-        ? 'Doc Scanner needs the camera to scan documents. You can allow it in Settings.'
+        ? (permanentlyDenied
+              ? 'Doc Scanner needs the camera to scan documents. You can allow it in Settings.'
+              : 'Doc Scanner needs the camera to scan documents. Tap Allow camera to turn it on.')
         : 'Doc Scanner needs photo access to import images.';
     final String primaryLabel = permanentlyDenied
         ? 'Open Settings'

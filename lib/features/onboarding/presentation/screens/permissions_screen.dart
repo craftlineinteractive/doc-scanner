@@ -175,7 +175,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Doc Scanner needs a few permissions to work properly.',
+                      'Doc Scanner only needs the camera to scan documents.',
                       style: AppTypography.bodyMd.copyWith(
                         color: context.mutedText,
                       ),
@@ -223,11 +223,12 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   if (isDenied) ...<Widget>[
-                    const InfoBanner(
+                    InfoBanner(
                       title: 'Camera permission needed',
-                      subtitle:
-                          'Camera access is turned off. Turn it on in Settings to scan.',
-                      icon: Icon(Symbols.warning_rounded),
+                      subtitle: useSettings
+                          ? 'Camera access is turned off. Turn it on in Settings to scan.'
+                          : 'Camera access is turned off. Tap Allow Access to try again.',
+                      icon: const Icon(Symbols.warning_rounded),
                       isDestructive: true,
                       subtitleMaxLines: 8,
                     ),

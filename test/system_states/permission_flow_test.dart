@@ -94,10 +94,12 @@ void main() {
     expect(_viewfinder, findsNothing);
 
     _phone.answer(ph.PermissionStatus.permanentlyDenied);
+    expect(find.textContaining('Tap Allow camera'), findsOneWidget);
     await tester.tap(find.text('Allow camera'));
     await _settle(tester);
     expect(_phone.requests, 2);
 
+    expect(find.textContaining('You can allow it in Settings'), findsOneWidget);
     await tester.tap(find.text('Open Settings'));
     await tester.pump();
     expect(_phone.settingsOpened, 1);
@@ -193,6 +195,11 @@ void main() {
     expect(_phone.requests, 1);
     expect(find.text('Denied'), findsOneWidget);
     expect(find.text('Allowed'), findsNothing);
+    expect(
+      find.textContaining('Tap Allow Access to try again'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Turn it on in Settings'), findsNothing);
     expect(find.text('Allow Access'), findsOneWidget);
 
     await tester.tap(find.text('Not now'));
