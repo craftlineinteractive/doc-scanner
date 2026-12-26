@@ -32,6 +32,9 @@ class DatabaseOpener {
   @visibleForTesting
   static int productionOpenCount = 0;
 
+  /// The app's current production handle, if one is open.
+  static AppDatabase? get activeProduction => _activeProductionDb;
+
   /// True while a production [AppDatabase] instance is active or closing.
   static bool get hasActiveOrClosingProductionDb =>
       _activeProductionDb != null || _pendingClose != null;
