@@ -35,7 +35,7 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
           mode: mode,
         ),
         DocSortColumn.title => OrderingTerm(
-          expression: naturalOrderKey(t.titleKey),
+          expression: t.titleKey.collate(naturalOrder),
           mode: mode,
         ),
         DocSortColumn.sizeBytes => OrderingTerm(
@@ -54,7 +54,7 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
       };
     },
     if (query.sortBy != DocSortColumn.title)
-      (Documents t) => OrderingTerm.asc(naturalOrderKey(t.titleKey)),
+      (Documents t) => OrderingTerm.asc(t.titleKey.collate(naturalOrder)),
     (Documents t) => OrderingTerm.asc(t.id),
   ]);
 

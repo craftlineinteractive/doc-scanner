@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:docscanner/core/utils/natural_compare.dart';
@@ -36,36 +35,6 @@ void main() {
       if (compareNatural(a, b) <= 0 && compareNatural(b, c) <= 0) {
         expect(compareNatural(a, c), lessThanOrEqualTo(0), reason: '$a $b $c');
       }
-    }
-  });
-
-  test('the database key gives the same order as the comparison', () {
-    int byBytes(String a, String b) {
-      final List<int> x = utf8.encode(naturalSortKey(a));
-      final List<int> y = utf8.encode(naturalSortKey(b));
-      for (int i = 0; i < x.length && i < y.length; i++) {
-        if (x[i] != y[i]) return x[i].compareTo(y[i]);
-      }
-      return x.length.compareTo(y.length);
-    }
-
-    final Random random = Random(11);
-    // With an emoji and a full-width letter: UTF-16 and UTF-8 order differ.
-    const List<String> letters = <String>[
-      '0', '0', '1', '2', '9', 'a', ' ', '.', 'é', '😀', 'Ａ', //
-    ];
-    String word() => List<String>.generate(
-      random.nextInt(7),
-      (_) => letters[random.nextInt(letters.length)],
-    ).join();
-    for (int i = 0; i < 50000; i++) {
-      final String a = word();
-      final String b = word();
-      expect(
-        byBytes(a, b).sign,
-        compareNatural(a, b).sign,
-        reason: '"$a" "$b"',
-      );
     }
   });
 }
