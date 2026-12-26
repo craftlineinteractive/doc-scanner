@@ -37,12 +37,13 @@ void main() {
       loggerSetup: () => Completer<void>().future,
       versionLoader: () async => throw Exception('version unavailable'),
       fontSetup: () => Completer<void>().future,
+      logoSetup: () => Completer<void>().future,
       onWarning: warnings.add,
     );
 
     expect(result.versionInfo.isFallback, isTrue);
-    expect(result.warnings, hasLength(4));
-    expect(warnings, hasLength(4));
+    expect(result.warnings, hasLength(5));
+    expect(warnings, hasLength(5));
 
     final ProviderContainer container = ProviderContainer(
       overrides: productionOverrides(result),
