@@ -5,7 +5,7 @@ import '../../core/database/database_selftest.dart';
 /// Runs the SQLite self-test inside a rolled-back transaction at startup when
 /// `DB_SELFTEST=true` and emits a single summary line with zero user data.
 Future<void> runBootDatabaseSelfTest() async {
-  final AppDatabase db = DatabaseOpener.openProduction();
+  final AppDatabase db = DatabaseOpener.openProduction(track: false);
   try {
     final DbSelfTestReport report = await runDatabaseSelfTest(db);
     if (report.passed) {

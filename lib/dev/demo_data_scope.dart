@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../app/app.dart';
 import '../app/app_router.dart';
 import '../app/bootstrap.dart';
+import '../app/bootstrap_settings.dart';
+import '../app/providers/boot_settings_loader.dart';
 import '../app/providers/production_overrides.dart';
 import '../app/routes.dart';
 import '../core/database/database_opener.dart';
@@ -67,9 +69,16 @@ class DemoDataController extends ValueNotifier<DemoDataState> {
 /// Debug/profile root wrapper that applies [productionOverrides] underneath
 /// [demoOverrides] depending on [DemoDataController].
 class DemoRootScope extends StatefulWidget {
-  const DemoRootScope({super.key, this.bootstrapResult});
+  const DemoRootScope({
+    super.key,
+    this.bootstrapResult,
+    this.settingsLoader = loadProductionBootSettings,
+  });
 
   final AppBootstrapResult? bootstrapResult;
+
+  /// Read each time real data is switched on, like a release cold start.
+  final BootstrapSettingsLoader settingsLoader;
 
   @override
   State<DemoRootScope> createState() => _DemoRootScopeState();
@@ -77,12 +86,14 @@ class DemoRootScope extends StatefulWidget {
 
 class _DemoRootScopeState extends State<DemoRootScope> {
   DemoDataState? _renderedState;
-  bool _waitingDbClose = false;
+  bool _switching = false;
+  AppBootstrapResult? _bootstrapResult;
 
   @override
   void initState() {
     super.initState();
     DemoDataController.instance._rootMounted = true;
+    _bootstrapResult = widget.bootstrapResult;
     _renderedState = DemoDataController.instance.value;
     DemoDataController.instance.addListener(_onDemoStateChanged);
   }
@@ -96,31 +107,35 @@ class _DemoRootScopeState extends State<DemoRootScope> {
 
   Future<void> _onDemoStateChanged() async {
     final DemoDataState next = DemoDataController.instance.value;
-    if (widget.bootstrapResult == null ||
-        !DatabaseOpener.hasActiveOrClosingProductionDb) {
-      if (mounted) {
-        setState(() {
-          _waitingDbClose = false;
-          _renderedState = next;
-        });
-      }
-      return;
-    }
+    final AppBootstrapResult? base = widget.bootstrapResult;
+    final bool closeFirst =
+        base != null && DatabaseOpener.hasActiveOrClosingProductionDb;
+    final bool readSettings = base != null && !next.enabled;
+    bool superseded() =>
+        !mounted ||
+        DemoDataController.instance.value.revision != next.revision;
 
-    // Unmount the active ProviderScope first so ref.onDispose schedules DB
-    // closure, then wait for SQLite shutdown before mounting the next scope.
-    if (mounted) {
-      setState(() => _waitingDbClose = true);
+    if (closeFirst || readSettings) {
+      // Wait for the frame that unmounts the old ProviderScope: its disposal
+      // saves pending edits and schedules the DB close awaited below.
+      if (mounted) setState(() => _switching = true);
+      await WidgetsBinding.instance.endOfFrame;
+      await DatabaseOpener.closeActiveProduction();
+      if (superseded()) return;
     }
-    await Future<void>.delayed(Duration.zero);
-    await DatabaseOpener.closeActiveProduction();
+    AppBootstrapResult? result = base;
+    if (readSettings) {
+      result = base.withBootSettings(
+        await readBootSettings(widget.settingsLoader),
+      );
+      if (superseded()) return;
+    }
     if (!mounted) return;
-    if (DemoDataController.instance.value.revision == next.revision) {
-      setState(() {
-        _waitingDbClose = false;
-        _renderedState = next;
-      });
-    }
+    setState(() {
+      _switching = false;
+      _bootstrapResult = result;
+      _renderedState = next;
+    });
   }
 
   @override
@@ -128,7 +143,7 @@ class _DemoRootScopeState extends State<DemoRootScope> {
     if (kReleaseMode) {
       return const ProviderScope(child: DocScannerApp());
     }
-    if (_waitingDbClose || _renderedState == null) {
+    if (_switching || _renderedState == null) {
       return const Directionality(
         textDirection: TextDirection.ltr,
         child: SizedBox.expand(),
@@ -136,8 +151,8 @@ class _DemoRootScopeState extends State<DemoRootScope> {
     }
     final DemoDataState state = _renderedState!;
     final List<Override> overrides = <Override>[
-      if (widget.bootstrapResult != null)
-        ...productionOverrides(widget.bootstrapResult!),
+      if (_bootstrapResult != null)
+        ...productionOverrides(_bootstrapResult!),
       if (state.enabled) ...<Override>[
         libraryUseDemoModeProvider.overrideWithValue(true),
         ...demoOverrides(),

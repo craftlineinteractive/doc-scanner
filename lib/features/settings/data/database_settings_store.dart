@@ -11,11 +11,9 @@ import '../domain/settings_store.dart';
 /// and never logs setting values.
 class DatabaseSettingsStore implements SettingsStore {
   DatabaseSettingsStore({
-    required AppDatabase db,
-    SerialWriteQueue? writeQueue,
-  }) : this._internal(db, writeQueue ?? SerialWriteQueue());
-
-  DatabaseSettingsStore._internal(this._db, this._queue);
+    required this._db,
+    required SerialWriteQueue writeQueue,
+  }) : _queue = writeQueue;
 
   final AppDatabase _db;
   final SerialWriteQueue _queue;

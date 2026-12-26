@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'app/bootstrap.dart';
+import 'app/providers/boot_settings_loader.dart';
 import 'app/providers/database_selftest_runner.dart';
 import 'app/providers/production_overrides.dart';
 import 'app/providers/storage_selftest_runner.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
     }
     await launchWithBootstrap(
       env: AppEnvironment.prod,
+      settingsLoader: loadProductionBootSettings,
       onReady: (AppBootstrapResult result) => ProviderScope(
         overrides: productionOverrides(result),
         child: const DocScannerApp(),

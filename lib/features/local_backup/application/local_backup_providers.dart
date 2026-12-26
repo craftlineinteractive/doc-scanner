@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app_lock/application/app_lock_providers.dart';
 import '../../home/application/library_store.dart';
+import '../../settings/application/settings_coordinator.dart';
+import '../../settings/domain/settings_codec.dart';
+import '../../settings/domain/settings_keys.dart';
 import '../../storage/domain/storage_usage.dart';
 import '../domain/local_backup_rules.dart';
 
@@ -11,19 +14,37 @@ final Provider<LocalBackupRepository> localBackupRepositoryProvider =
 
 class LocalBackupSettingsNotifier extends Notifier<LocalBackupSettings> {
   @override
-  LocalBackupSettings build() => const LocalBackupSettings();
+  LocalBackupSettings build() {
+    ref.watch(settingsHydrationTickProvider);
+    return ref.watch(settingsCoordinatorProvider).decodeLocalBackupSettings();
+  }
 
   void setFrequency(LocalAutoBackupFrequency freq) {
     state = state.copyWith(autoFrequency: freq);
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.localBackupFrequency,
+          SettingsCodec.writeEnum(freq, SettingsCodec.localBackupFreqToKey),
+        );
   }
 
   void setKeepCount(int count) {
     if (!validateKeepCount(count)) return;
     state = state.copyWith(keepCount: count);
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.localBackupKeepCount,
+          SettingsCodec.writeInt(count),
+        );
   }
 
   void reset() {
     state = const LocalBackupSettings();
+    ref.read(settingsCoordinatorProvider).scheduleBatch(<String, String>{
+      SettingKeys.localBackupFrequency: SettingsCodec.writeEnum(
+        LocalAutoBackupFrequency.off,
+        SettingsCodec.localBackupFreqToKey,
+      ),
+      SettingKeys.localBackupKeepCount: SettingsCodec.writeInt(5),
+    });
   }
 }
 

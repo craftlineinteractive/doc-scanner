@@ -12,6 +12,11 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import '../core/widgets/feedback/app_snackbar.dart';
 import '../features/home/application/home_providers.dart';
+import '../features/settings/application/settings_coordinator.dart';
+import '../features/settings/application/settings_provider.dart';
+import '../features/settings/domain/app_settings.dart';
+import '../features/settings/domain/settings_codec.dart';
+import '../features/settings/domain/settings_keys.dart';
 import '../features/themes/application/theme_providers.dart';
 import '../features/trash/application/trash_purge_scheduler.dart';
 import 'app_lock_gate.dart';
@@ -21,9 +26,23 @@ import 'providers/vault_providers.dart';
 /// State notifier managing the application's active ThemeMode.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() {
+    ref.watch(settingsHydrationTickProvider);
+    return ref.watch(settingsCoordinatorProvider).decodeThemeMode();
+  }
 
   void setThemeMode(ThemeMode mode) {
+    final ThemeChoice choice = SettingsUiCodec.themeChoiceFromMode(mode);
+    state = mode;
+    ref.read(settingsProvider.notifier).applySyncedThemeChoice(choice);
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.appThemeChoice,
+          SettingsCodec.writeEnum(choice, SettingsCodec.themeChoiceToKey),
+        );
+  }
+
+  /// Syncs state from [SettingsNotifier] without scheduling a duplicate write.
+  void applySyncedThemeMode(ThemeMode mode) {
     state = mode;
   }
 }
@@ -58,7 +77,10 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycleListener = AppLifecycleListener(onResume: _handleAppResume);
+    _lifecycleListener = AppLifecycleListener(
+      onResume: _handleAppResume,
+      onPause: _handleAppPause,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(disableStartupMaintenanceProvider)) return;
@@ -68,6 +90,11 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
         unawaited(_runStartupTempCleanup());
       });
     });
+  }
+
+  void _handleAppPause() {
+    if (!mounted) return;
+    unawaited(ref.read(settingsCoordinatorProvider).flush());
   }
 
   void _handleAppResume() {

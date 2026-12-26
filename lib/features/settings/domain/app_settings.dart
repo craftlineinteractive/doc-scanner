@@ -1,3 +1,6 @@
+/// Longest allowed "New Document Name Format" template, in visible characters.
+const int kNameFormatMaxLength = 80;
+
 /// Available app themes.
 enum ThemeChoice {
   system('System default'),

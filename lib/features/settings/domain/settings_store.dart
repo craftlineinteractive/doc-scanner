@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../core/errors/app_failure.dart';
+
 /// Pure persistence contract for key-value user settings and first-run flags.
 abstract class SettingsStore {
   bool get isPersistent;
@@ -41,11 +43,11 @@ class InMemorySettingsStore implements SettingsStore {
   Future<void> write(Map<String, String?> changes) async {
     for (final MapEntry<String, String?> e in changes.entries) {
       if (!_keyPattern.hasMatch(e.key)) {
-        throw ArgumentError.value(e.key, 'key', 'Invalid setting key');
+        throw const AppException(AppFailure.invalidData());
       }
       final String? val = e.value;
       if (val != null && val.length > 4096) {
-        throw ArgumentError.value(val.length, 'value', 'Exceeds 4096 chars');
+        throw const AppException(AppFailure.invalidData());
       }
     }
     if (changes.isEmpty) return;

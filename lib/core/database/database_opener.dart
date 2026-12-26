@@ -23,7 +23,12 @@ class DatabaseOpener {
   const DatabaseOpener._();
 
   static AppDatabase? _activeProductionDb;
+  static AppDatabase? _preopenedDb;
   static Future<void>? _pendingClose;
+
+  /// Production handles created since launch; tests assert boot adds only one.
+  @visibleForTesting
+  static int productionOpenCount = 0;
 
   /// True while a production [AppDatabase] instance is active or closing.
   static bool get hasActiveOrClosingProductionDb =>
@@ -38,6 +43,7 @@ class DatabaseOpener {
       } catch (_) {}
     }
     final AppDatabase? active = _activeProductionDb;
+    _preopenedDb = null;
     if (active != null) {
       _activeProductionDb = null;
       final Future<void> closing = active.close();
@@ -52,13 +58,44 @@ class DatabaseOpener {
     }
   }
 
+  /// Opens the production handle before `runApp`. [claimProduction] then hands
+  /// out this same handle, even when the boot read timed out.
+  static AppDatabase preopenProduction() => _preopenedDb ??= openProduction();
+
+  /// Closes a [preopenProduction] handle nobody claimed yet.
+  static Future<void> discardPreopened() async {
+    final AppDatabase? preopened = _preopenedDb;
+    if (preopened == null) return;
+    _preopenedDb = null;
+    if (identical(_activeProductionDb, preopened)) _activeProductionDb = null;
+    await preopened.close();
+  }
+
+  /// Returns the unclaimed [preopenProduction] handle, or opens a new one.
+  static AppDatabase claimProduction() {
+    final AppDatabase? preopened = _preopenedDb;
+    _preopenedDb = null;
+    return preopened ?? openProduction();
+  }
+
   /// Registers [db] closure when its owning provider container disposes.
-  static void scheduleProductionClose(AppDatabase db) {
+  ///
+  /// [waitFor] is evaluated after the container finished disposing, so writes
+  /// queued by other providers' disposal still reach the open database.
+  static void scheduleProductionClose(
+    AppDatabase db, {
+    Future<void> Function()? waitFor,
+  }) {
     if (identical(_activeProductionDb, db)) {
       _activeProductionDb = null;
     }
     final Future<void>? previous = _pendingClose;
     final Future<void> closing = Future<void>(() async {
+      if (waitFor != null) {
+        try {
+          await waitFor();
+        } catch (_) {}
+      }
       if (previous != null) {
         try {
           await previous;
@@ -98,9 +135,14 @@ class DatabaseOpener {
 
   /// Lazily opens the production database using [driftDatabase] background
   /// isolate configuration and app-private support storage.
-  static AppDatabase openProduction({String name = 'doc_scanner'}) {
-    late final AppDatabase db;
-    db = AppDatabase(
+  ///
+  /// Self-tests pass [track] `false` so their extra short-lived handle never
+  /// replaces the app's own handle in the close bookkeeping.
+  static AppDatabase openProduction({
+    String name = 'doc_scanner',
+    bool track = true,
+  }) {
+    final AppDatabase db = AppDatabase(
       LazyDatabase(() async {
         await _waitForPendingClose();
         final File file = await resolveProductionDatabaseFile();
@@ -117,7 +159,10 @@ class DatabaseOpener {
         );
       }),
     );
-    _activeProductionDb = db;
+    if (track) {
+      productionOpenCount++;
+      _activeProductionDb = db;
+    }
     return db;
   }
 

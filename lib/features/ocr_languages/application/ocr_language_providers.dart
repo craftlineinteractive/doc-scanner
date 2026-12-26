@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../backup/application/backup_controller.dart';
+import '../../settings/application/settings_coordinator.dart';
+import '../../settings/domain/settings_codec.dart';
+import '../../settings/domain/settings_keys.dart';
 import '../data/mock_ocr_language_repository.dart';
 import '../domain/language_rules.dart';
 import '../domain/ocr_language.dart';
@@ -21,9 +24,18 @@ final Provider<Duration?> ocrDownloadStepDurationProvider = Provider<Duration?>(
 /// Notifier holding the active default OCR language code (`'en'` by default).
 class OcrDefaultLanguageNotifier extends Notifier<String> {
   @override
-  String build() => 'en';
+  String build() {
+    ref.watch(settingsHydrationTickProvider);
+    return ref.watch(settingsCoordinatorProvider).decodeOcrDefaultLanguage();
+  }
 
-  void setCode(String code) => state = code;
+  void setCode(String code) {
+    state = code;
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.ocrDefaultLanguage,
+          code,
+        );
+  }
 }
 
 /// Shared default OCR language code provider across Camera, OCR Result & Settings.
@@ -36,10 +48,20 @@ ocrDefaultLanguageProvider =
 /// Notifier for the "Download over Wi-Fi only" preference (default true).
 class LanguageDownloadSettingsNotifier extends Notifier<bool> {
   @override
-  bool build() => true;
+  bool build() {
+    ref.watch(settingsHydrationTickProvider);
+    return ref.watch(settingsCoordinatorProvider).decodeLanguageWifiOnly();
+  }
 
-  void setWifiOnly(bool value) => state = value;
-  void toggleWifiOnly() => state = !state;
+  void setWifiOnly(bool value) {
+    state = value;
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.ocrWifiOnlyDownloads,
+          SettingsCodec.writeBool(value),
+        );
+  }
+
+  void toggleWifiOnly() => setWifiOnly(!state);
 }
 
 final NotifierProvider<LanguageDownloadSettingsNotifier, bool>

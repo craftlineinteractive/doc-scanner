@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/config/app_version_info.dart';
 import '../core/logging/app_logger.dart';
 import '../core/widgets/feedback/app_error_view.dart';
+import 'bootstrap_settings.dart';
 
 bool _interLicenseRegistered = false;
 
@@ -27,12 +28,24 @@ class AppBootstrapResult {
     required this.versionInfo,
     required this.startupMillis,
     this.warnings = const <String>[],
+    this.bootSettings = const BootSettings(),
   });
 
   final AppEnvironment env;
   final AppVersionInfo versionInfo;
   final int startupMillis;
   final List<String> warnings;
+  final BootSettings bootSettings;
+
+  /// Same launch facts with freshly read [bootSettings] (debug demo switch).
+  AppBootstrapResult withBootSettings(BootSettings bootSettings) =>
+      AppBootstrapResult(
+        env: env,
+        versionInfo: versionInfo,
+        startupMillis: startupMillis,
+        warnings: warnings,
+        bootSettings: bootSettings,
+      );
 }
 
 typedef BootstrapVersionLoader = Future<AppVersionInfo> Function();
@@ -50,7 +63,9 @@ Future<AppBootstrapResult> bootstrap(
   BootstrapStep? loggerSetup,
   BootstrapVersionLoader? versionLoader,
   BootstrapStep? fontSetup,
+  BootstrapSettingsLoader? settingsLoader,
   Duration stepTimeout = const Duration(seconds: 2),
+  Duration settingsTimeout = kBootSettingsTimeout,
   void Function(String warning)? onWarning,
 }) async {
   final Stopwatch stopwatch = Stopwatch()..start();
@@ -103,6 +118,14 @@ Future<AppBootstrapResult> bootstrap(
     'fonts',
     fontSetup ?? () => _configureBundledFonts(releaseMode: releaseMode),
   );
+
+  final BootSettings bootSettings = settingsLoader == null
+      ? const BootSettings()
+      : await readBootSettings(
+          settingsLoader,
+          timeout: settingsTimeout,
+          onError: (Object error) => recordWarning('bootSettings', error),
+        );
   stopwatch.stop();
 
   return AppBootstrapResult(
@@ -110,6 +133,7 @@ Future<AppBootstrapResult> bootstrap(
     versionInfo: versionInfo,
     startupMillis: stopwatch.elapsedMilliseconds,
     warnings: List<String>.unmodifiable(warnings),
+    bootSettings: bootSettings,
   );
 }
 
@@ -173,9 +197,12 @@ Future<void> launchWithBootstrap({
   required AppEnvironment env,
   required Widget Function(AppBootstrapResult result) onReady,
   Future<AppBootstrapResult> Function(AppEnvironment env)? runner,
+  BootstrapSettingsLoader? settingsLoader,
 }) async {
   final Future<AppBootstrapResult> Function(AppEnvironment env) exec =
-      runner ?? bootstrap;
+      runner ??
+      (AppEnvironment e) =>
+          bootstrap(e, settingsLoader: settingsLoader);
   try {
     final AppBootstrapResult result = await exec(env);
     runApp(onReady(result));

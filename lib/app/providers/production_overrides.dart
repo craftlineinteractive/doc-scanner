@@ -8,8 +8,11 @@ import '../../core/logging/app_logger.dart';
 import '../../core/storage/app_directories.dart';
 import '../../core/storage/method_channel_free_space.dart';
 import '../../core/utils/clock_provider.dart';
+import '../../core/utils/serial_write_queue.dart';
 import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
+import '../../features/settings/application/settings_coordinator.dart';
+import '../../features/settings/data/database_settings_store.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
@@ -30,9 +33,29 @@ List<Override> productionOverrides(AppBootstrapResult result) {
     appVersionProvider.overrideWithValue(result.versionInfo),
     appLoggerProvider.overrideWithValue(AppLogger.instance),
     appDatabaseProvider.overrideWith((Ref ref) {
-      final AppDatabase db = DatabaseOpener.openProduction();
-      ref.onDispose(() => DatabaseOpener.scheduleProductionClose(db));
+      final AppDatabase db = DatabaseOpener.claimProduction();
+      final SerialWriteQueue writeQueue = ref.read(libraryWriteQueueProvider);
+      ref.onDispose(
+        () => DatabaseOpener.scheduleProductionClose(
+          db,
+          waitFor: () => writeQueue.idle,
+        ),
+      );
       return db;
+    }),
+    initialFirstFrameSettingsProvider.overrideWithValue(
+      result.bootSettings.values,
+    ),
+    initialFirstRunReadFailedProvider.overrideWithValue(
+      result.bootSettings.readFailed,
+    ),
+    productionSettingsStoreProvider.overrideWith((Ref ref) {
+      final DatabaseSettingsStore store = DatabaseSettingsStore(
+        db: ref.watch(appDatabaseProvider),
+        writeQueue: ref.watch(libraryWriteQueueProvider),
+      );
+      ref.onDispose(store.dispose);
+      return store;
     }),
     appDirectoriesProvider.overrideWith(
       (Ref ref) => AppDirectories.resolveProduction(),

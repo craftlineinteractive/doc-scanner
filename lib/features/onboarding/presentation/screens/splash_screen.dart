@@ -13,6 +13,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
 import '../../application/first_run_provider.dart';
+import '../../../settings/application/settings_coordinator.dart';
 
 /// Launch splash screen featuring the AppLogo, tagline, animated progress bar,
 /// and automatic 1.8s handoff into onboarding or home.
@@ -40,7 +41,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   void _navigateNext() {
     if (!mounted) return;
     final bool onboardingDone = ref.read(firstRunProvider).onboardingDone;
-    context.go(onboardingDone ? AppRoutes.home : AppRoutes.onboarding);
+    final bool readFailed = ref.read(firstRunReadFailedProvider);
+    context.go(
+      (onboardingDone || readFailed) ? AppRoutes.home : AppRoutes.onboarding,
+    );
   }
 
   @override

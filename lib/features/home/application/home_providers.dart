@@ -5,6 +5,9 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/utils/clock_provider.dart';
 import '../../../core/utils/serial_write_queue.dart';
+import '../../settings/application/settings_coordinator.dart';
+import '../../settings/domain/settings_codec.dart';
+import '../../settings/domain/settings_keys.dart';
 import '../../tags/application/tags_store.dart';
 import '../../trash/application/trash_providers.dart';
 import '../data/in_memory_home_repository.dart';
@@ -160,14 +163,23 @@ final Provider<WatchCoalesceScheduler> libraryCoalesceSchedulerProvider =
 /// Notifier managing list vs grid layout toggle.
 class HomeViewModeNotifier extends Notifier<HomeViewMode> {
   @override
-  HomeViewMode build() => HomeViewMode.list;
+  HomeViewMode build() {
+    ref.watch(settingsHydrationTickProvider);
+    return ref.watch(settingsCoordinatorProvider).decodeHomeViewMode();
+  }
 
   void toggle() {
-    state = state == HomeViewMode.list ? HomeViewMode.grid : HomeViewMode.list;
+    setMode(
+      state == HomeViewMode.list ? HomeViewMode.grid : HomeViewMode.list,
+    );
   }
 
   void setMode(HomeViewMode mode) {
     state = mode;
+    ref.read(settingsCoordinatorProvider).scheduleWrite(
+          SettingKeys.homeViewMode,
+          SettingsCodec.writeEnum(mode, SettingsUiCodec.homeViewModeToKey),
+        );
   }
 }
 

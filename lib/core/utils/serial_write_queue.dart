@@ -22,6 +22,9 @@ class SerialWriteQueue {
   /// Current number of running + queued tasks (useful for diagnostics/tests).
   int get pendingCount => _pendingCount;
 
+  /// Resolves when all currently queued tasks finish.
+  Future<void> get idle => _tail;
+
   /// Enqueues [task] labelled [kind] and resolves with its result.
   Future<T> run<T>(
     String kind,
