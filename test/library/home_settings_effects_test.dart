@@ -8,6 +8,7 @@ import 'package:docscanner/core/widgets/navigation/folder_path_bar.dart';
 import 'package:docscanner/features/folders/presentation/screens/folder_detail_screen.dart';
 import 'package:docscanner/features/home/presentation/screens/home_screen.dart';
 import 'package:docscanner/features/library/application/document_files_provider.dart';
+import 'package:docscanner/features/library/domain/document_details.dart';
 import 'package:docscanner/features/library/presentation/sheets/document_details_sheet.dart';
 import 'package:docscanner/features/settings/application/settings_provider.dart';
 import 'package:docscanner/features/settings/domain/app_settings.dart';
@@ -230,6 +231,12 @@ void main() {
       );
       expect(find.text('2 KB'), findsOneWidget, reason: 'saved size');
     });
+  });
+
+  test('a small stored file is never shown as 0.0 MB', () {
+    expect(documentSizeText(9000 / 1048576, measured: true), '9 KB');
+    expect(documentSizeText(2.5, measured: true), '2.5 MB');
+    expect(documentSizeText(0.8, measured: false), '0.8 MB');
   });
 
   test('storage shows measured sizes and clearing removes only cache', () async {

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../home/application/library_store.dart';
 import '../../../library/presentation/sheets/document_details_sheet.dart';
+import '../../../library/domain/document_details.dart';
 
 /// Modal bottom sheet showing complete document metadata and file properties.
 class DocumentDetailsSheet extends StatelessWidget {
@@ -56,7 +57,7 @@ class DocumentDetailsSheet extends StatelessWidget {
             ),
             _DetailTile(
               label: 'Estimated Size',
-              value: '${document.sizeMb.toStringAsFixed(1)} MB',
+              value: documentSizeText(document.sizeMb, measured: document.scannedAt != null),
               icon: Symbols.analytics_rounded,
             ),
             _DetailTile(

@@ -16,6 +16,7 @@ import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../../core/widgets/sheets/sheet_option_tile.dart';
 import '../../../settings/application/date_formatter_provider.dart';
 import '../../../home/application/home_providers.dart';
+import '../../../library/domain/document_details.dart';
 
 /// Bottom sheet displaying 7 document actions matching Frame 05.
 class DocumentMoreOptionsSheet extends ConsumerWidget {
@@ -66,7 +67,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • ${ref.watch(appDateFormatterProvider).event(document.scannedAt, now: ref.watch(libraryClockProvider)(), fallback: document.scannedLabel)}',
+                        '${document.pageCount} Pages • ${documentSizeText(document.sizeMb, measured: document.scannedAt != null)} • ${ref.watch(appDateFormatterProvider).event(document.scannedAt, now: ref.watch(libraryClockProvider)(), fallback: document.scannedLabel)}',
                         style: AppTypography.bodySm.copyWith(
                           color: context.mutedText,
                         ),

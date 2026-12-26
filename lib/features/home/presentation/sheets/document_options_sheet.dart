@@ -22,6 +22,7 @@ import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../application/library_store.dart';
 import '../dialogs/bulk_delete_dialog.dart';
 import '../widgets/async_library_op_runner.dart';
+import '../../../library/domain/document_details.dart';
 import 'move_to_folder_sheet.dart';
 
 /// Bottom sheet presenting quick actions for a single document card.
@@ -76,7 +77,10 @@ class DocumentOptionsSheet extends ConsumerWidget {
     final String pagesText = doc.pageCount == 1
         ? '1 page'
         : '${doc.pageCount} pages';
-    final String sizeText = '${doc.sizeMb.toStringAsFixed(1)} MB';
+    final String sizeText = documentSizeText(
+      doc.sizeMb,
+      measured: doc.sizeBytesExact != null,
+    );
 
     return ConstrainedBox(
       constraints: BoxConstraints(

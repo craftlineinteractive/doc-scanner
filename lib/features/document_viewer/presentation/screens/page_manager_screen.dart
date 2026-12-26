@@ -22,6 +22,7 @@ import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../settings/application/date_formatter_provider.dart';
 import '../../../home/application/home_providers.dart';
+import '../../../library/domain/document_details.dart';
 
 /// Multi-Page Manager Screen implementing frames 1 to 3 of suite 03.
 class PageManagerScreen extends ConsumerStatefulWidget {
@@ -252,7 +253,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                '${doc.pageCount} Pages • ${doc.sizeMb.toStringAsFixed(1)} MB • ${ref.watch(appDateFormatterProvider).event(doc.scannedAt, now: ref.watch(libraryClockProvider)(), fallback: doc.scannedLabel)}',
+                                '${doc.pageCount} Pages • ${documentSizeText(doc.sizeMb, measured: doc.scannedAt != null)} • ${ref.watch(appDateFormatterProvider).event(doc.scannedAt, now: ref.watch(libraryClockProvider)(), fallback: doc.scannedLabel)}',
                                 style: AppTypography.bodySm.copyWith(
                                   color: muted,
                                 ),

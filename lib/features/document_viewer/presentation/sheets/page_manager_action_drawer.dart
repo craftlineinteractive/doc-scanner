@@ -18,6 +18,7 @@ import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../../core/widgets/sheets/sheet_option_tile.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../library/domain/document_details.dart';
 
 /// Modal action drawer for Multi-Page Manager matching Frame 2.
 class PageManagerActionDrawer extends ConsumerWidget {
@@ -95,7 +96,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • PDF Ready',
+                        '${document.pageCount} Pages • ${documentSizeText(document.sizeMb, measured: document.scannedAt != null)} • PDF Ready',
                         style: AppTypography.bodySm.copyWith(
                           color: context.mutedText,
                         ),

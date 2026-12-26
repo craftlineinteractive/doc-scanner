@@ -30,6 +30,12 @@ String formatFileSize(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
+/// Size line for a stored document ([measured]) in exact small units. Sample
+/// documents only know megabytes.
+String documentSizeText(double sizeMb, {required bool measured}) => measured
+    ? formatFileSize((sizeMb * 1024 * 1024).round())
+    : '${sizeMb.toStringAsFixed(1)} MB';
+
 String _imageSizeText(List<(int, int)> sizes) {
   final (int width, int height) = sizes.first;
   final String first = '$width × $height px';
