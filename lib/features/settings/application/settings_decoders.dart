@@ -151,7 +151,10 @@ extension SettingsDecoders on SettingsCoordinator {
       raw,
       SettingKeys.appAccentPreset,
       defaultValue: AccentPresetId.graphite,
-      byKey: SettingsUiCodec.keyToAccentPresetId,
+      byKey: const <String, AccentPresetId>{
+        ...SettingsUiCodec.keyToAccentPresetId,
+        ...SettingsUiCodec.retiredAccentKeys,
+      },
     );
     return AccentPresets.all.firstWhere(
       (AccentPreset p) => p.id == id,

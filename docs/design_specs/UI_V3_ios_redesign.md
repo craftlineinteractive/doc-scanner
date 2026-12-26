@@ -34,8 +34,10 @@
 Link text is 1F66BD in light mode so that it also passes 4.5:1 on grey.
 
 **Accents.** Stored keys do not change. `graphite` is shown as Black and is the
-default for a fresh install and for Reset. `indigo` is shown as Blue and
-`violet` as Teal. Ocean, Emerald, Sunset and Rose keep their colours. Under
+default for a fresh install and for Reset. `violet` is shown as Teal. `indigo`
+(Blue) was removed at the owner's request on 2026-12-26: the key is retired, a
+saved value loads as Black, and it must not be reused. Black and Ocean are free.
+Ocean, Emerald, Sunset and Rose keep their colours. Under
 Black, controls and links are blue; under any other accent they use that accent.
 Black turns near-white in dark and AMOLED, so content on it always comes from
 `docColors.onAccent` or `colorScheme.onPrimary`, never a fixed white.

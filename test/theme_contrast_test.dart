@@ -45,7 +45,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
 
-  group('WCAG Contrast Tests (Light, Dark, AMOLED x all 7 Accents)', () {
+  group('WCAG Contrast Tests (Light, Dark, AMOLED x all 6 Accents)', () {
     for (final AccentPreset preset in AccentPresets.all) {
       for (final ({String name, ThemeData theme, bool isDark}) mode
           in <({String name, ThemeData theme, bool isDark})>[
@@ -124,8 +124,8 @@ void main() {
       'Rendered StatusChip & DaysLeftChip foreground/background pass 4.5:1 in light and dark',
       (WidgetTester tester) async {
         for (final ThemeData theme in <ThemeData>[
-          AppTheme.lightFor(AccentPresets.indigo),
-          AppTheme.darkFor(AccentPresets.indigo, amoled: false),
+          AppTheme.lightFor(AccentPresets.graphite),
+          AppTheme.darkFor(AccentPresets.graphite, amoled: false),
           AppTheme.darkFor(AccentPresets.rose, amoled: true),
         ]) {
           await tester.pumpWidget(

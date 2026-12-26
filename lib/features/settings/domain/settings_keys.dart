@@ -100,7 +100,7 @@ abstract final class SettingKeys {
 /// Complete specification catalogue (43 SETTING + 3 FIRST_RUN keys).
 const List<SettingSpec> kSettingsCatalogue = <SettingSpec>[
   SettingSpec(key: SettingKeys.appThemeChoice, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'light', ownerProviderName: 'settingsProvider,themeModeProvider', validValues: <String>['system', 'light', 'dark']),
-  SettingSpec(key: SettingKeys.appAccentPreset, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'graphite', ownerProviderName: 'accentPresetProvider', validValues: <String>['indigo', 'ocean', 'emerald', 'sunset', 'violet', 'rose', 'graphite']),
+  SettingSpec(key: SettingKeys.appAccentPreset, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'graphite', ownerProviderName: 'accentPresetProvider', validValues: <String>['ocean', 'emerald', 'sunset', 'violet', 'rose', 'graphite']),
   SettingSpec(key: SettingKeys.appAmoled, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'amoledProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.appLanguage, scope: SettingScope.setting, typeName: 'string', defaultRaw: 'auto', ownerProviderName: 'settingsProvider,appLanguageProvider'),
   SettingSpec(key: SettingKeys.appAnalyticsOptIn, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'settingsProvider', validValues: <String>['true', 'false']),

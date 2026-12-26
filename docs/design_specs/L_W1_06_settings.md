@@ -15,7 +15,7 @@ Every preference, flag, user list, account/security state, session draft, and de
 | # | Key (`[a-z0-9._]{1,64}`) | Type | Default | Valid Values | Owner Provider(s) | Effect Now? | Target Prompt for Full Effect |
 |---|---|---|---|---|---|---|---|
 | 1 | `app.theme_choice` | `enum` | `'light'` | `system`, `light`, `dark` | `settingsProvider`, `themeModeProvider` | Yes | Effective now |
-| 2 | `app.accent_preset` | `enum` | `'indigo'` | `indigo`, `ocean`, `emerald`, `sunset`, `violet`, `rose`, `graphite` | `accentPresetProvider` | Yes | Effective now |
+| 2 | `app.accent_preset` | `enum` | `'graphite'` | `ocean`, `emerald`, `sunset`, `violet`, `rose`, `graphite` (retired: `indigo`, loads as `graphite`) | `accentPresetProvider` | Yes | Effective now |
 | 3 | `app.amoled` | `bool` | `false` | `true`, `false` | `amoledProvider` | Yes | Effective now |
 | 4 | `app.language` | `string` | `'auto'` | `auto`, `en`, `hi`, `gu`, `mr`, `bn`, `ta`, `te`, `es`, `fr`, `de`, `pt`, `ar`, `ja` | `settingsProvider`, `appLanguageProvider` | Saved only | `F-071` (Wave 6) |
 | 5 | `app.analytics_opt_in` | `bool` | `false` | `true`, `false` | `settingsProvider.analytics` | Saved only | `F-072` (Wave 6) |

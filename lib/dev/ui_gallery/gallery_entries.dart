@@ -813,7 +813,7 @@ const List<GallerySection> kGallerySections = <GallerySection>[
       GalleryEntry(
         group: '11_first_run',
         title: 'Splash',
-        subtitle: 'Indigo gradient launch screen with AppLogo (static preview)',
+        subtitle: 'Launch screen with AppLogo (static preview)',
         route: '${AppRoutes.splash}?auto=false',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M11_first_run_and_search.md)',
@@ -1453,12 +1453,12 @@ const List<GallerySection> kGallerySections = <GallerySection>[
     items: <GalleryEntry>[
       GalleryEntry(
         group: '18_themes',
-        title: 'Themes: Light Indigo (Default)',
+        title: 'Themes: Light Black (Default)',
         subtitle: 'Light mode, 2-col preset grid, disabled AMOLED row',
-        route: '${AppRoutes.themes}?mode=light&preset=indigo',
+        route: '${AppRoutes.themes}?mode=light&preset=graphite',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
-        mockupFrame: 'ThemesScreen (Light Indigo)',
+        mockupFrame: 'ThemesScreen (Light Black)',
         badge: 'Default',
       ),
       GalleryEntry(
@@ -1475,7 +1475,7 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         group: '18_themes',
         title: 'Themes: Pro Preset Draft (Rose)',
         subtitle: 'Premium Rose draft preview ready to gate to Paywall',
-        route: '${AppRoutes.themes}?mode=light&preset=indigo&draft=rose',
+        route: '${AppRoutes.themes}?mode=light&preset=graphite&draft=rose',
         mockupFolder:
             'No mockup (design spec: docs/design_specs/M14_ocr_languages_themes_qr.md)',
         mockupFrame: 'ThemesScreen (Pro Gated)',

@@ -4,8 +4,9 @@ import 'app_colors.dart';
 /// Identifiers for selectable application accent themes.
 ///
 /// These names are stored in settings, so they stay even where the visible
-/// label changed: indigo is "Blue", violet is "Teal", graphite is "Black".
-enum AccentPresetId { indigo, ocean, emerald, sunset, violet, rose, graphite }
+/// label changed: violet is "Teal", graphite is "Black". The key `indigo` is
+/// retired, see `SettingsUiCodec.retiredAccentKeys`.
+enum AccentPresetId { ocean, emerald, sunset, violet, rose, graphite }
 
 /// Complete light + dark token definition for an application accent theme.
 class AccentPreset {
@@ -37,20 +38,9 @@ class AccentPreset {
   bool get isNeutral => id == AccentPresetId.graphite;
 }
 
-/// Registry of all 7 supported accent presets.
+/// Registry of all 6 supported accent presets.
 class AccentPresets {
   AccentPresets._();
-
-  static const AccentPreset indigo = AccentPreset(
-    id: AccentPresetId.indigo,
-    name: 'Blue',
-    isPremium: false,
-    primary: Color(0xFF2563EB),
-    primaryPressed: Color(0xFF1D4FC4),
-    primaryTint: Color(0xFFEDF3FF),
-    primaryDark: Color(0xFF7FB2FF),
-    tintDark: Color(0xFF1B2A42),
-  );
 
   static const AccentPreset ocean = AccentPreset(
     id: AccentPresetId.ocean,
@@ -123,7 +113,6 @@ class AccentPresets {
 
   static const List<AccentPreset> all = <AccentPreset>[
     graphite,
-    indigo,
     ocean,
     emerald,
     sunset,

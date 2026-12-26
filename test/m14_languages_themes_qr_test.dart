@@ -30,6 +30,7 @@ import 'package:docscanner/features/qr/presentation/screens/qr_generator_screen.
 import 'package:docscanner/features/qr/presentation/screens/qr_history_screen.dart';
 import 'package:docscanner/features/qr/presentation/sheets/qr_result_sheet.dart';
 import 'package:docscanner/features/settings/application/settings_provider.dart';
+import 'package:docscanner/features/settings/application/settings_store_providers.dart';
 import 'package:docscanner/features/settings/domain/app_settings.dart';
 import 'package:docscanner/features/themes/application/theme_providers.dart';
 import 'package:docscanner/features/themes/presentation/screens/themes_screen.dart';
@@ -70,8 +71,8 @@ void main() {
       final OcrLanguage en = mockLanguageCatalog.firstWhere(
         (OcrLanguage l) => l.code == 'en',
       );
-      final List<OcrLanguage> demoCatalog =
-          const DemoOcrLanguageRepository().initialCatalog();
+      final List<OcrLanguage> demoCatalog = const DemoOcrLanguageRepository()
+          .initialCatalog();
       final OcrLanguage hi = demoCatalog.firstWhere(
         (OcrLanguage l) => l.code == 'hi',
       );
@@ -83,136 +84,142 @@ void main() {
       expect(LanguageRules.storageUsedMb(demoCatalog), 28);
     });
 
-    test('OcrLanguagesNotifier download, cancel, error/retry, and Wi-Fi gate', () async {
-      final ProviderContainer container = createDemoContainer(
-        overrides: [
-          ocrDownloadStepDurationProvider.overrideWithValue(
-            const Duration(milliseconds: 5),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'OcrLanguagesNotifier download, cancel, error/retry, and Wi-Fi gate',
+      () async {
+        final ProviderContainer container = createDemoContainer(
+          overrides: [
+            ocrDownloadStepDurationProvider.overrideWithValue(
+              const Duration(milliseconds: 5),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final OcrLanguagesController notifier = container.read(
-        ocrLanguagesProvider.notifier,
-      );
+        final OcrLanguagesController notifier = container.read(
+          ocrLanguagesProvider.notifier,
+        );
 
-      // Start download and cancel mid-way
-      expect(notifier.download('gu'), DownloadAttemptResult.started);
-      expect(
-        container
-            .read(ocrLanguagesProvider)
-            .firstWhere((OcrLanguage l) => l.code == 'gu')
-            .status,
-        LanguageStatus.downloading,
-      );
-      notifier.cancel('gu');
-      expect(
-        container
-            .read(ocrLanguagesProvider)
-            .firstWhere((OcrLanguage l) => l.code == 'gu')
-            .status,
-        LanguageStatus.notDownloaded,
-      );
+        // Start download and cancel mid-way
+        expect(notifier.download('gu'), DownloadAttemptResult.started);
+        expect(
+          container
+              .read(ocrLanguagesProvider)
+              .firstWhere((OcrLanguage l) => l.code == 'gu')
+              .status,
+          LanguageStatus.downloading,
+        );
+        notifier.cancel('gu');
+        expect(
+          container
+              .read(ocrLanguagesProvider)
+              .firstWhere((OcrLanguage l) => l.code == 'gu')
+              .status,
+          LanguageStatus.notDownloaded,
+        );
 
-      // Complete simulated download
-      expect(notifier.download('gu'), DownloadAttemptResult.started);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(
-        container
-            .read(ocrLanguagesProvider)
-            .firstWhere((OcrLanguage l) => l.code == 'gu')
-            .status,
-        LanguageStatus.downloaded,
-      );
+        // Complete simulated download
+        expect(notifier.download('gu'), DownloadAttemptResult.started);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(
+          container
+              .read(ocrLanguagesProvider)
+              .firstWhere((OcrLanguage l) => l.code == 'gu')
+              .status,
+          LanguageStatus.downloaded,
+        );
 
-      // Force error and retry
-      notifier.setForcedFailCode('ja');
-      expect(notifier.download('ja'), DownloadAttemptResult.started);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(
-        container
-            .read(ocrLanguagesProvider)
-            .firstWhere((OcrLanguage l) => l.code == 'ja')
-            .status,
-        LanguageStatus.failed,
-      );
-      expect(notifier.retry('ja'), DownloadAttemptResult.started);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(
-        container
-            .read(ocrLanguagesProvider)
-            .firstWhere((OcrLanguage l) => l.code == 'ja')
-            .status,
-        LanguageStatus.downloaded,
-      );
+        // Force error and retry
+        notifier.setForcedFailCode('ja');
+        expect(notifier.download('ja'), DownloadAttemptResult.started);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(
+          container
+              .read(ocrLanguagesProvider)
+              .firstWhere((OcrLanguage l) => l.code == 'ja')
+              .status,
+          LanguageStatus.failed,
+        );
+        expect(notifier.retry('ja'), DownloadAttemptResult.started);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(
+          container
+              .read(ocrLanguagesProvider)
+              .firstWhere((OcrLanguage l) => l.code == 'ja')
+              .status,
+          LanguageStatus.downloaded,
+        );
 
-      // Wi-Fi gate blocks on mobile data unless bypassWifiOnly == true
-      final ProviderContainer gatedContainer = createDemoContainer(
-        overrides: [
-          isMobileDataProvider.overrideWith(AlwaysMobileDataNotifier.new),
-          ocrDownloadStepDurationProvider.overrideWithValue(
-            const Duration(milliseconds: 5),
-          ),
-        ],
-      );
-      addTearDown(gatedContainer.dispose);
-      final OcrLanguagesController gated = gatedContainer.read(
-        ocrLanguagesProvider.notifier,
-      );
-      expect(
-        gated.download('ta'),
-        DownloadAttemptResult.needsMobileDataConfirm,
-      );
-      expect(
-        gated.download('ta', bypassWifiOnly: true),
-        DownloadAttemptResult.started,
-      );
-      gated.cancel('ta');
-    });
+        // Wi-Fi gate blocks on mobile data unless bypassWifiOnly == true
+        final ProviderContainer gatedContainer = createDemoContainer(
+          overrides: [
+            isMobileDataProvider.overrideWith(AlwaysMobileDataNotifier.new),
+            ocrDownloadStepDurationProvider.overrideWithValue(
+              const Duration(milliseconds: 5),
+            ),
+          ],
+        );
+        addTearDown(gatedContainer.dispose);
+        final OcrLanguagesController gated = gatedContainer.read(
+          ocrLanguagesProvider.notifier,
+        );
+        expect(
+          gated.download('ta'),
+          DownloadAttemptResult.needsMobileDataConfirm,
+        );
+        expect(
+          gated.download('ta', bypassWifiOnly: true),
+          DownloadAttemptResult.started,
+        );
+        gated.cancel('ta');
+      },
+    );
   });
 
   group('M14 Pure Unit Tests: QR Parser, Generator & History', () {
-    test('parseQrPayload parses URLs, Wi-Fi (escaped), vCard, Text, and 4000-cap', () {
-      final QrPayload https = parseQrPayload('https://docscanner.app/test');
-      expect(https, isA<UrlPayload>());
-      expect((https as UrlPayload).isSecure, isTrue);
+    test(
+      'parseQrPayload parses URLs, Wi-Fi (escaped), vCard, Text, and 4000-cap',
+      () {
+        final QrPayload https = parseQrPayload('https://docscanner.app/test');
+        expect(https, isA<UrlPayload>());
+        expect((https as UrlPayload).isSecure, isTrue);
 
-      final QrPayload www = parseQrPayload('www.example.com/path');
-      expect(www, isA<UrlPayload>());
-      expect((www as UrlPayload).url, 'https://www.example.com/path');
+        final QrPayload www = parseQrPayload('www.example.com/path');
+        expect(www, isA<UrlPayload>());
+        expect((www as UrlPayload).url, 'https://www.example.com/path');
 
-      final QrPayload http = parseQrPayload('http://insecure.local');
-      expect((http as UrlPayload).isSecure, isFalse);
+        final QrPayload http = parseQrPayload('http://insecure.local');
+        expect((http as UrlPayload).isSecure, isFalse);
 
-      final QrPayload wifi = parseQrPayload(
-        r'WIFI:T:WPA;S:Studio\;5G;P:Pass\:123\\!;H:true;;',
-      );
-      expect(wifi, isA<WifiPayload>());
-      final WifiPayload w = wifi as WifiPayload;
-      expect(w.ssid, 'Studio;5G');
-      expect(w.password, r'Pass:123\!');
-      expect(w.security, WifiSecurity.wpa);
-      expect(w.hidden, isTrue);
+        final QrPayload wifi = parseQrPayload(
+          r'WIFI:T:WPA;S:Studio\;5G;P:Pass\:123\\!;H:true;;',
+        );
+        expect(wifi, isA<WifiPayload>());
+        final WifiPayload w = wifi as WifiPayload;
+        expect(w.ssid, 'Studio;5G');
+        expect(w.password, r'Pass:123\!');
+        expect(w.security, WifiSecurity.wpa);
+        expect(w.hidden, isTrue);
 
-      final QrPayload vcard = parseQrPayload(
-        'BEGIN:VCARD\nN:Doe;Jane;;;\nORG:Acme Corp\nTEL:+15551234\nEMAIL:jane@acme.co\nEND:VCARD',
-      );
-      expect(vcard, isA<ContactPayload>());
-      final ContactPayload c = vcard as ContactPayload;
-      expect(c.name, 'Jane Doe');
-      expect(c.organisation, 'Acme Corp');
-      expect(c.phones, <String>['+15551234']);
-      expect(c.emails, <String>['jane@acme.co']);
+        final QrPayload vcard = parseQrPayload(
+          'BEGIN:VCARD\nN:Doe;Jane;;;\nORG:Acme Corp\nTEL:+15551234\nEMAIL:jane@acme.co\nEND:VCARD',
+        );
+        expect(vcard, isA<ContactPayload>());
+        final ContactPayload c = vcard as ContactPayload;
+        expect(c.name, 'Jane Doe');
+        expect(c.organisation, 'Acme Corp');
+        expect(c.phones, <String>['+15551234']);
+        expect(c.emails, <String>['jane@acme.co']);
 
-      final String longRaw = 'a' * 4100;
-      final QrPayload truncated = parseQrPayload(longRaw);
-      expect(truncated.isTruncated, isTrue);
-      expect(truncated.raw.length, kMaxQrPayloadLength);
+        final String longRaw = 'a' * 4100;
+        final QrPayload truncated = parseQrPayload(longRaw);
+        expect(truncated.isTruncated, isTrue);
+        expect(truncated.raw.length, kMaxQrPayloadLength);
 
-      final QrPayload malformedWifi = parseQrPayload('WIFI:T:WPA;S:;P:123;;');
-      expect(malformedWifi, isA<TextPayload>());
-    });
+        final QrPayload malformedWifi = parseQrPayload('WIFI:T:WPA;S:;P:123;;');
+        expect(malformedWifi, isA<TextPayload>());
+      },
+    );
 
     test('QR generator validators and builders round-trip cleanly', () {
       expect(validateQrText('   '), isNotNull);
@@ -254,186 +261,243 @@ void main() {
       expect((parseQrPayload(card) as ContactPayload).name, 'Sam');
     });
 
-    test('QrHistoryNotifier dedupes consecutive scans, caps 100, and supports Undo', () {
-      final ProviderContainer container = createDemoContainer();
-      addTearDown(container.dispose);
+    test(
+      'QrHistoryNotifier dedupes consecutive scans, caps 100, and supports Undo',
+      () {
+        final ProviderContainer container = createDemoContainer();
+        addTearDown(container.dispose);
 
-      final QrHistoryNotifier notifier = container.read(
-        qrHistoryProvider.notifier,
-      );
-      final int initialLen = container.read(qrHistoryProvider).entries.length;
-      expect(initialLen, 6);
+        final QrHistoryNotifier notifier = container.read(
+          qrHistoryProvider.notifier,
+        );
+        final int initialLen = container.read(qrHistoryProvider).entries.length;
+        expect(initialLen, 6);
 
-      notifier.add('https://example.com');
-      expect(container.read(qrHistoryProvider).entries.length, 7);
-      // Consecutive duplicate ignored
-      notifier.add('https://example.com');
-      expect(container.read(qrHistoryProvider).entries.length, 7);
+        notifier.add('https://example.com');
+        expect(container.read(qrHistoryProvider).entries.length, 7);
+        // Consecutive duplicate ignored
+        notifier.add('https://example.com');
+        expect(container.read(qrHistoryProvider).entries.length, 7);
 
-      // Delete + Undo
-      final String firstId = container.read(qrHistoryProvider).entries.first.id;
-      notifier.delete(firstId);
-      expect(container.read(qrHistoryProvider).entries.length, 6);
-      notifier.undo();
-      expect(container.read(qrHistoryProvider).entries.length, 7);
+        // Delete + Undo
+        final String firstId = container
+            .read(qrHistoryProvider)
+            .entries
+            .first
+            .id;
+        notifier.delete(firstId);
+        expect(container.read(qrHistoryProvider).entries.length, 6);
+        notifier.undo();
+        expect(container.read(qrHistoryProvider).entries.length, 7);
 
-      // Clear all + Undo
-      notifier.clearAll();
-      expect(container.read(qrHistoryProvider).isEmpty, isTrue);
-      notifier.undo();
-      expect(container.read(qrHistoryProvider).entries.length, 7);
+        // Clear all + Undo
+        notifier.clearAll();
+        expect(container.read(qrHistoryProvider).isEmpty, isTrue);
+        notifier.undo();
+        expect(container.read(qrHistoryProvider).entries.length, 7);
 
-      // Cap at 100
-      for (int i = 0; i < 110; i++) {
-        notifier.add('Item $i');
-      }
-      expect(
-        container.read(qrHistoryProvider).entries.length,
-        QrHistoryNotifier.maxEntries,
-      );
-    });
+        // Cap at 100
+        for (int i = 0; i < 110; i++) {
+          notifier.add('Item $i');
+        }
+        expect(
+          container.read(qrHistoryProvider).entries.length,
+          QrHistoryNotifier.maxEntries,
+        );
+      },
+    );
   });
 
   group('M14 Widget & Integration Tests', () {
-    testWidgets('OCR default language stays synced between Picker and Settings', (
+    testWidgets(
+      'OCR default language stays synced between Picker and Settings',
+      (WidgetTester tester) async {
+        final ProviderContainer container = createDemoContainer();
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: OcrResultScreen()),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('English'), findsOneWidget);
+
+        await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
+        expect(find.byType(LanguagePickerSheet), findsOneWidget);
+
+        await tester.tap(find.text('Hindi'));
+        await tester.pumpAndSettle();
+
+        expect(container.read(ocrDefaultLanguageProvider), 'hi');
+        expect(find.text('Hindi'), findsOneWidget);
+        expect(
+          container.read(selectedOcrLanguageProvider).englishName,
+          'Hindi',
+        );
+      },
+    );
+
+    testWidgets(
+      'OCR Manager tabs update counts and Delete dialog removes non-default language',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          demoTestScope(
+            child: const MaterialApp(home: OcrLanguageManagerScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Downloaded (3)'), findsOneWidget);
+        expect(find.text('Available (13)'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Delete Hindi'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete Hindi?'), findsOneWidget);
+
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        expect(find.text('Downloaded (2)'), findsOneWidget);
+        expect(find.text('Available (14)'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a saved Blue theme loads as Black and is no longer offered', (
       WidgetTester tester,
     ) async {
-      final ProviderContainer container = createDemoContainer();
-      addTearDown(container.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(home: OcrResultScreen()),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('English'), findsOneWidget);
-
-      await tester.tap(find.text('English'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LanguagePickerSheet), findsOneWidget);
-
-      await tester.tap(find.text('Hindi'));
-      await tester.pumpAndSettle();
-
-      expect(container.read(ocrDefaultLanguageProvider), 'hi');
-      expect(find.text('Hindi'), findsOneWidget);
-      expect(container.read(selectedOcrLanguageProvider).englishName, 'Hindi');
-    });
-
-    testWidgets('OCR Manager tabs update counts and Delete dialog removes non-default language', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        demoTestScope(
-          child: const MaterialApp(home: OcrLanguageManagerScreen()),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Downloaded (3)'), findsOneWidget);
-      expect(find.text('Available (13)'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Delete Hindi'));
-      await tester.pumpAndSettle();
-      expect(find.text('Delete Hindi?'), findsOneWidget);
-
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      expect(find.text('Downloaded (2)'), findsOneWidget);
-      expect(find.text('Available (14)'), findsOneWidget);
-    });
-
-    testWidgets('ThemesScreen gates Pro preset for free users and applies Ocean + Dark AMOLED for Pro', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      // 1. Free user tapping Rose -> Apply opens Paywall
+      final SemanticsHandle handle = tester.ensureSemantics();
       final router = createRouter(initialLocation: AppRoutes.themes);
       await tester.pumpWidget(
         demoTestScope(
-          overrides: [routerProvider.overrideWithValue(router)],
+          overrides: [
+            routerProvider.overrideWithValue(router),
+            effectiveInitialSettingsProvider.overrideWithValue(
+              const <String, String>{'app.accent_preset': 'indigo'},
+            ),
+          ],
           child: const DocScannerApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Rose'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Rose'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rose'));
-      await tester.pump();
-      await tester.tap(find.text('Apply'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PremiumScreen), findsOneWidget);
-
-      // 2. Pro user applies Rose + Dark + AMOLED and updates whole DocScannerApp theme
-      final routerPro = createRouter(initialLocation: AppRoutes.themes);
-      final ProviderContainer proContainer = createDemoContainer(
-        overrides: [
-          isPremiumProvider.overrideWith(_UnlockedProNotifier.new),
-          routerProvider.overrideWithValue(routerPro),
-        ],
-      );
-      addTearDown(proContainer.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: proContainer,
-          child: const DocScannerApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Dark'));
-      await tester.pumpAndSettle();
-      expect(proContainer.read(themeModeProvider), ThemeMode.dark);
+      expect(tester.takeException(), isNull);
       expect(
-        proContainer.read(settingsProvider).themeChoice,
-        ThemeChoice.dark,
+        find.bySemanticsLabel(RegExp('^Black, Free theme, currently active')),
+        findsOneWidget,
       );
-
-      await tester.scrollUntilVisible(
-        find.text('Rose'),
-        200,
-        scrollable: find.byType(Scrollable).first,
+      expect(AccentPresets.all.map((AccentPreset p) => p.name), <String>[
+        'Black',
+        'Ocean',
+        'Emerald',
+        'Sunset',
+        'Teal',
+        'Rose',
+      ]);
+      expect(
+        AccentPresets.all
+            .where((AccentPreset p) => !p.isPremium)
+            .map((AccentPreset p) => p.name),
+        <String>['Black', 'Ocean'],
       );
-      await tester.ensureVisible(find.text('Rose'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rose'));
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        find.text('AMOLED pure black'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Saves battery on OLED screens'), findsOneWidget);
-      await tester.ensureVisible(find.text('AMOLED pure black'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('AMOLED pure black'));
-      await tester.pump();
-      await tester.tap(find.text('Apply'));
-      await tester.pumpAndSettle();
-
-      expect(proContainer.read(accentPresetProvider).id, AccentPresetId.rose);
-      expect(proContainer.read(amoledProvider), isTrue);
-      final ThemeData appliedTheme = Theme.of(
-        tester.element(find.byType(ThemesScreen)),
-      );
-      expect(appliedTheme.scaffoldBackgroundColor, AppColors.amoledCanvas);
-      expect(appliedTheme.colorScheme.primary, AccentPresets.rose.primaryDark);
+      expect(find.text('Blue'), findsNothing);
+      handle.dispose();
     });
+
+    testWidgets(
+      'ThemesScreen gates Pro preset for free users and applies Ocean + Dark AMOLED for Pro',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        // 1. Free user tapping Rose -> Apply opens Paywall
+        final router = createRouter(initialLocation: AppRoutes.themes);
+        await tester.pumpWidget(
+          demoTestScope(
+            overrides: [routerProvider.overrideWithValue(router)],
+            child: const DocScannerApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Rose'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Rose'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Rose'));
+        await tester.pump();
+        await tester.tap(find.text('Apply'));
+        await tester.pumpAndSettle();
+        expect(find.byType(PremiumScreen), findsOneWidget);
+
+        // 2. Pro user applies Rose + Dark + AMOLED and updates whole DocScannerApp theme
+        final routerPro = createRouter(initialLocation: AppRoutes.themes);
+        final ProviderContainer proContainer = createDemoContainer(
+          overrides: [
+            isPremiumProvider.overrideWith(_UnlockedProNotifier.new),
+            routerProvider.overrideWithValue(routerPro),
+          ],
+        );
+        addTearDown(proContainer.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: proContainer,
+            child: const DocScannerApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Dark'));
+        await tester.pumpAndSettle();
+        expect(proContainer.read(themeModeProvider), ThemeMode.dark);
+        expect(
+          proContainer.read(settingsProvider).themeChoice,
+          ThemeChoice.dark,
+        );
+
+        await tester.scrollUntilVisible(
+          find.text('Rose'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Rose'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Rose'));
+        await tester.pump();
+        await tester.scrollUntilVisible(
+          find.text('AMOLED pure black'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Saves battery on OLED screens'), findsOneWidget);
+        await tester.ensureVisible(find.text('AMOLED pure black'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('AMOLED pure black'));
+        await tester.pump();
+        await tester.tap(find.text('Apply'));
+        await tester.pumpAndSettle();
+
+        expect(proContainer.read(accentPresetProvider).id, AccentPresetId.rose);
+        expect(proContainer.read(amoledProvider), isTrue);
+        final ThemeData appliedTheme = Theme.of(
+          tester.element(find.byType(ThemesScreen)),
+        );
+        expect(appliedTheme.scaffoldBackgroundColor, AppColors.amoledCanvas);
+        expect(
+          appliedTheme.colorScheme.primary,
+          AccentPresets.rose.primaryDark,
+        );
+      },
+    );
 
     testWidgets('QR Generator validates URL & saves valid QR into history', (
       WidgetTester tester,
@@ -472,98 +536,100 @@ void main() {
       );
     });
 
-    testWidgets('QR History swipe deletes with Undo and Clear all empties list', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        demoTestScope(child: const MaterialApp(home: QrHistoryScreen())),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'QR History swipe deletes with Undo and Clear all empties list',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          demoTestScope(child: const MaterialApp(home: QrHistoryScreen())),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Craftline_5G'), findsOneWidget);
-      await tester.drag(find.text('Craftline_5G'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Craftline_5G'), findsNothing);
-      expect(find.text('Undo'), findsOneWidget);
+        expect(find.text('Craftline_5G'), findsOneWidget);
+        await tester.drag(find.text('Craftline_5G'), const Offset(-500, 0));
+        await tester.pumpAndSettle();
+        expect(find.text('Craftline_5G'), findsNothing);
+        expect(find.text('Undo'), findsOneWidget);
 
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-      expect(find.text('Craftline_5G'), findsOneWidget);
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+        expect(find.text('Craftline_5G'), findsOneWidget);
 
-      await tester.tap(find.text('Clear all'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Clear'));
-      await tester.pumpAndSettle();
-      expect(find.text('No scans yet'), findsOneWidget);
-    });
+        await tester.tap(find.text('Clear all'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Clear'));
+        await tester.pumpAndSettle();
+        expect(find.text('No scans yet'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Drawer QR entries and Camera QR Auto Detect open result sheet & history', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'Drawer QR entries and Camera QR Auto Detect open result sheet & history',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      final router = createRouter(initialLocation: AppRoutes.home);
-      final ProviderContainer container = createDemoContainer(
-        overrides: [routerProvider.overrideWithValue(router)],
-      );
-      addTearDown(container.dispose);
+        final router = createRouter(initialLocation: AppRoutes.home);
+        final ProviderContainer container = createDemoContainer(
+          overrides: [routerProvider.overrideWithValue(router)],
+        );
+        addTearDown(container.dispose);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const DocScannerApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const DocScannerApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Open drawer -> Tools -> QR Scanner
-      await tester.tap(find.byIcon(Symbols.menu_rounded));
-      await tester.pumpAndSettle();
-      final Finder drawerScroll = find.descendant(
-        of: find.byType(AppDrawer),
-        matching: find.byType(Scrollable),
-      );
-      await tester.scrollUntilVisible(
-        find.text('Tools'),
-        150,
-        scrollable: drawerScroll,
-      );
-      await tester.tap(find.text('Tools'));
-      await tester.pumpAndSettle();
-      final Finder drawerQr = find.descendant(
-        of: find.byType(Drawer),
-        matching: find.text('QR Scanner'),
-      );
-      await tester.scrollUntilVisible(
-        drawerQr,
-        150,
-        scrollable: drawerScroll,
-      );
-      await tester.tap(drawerQr);
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 200));
+        // Open drawer -> Tools -> QR Scanner
+        await tester.tap(find.byIcon(Symbols.menu_rounded));
+        await tester.pumpAndSettle();
+        final Finder drawerScroll = find.descendant(
+          of: find.byType(AppDrawer),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text('Tools'),
+          150,
+          scrollable: drawerScroll,
+        );
+        await tester.tap(find.text('Tools'));
+        await tester.pumpAndSettle();
+        final Finder drawerQr = find.descendant(
+          of: find.byType(Drawer),
+          matching: find.text('QR Scanner'),
+        );
+        await tester.scrollUntilVisible(
+          drawerQr,
+          150,
+          scrollable: drawerScroll,
+        );
+        await tester.tap(drawerQr);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 200));
 
-      expect(container.read(cameraModeProvider), CameraMode.qrScanner);
+        expect(container.read(cameraModeProvider), CameraMode.qrScanner);
 
-      // Tap Auto Detect -> logs entry and opens QrResultSheet
-      await tester.tap(find.text('Auto Detect'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(QrResultSheet), findsOneWidget);
-      expect(container.read(qrHistoryProvider).entries.length, 7);
+        // Tap Auto Detect -> logs entry and opens QrResultSheet
+        await tester.tap(find.text('Auto Detect'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(QrResultSheet), findsOneWidget);
+        expect(container.read(qrHistoryProvider).entries.length, 7);
 
-      // Close sheet and tap + -> Scan History
-      Navigator.of(tester.element(find.byType(QrResultSheet))).pop();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byTooltip('Scan History'));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byType(QrHistoryScreen), findsOneWidget);
-    });
+        // Close sheet and tap + -> Scan History
+        Navigator.of(tester.element(find.byType(QrResultSheet))).pop();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byTooltip('Scan History'));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.byType(QrHistoryScreen), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Dark AMOLED regression: SavedDocumentViewer and PdfTopBar keep dark canvas, light title & SafeArea',
@@ -571,7 +637,7 @@ void main() {
         await tester.pumpWidget(
           demoTestScope(
             child: MaterialApp(
-              theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
+              theme: AppTheme.darkFor(AccentPresets.graphite, amoled: true),
               home: const SavedDocumentViewerScreen(),
             ),
           ),
@@ -596,7 +662,7 @@ void main() {
         await tester.pumpWidget(
           demoTestScope(
             child: MaterialApp(
-              theme: AppTheme.darkFor(AccentPresets.indigo, amoled: true),
+              theme: AppTheme.darkFor(AccentPresets.graphite, amoled: true),
               home: const PdfViewerScreen(),
             ),
           ),

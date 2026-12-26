@@ -176,7 +176,6 @@ void main() {
         SettingsUiCodec.accentPresetToKey,
         SettingsUiCodec.keyToAccentPresetId,
         <AccentPresetId, String>{
-          AccentPresetId.indigo: 'indigo',
           AccentPresetId.ocean: 'ocean',
           AccentPresetId.emerald: 'emerald',
           AccentPresetId.sunset: 'sunset',

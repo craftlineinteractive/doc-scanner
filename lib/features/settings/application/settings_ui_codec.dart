@@ -10,7 +10,6 @@ import '../domain/app_settings.dart';
 abstract final class SettingsUiCodec {
   static const Map<AccentPresetId, String> accentPresetToKey =
       <AccentPresetId, String>{
-        AccentPresetId.indigo: 'indigo',
         AccentPresetId.ocean: 'ocean',
         AccentPresetId.emerald: 'emerald',
         AccentPresetId.sunset: 'sunset',
@@ -21,7 +20,6 @@ abstract final class SettingsUiCodec {
 
   static const Map<String, AccentPresetId> keyToAccentPresetId =
       <String, AccentPresetId>{
-        'indigo': AccentPresetId.indigo,
         'ocean': AccentPresetId.ocean,
         'emerald': AccentPresetId.emerald,
         'sunset': AccentPresetId.sunset,
@@ -29,6 +27,11 @@ abstract final class SettingsUiCodec {
         'rose': AccentPresetId.rose,
         'graphite': AccentPresetId.graphite,
       };
+
+  /// Keys of removed accents that may still be saved, and what they load as.
+  /// Never reuse one of these keys for a new accent.
+  static const Map<String, AccentPresetId> retiredAccentKeys =
+      <String, AccentPresetId>{'indigo': AccentPresetId.graphite};
 
   static const Map<HomeViewMode, String> homeViewModeToKey =
       <HomeViewMode, String>{
