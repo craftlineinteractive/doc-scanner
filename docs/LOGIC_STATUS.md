@@ -3,6 +3,8 @@
 > **Phase 1 Status:** UI Complete & Demo-Cleared (`dummy-data-cleared`). Zero real persistence, camera capture, native PDF processing, OCR, cloud backup, biometric, or billing code ships in Phase 1.  
 > **Package Notes:** Candidate pub.dev packages listed below are unverified architectural candidates (marked `unverified`) and **have not** been added to `pubspec.yaml`.
 
+> **UI v3 (2026-12-26):** every screen, sheet and dialog now follows `docs/design_specs/UI_V3_ios_redesign.md`. It changed presentation only, apart from the default accent (`graphite`, shown as Black). No item below changed status. Wave 1 Prompt 7 is paused.
+
 ---
 
 ## Status Legend

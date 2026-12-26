@@ -311,3 +311,6 @@ Every task must tick:
 | M9 | `flutter analyze` | 0 issues found | Clean static analysis across premium domain, application, presentation, widgets, and tests |
 | M9 | `flutter test` | All 59 tests passed | 5 new tests in `test/premium_test.dart`, 59/59 project tests green |
 | M9 | Android Emulator verification | Passed (`emulator-5554`) | Android 16 (API 36); Hero medallion, 8-feature checklist, 3 plans (Yearly, Monthly, Weekly), dynamic CTA & fine print, toast feedback, Home ProPill & Drawer entry points, font scale 1.3 tested clean with 0 overflows |
+| UI v3 | `flutter analyze` | 0 issues found | Whole project after the redesign |
+| UI v3 | `flutter test` | 807 passed, 10 skipped | Plus 48 golden images, refreshed and reviewed |
+| UI v3 | Android Emulator verification | Passed (`emulator-5554`) | All 317 gallery entries in light, in dark, and at font scale 1.3 with width 360; release build in light, AMOLED, Ocean and Teal; DB, library and settings self-tests pass |
