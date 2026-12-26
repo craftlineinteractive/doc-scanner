@@ -29,6 +29,8 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Remove `kGalleryFixtureDocIds` fallback in `resolveDocument` | `lib/features/system_states/domain/document_resolver.dart` | OPEN |
 | Re-verify Google Play review-gating & rating prompt policy | `lib/features/support/domain/rating_rules.dart`, `RateAppDialog` | OPEN |
 | Configure `android:allowBackup` / `dataExtractionRules` to prevent silent cloud backup of local SQLite DB & vault files | `android/app/src/main/AndroidManifest.xml`, `res/xml/data_extraction_rules.xml` | CLOSED (`allowBackup=false` + `data_extraction_rules.xml`) |
+| Android launch window before Flutter starts is white when the phone is in light mode, even if the app theme is saved as Dark (needs a native change) | `android/app/src/main/res/values/styles.xml`, `drawable*/launch_background.xml` | OPEN |
+| Owner confirmation: `camera.flash_mode` (including always-on) is remembered between launches | `lib/features/camera/application/flash_provider.dart` | OPEN |
 | Database recovery UX decision (restore from backup vs start fresh with explicit user confirmation) | `lib/core/database/database_opener.dart` | OPEN |
 | Database & vault encryption / locked-document storage decision (`F-046`, `F-090`, `F-098`; v1 is plaintext) | `lib/core/database/`, `lib/core/storage/` | OPEN |
 | Monotonic clock channel (`SystemClock.elapsedRealtime()`) for lockout (`F-042`) & 30-day trash purge clock-tamper defense (`F-013` currently uses `maxKnownTimestampMs()` wall-clock guard) | `lib/features/app_lock/domain/lockout_policy.dart`, `lib/features/trash/domain/purge_policy.dart` | OPEN |

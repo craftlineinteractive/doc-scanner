@@ -63,7 +63,7 @@ Follow this 4-step workflow in every later Wave 1–6 feature prompt:
 
 ## 6. Database (`lib/core/database/`)
 
-Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v1**): `folders`, `documents`, `pages`, `tags`, and `document_tags` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
+Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v2**): `folders`, `documents`, `pages`, `tags`, `document_tags`, and the key-value table `app_settings` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
 
 - **Private Location:** Opened via `DatabaseOpener.openProduction()` inside app-private storage (`getApplicationSupportDirectory()/db/doc_scanner.sqlite`). Never placed in external or user-visible directories.
 - **Pragmas (`beforeOpen`):** `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL`, `busy_timeout = 5000`. In debug/profile builds only, `PRAGMA integrity_check` and `PRAGMA foreign_key_check` run and log summary status/counts via `AppLogger` (never row data or paths).
@@ -126,3 +126,18 @@ Scanned pages, thumbnails, exports, local backups, and scratch staging live in p
 - **Real Trash, Permanent Delete & 30-Day Purge (`lib/features/trash/data/database_trash_repository.dart`, `lib/features/trash/application/trash_purge_scheduler.dart`, `lib/features/storage/`):**
   - `DatabaseTrashRepository` computes `daysLeft` (`(30 - ageDays).clamp(0, 30)`), resolves original-folder missing or title conflicts back to Root cleanly on restore, and executes DB-first / Vault-second `hardDeleteDocuments`, `hardDeleteFolders`, and `emptyTrash`. Any non-trashed or missing target fails atomically with `HardDeleteRefused` and modifies nothing; only vault paths for rows deleted in that transaction are unlinked.
   - `TrashPurgeScheduler` evaluates `PurgePolicy` (`ageMs >= 30 * 86,400,000 ms`, future-dated immunity, `maxKnownTimestampMs()` backward-clock guard logging one warning and skipping safely until `F-042` monotonic clock lands), purges up to `100` expired documents per run in batches of `25` on `SerialWriteQueue`, and triggers at startup (`+10 s`), on app resume (`AppLifecycleListener` with `6 h` cooldown, disposed in `DocScannerAppState.dispose()`), and on Trash open (in-flight + `60 s` dedup). Active and trashed document byte totals flow directly from Drift into `storageUsageProvider`.
+
+## 9. Settings Persistence & First Run
+
+Design: [L_W1_06_settings.md](design_specs/L_W1_06_settings.md). Where they differ, this section is current.
+
+- **Catalogue (`lib/features/settings/domain/settings_keys.dart`):** every stored key, its type, default and owner. A test scans all notifier providers in `lib/`, so a new one must be catalogued or listed as deliberately not saved. Stored enum strings (`settings_codec.dart`, `settings_ui_codec.dart`) are pinned by a test: never rename one without a migration.
+- **`SettingsCoordinator` (`application/settings_coordinator.dart`):** the only writer. Notifiers build from its snapshot and call `scheduleWrite`. Toggles wait 100 ms, text and sliders 400 ms, first-run flags 0 ms; app pause and disposal flush. A failed write restores the last saved value, unless the user has edited that key again, and queues the shared failure snackbar.
+- **Shared keys:** colour filter, scan quality and capture sound have one key each for Settings and the camera panel.
+- **Stores:** demo mode and plain tests use `InMemorySettingsStore`. Production uses `DatabaseSettingsStore` on the shared `SerialWriteQueue`.
+- **Before the first frame:** `loadProductionBootSettings` runs one read-only SQLite query for `SettingKeys.firstFrameKeys`, limited to 1 s. It does not open Drift: doing so slowed cold start by about 20%. The single `AppDatabase` handle opens lazily and then loads all keys.
+- **First run:** missing key -> onboarding; failed read -> Home, logging only the failure kind; saved key -> its value.
+- **Reset:** `resetExcept(preservedFirstRunKeys)` in one transaction. Pending edits are dropped and providers rebuild at once.
+- **Debug:** debug builds always start in demo mode, so there is nothing to read at launch. Switching to real data closes the old handle, runs the same boot read, then mounts the app.
+- **Self-test:** build with `--dart-define=SETTINGS_SELFTEST=true`. Startup self-tests share the app's handle, because a second one can race schema creation.
+- **Privacy:** logs and `/dev/database` show key names and counts, never values.

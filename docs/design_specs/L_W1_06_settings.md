@@ -2,6 +2,8 @@
 
 > **Scope:** Additive SQLite key-value table `app_settings` (`schemaVersion = 2`, `1 -> 2` migration), `SettingsDao`, pure codec & completeness registry, `SettingsStore` (`InMemorySettingsStore` & `DatabaseSettingsStore`), pre-first-frame boot hydration, shared `SerialWriteQueue` + debounced persistence, three-state First-Run routing (`F-006`), atomic `Reset Settings` (`F-075`), `/dev/database` panel & `SETTINGS_SELFTEST`, and zero UI/layout/colour/copy/demo/fixture changes. All 48 layout goldens stay untouched.
 
+> **As built:** the first-frame read uses the fallback in section 3.4 (one read-only query), because opening Drift before the first frame cost about 20% of cold start. See [ARCHITECTURE.md](../ARCHITECTURE.md) section 9.
+
 ---
 
 ## 1. Settings & State Catalogue
