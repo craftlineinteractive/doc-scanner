@@ -96,6 +96,7 @@ import '../features/trash/presentation/screens/trash_screen.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import 'app.dart';
+import 'links/link_stack_observer.dart';
 import 'm19_routes.dart';
 import 'm20_routes.dart';
 import 'route_registry.dart';
@@ -106,11 +107,18 @@ final Provider<String?> initialLocationOverrideProvider = Provider<String?>(
   (Ref ref) => null,
 );
 
+/// Whether links from other apps go through `ExternalLinkController`. False in
+/// debug and profile builds, where the router keeps its developer links.
+final Provider<bool> strictLinksProvider = Provider<bool>(
+  (Ref ref) => !ref.watch(debugStatesEnabledProvider),
+);
+
 /// Provider for application GoRouter instance.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   return createRouter(
     initialLocation: ref.watch(initialLocationOverrideProvider),
     debugStatesEnabled: ref.watch(debugStatesEnabledProvider),
+    observers: <NavigatorObserver>[ref.watch(linkStackObserverProvider)],
   );
 });
 
@@ -118,18 +126,24 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 GoRouter createRouter({
   String? initialLocation,
   bool? debugStatesEnabled,
+  List<NavigatorObserver>? observers,
 }) {
   final bool allowDebugStates =
       debugStatesEnabled ?? (kDebugMode || kProfileMode);
   late final GoRouter router;
   String? pendingDeepLink;
   router = GoRouter(
+    observers: observers,
+    // In release `ExternalLinkController` reads the link that started the app.
+    overridePlatformDefaultLocation: !allowDebugStates,
     initialLocation:
         initialLocation ?? (kDebugMode ? AppRoutes.gallery : AppRoutes.splash),
     errorBuilder: (BuildContext context, GoRouterState state) =>
         const NotFoundScreen(),
     redirect: (BuildContext context, GoRouterState state) {
       final Uri uri = state.uri;
+      // Release links never reach the router; this is the second lock.
+      if (uri.hasScheme && !allowDebugStates) return AppRoutes.home;
       if (uri.scheme == 'docscanner') {
         final String rawPath = uri.host.isNotEmpty
             ? '/${uri.host}${uri.path}'
@@ -137,9 +151,6 @@ GoRouter createRouter({
                   ? '/'
                   : (uri.path.startsWith('/') ? uri.path : '/${uri.path}'));
         final String query = uri.hasQuery ? '?${uri.query}' : '';
-        if (!allowDebugStates && _isDebugOnlyRoute(rawPath)) {
-          return AppRoutes.home;
-        }
         final String canonicalPath = _normalizeDeepLinkAlias(rawPath);
         if (_isKnownUserSubRoute(canonicalPath)) {
           final String target = '$canonicalPath$query';

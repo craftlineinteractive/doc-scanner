@@ -24,6 +24,7 @@ import '../features/themes/application/theme_providers.dart';
 import '../features/trash/application/trash_purge_scheduler.dart';
 import 'app_lock_gate.dart';
 import 'app_router.dart';
+import 'links/external_link_controller.dart';
 import 'providers/vault_providers.dart';
 
 /// State notifier managing the application's active ThemeMode.
@@ -80,6 +81,7 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
   @override
   void initState() {
     super.initState();
+    ref.read(externalLinkControllerProvider).start(_scaffoldMessengerKey);
     _lifecycleListener = AppLifecycleListener(
       onResume: _handleAppResume,
       onPause: _handleAppPause,
