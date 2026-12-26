@@ -14,7 +14,7 @@
 - **`SIM`** — Timed or scripted simulation exists (export progress, language download, capture/OCR/sync/billing); real engine/SDK integration remains.
 - **`UI`** — Screen, widgets, and navigation shell exist cleanly without underlying real processing engine.
 - **`NONE`** — Pure infrastructure / release plumbing not yet started (DB schema, keystore, Play Console).
-- **`DONE`** — Production-ready with real persistence/OS integration (**27 items** after Wave 1 Prompt 6).
+- **`DONE`** — Production-ready with real persistence/OS integration (**29 items** after Wave 1 Prompt 7).
 
 ---
 
@@ -23,10 +23,10 @@
 ### By Status
 | Status | Count | Meaning in Phase 2 |
 |---|---|---|
-| `DONE` | 27 | Fully wired to real persistence/OS APIs |
+| `DONE` | 29 | Fully wired to real persistence/OS APIs |
 | `RULES` | 18 | Pure domain logic + tests done; wire real I/O |
-| `STATE` | 26 | In-memory Riverpod state done; persist & connect OS |
-| `SIM` | 11 | Simulated UX flow done; replace with real engine/SDK |
+| `STATE` | 25 | In-memory Riverpod state done; persist & connect OS |
+| `SIM` | 10 | Simulated UX flow done; replace with real engine/SDK |
 | `UI` | 9 | UI shell done; add logic/assets/legal sign-off |
 | `NONE` | 7 | New Phase 2 infra/release setup required |
 | **Total** | **98** | |
@@ -60,8 +60,8 @@
 | `F-001` | Foundation & platform | Local relational DB (engine, schema v1, migrations framework, DAOs, tests) | L | 3 | `DONE` | `lib/core/database/` (`AppDatabase` v1, 5 tables, 8 indexes, 5 DAOs, `DatabaseOpener`, `DB_SELFTEST`, `/dev/database`, tests) | Repositories & screen wiring remain in `F-008`..`F-013`, `F-015`, `F-016` | — | N | Schema changes post-launch require migration tests; v1 is plaintext (`F-090`) | `drift 2.36.0`, `drift_flutter 0.3.1`, `sqlite3 3.5.2` (`verified`) | Wave 1 |
 | `F-002` | Foundation & platform | App file vault & sandboxed directory structure | M | 3 | `DONE` | `lib/core/storage/` (`Vault`, `VaultLayout`, `PathValidator`, `AppDirectories`, atomic writes/copy/delete, `VaultMaintenance` orphan & temp cleanup, `/dev/storage`, `STORAGE_SELFTEST`) | Wiring `Vault` into `LibraryStore`/camera/export repositories (`F-008`..`F-013`, `F-020`) | `F-001` | N | All writes stage in `tmp/*.part` and check 50 MB reserve; symlinks skipped | `path 1.9.1`, `path_provider 2.1.6` (`verified`) | Wave 1 |
 | `F-003` | Foundation & platform | `AppConfig` & live package version info | S | 1 | `DONE` | `lib/core/config/app_version_info.dart`, `package_info_plus ^10.2.2`, wired to Splash/Drawer/Settings/About/Feedback | Replace non-version placeholders (support email, URLs, developer name) tracked in `docs/RELEASE_BLOCKERS.md` | — | N | Release blocker test fails if placeholders remain | `package_info_plus` (`verified 10.2.2`) | Wave 1 |
-| `F-004` | Foundation & platform | Connectivity monitoring & offline banner | S | 1 | `STATE` | `lib/features/system_states/domain/connectivity_status.dart`, `ConnectivityBanner`, `NoInternetView` | Subscribe to real network interface/reachability stream | — | Y | Captive portals vs real offline state | `connectivity_plus` (`unverified`) | Wave 1 |
-| `F-005` | Foundation & platform | OS runtime permissions (Camera, Photos/Media) | M | 2 | `SIM` | `lib/features/onboarding/application/permissions_provider.dart`, `lib/features/system_states/domain/permission_service.dart`, `PermissionDeniedView` | Request Android runtime permissions & handle permanently-denied settings deep link | — | Y | Android 13+ scoped `READ_MEDIA_IMAGES` vs API <33 `STORAGE` | `permission_handler` (`unverified`) | Wave 1 |
+| `F-004` | Foundation & platform | Connectivity monitoring & offline banner | S | 1 | `DONE` | `ConnectivityService` + `PluginConnectivityService`, `networkStateProvider`, live `ConnectivityBanner`, shared `decideNetworkUse` rule, "Skip for now" on offline Sign-In | Later network features call `reportRequestFailure()` and show their own error | — | Y | Means "a network is available", not "internet reached": captive portals count as online; a phone hotspot looks like Wi-Fi | `connectivity_plus 7.3.2` (`verified`) | Wave 1 |
+| `F-005` | Foundation & platform | OS runtime permissions (Camera, Photos/Media) | M | 2 | `DONE` | `PermissionService` + `PermissionHandlerService`, `permissionsProvider` with resume re-check, onboarding and camera requests, phone settings link | Photos need no permission: `F-073` wires the Android photo picker | — | Y | An expired "Only this time" can read as permanently denied; see the design spec. 13.x of the package needs `compileSdk 37` | `permission_handler 12.0.3` (`verified`) | Wave 1 |
 | `F-006` | Foundation & platform | First-run onboarding gate persistence | S | 1 | `DONE` | `firstRunProvider` stores three `first_run.*` keys in `app_settings`; missing key -> onboarding, failed read -> Home, saved key -> its value | Nothing for persistence; permission results stay with `F-005` | `F-001` | N | Splash redirect flicker if prefs load asynchronously | none needed (Drift `app_settings`) | Wave 1 |
 | `F-007` | Foundation & platform | Deep linking & cold-start locked routing | S | 2 | `STATE` | `lib/app/app_router.dart`, `lib/app/app_lock_gate.dart` | Handle Android `Intent` view URIs on cold start after async hydration + lock gate | `F-006`, `F-043` | Y | URI intent replay before DB & PIN vault finish hydrating | — (`go_router` existing) | Wave 1 |
 | `F-008` | Library | Documents & folders CRUD, move, duplicate, counts | L | 3 | `DONE` | `DatabaseLibraryRepository`, `DatabaseLibraryOps`, `LibraryStoreNotifier` FIFO queue, Vault copy-before-commit duplicate/merge with `JobProgressDialog` & rollback, session Undo | Wire real scan/import producers & document `Lock`/`Unlock` (`F-046`) | `F-001`, `F-002` | N | Lock/Unlock options show stub notice in production until `F-046` | `drift 2.36.0` (`verified`) | Wave 1 |
@@ -188,7 +188,7 @@
 ### Android OS Version Compatibility Matrix
 - **Android 10 (API 29) & Scoped Storage (`F-002`, `F-031`, `F-065`):** `MediaStore` inserts without `WRITE_EXTERNAL_STORAGE`; Wi-Fi QR `WifiNetworkSpecifier` prompt behavior.
 - **Android 12 (API 31) (`F-051`, `F-076`):** `android:exported` intent flags, WorkManager exact constraints, Android 12+ splash icon scaling.
-- **Android 13–14 (API 33–34) (`F-005`, `F-073`):** Granular `READ_MEDIA_IMAGES` vs `READ_MEDIA_VISUAL_USER_SELECTED` partial gallery access.
+- **Android 13–14 (API 33–34) (`F-005`, `F-073`):** Photos come from the Android photo picker, so no media permission is declared.
 - **Android 15–16 (API 35–36) (`F-007`, `F-045`, `F-076`):** Edge-to-edge inset enforcement and predictive back (`OnBackInvokedCallback`) under real deep links & lock gate.
 
 ### External Console & Infrastructure Setup Required

@@ -141,3 +141,16 @@ Design: [L_W1_06_settings.md](design_specs/L_W1_06_settings.md). Where they diff
 - **Debug:** debug builds always start in demo mode, so there is nothing to read at launch. Switching to real data closes the old handle, runs the same boot read, then mounts the app.
 - **Self-test:** build with `--dart-define=SETTINGS_SELFTEST=true`. Startup self-tests share the app's handle, because a second one can race schema creation.
 - **Privacy:** logs and `/dev/database` show key names and counts, never values.
+
+---
+
+## 10. Permissions & Connectivity
+
+Design: [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_connectivity.md).
+
+- **Services (`lib/features/system_states/`):** `PermissionService` and `ConnectivityService` are domain interfaces. The real ones live in `data/` and are registered only in `productionOverrides`; demo mode and plain tests get the in-memory ones, so nothing reaches the phone.
+- **Permissions:** ask when the feature is used, through `permissionsProvider`. Never save a grant. Never use the camera unless `isCameraGranted` is true now.
+- **Network:** `networkStateProvider` is `null` until the phone has answered. Online means a network is available, not that the internet was reached.
+- **Wi-Fi only:** every large transfer must call `decideNetworkUse`. Do not check connection types anywhere else.
+- **Resume:** `DocScannerApp` re-reads both, but only if a screen already created them, so cold start is unaffected.
+- **Tests that mount real data mode** must fake the `dev.fluttercommunity.plus/connectivity_status` channel (see `settings_boot_test.dart`).

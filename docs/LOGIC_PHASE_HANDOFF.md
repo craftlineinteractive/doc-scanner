@@ -44,7 +44,7 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [ ] **Mock Document Page Previews (`INV-C02`)**: Replace `MockDocumentPage` vector artwork (`lib/core/widgets/mock/mock_document_page.dart`) with real rendered page bitmaps / PDF thumbnails once scan/import files exist on disk.
 - [ ] **Edge Detection & Filters**: Replace mock corner adjustment and filter previews (`lib/features/scan_review/`) with real quadrilateral edge detection, perspective warp, and image filter pipeline.
 - [ ] **Live QR Scanning & Encoding (`INV-B01`..`B16`)**: Connect `QrScanner` mode to live barcode stream (`lib/features/camera/`), replace QR empty-mode `StubKind.nativeFeature` notice, wire OS Wi-Fi/Contact/Dialer/URL intents (`lib/features/qr/`), and encode real QR matrices/PNGs (replacing `QrPlaceholderPainter`).
-- [ ] **Timed Simulations to Wire (`Class B` — `INV-B01`..`INV-B16`)**: Replace all simulated timers/controllers in `ExportController`, `ToolJobController`, `BackupController`, `RestoreController`, `LocalBackupListNotifier`, `ImportController`, `OcrLanguagesNotifier` (keep Class D catalog `mock_language_catalog.dart` reset to English-only until ML Kit downloads run), `SignInNotifier`, `PermissionsNotifier`, `MockBiometricAuthenticator`, `DeleteAccountController`, and `SplashScreen` timing hooks (`docs/DUMMY_DATA_INVENTORY.md` + `docs/LOGIC_STATUS.md`).
+- [ ] **Timed Simulations to Wire (`Class B` — `INV-B01`..`INV-B16`)**: Replace all simulated timers/controllers in `ExportController`, `ToolJobController`, `BackupController`, `RestoreController`, `LocalBackupListNotifier`, `ImportController`, `OcrLanguagesNotifier` (keep Class D catalog `mock_language_catalog.dart` reset to English-only until ML Kit downloads run), `SignInNotifier`, `MockBiometricAuthenticator`, `DeleteAccountController`, and `SplashScreen` timing hooks (`docs/DUMMY_DATA_INVENTORY.md` + `docs/LOGIC_STATUS.md`).
 
 ## 4. OCR & Language Packs
 - [ ] **On-Device OCR Engine**: Replace `mock_ocr_result.dart` (`lib/features/ocr/`) with `google_mlkit_text_recognition`.
@@ -70,7 +70,7 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 
 ## 10. System Services & AppConfig
 - [x] **Platform Package Version (`F-003` / `F-081`–`F-085`)**: Wired live version/build via `package_info_plus` (`lib/core/config/app_version_info.dart`), `bootstrap()` (`lib/app/bootstrap.dart`), `productionOverrides` (`lib/app/providers/production_overrides.dart`), redacted `AppLogger`, sealed `AppFailure` + `AppErrorView.fromFailure`, offline bundled Inter `.ttf` assets, and architecture guards (`test/architecture_test.dart`).
-- [ ] **Remaining System Plugins**: Replace mock `connectionStatusProvider` (`connectivity_plus`) and `PermissionsNotifier` (`permission_handler`).
+- [x] **System Plugins (`F-004` / `F-005`)**: `connectivity_plus` and `permission_handler` are wired behind `ConnectivityService` and `PermissionService` (`lib/features/system_states/`). See [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_connectivity.md).
 - [ ] **AppConfig & Legal Placeholders**: Resolve every placeholder in `lib/core/constants/app_config.dart`, `lib/features/legal/`, and `docs/RELEASE_BLOCKERS.md`, and run `flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart`.
 
 ---
