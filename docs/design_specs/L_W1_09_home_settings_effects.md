@@ -8,12 +8,12 @@ State before this prompt. "Read only by its own settings screen" means it is sav
 
 | Setting | Changes the app? | Applied in / step that will apply it |
 |---|---|---|
-| `app.theme_choice`, `app.accent_preset`, `app.amoled` | Yes | `lib/app/app.dart` |
+| `app.theme_choice`, `app.accent_preset`, `app.amoled` | Yes. The default look is now the phone's (section 7) | `lib/app/app.dart` |
 | `app.folder_navigation_path` | No -> fixed here | `FolderDetailScreen`, `LibraryDocumentDetailsSheet` |
 | `app.language` | No | `F-071`, Wave 6 |
 | `app.analytics_opt_in` | No | `F-072`, Wave 6 |
 | `home.tools_shortcut`, `home.show_tags`, `home.show_favourites`, `home.show_recent` | Yes | `home_sections.dart`, `home_screen.dart` |
-| `home.recent_count` | Partly: everything was loaded and sorted, then cut -> fixed here | `homeDocumentsProvider` |
+| `home.recent_count` | Partly: everything was loaded and sorted, then cut -> fixed here | `HomeScreen`, `homeDocumentsProvider` |
 | `home.date_time_format` | No -> fixed here | `appDateFormatterProvider` |
 | `home.view_mode` | Yes | Home, folder, favourites, all documents |
 | `home.sort_option` | Yes, but not with a tag filter, "10" sorted before "2", and equal values had no fixed order -> fixed here | `homeDocumentsProvider`, All documents |
@@ -78,3 +78,9 @@ Left out until their step: text recognition (`F-026`, Wave 3), colour mode and D
 - Documents: saved sizes of active documents plus the measured preview files. Trash: saved sizes of trashed documents. Cache, free space and local backups: measured.
 - OCR languages reads 0 until packs are real (`F-027`); the simulated downloads take no space.
 - Clearing the cache measures again afterwards instead of assuming zero.
+
+## 7. Look: follow the phone
+
+- Owner decision (2026-12-26): new installs follow the phone's light or dark setting. The default is `ThemeChoice.system` in `AppSettings`, the only place; the decoders and Reset Settings read it from there. Settings shows "System default".
+- A saved Light or Dark choice stays. Someone who never chose has nothing stored, so they follow the phone too.
+- Every screen changes while open. `test/theme_live_switch_test.dart` opens every gallery entry in light, switches to dark and compares all colours with a dark start. Read theme colours in `build`, not in a list's `itemBuilder` or before showing a dialog: those kept the old colours.

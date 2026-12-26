@@ -63,7 +63,8 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [ ] **Google Play Billing**: Replace `IsPremiumNotifier` / `isPremiumProvider` (`lib/features/export/application/export_options_provider.dart`) and `PremiumScreen` purchase/restore actions (`lib/features/premium/`) with `in_app_purchase` entitlement verification.
 
 ## 8. Settings & State Persistence
-- [ ] **Persist In-Memory Providers**: Back `settingsProvider`, `themeModeProvider`, `accentPresetProvider`, `amoledProvider`, `pdfDefaultsProvider`, `appLanguageProvider`, `savedEmailsProvider`, `savedSignaturesProvider`, `pageAnnotationsProvider`, `watermarkProvider`, `pageNumbersProvider`, `qrHistoryProvider`, and `firstRunProvider` with `SharedPreferences` / Drift.
+- [x] **Settings and first run (`F-006`, `F-058`-`F-061`, `F-074`, `F-075`)**: saved in Drift `app_settings` and applied. See [L_W1_06_settings.md](design_specs/L_W1_06_settings.md) and [L_W1_09_home_settings_effects.md](design_specs/L_W1_09_home_settings_effects.md), whose table names the later step for every setting that has no effect yet.
+- [ ] **Still in memory**: `savedEmailsProvider`, `savedSignaturesProvider` (`F-039`), `pageAnnotationsProvider`, `watermarkProvider`, `pageNumbersProvider` and `qrHistoryProvider` wait for their own steps.
 
 ## 9. Search Index
 - [ ] **Full-Text Search**: Replace `search_index.dart` (`lib/features/search/`) with SQLite FTS5 / inverted index while keeping locked-document OCR suppression intact.
@@ -77,7 +78,18 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 
 ---
 
+## Wave 1 closed: what Wave 2A (scan engine on image files) can rely on
+- **Storing a scan:** write page files through `Vault` first, then commit the rows with `DocumentsDao`/`PagesDao`. `DatabaseLibraryOps` duplicate and merge show the order and the rollback.
+- **Paths and ids:** `VaultLayout` builds every path (`docs/<docId>/<pageId>_orig|_proc.jpg|png|webp`, `thumbs/<docId>/<pageId>.jpg`); `IdGenerator` makes the ids. Page rows already hold width, height, size, rotation, filter key, processed path and thumb path.
+- **Free space:** writes keep a 50 MB reserve and raise a storage failure instead of a partial file.
+- **After a save:** Home, folders, search, details and storage update from database streams. No screen needs to be told.
+- **Sizes:** keep `documents.size_bytes` equal to the sum of its pages' `size_bytes`; storage and details depend on it.
+- **Settings ready to read:** scan quality, default filter, name format, auto-crop, rotation, grid, flash, capture sound and system camera are saved but not applied.
+- **Heavy work:** use an isolate, as `probePageFiles` does. Long jobs use `JobProgressDialog` and `CancellationToken`.
+- **Not there yet:** real thumbnails and page pictures (`F-021`; every page is still a drawing), a scheduled clean-up of leftover files (`F-095`), vault layout upgrades (`F-097`), and app lock for links and locked documents (`F-007`, `F-043`, `F-046`).
+
 ## Owner decisions
+- **Look for new installs (2026-12-26):** follow the phone's light or dark setting.
 - **Android backup & device transfer (`allowBackup=false` + `dataExtractionRules`):** Implemented (`android/app/src/main/AndroidManifest.xml` & `res/xml/data_extraction_rules.xml`). App data, vault files, and SQLite databases are excluded from both Android cloud backup and direct device-to-device transfer (`targetSdk 36`). Moving to a new phone requires restoring from **Google Drive** backup.
 - **Database recovery screen:** Deferred to the repositories prompts; UX plan is `"Restore from backup"` or `"Start fresh"`, keeping a copy of the damaged file via `DatabaseRecovery.quarantine` and requiring explicit confirmation.
 - **Vault maintenance & dangling files (`F-095`–`F-097`):** Startup cleans stale `tmp/*.part` (>24h) 10s after the first frame; periodic orphan sweeping (`sweepOrphans`) is currently manual/dev-only until `LibraryStore` writes real files (`F-095`). Thumbnails under `vault/thumbs/` are regenerable from originals; `vault/exports/` and `vault/backups/` are created lazily on demand; missing vault file placeholders/recovery UI (`F-096`) and layout migrations (`F-097`) follow in repository prompts.

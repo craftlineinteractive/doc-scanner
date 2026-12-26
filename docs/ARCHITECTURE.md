@@ -169,3 +169,14 @@ Design: [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_c
 - `AppLogo` is the one logo widget. `bootstrap` decodes it before the first frame.
 - The launch screen shows the logo at 96 dp in the middle of the window, and `SplashScreen` puts it in the same place. Change both together.
 - `launch_canvas` in `values/colors.xml` and `values-night/colors.xml` must match `AppColors.canvas` and `AppColors.darkCanvas`.
+
+## 13. Home, dates and document details
+
+Design: [L_W1_09_home_settings_effects.md](design_specs/L_W1_09_home_settings_effects.md).
+
+- **Dates:** screens never format a date. They read `appDateFormatterProvider` and pass the time from `libraryClockProvider`. `date_format_guard_test.dart` enforces it.
+- **Home list:** `LibraryRepository.watchHomeDocuments(query)` returns the limited rows and the full count from SQLite. Build the query in the widget with its own `ref`, because route-scoped overrides (demo gallery) are not visible to root providers.
+- **Order:** `compareNatural` in Dart and the `NATURAL_ORDER` collation in SQLite are the same function. Every connection registers it in its setup (`registerNaturalOrder`), tests included. Never use it in the schema or an index.
+- **Page files:** `probePageFiles` reads size and image dimensions in an isolate without decoding the image. It reports missing and damaged files by count and never logs a path.
+- **Sizes:** show `formatFileSize` or `documentSizeText`; an unknown value is left out.
+- **Theme:** the default follows the phone, so any screen can change while open. Read colours in `build`; `theme_live_switch_test.dart` covers every gallery entry.
