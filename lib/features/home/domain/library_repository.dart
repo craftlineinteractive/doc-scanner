@@ -2,6 +2,7 @@ import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
 import '../../import_export/domain/import_rules.dart';
 import '../../trash/domain/trash_item.dart';
+import 'home_documents.dart';
 import 'library_types.dart';
 import 'sort_option.dart';
 
@@ -17,6 +18,7 @@ abstract class LibraryRepository {
 
   Stream<List<ScanFolder>> watchFolders();
   Stream<List<ScanDocument>> watchDocuments();
+  Stream<HomeDocumentsPage> watchHomeDocuments(HomeDocumentsQuery query);
   Stream<int> watchTotalActiveSizeBytes();
   Stream<int> watchTotalTrashedSizeBytes();
 

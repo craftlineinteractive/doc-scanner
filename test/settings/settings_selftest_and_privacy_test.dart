@@ -15,12 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_logger.dart';
 import 'settings_harness.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 const String _secret = 'Private client name';
 
 void main() {
   test('self-test passes five steps and leaves saved settings alone', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(db.close);
     await db.settingsDao.set(SettingKeys.documentNameFormat, _secret);
     final SettingsSelfTestReport report = await runSettingsSelfTest(db);
@@ -38,7 +39,7 @@ void main() {
   });
 
   test('self-test names the failing step on a broken database', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(db.close);
     await db.customStatement('DROP TABLE app_settings');
     expect((await runSettingsSelfTest(db)).failedStep, 'save');
@@ -50,7 +51,7 @@ void main() {
       final FakeLogger logger = FakeLogger();
       AppLogger.instance = logger;
       addTearDown(AppLogger.resetInstance);
-      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
       addTearDown(db.close);
       final ProviderContainer c = containerFor(
         DatabaseSettingsStore(db: db, writeQueue: SerialWriteQueue()),
@@ -77,7 +78,7 @@ void main() {
   testWidgets('dev panel lists key names but never values', (
     WidgetTester tester,
   ) async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     await tester.runAsync(
       () => db.settingsDao.set(SettingKeys.documentNameFormat, _secret),
     );

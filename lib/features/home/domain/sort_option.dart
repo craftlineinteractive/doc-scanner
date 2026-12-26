@@ -1,4 +1,6 @@
 import '../../../core/models/scan_document.dart';
+import '../../../core/utils/name_validator.dart';
+import '../../../core/utils/natural_compare.dart';
 
 /// Sort modes supported on Home and Folder Detail document lists.
 enum SortOption {
@@ -33,8 +35,8 @@ enum SortOption {
   final String shortLabel;
 }
 
-/// Returns a sorted copy of [docs] according to [option], preserving relative
-/// stability via secondary comparison on title/id when primary keys tie.
+/// Returns a sorted copy of [docs]. Equal values are ordered by title, then
+/// id, so the result never depends on the input order.
 List<ScanDocument> sortDocuments(
   List<ScanDocument> docs,
   SortOption option,
@@ -44,7 +46,8 @@ List<ScanDocument> sortDocuments(
   return copy;
 }
 
-/// Pure comparator between two [ScanDocument] instances for [option].
+/// Compares two documents for [option]. The database query in
+/// `documents_query_helper.dart` uses the same order.
 int compareDocuments(ScanDocument a, ScanDocument b, SortOption option) {
   final int primary;
   switch (option) {
@@ -55,10 +58,10 @@ int compareDocuments(ScanDocument a, ScanDocument b, SortOption option) {
       primary = a.modifiedAt.compareTo(b.modifiedAt);
       break;
     case SortOption.nameAsc:
-      primary = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      primary = _compareTitles(a, b);
       break;
     case SortOption.nameDesc:
-      primary = b.title.toLowerCase().compareTo(a.title.toLowerCase());
+      primary = _compareTitles(b, a);
       break;
     case SortOption.sizeLargest:
       primary = b.sizeMb.compareTo(a.sizeMb);
@@ -68,5 +71,9 @@ int compareDocuments(ScanDocument a, ScanDocument b, SortOption option) {
       break;
   }
   if (primary != 0) return primary;
-  return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  final int byTitle = _compareTitles(a, b);
+  return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
 }
+
+int _compareTitles(ScanDocument a, ScanDocument b) =>
+    compareNatural(normalizeNameKey(a.title), normalizeNameKey(b.title));

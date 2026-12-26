@@ -22,6 +22,7 @@ import '../domain/library_repository.dart';
 import '../domain/library_types.dart';
 import '../domain/sort_option.dart';
 import 'database_library_ops.dart';
+import '../domain/home_documents.dart';
 
 /// Persistent Drift + [Vault] implementation of [LibraryRepository].
 ///
@@ -290,6 +291,69 @@ class DatabaseLibraryRepository implements LibraryRepository {
     );
     return controller.stream;
   }
+
+  @override
+  Stream<HomeDocumentsPage> watchHomeDocuments(HomeDocumentsQuery query) {
+    late StreamController<HomeDocumentsPage> controller;
+    StreamSubscription<void>? changes;
+    bool reading = false;
+    bool changedMeanwhile = false;
+
+    Future<void> read() async {
+      if (reading) {
+        changedMeanwhile = true;
+        return;
+      }
+      reading = true;
+      do {
+        changedMeanwhile = false;
+        try {
+          final HomeDocumentsPage page = await _readHomeDocuments(query);
+          if (!controller.isClosed) controller.add(page);
+        } catch (error, stackTrace) {
+          if (!controller.isClosed) controller.addError(error, stackTrace);
+        }
+      } while (changedMeanwhile && !controller.isClosed);
+      reading = false;
+    }
+
+    controller = StreamController<HomeDocumentsPage>(
+      onListen: () {
+        changes = _db.documentsDao.watchDocumentChanges().listen(
+          (_) => unawaited(read()),
+        );
+        unawaited(read());
+      },
+      onCancel: () async {
+        await changes?.cancel();
+        unawaited(controller.close());
+      },
+    );
+    return controller.stream;
+  }
+
+  Future<HomeDocumentsPage> _readHomeDocuments(HomeDocumentsQuery query) =>
+      _runSafe('homeDocuments', () async {
+        final (DocSortColumn sortBy, SortDirection direction) = _mapSortOption(
+          query.sort,
+        );
+        final (List<DocumentRow> rows, int total) = await _db.documentsDao
+            .listActiveWithCount(
+              DocListQuery(
+                folderFilter: query.tagId == null
+                    ? const DocFolderFilter.rootOnly()
+                    : const DocFolderFilter.all(),
+                tagId: query.tagId,
+                sortBy: sortBy,
+                direction: direction,
+                limit: query.limit,
+              ),
+            );
+        return HomeDocumentsPage(
+          documents: await _hydrateDocuments(rows),
+          totalCount: total,
+        );
+      });
 
   @override
   Stream<int> watchTotalActiveSizeBytes() =>

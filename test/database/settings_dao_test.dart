@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_logger.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void main() {
   late AppDatabase db;
@@ -22,7 +23,7 @@ void main() {
     fakeLogger = FakeLogger();
     AppLogger.instance = fakeLogger;
     tickMs = 1000000;
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     dao = SettingsDao(db, clockMs: nextMs);
   });
 

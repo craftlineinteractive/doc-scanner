@@ -56,13 +56,7 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
   List<ScanDocument> _getFavourites() {
     final LibraryState library = ref.read(libraryStoreProvider);
     final SortOption sort = ref.read(folderSortProvider);
-    final List<ScanDocument> favs = favouriteDocuments<ScanDocument>(
-      library.documents,
-      isFavorite: (ScanDocument d) => d.isFavorite,
-      modifiedAt: (ScanDocument d) => d.modifiedAt,
-    );
-    if (sort == SortOption.dateNewest) return favs;
-    return sortDocuments(favs, sort);
+    return favouriteDocuments(library.documents, sort: sort);
   }
 
   void _unfavourite(ScanDocument doc) {
@@ -89,16 +83,9 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
     };
 
     final bool forceEmpty = widget.initialState == 'empty';
-    final List<ScanDocument> rawFavs = forceEmpty
+    final List<ScanDocument> docs = forceEmpty
         ? const <ScanDocument>[]
-        : favouriteDocuments<ScanDocument>(
-            library.documents,
-            isFavorite: (ScanDocument d) => d.isFavorite,
-            modifiedAt: (ScanDocument d) => d.modifiedAt,
-          );
-    final List<ScanDocument> docs = sortOption == SortOption.dateNewest
-        ? rawFavs
-        : sortDocuments(rawFavs, sortOption);
+        : favouriteDocuments(library.documents, sort: sortOption);
 
     final bool isSelecting = selection.isSelecting;
 

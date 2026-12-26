@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../errors/app_failure.dart';
 import '../logging/app_logger.dart';
 import 'app_database.dart';
+import 'natural_order.dart';
 
 /// Private subdirectory inside [getApplicationSupportDirectory] holding the DB.
 const String kDatabaseFolderName = 'db';
@@ -176,6 +177,7 @@ class DatabaseOpener {
           name: name,
           native: DriftNativeOptions(
             databasePath: () async => file.path,
+            setup: registerNaturalOrder,
           ),
         );
       }),
@@ -196,7 +198,10 @@ class DatabaseOpener {
           await file.parent.create(recursive: true);
         }
         await _verifyVersionCompatibleReadOnly(file);
-        return NativeDatabase.createBackgroundConnection(file);
+        return NativeDatabase.createBackgroundConnection(
+          file,
+          setup: registerNaturalOrder,
+        );
       }),
     );
   }

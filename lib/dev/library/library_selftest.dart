@@ -24,6 +24,7 @@ import '../../features/tags/domain/tag_rules.dart';
 import '../../features/trash/application/trash_purge_scheduler.dart';
 import '../../features/trash/data/database_trash_repository.dart';
 import '../../features/trash/domain/trash_item.dart';
+import '../../core/database/natural_order.dart';
 
 /// 8-hex prefix marking all dev/benchmark-seeded folders & documents (`G1`).
 const String kDevSeedIdPrefix = 'dead5eed';
@@ -486,7 +487,7 @@ Future<LibrarySelfTestReport> runLibrarySelfTest({
     final File dbFile = File(
       '${tempRoot.path}${Platform.pathSeparator}selftest.db',
     );
-    db = AppDatabase(NativeDatabase(dbFile), clock: testClock, idGenerator: ids);
+    db = AppDatabase(NativeDatabase(dbFile, setup: registerNaturalOrder), clock: testClock, idGenerator: ids);
     repo = DatabaseLibraryRepository(
       db: db,
       vault: vault,

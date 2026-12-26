@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_logger.dart';
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
   const _UnlimitedFreeSpaceSource();
@@ -59,7 +60,7 @@ void main() {
     final DateTime Function() effectiveClock =
         clock ?? () => DateTime(2026, 11, 10, 12, 0);
     final AppDatabase db = AppDatabase(
-      NativeDatabase.memory(),
+      NativeDatabase.memory(setup: registerNaturalOrder),
       clock: effectiveClock,
       idGenerator: ids,
     );

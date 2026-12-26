@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_logger.dart';
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFree implements FreeSpaceSource {
   const _UnlimitedFree();
@@ -82,7 +83,7 @@ void main() {
     final IdGenerator ids = IdGenerator(Random(33));
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
     DateTime clockNow = DateTime(2026, 2, 1);
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), clock: () => clockNow, idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), clock: () => clockNow, idGenerator: ids);
     final SerialWriteQueue sharedQueue = SerialWriteQueue();
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
       db: db,

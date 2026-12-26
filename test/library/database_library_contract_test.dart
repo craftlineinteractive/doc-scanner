@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/temp_dir_scope.dart';
 import 'library_repository_contract.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
   const _UnlimitedFreeSpaceSource();
@@ -48,7 +49,7 @@ void main() {
       final DateTime Function() effectiveClock =
           clock ?? () => DateTime(2026, 11, 10, 12, 0);
       final AppDatabase db = AppDatabase(
-        NativeDatabase.memory(),
+        NativeDatabase.memory(setup: registerNaturalOrder),
         clock: effectiveClock,
         idGenerator: ids,
       );
@@ -102,7 +103,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
       db: db,
       vault: vault,

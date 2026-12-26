@@ -21,6 +21,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFree implements FreeSpaceSource {
   const _UnlimitedFree();
@@ -40,7 +41,7 @@ void main() {
     final IdGenerator ids = IdGenerator(rng);
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
     DateTime now = DateTime(2026, 4, 1);
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), clock: () => now, idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), clock: () => now, idGenerator: ids);
     final SerialWriteQueue queue = SerialWriteQueue();
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
       db: db,

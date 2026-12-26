@@ -1,10 +1,11 @@
-/// Returns favourite documents sorted by modified date newest first.
-List<T> favouriteDocuments<T>(
-  List<T> allDocuments, {
-  required bool Function(T doc) isFavorite,
-  required DateTime Function(T doc) modifiedAt,
-}) {
-  final List<T> favs = allDocuments.where(isFavorite).toList();
-  favs.sort((T a, T b) => modifiedAt(b).compareTo(modifiedAt(a)));
-  return favs;
-}
+import '../../../core/models/scan_document.dart';
+import '../../home/domain/sort_option.dart';
+
+/// Returns favourite documents in [sort] order, newest first by default.
+List<ScanDocument> favouriteDocuments(
+  List<ScanDocument> allDocuments, {
+  SortOption sort = SortOption.dateNewest,
+}) => sortDocuments(
+  allDocuments.where((ScanDocument d) => d.isFavorite).toList(),
+  sort,
+);

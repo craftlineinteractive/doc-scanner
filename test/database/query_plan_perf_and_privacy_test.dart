@@ -13,12 +13,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_logger.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void main() {
   late AppDatabase db;
 
   setUp(() {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
   });
 
   tearDown(() async {

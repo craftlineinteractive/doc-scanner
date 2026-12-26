@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_app_helper.dart';
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
 
@@ -234,7 +235,7 @@ void main() {
 
   group('Orphan sweeper safeguards & DB trash-trap integration', () {
     test('dryRun preserves orphans, delete preserves TRASHED DB files and reports dangling', () async {
-      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
       addTearDown(db.close);
       final DocumentsDao docsDao = DocumentsDao(db, clockMs: () => clockMs);
       final TrashDao trashDao = TrashDao(db, clockMs: () => clockMs);

@@ -23,6 +23,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
   const _UnlimitedFreeSpaceSource();
@@ -45,7 +46,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
       db: db,
       vault: vault,
@@ -228,7 +229,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
       db: db,
       vault: vault,
@@ -285,7 +286,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
       db: db,
       vault: normalVault,
@@ -384,7 +385,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(
       db: db,
       vault: vault,

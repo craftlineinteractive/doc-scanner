@@ -149,6 +149,35 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
     ).watch();
   }
 
+  /// Runs [query] with its limit and also counts every matching row, so both
+  /// describe the same moment.
+  Future<(List<DocumentRow>, int)> listActiveWithCount(DocListQuery query) {
+    return transaction(() async {
+      final Expression<int> count = documents.id.count();
+      final TypedResult counted =
+          await (selectOnly(documents)
+                ..addColumns(<Expression<Object>>[count])
+                ..where(
+                  activeDocumentsFilter(
+                    documents,
+                    documentTags,
+                    () => selectOnly(documentTags),
+                    query,
+                  ),
+                ))
+              .getSingle();
+      return (await listActive(query), counted.read(count) ?? 0);
+    });
+  }
+
+  /// Emits when documents or their tags change.
+  Stream<void> watchDocumentChanges() => attachedDatabase.tableUpdates(
+    TableUpdateQuery.onAllTables(<TableInfo<Table, Object?>>[
+      documents,
+      documentTags,
+    ]),
+  );
+
   /// Fetches a document row by [documentId].
   Future<DocumentRow?> getById(String documentId) {
     return (select(

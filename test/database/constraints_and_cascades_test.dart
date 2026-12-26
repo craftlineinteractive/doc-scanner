@@ -1,12 +1,13 @@
 import 'package:docscanner/core/database/app_database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void main() {
   late AppDatabase db;
 
   setUp(() async {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     await db.customSelect('SELECT 1').get();
   });
 

@@ -10,6 +10,7 @@ import 'package:docscanner/core/errors/app_failure.dart';
 import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
 String _orig(int docN, int pageN, [String ext = 'jpg']) =>
@@ -35,7 +36,7 @@ void main() {
 
   setUp(() {
     tickMs = 2000000;
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     foldersDao = FoldersDao(db, clockMs: nextClockMs);
     documentsDao = DocumentsDao(db, clockMs: nextClockMs);
     pagesDao = PagesDao(db, clockMs: nextClockMs);

@@ -20,6 +20,7 @@ import '../domain/library_types.dart';
 import '../domain/library_undo.dart';
 import '../domain/sort_option.dart';
 import 'in_memory_home_repository.dart';
+import '../domain/home_documents.dart';
 
 /// In-memory [LibraryRepository] preserving identical Phase 1 demo, test, and
 /// fallback behavior (`runsHeavyOpsAsync == false`).
@@ -94,6 +95,14 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
 
   @override
   Stream<List<ScanDocument>> watchDocuments() => _docsController.stream;
+
+  @override
+  Stream<HomeDocumentsPage> watchHomeDocuments(HomeDocumentsQuery query) async* {
+    yield HomeDocumentsPage.fromAll(_state.documents, query);
+    yield* watchDocuments().map(
+      (List<ScanDocument> docs) => HomeDocumentsPage.fromAll(docs, query),
+    );
+  }
 
   @override
   Stream<int> watchTotalActiveSizeBytes() => _activeBytesController.stream;

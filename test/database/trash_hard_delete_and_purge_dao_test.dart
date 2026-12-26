@@ -9,6 +9,7 @@ import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
 String _orig(int d, int p) => VaultLayout.pageOriginal(_hx(d), _hx(p), 'jpg');
@@ -26,7 +27,7 @@ void main() {
 
   setUp(() {
     tickMs = 1000000;
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     foldersDao = FoldersDao(db, clockMs: nextMs);
     docsDao = DocumentsDao(db, clockMs: nextMs);
     tagsDao = TagsDao(db, clockMs: nextMs);

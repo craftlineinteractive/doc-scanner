@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../database_models.dart';
+import '../natural_order.dart';
 import '../tables/documents_table.dart';
 
 /// Shared SQL expression builder for [DocumentsDao.listActive] and `watchActive`.
@@ -14,31 +15,14 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
 ) {
   final SimpleSelectStatement<$DocumentsTable, DocumentRow> stmt = selectDocs();
 
-  stmt.where((Documents t) {
-    Expression<bool> pred = t.deletedAtMs.isNull();
-
-    switch (query.folderFilter) {
-      case AllFoldersFilter():
-        break;
-      case RootFolderFilter():
-        pred = pred & t.folderId.isNull();
-      case SpecificFolderFilter(:final String folderId):
-        pred = pred & t.folderId.equals(folderId);
-    }
-
-    if (query.onlyFavourites) {
-      pred = pred & t.isFavorite.equals(true);
-    }
-
-    if (query.tagId != null) {
-      final JoinedSelectStatement<HasResultSet, dynamic> tagSubquery =
-          selectOnlyTagLinks()
-            ..addColumns(<Expression<Object>>[documentTags.documentId])
-            ..where(documentTags.tagId.equals(query.tagId!));
-      pred = pred & t.id.isInQuery(tagSubquery);
-    }
-    return pred;
-  });
+  stmt.where(
+    (Documents t) => activeDocumentsFilter(
+      t,
+      documentTags,
+      selectOnlyTagLinks,
+      query,
+    ),
+  );
 
   stmt.orderBy(<OrderingTerm Function(Documents)>[
     (Documents t) {
@@ -51,7 +35,7 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
           mode: mode,
         ),
         DocSortColumn.title => OrderingTerm(
-          expression: t.titleKey,
+          expression: t.titleKey.collate(naturalOrder),
           mode: mode,
         ),
         DocSortColumn.sizeBytes => OrderingTerm(
@@ -69,6 +53,8 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
         ),
       };
     },
+    if (query.sortBy != DocSortColumn.title)
+      (Documents t) => OrderingTerm.asc(t.titleKey.collate(naturalOrder)),
     (Documents t) => OrderingTerm.asc(t.id),
   ]);
 
@@ -76,4 +62,36 @@ SimpleSelectStatement<$DocumentsTable, DocumentRow> buildActiveDocumentsQuery(
     stmt.limit(query.limit!, offset: query.offset);
   }
   return stmt;
+}
+
+/// Rows matched by [query], without its order and limit.
+Expression<bool> activeDocumentsFilter(
+  Documents t,
+  $DocumentTagsTable documentTags,
+  JoinedSelectStatement<HasResultSet, dynamic> Function() selectOnlyTagLinks,
+  DocListQuery query,
+) {
+  Expression<bool> pred = t.deletedAtMs.isNull();
+
+  switch (query.folderFilter) {
+    case AllFoldersFilter():
+      break;
+    case RootFolderFilter():
+      pred = pred & t.folderId.isNull();
+    case SpecificFolderFilter(:final String folderId):
+      pred = pred & t.folderId.equals(folderId);
+  }
+
+  if (query.onlyFavourites) {
+    pred = pred & t.isFavorite.equals(true);
+  }
+
+  if (query.tagId != null) {
+    final JoinedSelectStatement<HasResultSet, dynamic> tagSubquery =
+        selectOnlyTagLinks()
+          ..addColumns(<Expression<Object>>[documentTags.documentId])
+          ..where(documentTags.tagId.equals(query.tagId!));
+    pred = pred & t.id.isInQuery(tagSubquery);
+  }
+  return pred;
 }

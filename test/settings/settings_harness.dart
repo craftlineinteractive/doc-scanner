@@ -9,6 +9,7 @@ import 'package:docscanner/features/settings/data/database_settings_store.dart';
 import 'package:docscanner/features/settings/domain/settings_store.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 /// Debounce scheduler whose timers fire only when a test says so.
 class ManualScheduler {
@@ -106,7 +107,7 @@ ProviderContainer containerFor(
 
 /// Real SQLite "app launch" against [file].
 class DbLaunch {
-  DbLaunch(File file) : db = AppDatabase(NativeDatabase(file)) {
+  DbLaunch(File file) : db = AppDatabase(NativeDatabase(file, setup: registerNaturalOrder)) {
     container = ProviderContainer(
       overrides: [
         productionSettingsStoreProvider.overrideWith(

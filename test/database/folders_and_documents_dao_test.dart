@@ -7,6 +7,7 @@ import 'package:docscanner/core/storage/vault_layout.dart';
 import 'package:docscanner/core/utils/id_generator.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 String _hx(int n) => n.toRadixString(16).padLeft(32, '0');
 String _orig(int docN, int pageN, [String ext = 'jpg']) =>
@@ -27,7 +28,7 @@ void main() {
 
   setUp(() {
     tickMs = 1000000;
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     foldersDao = FoldersDao(
       db,
       clockMs: nextClockMs,
@@ -273,7 +274,7 @@ void main() {
         nowMs: 5000,
       )) as DbWriteOk<DocumentRow>).value;
 
-      // Tie breaking on dateNewest uses id ASC cleanly.
+      // Equal dates are ordered by name, whatever the ids are.
       final List<DocumentRow> tieCheck = await documentsDao.listActive(
         const DocListQuery(
           sortBy: DocSortColumn.dateModified,
@@ -281,7 +282,7 @@ void main() {
         ),
       );
       expect(tieCheck.first.id, dGamma.id);
-      final List<String> expectedTieIds = <String>[dBeta.id, dAlpha.id]..sort();
+      final List<String> expectedTieIds = <String>[dAlpha.id, dBeta.id];
       expect(<String>[tieCheck[1].id, tieCheck[2].id], expectedTieIds);
 
       // dateOldest

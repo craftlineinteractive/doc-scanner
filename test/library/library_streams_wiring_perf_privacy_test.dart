@@ -51,6 +51,7 @@ import '../helpers/test_app_helper.dart';
 import '../support/fake_logger.dart';
 import '../support/temp_dir_scope.dart';
 import '../support/test_container.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFreeSpaceSource implements FreeSpaceSource {
   const _UnlimitedFreeSpaceSource();
@@ -493,7 +494,7 @@ void main() {
     );
     DateTime now = DateTime(2026, 11, 10, 12, 0);
     final AppDatabase db = AppDatabase(
-      NativeDatabase.memory(),
+      NativeDatabase.memory(setup: registerNaturalOrder),
       clock: () => now,
       idGenerator: ids,
     );
@@ -603,7 +604,7 @@ void main() {
   test(
     'ScanSessionNotifier capturePlaceholderPage leaves DB and Vault untouched',
     () async {
-      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
       addTearDown(db.close);
       final ProviderContainer container = createContainer();
       addTearDown(container.dispose);
@@ -634,7 +635,7 @@ void main() {
       freeSpaceSource: const _UnlimitedFreeSpaceSource(),
       idGenerator: ids,
     );
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository repo = DatabaseLibraryRepository(
       db: db,
       vault: vault,

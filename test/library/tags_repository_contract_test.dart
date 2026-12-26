@@ -7,6 +7,7 @@ import 'package:docscanner/features/tags/domain/tag.dart';
 import 'package:docscanner/features/tags/domain/tag_rules.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void _runContract(
   String name,
@@ -50,7 +51,7 @@ void main() {
   });
 
   _runContract('DatabaseTagsRepository', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: IdGenerator());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: IdGenerator());
     final DatabaseTagsRepository repo = DatabaseTagsRepository(db: db);
     return (
       repo: repo,
@@ -62,7 +63,7 @@ void main() {
   });
 
   test('DatabaseTagsRepository rejects duplicate names and >30 tags inside SQLite transactions', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: IdGenerator());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: IdGenerator());
     final DatabaseTagsRepository repo = DatabaseTagsRepository(db: db);
     addTearDown(() async {
       await repo.dispose();

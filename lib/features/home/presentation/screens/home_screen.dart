@@ -28,13 +28,12 @@ import '../../../settings/presentation/sheets/to_email_sheet.dart';
 import '../../../system_states/application/system_state_providers.dart';
 import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
-import '../../../tags/domain/tag_rules.dart';
 import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
+import '../../application/home_documents_provider.dart';
 import '../../application/home_providers.dart';
 import '../../application/library_store.dart';
 import '../../application/selection_provider.dart';
-import '../../application/sort_providers.dart';
-import '../../domain/sort_option.dart';
+import '../../domain/home_documents.dart';
 import '../dialogs/bulk_delete_dialog.dart';
 import '../dialogs/merge_dialog.dart';
 import '../sheets/add_document_sheet.dart';
@@ -48,6 +47,7 @@ import '../widgets/home_folders_section.dart';
 import '../widgets/home_tags_row.dart';
 import '../widgets/home_tools_row.dart';
 import '../widgets/library_selection_bar.dart';
+import '../../application/sort_providers.dart';
 
 /// Primary landing screen featuring folder categories, document collection,
 /// edge OCR status, multi-selection actions, and floating dual action pill.
@@ -72,6 +72,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _isDrawerOpen = false;
+
+  /// Last result, shown while a changed sort, filter or count is being read.
+  HomeDocumentsPage? _lastPage;
 
   @override
   void initState() {
@@ -185,6 +188,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  /// Documents for the current settings, or `null` before the first result.
+  /// Nothing is read while recent documents are off.
+  HomeDocumentsPage? _watchDocuments(
+    LibraryState library,
+    AppSettings settings,
+    Tag? activeTag,
+  ) {
+    if (!settings.recentDocuments) return HomeDocumentsPage.empty;
+    final HomeDocumentsQuery query = HomeDocumentsQuery(
+      sort: ref.watch(homeSortProvider),
+      limit: settings.recentOnHomeCount,
+      tagId: activeTag?.id,
+    );
+    if (ref.watch(libraryIsInMemoryProvider)) {
+      return HomeDocumentsPage.fromAll(library.documents, query);
+    }
+    final AsyncValue<HomeDocumentsPage> read = ref.watch(
+      homeDocumentsProvider(query),
+    );
+    if (read.value case final HomeDocumentsPage page) _lastPage = page;
+    return _lastPage ?? (read.hasError ? HomeDocumentsPage.empty : null);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<bool>(settingsProvider.select((AppSettings s) => s.tags), (
@@ -197,7 +223,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final LibraryState library = ref.watch(libraryStoreProvider);
-    final SortOption sortOption = ref.watch(homeSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
     final AppSettings settings = ref.watch(settingsProvider);
@@ -207,21 +232,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : null;
     final DocColors docColors = context.docColors;
     final List<ScanFolder> folders = library.foldersWithDerivedCounts;
-    final List<ScanDocument> sortedRoot = sortDocuments(
-      library.rootDocuments,
-      sortOption,
-    );
     final Map<String, Tag> tagsById = <String, Tag>{
       for (final Tag t in allTags) t.id: t,
     };
     final Tag? activeTag = activeTagId == null ? null : tagsById[activeTagId];
-    final List<ScanDocument> filteredDocs = activeTag == null
-        ? sortedRoot
-        : filterByTag<ScanDocument>(
-            library.documents,
-            (ScanDocument d) => d.tagIds,
-            activeTag.id,
-          );
+    final HomeDocumentsPage? page = _watchDocuments(
+      library,
+      settings,
+      activeTag,
+    );
     final HomeSectionConfig sectionConfig = HomeSectionConfig(
       toolsShortcut: settings.toolsShortcut,
       tags: settings.tags,
@@ -229,18 +248,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       recentDocuments: settings.recentDocuments,
       recentOnHomeCount: settings.recentOnHomeCount,
     );
-    final List<ScanDocument> favs = favouriteDocuments<ScanDocument>(
+    final List<ScanDocument> favs = favouriteDocuments(
       library.documents,
-      isFavorite: (ScanDocument d) => d.isFavorite,
-      modifiedAt: (ScanDocument d) => d.modifiedAt,
     );
-    final HomeDocumentsSlice docSlice = computeHomeDocumentsSlice(
-      config: sectionConfig,
-      totalCount: filteredDocs.length,
-    );
-    final List<ScanDocument> documents = docSlice.hidden
-        ? const <ScanDocument>[]
-        : filteredDocs.take(docSlice.visibleCount).toList();
+    final List<ScanDocument> documents =
+        page?.documents ?? const <ScanDocument>[];
     final List<HomeSectionType> sections = buildHomeSections(
       config: sectionConfig,
       favouriteCount: favs.length,
@@ -251,7 +263,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         documents.every((d) => selection.selectedIds.contains(d.id));
 
     final bool isHomeLoading =
-        library.isLoading || ref.watch(homeLoadingProvider);
+        library.isLoading || page == null || ref.watch(homeLoadingProvider);
 
     return PopScope(
       canPop: !isSelecting && !_isDrawerOpen,
@@ -365,11 +377,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 onClearTagFilter: () => ref
                                     .read(homeTagFilterProvider.notifier)
                                     .clear(),
-                                recentHidden: docSlice.hidden,
+                                recentHidden: !settings.recentDocuments,
                                 onShowRecent: () => ref
                                     .read(settingsProvider.notifier)
                                     .setRecentDocuments(true),
-                                totalCount: filteredDocs.length,
+                                totalCount: page.totalCount,
                                 onViewAll: () =>
                                     context.push(AppRoutes.allDocuments),
                                 onToggleSelectDoc: (doc) => ref

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../generated_migrations/schema.dart';
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void main() {
   late SchemaVerifier verifier;
@@ -33,7 +34,7 @@ void main() {
   });
 
   test('all expected tables and indexes exist in sqlite_master after create', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(db.close);
 
     final rows = await db
@@ -106,7 +107,7 @@ void main() {
   });
 
   test('generated v2 schema snapshot matches AppDatabase and passes v2->v2 harness', () async {
-    final db = AppDatabase(NativeDatabase.memory());
+    final db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     await db.validateDatabaseSchema();
     await db.close();
 

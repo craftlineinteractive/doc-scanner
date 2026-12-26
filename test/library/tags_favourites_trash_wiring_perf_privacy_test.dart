@@ -43,6 +43,7 @@ import '../helpers/test_app_helper.dart';
 import '../support/fake_logger.dart';
 import '../support/temp_dir_scope.dart';
 import '../support/test_container.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 class _UnlimitedFree implements FreeSpaceSource {
   const _UnlimitedFree();
@@ -119,7 +120,7 @@ void main() {
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
     final DateTime now = DateTime(2026, 5, 1);
 
-    AppDatabase db = AppDatabase(NativeDatabase(dbFile), clock: () => now, idGenerator: ids);
+    AppDatabase db = AppDatabase(NativeDatabase(dbFile, setup: registerNaturalOrder), clock: () => now, idGenerator: ids);
     DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(db: db, vault: vault, clock: () => now, idGenerator: ids);
     DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db, clock: () => now);
     final String d1 = ids.nextId();
@@ -147,7 +148,7 @@ void main() {
     await db.close();
 
     // Reopen fresh DB instance and confirm Favourite, Tag ID & both active + trashed links persisted!
-    db = AppDatabase(NativeDatabase(dbFile), clock: () => now, idGenerator: ids);
+    db = AppDatabase(NativeDatabase(dbFile, setup: registerNaturalOrder), clock: () => now, idGenerator: ids);
     libRepo = DatabaseLibraryRepository(db: db, vault: vault, clock: () => now, idGenerator: ids);
     tagsRepo = DatabaseTagsRepository(db: db, clock: () => now);
     addTearDown(() async {
@@ -179,7 +180,7 @@ void main() {
     final IdGenerator ids = IdGenerator(Random(105));
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
     final DateTime now = DateTime(2026, 5, 2);
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), clock: () => now, idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), clock: () => now, idGenerator: ids);
     final SerialWriteQueue queue = SerialWriteQueue();
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(db: db, vault: vault, writeQueue: queue, clock: () => now, idGenerator: ids);
     final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db, writeQueue: queue, clock: () => now);
@@ -249,7 +250,7 @@ void main() {
     final IdGenerator ids = IdGenerator(Random(106));
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
     final DateTime now = DateTime(2026, 5, 2);
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), clock: () => now, idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), clock: () => now, idGenerator: ids);
     final SerialWriteQueue queue = SerialWriteQueue();
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(db: db, vault: vault, writeQueue: queue, clock: () => now, idGenerator: ids);
     final DatabaseTagsRepository tagsRepo = DatabaseTagsRepository(db: db, writeQueue: queue, clock: () => now);
@@ -429,7 +430,7 @@ void main() {
     final Random rng = Random(404);
     final IdGenerator ids = IdGenerator(rng);
     final Vault vault = Vault(directories: dirs, freeSpaceSource: const _UnlimitedFree(), idGenerator: ids);
-    final AppDatabase db = AppDatabase(NativeDatabase.memory(), idGenerator: ids);
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder), idGenerator: ids);
     final DatabaseLibraryRepository libRepo = DatabaseLibraryRepository(db: db, vault: vault, idGenerator: ids);
     final DatabaseTrashRepository trashRepo = DatabaseTrashRepository(db: db, vault: vault);
     addTearDown(() async {

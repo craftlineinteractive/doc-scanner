@@ -5,6 +5,7 @@ import 'package:docscanner/features/settings/data/database_settings_store.dart';
 import 'package:docscanner/features/settings/domain/settings_store.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 /// Behaviour both [SettingsStore] implementations must share.
 void _contract(String name, Future<SettingsStore> Function() create) {
@@ -73,7 +74,7 @@ void main() {
     return store;
   });
   _contract('DatabaseSettingsStore', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    final AppDatabase db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(db.close);
     return DatabaseSettingsStore(db: db, writeQueue: SerialWriteQueue());
   });

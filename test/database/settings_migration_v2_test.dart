@@ -12,6 +12,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../generated_migrations/schema.dart';
 import '../support/temp_dir_scope.dart';
+import 'package:docscanner/core/database/natural_order.dart';
 
 void main() {
   late SchemaVerifier verifier;
@@ -31,7 +32,7 @@ void main() {
   });
 
   test('(a)-(b) schema v2 snapshot parity & Drift v1 -> v2 SchemaVerifier upgrade', () async {
-    final AppDatabase current = AppDatabase(NativeDatabase.memory());
+    final AppDatabase current = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(current.close);
     await current.validateDatabaseSchema();
 
