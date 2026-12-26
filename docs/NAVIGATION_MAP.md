@@ -69,6 +69,7 @@ App Start (Release /Splash) ──(1.8s Timer)──▶ /onboarding (Pages 1-3 o
 | `/account/delete` | `deleteAccount` | Account -> Danger zone -> Delete account | 2–3 |
 
 ## 3. Aliases, Flow-Only, and Dev Routes
+- **Links from other apps:** every route has a decision in `kExternalLinkPolicies` (`lib/app/links/external_link_policy.dart`). See `design_specs/L_W1_08_deep_links.md`.
 - **Deep-link Redirect Aliases (`AppRouteKind.alias`):**
   - `/adjust` -> `/scan/adjust`, `/review-scan` -> `/scan/review`, `/arrange-pages` -> `/scan/arrange`, `/page-manager` -> `/viewer/pages`.
 - **Flow-Only (`AppRouteKind.flowOnly`):**

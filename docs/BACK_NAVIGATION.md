@@ -10,7 +10,7 @@ Audited and enforced under Milestone M20 Step A5 (`test/back_navigation_test.dar
    - `PageManagerScreen` (`!_isSearchActive`) and `PdfViewerScreen` (`!state.searchActive`) close in-screen search before popping.
    - `FeedbackScreen`, `AnnotationEditorScreen`, `RotateDeletePagesScreen`, and `PinSetupScreen` prompt or clean up on Back when dirty/confirming.
    - `JobProgressDialog`, `DeleteProgressDialog`, `RestoreProgressDialog`, and `LockScreen` block dismissal via `PopScope(canPop: false)` while modal work/security gates are active.
-5. **Deep-Link Back-to-Home Stack:**
+5. **Deep-Link Back-to-Home Stack** (debug and demo; release uses `ExternalLinkController`, which always puts Home beneath the target, see `design_specs/L_W1_08_deep_links.md`):
    - `createRouter` normalizes short aliases (`/adjust`, `/review-scan`, `/arrange-pages`, `/page-manager`) and pushes known non-first-run `docscanner:///` sub-routes over `/home`, so system Back unwinds cleanly to `/home`.
    - `BackTitleBar` and `CameraTopBar` fall back to `GoRouter.maybeOf(context)?.go(AppRoutes.home)` whenever `!Navigator.of(context).canPop()`.
    - Unknown `docscanner:///` routes render `NotFoundScreen` with a working `"Go to Home"` button.

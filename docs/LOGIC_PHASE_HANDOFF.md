@@ -71,6 +71,8 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 ## 10. System Services & AppConfig
 - [x] **Platform Package Version (`F-003` / `F-081`–`F-085`)**: Wired live version/build via `package_info_plus` (`lib/core/config/app_version_info.dart`), `bootstrap()` (`lib/app/bootstrap.dart`), `productionOverrides` (`lib/app/providers/production_overrides.dart`), redacted `AppLogger`, sealed `AppFailure` + `AppErrorView.fromFailure`, offline bundled Inter `.ttf` assets, and architecture guards (`test/architecture_test.dart`).
 - [x] **System Plugins (`F-004` / `F-005`)**: `connectivity_plus` and `permission_handler` are wired behind `ConnectivityService` and `PermissionService` (`lib/features/system_states/`). See [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_connectivity.md).
+- [x] **Links into the app (`F-007`, without app lock)**: `ExternalLinkController` (`lib/app/links/`) checks, holds and opens `docscanner://` links once. See [L_W1_08_deep_links.md](design_specs/L_W1_08_deep_links.md).
+- [ ] **App-lock hook for links (`F-043` / `F-046`)**: `lockedLinkCheckProvider` (`lib/app/links/linked_item_lookup.dart`) refuses every locked document. Replace it with the PIN check; it must return true only after the correct PIN.
 - [ ] **AppConfig & Legal Placeholders**: Resolve every placeholder in `lib/core/constants/app_config.dart`, `lib/features/legal/`, and `docs/RELEASE_BLOCKERS.md`, and run `flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart`.
 
 ---

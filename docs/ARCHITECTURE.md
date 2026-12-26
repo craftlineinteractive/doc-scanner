@@ -154,3 +154,11 @@ Design: [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_c
 - **Wi-Fi only:** every large transfer must call `decideNetworkUse`. Do not check connection types anywhere else.
 - **Resume:** `DocScannerApp` re-reads both, but only if a screen already created them, so cold start is unaffected.
 - **Tests that mount real data mode** must fake the `dev.fluttercommunity.plus/connectivity_status` channel (see `settings_boot_test.dart`).
+
+## 11. Links from other apps (`F-007`)
+
+- `lib/app/links/` owns every `docscanner://` link in release. `ExternalLinkController` is registered before the router, so a link never reaches it unchecked.
+- Every route in `kAllAppRoutes` needs a decision in `kExternalLinkPolicies`. Default is deny, and a test fails when one is missing.
+- New screens that can hold unsaved work belong in `kLinkWorkRoutes`.
+- Links never carry instructions: only a checked id and page number get through. Logs hold the kind and the outcome.
+- Debug and profile builds keep the router's own link handling for developer routes.
