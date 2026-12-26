@@ -18,6 +18,8 @@ import '../../application/qr_history_provider.dart';
 import '../../domain/qr_history_entry.dart';
 import '../../domain/qr_payload.dart';
 import '../sheets/qr_result_sheet.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Displays scanned and generated QR history with swipe-to-delete and Undo.
 class QrHistoryScreen extends ConsumerStatefulWidget {
@@ -175,7 +177,7 @@ class _QrHistoryScreenState extends ConsumerState<QrHistoryScreen> {
   }
 }
 
-class _HistoryCard extends StatelessWidget {
+class _HistoryCard extends ConsumerWidget {
   const _HistoryCard({
     required this.entry,
     required this.onTap,
@@ -196,7 +198,14 @@ class _HistoryCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String scanned = ref
+        .watch(appDateFormatterProvider)
+        .event(
+          entry.scannedAt,
+          now: ref.watch(libraryClockProvider)(),
+          fallback: entry.scannedLabel,
+        );
     final QrPayload payload = entry.payload;
     final DocColors docColors = context.docColors;
     final Color primary = Theme.of(context).colorScheme.primary;
@@ -256,7 +265,7 @@ class _HistoryCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: <Widget>[
                         Text(
-                          '${payload.typeLabel} • ${entry.scannedLabel}',
+                          '${payload.typeLabel} • $scanned',
                           style: AppTypography.bodySm.copyWith(color: muted),
                         ),
                         if (entry.isGenerated)

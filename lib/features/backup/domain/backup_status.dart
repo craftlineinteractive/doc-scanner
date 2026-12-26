@@ -78,12 +78,16 @@ final class BackupPaused extends BackupState {
 /// Backup finished successfully and snapshots exist on Drive.
 final class BackupComplete extends BackupState {
   const BackupComplete({
-    required this.lastBackupLabel,
+    this.lastBackupLabel = '',
+    this.lastBackupAt,
     required this.docCount,
     required this.sizeLabel,
   });
 
+
+  /// Shown only when [lastBackupAt] is unknown.
   final String lastBackupLabel;
+  final DateTime? lastBackupAt;
   final int docCount;
   final String sizeLabel;
 }
@@ -96,11 +100,15 @@ final class BackupError extends BackupState {
     this.sizeLabel = '420 MB',
     this.hasCompletedBackup = false,
     this.lastBackupLabel = 'Never',
+    this.lastBackupAt,
   });
 
   final BackupErrorKind kind;
   final int docCount;
   final String sizeLabel;
   final bool hasCompletedBackup;
+
+  /// Shown only when [lastBackupAt] is unknown.
   final String lastBackupLabel;
+  final DateTime? lastBackupAt;
 }

@@ -7,6 +7,9 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
 import '../../domain/local_backup_rules.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 class LocalBackupStatusCard extends StatelessWidget {
   const LocalBackupStatusCard({
@@ -72,7 +75,7 @@ class LocalBackupStatusCard extends StatelessWidget {
   }
 }
 
-class LocalBackupTile extends StatelessWidget {
+class LocalBackupTile extends ConsumerWidget {
   const LocalBackupTile({
     super.key,
     required this.backup,
@@ -87,7 +90,14 @@ class LocalBackupTile extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String created = ref
+        .watch(appDateFormatterProvider)
+        .event(
+          backup.createdAt,
+          now: ref.watch(libraryClockProvider)(),
+          fallback: backup.createdLabel,
+        );
     final ColorScheme colors = Theme.of(context).colorScheme;
     final DocColors doc = context.docColors;
 
@@ -128,7 +138,7 @@ class LocalBackupTile extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     Text(
-                      '${backup.createdLabel} · ${backup.sizeMb.toStringAsFixed(1)} MB · ${backup.documentCount} docs',
+                      '$created · ${backup.sizeMb.toStringAsFixed(1)} MB · ${backup.documentCount} docs',
                       style: AppTypography.bodySm.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

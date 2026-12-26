@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/qr_history_entry.dart';
 import '../domain/qr_history_repository.dart';
+import '../../home/application/home_providers.dart';
 
 /// Active repository supplying initial QR scan history (empty in production).
 final Provider<QrHistoryRepository> qrHistoryRepositoryProvider =
@@ -72,7 +73,7 @@ class QrHistoryNotifier extends Notifier<QrHistoryState> {
     final QrHistoryEntry entry = QrHistoryEntry(
       id: 'qr_$_counter',
       rawPayload: rawPayload,
-      scannedLabel: 'Just now',
+      scannedAt: ref.read(libraryClockProvider)(),
       isGenerated: isGenerated,
     );
 

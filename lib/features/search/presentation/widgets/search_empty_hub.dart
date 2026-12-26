@@ -10,10 +10,13 @@ import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/search_scope.dart';
 import '../../../../core/widgets/inputs/app_switch.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Search State 1 (focused and empty): recent searches, quick filters,
 /// OCR search toggle, and recently opened documents.
-class SearchEmptyHub extends StatelessWidget {
+class SearchEmptyHub extends ConsumerWidget {
   const SearchEmptyHub({
     super.key,
     required this.recentSearches,
@@ -24,7 +27,6 @@ class SearchEmptyHub extends StatelessWidget {
     required this.onSelectQuickFilter,
     required this.onToggleOcr,
     required this.onTapRecentDoc,
-    this.referenceDate,
   });
 
   final List<String> recentSearches;
@@ -35,10 +37,9 @@ class SearchEmptyHub extends StatelessWidget {
   final ValueChanged<SearchTypeFilter> onSelectQuickFilter;
   final ValueChanged<bool> onToggleOcr;
   final ValueChanged<ScanDocument> onTapRecentDoc;
-  final DateTime? referenceDate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Color cardBg = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color textColor = Theme.of(context).colorScheme.onSurface;
 
@@ -155,9 +156,12 @@ class SearchEmptyHub extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.sm),
           DocumentListCard(
             title: recentlyOpened[i].title,
-            dateText: recentlyOpened[i].relativeDateText(
-              referenceDate: referenceDate,
-            ),
+            dateText: ref
+                .watch(appDateFormatterProvider)
+                .relativeDate(
+                  recentlyOpened[i].modifiedAt,
+                  now: ref.watch(libraryClockProvider)(),
+                ),
             pageCount: recentlyOpened[i].pageCount,
             isFavorite: recentlyOpened[i].isFavorite,
             isLocked: recentlyOpened[i].isLocked,

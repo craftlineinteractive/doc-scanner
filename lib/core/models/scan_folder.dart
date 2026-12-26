@@ -35,26 +35,4 @@ class ScanFolder {
       icon: icon ?? this.icon,
     );
   }
-
-  /// Returns localized summary string such as "4 items · 12 Oct".
-  String get summaryText {
-    const List<String> months = <String>[
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final String day = lastModified.day.toString().padLeft(2, '0');
-    final String month = months[lastModified.month - 1];
-    final String countUnit = itemCount == 1 ? 'item' : 'items';
-    return '$itemCount $countUnit · $day $month';
-  }
 }

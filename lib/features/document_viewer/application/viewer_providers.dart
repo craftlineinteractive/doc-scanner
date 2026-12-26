@@ -73,6 +73,7 @@ class SavedDocumentsNotifier extends Notifier<Map<String, SavedDocument>> {
           title: doc.title,
           sizeMb: doc.sizeMb,
           scannedLabel: 'Scanned',
+          scannedAt: doc.createdAt,
           isFavorite: doc.isFavorite,
           isSynced: doc.isSynced,
           pages: List<ViewerPage>.generate(

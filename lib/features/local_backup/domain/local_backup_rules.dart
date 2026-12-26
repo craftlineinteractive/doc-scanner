@@ -19,7 +19,8 @@ class LocalBackup {
   const LocalBackup({
     required this.id,
     required this.fileName,
-    required this.createdLabel,
+    this.createdLabel = '',
+    this.createdAt,
     required this.sizeMb,
     required this.documentCount,
     this.isAuto = false,
@@ -27,7 +28,10 @@ class LocalBackup {
 
   final String id;
   final String fileName;
+
+  /// Shown only when [createdAt] is unknown.
   final String createdLabel;
+  final DateTime? createdAt;
   final double sizeMb;
   final int documentCount;
   final bool isAuto;
@@ -54,7 +58,8 @@ class LocalBackupSettings {
   }
 }
 
-/// Returns a deterministic local backup filename.
+/// Returns a deterministic local backup filename. The date part is fixed so
+/// files sort by age; it does not follow the date setting.
 ///
 /// The `.dsbak` extension is a placeholder; the logic phase finalises the
 /// container format.

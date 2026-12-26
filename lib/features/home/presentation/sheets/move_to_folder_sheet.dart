@@ -17,6 +17,8 @@ import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
 import '../../application/library_store.dart';
 import '../widgets/destination_folder_row.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../application/home_providers.dart';
 
 const String _rootLocationKey = '__root__';
 
@@ -208,7 +210,11 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
       accentColor: accent,
       tintColor: tint,
       title: folder.name,
-      subtitle: folder.summaryText,
+      subtitle: ref.watch(appDateFormatterProvider).folderSummary(
+        itemCount: folder.itemCount,
+        lastModified: folder.lastModified,
+        now: ref.watch(libraryClockProvider)(),
+      ),
       isCurrent: _singleCurrentKey == folder.id,
       isSelected: _selectedKey == folder.id,
       onTap: () => setState(() => _selectedKey = folder.id),

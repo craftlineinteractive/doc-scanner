@@ -26,6 +26,8 @@ import 'app_lock_gate.dart';
 import 'app_router.dart';
 import 'links/external_link_controller.dart';
 import 'providers/vault_providers.dart';
+import '../core/utils/clock_provider.dart';
+import '../features/settings/application/date_formatter_provider.dart';
 
 /// State notifier managing the application's active ThemeMode.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -77,10 +79,12 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
       GlobalKey<ScaffoldMessengerState>();
   Timer? _startupCleanupTimer;
   late final AppLifecycleListener _lifecycleListener;
+  late (int, Duration) _shownDay;
 
   @override
   void initState() {
     super.initState();
+    _shownDay = _dayAndZone();
     ref.read(externalLinkControllerProvider).start(_scaffoldMessengerKey);
     _lifecycleListener = AppLifecycleListener(
       onResume: _handleAppResume,
@@ -104,6 +108,7 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
 
   void _handleAppResume() {
     if (!mounted) return;
+    _refreshDatesAfterDayOrZoneChange();
     if (ref.exists(permissionsProvider)) {
       unawaited(ref.read(permissionsProvider.notifier).onAppResumed());
     }
@@ -115,6 +120,18 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
     if (scheduler != null) {
       unawaited(scheduler.runOnResume());
     }
+  }
+
+  void _refreshDatesAfterDayOrZoneChange() {
+    final (int, Duration) today = _dayAndZone();
+    if (today == _shownDay) return;
+    _shownDay = today;
+    ref.invalidate(appDateFormatterProvider);
+  }
+
+  (int, Duration) _dayAndZone() {
+    final DateTime now = ref.read(clockProvider)();
+    return (now.year * 10000 + now.month * 100 + now.day, now.timeZoneOffset);
   }
 
   Future<void> _runStartupTempCleanup() async {

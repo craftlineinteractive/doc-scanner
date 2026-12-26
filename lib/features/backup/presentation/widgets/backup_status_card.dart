@@ -8,6 +8,9 @@ import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../domain/backup_status.dart';
 import '../../../../core/theme/surface_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Main status & action card on [BackupSyncScreen] reflecting [state].
 class BackupStatusCard extends StatelessWidget {
@@ -56,9 +59,11 @@ class BackupStatusCard extends StatelessWidget {
             sizeLabel: final String sz,
             hasCompletedBackup: true,
             lastBackupLabel: final String lastLabel,
+            lastBackupAt: final DateTime? lastAt,
           ) =>
             _CompleteContent(
               lastBackupLabel: lastLabel,
+              lastBackupAt: lastAt,
               docCount: docs,
               sizeLabel: sz,
               onBackupAgain: onStartBackup,
@@ -101,11 +106,13 @@ class BackupStatusCard extends StatelessWidget {
             ),
           BackupComplete(
             lastBackupLabel: final String lastLabel,
+            lastBackupAt: final DateTime? lastAt,
             docCount: final int docs,
             sizeLabel: final String sz,
           ) =>
             _CompleteContent(
               lastBackupLabel: lastLabel,
+              lastBackupAt: lastAt,
               docCount: docs,
               sizeLabel: sz,
               onBackupAgain: onStartBackup,
@@ -346,9 +353,10 @@ class _PausedContent extends StatelessWidget {
   }
 }
 
-class _CompleteContent extends StatelessWidget {
+class _CompleteContent extends ConsumerWidget {
   const _CompleteContent({
     required this.lastBackupLabel,
+    required this.lastBackupAt,
     required this.docCount,
     required this.sizeLabel,
     required this.onBackupAgain,
@@ -356,13 +364,14 @@ class _CompleteContent extends StatelessWidget {
   });
 
   final String lastBackupLabel;
+  final DateTime? lastBackupAt;
   final int docCount;
   final String sizeLabel;
   final VoidCallback onBackupAgain;
   final VoidCallback onRestoreFromDrive;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -391,7 +400,13 @@ class _CompleteContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          lastBackupLabel,
+          ref
+              .watch(appDateFormatterProvider)
+              .event(
+                lastBackupAt,
+                now: ref.watch(libraryClockProvider)(),
+                fallback: lastBackupLabel,
+              ),
           style: AppTypography.bodyMd.copyWith(color: muted),
           textAlign: TextAlign.center,
         ),

@@ -11,6 +11,7 @@ class SavedDocument {
     this.isSynced = false,
     this.folderName = 'General',
     this.scannedLabel = 'Scanned today',
+    this.scannedAt,
     this.ocrDone = true,
     this.dpi = 300,
     this.storagePath = 'Device Internal / Scans',
@@ -23,7 +24,10 @@ class SavedDocument {
   final bool isFavorite;
   final bool isSynced;
   final String folderName;
+
+  /// Shown only when [scannedAt] is unknown.
   final String scannedLabel;
+  final DateTime? scannedAt;
   final bool ocrDone;
   final int dpi;
   final String storagePath;
@@ -59,6 +63,7 @@ class SavedDocument {
       isSynced: isSynced ?? this.isSynced,
       folderName: folderName ?? this.folderName,
       scannedLabel: scannedLabel ?? this.scannedLabel,
+      scannedAt: scannedAt,
       ocrDone: ocrDone ?? this.ocrDone,
       dpi: dpi ?? this.dpi,
       storagePath: storagePath ?? this.storagePath,

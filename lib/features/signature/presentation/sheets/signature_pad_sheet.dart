@@ -20,6 +20,7 @@ import '../../domain/saved_signature.dart';
 import '../widgets/signature_pad_controls.dart';
 import '../widgets/signature_strokes_painter.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Tall keyboard-safe bottom sheet for drawing and naming a handwritten signature.
 class SignaturePadSheet extends ConsumerStatefulWidget {
@@ -130,7 +131,7 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
       aspectRatio: normalized.aspectRatio,
       colorKey: _colorKey,
       widthNorm: _thickness.widthNorm,
-      createdLabel: 'Created just now',
+      createdAt: ref.read(libraryClockProvider)(),
     );
     if (_saveForLater) {
       notifier.add(created);

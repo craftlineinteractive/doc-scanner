@@ -35,7 +35,8 @@ class SavedSignature {
     required this.aspectRatio,
     required this.colorKey,
     required this.widthNorm,
-    required this.createdLabel,
+    this.createdLabel = '',
+    this.createdAt,
   });
 
   final String id;
@@ -46,7 +47,10 @@ class SavedSignature {
   final double aspectRatio;
   final String colorKey;
   final double widthNorm;
+
+  /// Shown only when [createdAt] is unknown.
   final String createdLabel;
+  final DateTime? createdAt;
 
   SavedSignature copyWith({String? name, String? colorKey, double? widthNorm}) {
     return SavedSignature(
@@ -57,6 +61,7 @@ class SavedSignature {
       colorKey: colorKey ?? this.colorKey,
       widthNorm: widthNorm ?? this.widthNorm,
       createdLabel: createdLabel,
+      createdAt: createdAt,
     );
   }
 }

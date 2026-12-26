@@ -12,9 +12,13 @@ import '../../../../core/widgets/cards/folder_tile.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
 import '../../../folders/presentation/sheets/folder_options_sheet.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../settings/domain/app_date_formatter.dart';
+import '../../application/home_providers.dart';
 
 /// Folders section displaying folder count and category tiles on the Home screen.
-class HomeFoldersSection extends StatelessWidget {
+class HomeFoldersSection extends ConsumerWidget {
   const HomeFoldersSection({
     super.key,
     required this.folders,
@@ -27,8 +31,10 @@ class HomeFoldersSection extends StatelessWidget {
   final ValueChanged<ScanFolder>? onFolderLongPress;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
+    final DateTime now = ref.watch(libraryClockProvider)();
+    final AppDateFormatter dates = ref.watch(appDateFormatterProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +91,11 @@ class HomeFoldersSection extends StatelessWidget {
                     ),
                     child: FolderTile(
                       title: folder.name,
-                      itemCountText: folder.summaryText,
+                      itemCountText: dates.folderSummary(
+                        itemCount: folder.itemCount,
+                        lastModified: folder.lastModified,
+                        now: now,
+                      ),
                       icon: Icon(folder.icon),
                       accentColor: accent,
                       pastelBackgroundColor: pastel,

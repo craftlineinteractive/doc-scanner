@@ -18,6 +18,8 @@ import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../home/application/home_providers.dart';
 import '../../../home/domain/sort_option.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../settings/domain/app_date_formatter.dart';
 
 /// Sort chip + view-mode toggle bar used inside [FolderDetailScreen].
 class FolderControlsRow extends StatelessWidget {
@@ -120,7 +122,8 @@ class FolderDocumentsSliver extends ConsumerWidget {
     final Set<String> sessionUnlocked = ref.watch(
       sessionUnlockedDocumentsProvider,
     );
-    final DateTime referenceDate = ref.watch(libraryClockProvider)();
+    final DateTime now = ref.watch(libraryClockProvider)();
+    final AppDateFormatter dates = ref.watch(appDateFormatterProvider);
     if (viewMode == HomeViewMode.list) {
       return SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -147,7 +150,7 @@ class FolderDocumentsSliver extends ConsumerWidget {
                 : const <Tag>[];
             return DocumentListCard(
               title: doc.title,
-              dateText: doc.relativeDateText(referenceDate: referenceDate),
+              dateText: dates.relativeDate(doc.modifiedAt, now: now),
               pageCount: doc.pageCount,
               isFavorite: doc.isFavorite,
               isLocked: doc.isLocked,
@@ -213,7 +216,7 @@ class FolderDocumentsSliver extends ConsumerWidget {
               : const <Tag>[];
           return DocumentGridCard(
             title: doc.title,
-            dateText: doc.relativeDateText(referenceDate: referenceDate),
+            dateText: dates.relativeDate(doc.modifiedAt, now: now),
             pageCount: doc.pageCount,
             isSelecting: isSelecting,
             isSelected: selectedIds.contains(doc.id),

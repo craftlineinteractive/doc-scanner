@@ -26,6 +26,8 @@ import '../../domain/sort_option.dart';
 import '../sheets/document_options_sheet.dart';
 import '../sheets/sort_sheet.dart';
 import 'home_empty_hint.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../settings/domain/app_date_formatter.dart';
 
 /// Documents section displaying document collection in list or grid layout.
 class HomeDocumentsSection extends ConsumerWidget {
@@ -74,7 +76,8 @@ class HomeDocumentsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DateTime referenceDate = ref.watch(libraryClockProvider)();
+    final DateTime now = ref.watch(libraryClockProvider)();
+    final AppDateFormatter dates = ref.watch(appDateFormatterProvider);
 
     if (recentHidden) {
       return Container(
@@ -112,8 +115,13 @@ class HomeDocumentsSection extends ConsumerWidget {
         ? '${AppStrings.documents} · ${activeTag!.name}'
         : AppStrings.documents;
     final int allCount = totalCount ?? documents.length;
-    final bool showFooter =
-        activeTag == null && allCount > documents.length && onViewAll != null;
+    final bool showFooter = allCount > documents.length;
+    // All documents has no tag filter, so it cannot show "all" of these.
+    final bool canViewAll = activeTag == null && onViewAll != null;
+    final TextStyle footerStyle = AppTypography.bodyMd.copyWith(
+      fontWeight: FontWeight.w600,
+      color: canViewAll ? context.docColors.link : context.mutedText,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,7 +144,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  CountBadge(count: documents.length),
+                  CountBadge(count: allCount),
                   if (activeTag != null && onClearTagFilter != null)
                     IconButton(
                       tooltip: 'Clear tag filter',
@@ -219,7 +227,7 @@ class HomeDocumentsSection extends ConsumerWidget {
               );
               return DocumentListCard(
                 title: doc.title,
-                dateText: doc.relativeDateText(referenceDate: referenceDate),
+                dateText: dates.relativeDate(doc.modifiedAt, now: now),
                 pageCount: doc.pageCount,
                 isFavorite: doc.isFavorite,
                 isLocked: doc.isLocked,
@@ -282,7 +290,7 @@ class HomeDocumentsSection extends ConsumerWidget {
               );
               return DocumentGridCard(
                 title: doc.title,
-                dateText: doc.relativeDateText(referenceDate: referenceDate),
+                dateText: dates.relativeDate(doc.modifiedAt, now: now),
                 pageCount: doc.pageCount,
                 isSelecting: isSelecting,
                 isSelected: isSelected,
@@ -325,17 +333,20 @@ class HomeDocumentsSection extends ConsumerWidget {
         if (showFooter) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           Center(
-            child: TextButton(
-              onPressed: onViewAll,
-              child: Text(
-                'Showing ${documents.length} of $allCount documents · View all',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMd.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: context.docColors.link,
-                ),
-              ),
-            ),
+            child: canViewAll
+                ? TextButton(
+                    onPressed: onViewAll,
+                    child: Text(
+                      'Showing ${documents.length} of $allCount documents · View all',
+                      textAlign: TextAlign.center,
+                      style: footerStyle,
+                    ),
+                  )
+                : Text(
+                    'Showing ${documents.length} of $allCount documents',
+                    textAlign: TextAlign.center,
+                    style: footerStyle,
+                  ),
           ),
         ],
       ],

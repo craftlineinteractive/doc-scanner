@@ -22,6 +22,8 @@ import '../../../system_states/domain/storage_check.dart';
 import '../../application/local_backup_providers.dart';
 import '../../domain/local_backup_rules.dart';
 import '../widgets/local_backup_card.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 class LocalBackupScreen extends ConsumerWidget {
   const LocalBackupScreen({super.key});
@@ -164,7 +166,13 @@ class LocalBackupScreen extends ConsumerWidget {
                 children: <Widget>[
                   LocalBackupStatusCard(
                     lastBackupLabel: backups.isNotEmpty
-                        ? backups.first.createdLabel
+                        ? ref
+                              .watch(appDateFormatterProvider)
+                              .event(
+                                backups.first.createdAt,
+                                now: ref.watch(libraryClockProvider)(),
+                                fallback: backups.first.createdLabel,
+                              )
                         : null,
                     onBackupNow: () => _runBackupNow(context, ref),
                   ),

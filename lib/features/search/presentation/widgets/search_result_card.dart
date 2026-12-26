@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -10,36 +9,33 @@ import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../domain/search_result.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Card displaying a single matched folder, document, or OCR text hit.
-class SearchResultCard extends StatelessWidget {
+class SearchResultCard extends ConsumerWidget {
   const SearchResultCard({
     super.key,
     required this.result,
     required this.queryText,
     required this.onTap,
     this.hideThumbnail = false,
-    this.referenceDate,
   });
 
   final SearchResult result;
   final String queryText;
   final VoidCallback onTap;
   final bool hideThumbnail;
-  final DateTime? referenceDate;
-
-  String _formatDate(DateTime dt) {
-    final ScanDocument temp = ScanDocument(
-      id: result.id,
-      title: result.title,
-      modifiedAt: dt,
-      pageCount: result.pageCount,
-    );
-    return temp.relativeDateText(referenceDate: referenceDate);
-  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String dateText = ref
+        .watch(appDateFormatterProvider)
+        .relativeDate(
+          result.modifiedAt,
+          now: ref.watch(libraryClockProvider)(),
+        );
     final DocColors docColors = context.docColors;
     final Color cardBg = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color textColor = Theme.of(context).colorScheme.onSurface;
@@ -107,7 +103,7 @@ class SearchResultCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${result.folderName} • ${_formatDate(result.modifiedAt)} • ${result.pageCount} $countUnit',
+                            '${result.folderName} • $dateText • ${result.pageCount} $countUnit',
                             style: AppTypography.bodySm.copyWith(
                               color: context.mutedText,
                             ),

@@ -11,6 +11,9 @@ import '../../domain/backup_settings.dart';
 import '../../domain/backup_status.dart';
 import '../../../../core/widgets/inputs/app_switch.dart';
 import '../../../../core/theme/surface_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Google Drive account header card displayed when signed in.
 class BackupAccountCard extends StatelessWidget {
@@ -118,7 +121,7 @@ class BackupAccountCard extends StatelessWidget {
 }
 
 /// Summary metadata card + Wi-Fi/Auto-backup settings section.
-class BackupInfoAndSettings extends StatelessWidget {
+class BackupInfoAndSettings extends ConsumerWidget {
   const BackupInfoAndSettings({
     super.key,
     required this.state,
@@ -132,20 +135,27 @@ class BackupInfoAndSettings extends StatelessWidget {
   final ValueChanged<bool> onToggleWifiOnly;
   final VoidCallback onFrequencyTap;
 
-  String _lastBackupValue() {
-    return switch (state) {
-      BackupComplete(lastBackupLabel: final String label) => label,
+  String _lastBackupValue(WidgetRef ref) {
+    final (DateTime? at, String label) = switch (state) {
+      BackupComplete(:final lastBackupAt, :final lastBackupLabel) => (
+        lastBackupAt,
+        lastBackupLabel,
+      ),
       BackupError(
         hasCompletedBackup: true,
-        lastBackupLabel: final String label,
+        :final lastBackupAt,
+        :final lastBackupLabel,
       ) =>
-        label,
-      _ => 'Never',
+        (lastBackupAt, lastBackupLabel),
+      _ => (null, 'Never'),
     };
+    return ref
+        .watch(appDateFormatterProvider)
+        .event(at, now: ref.watch(libraryClockProvider)(), fallback: label);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
 
     return Column(
@@ -163,7 +173,7 @@ class BackupInfoAndSettings extends StatelessWidget {
             ),
             child: Column(
               children: <Widget>[
-                _InfoRow(label: 'Last backup', value: _lastBackupValue()),
+                _InfoRow(label: 'Last backup', value: _lastBackupValue(ref)),
                 const SizedBox(height: AppSpacing.xs),
                 const _InfoRow(
                   label: 'Location',

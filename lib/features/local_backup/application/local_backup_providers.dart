@@ -64,7 +64,7 @@ class LocalBackupsNotifier extends Notifier<List<LocalBackup>> {
     final LocalBackup entry = LocalBackup(
       id: 'lb_gen_${++_seq}',
       fileName: backupFileName(now),
-      createdLabel: 'Just now',
+      createdAt: now,
       sizeMb: estMb,
       documentCount: library.documents.length,
     );

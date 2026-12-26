@@ -6,14 +6,20 @@ import 'package:docscanner/features/trash/data/database_trash_repository.dart';
 import 'package:docscanner/features/trash/domain/trash_item.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/core/database/natural_order.dart';
+import 'package:docscanner/features/settings/domain/app_date_formatter.dart';
+import 'package:docscanner/features/settings/domain/app_settings.dart';
 
 void main() {
   test(
-    'ScanDocument.relativeDateText and DatabaseTrashRepository emit exact injected-clock labels',
+    'AppDateFormatter.relativeDate and DatabaseTrashRepository emit exact injected-clock labels',
     () async {
       final DateTime now = DateTime(2026, 11, 10, 12, 0);
 
-      // ScanDocument.relativeDateText checks
+      // Document card dates
+      final AppDateFormatter dates = AppDateFormatter(
+        SettingsDateTimeFormat.format1,
+      );
       final ScanDocument docFuture = ScanDocument(
         id: 'a0000000000000000000000000000001',
         title: 'Future Doc',
@@ -30,14 +36,14 @@ void main() {
         modifiedAt: now.subtract(const Duration(days: 3)),
       );
 
-      expect(docFuture.relativeDateText(referenceDate: now), 'Just now');
-      expect(docSameDay.relativeDateText(referenceDate: now), 'Today');
-      expect(doc1Day.relativeDateText(referenceDate: now), 'Yesterday');
-      expect(doc3Days.relativeDateText(referenceDate: now), '3 days ago');
+      expect(dates.relativeDate(docFuture.modifiedAt, now: now), 'Just now');
+      expect(dates.relativeDate(docSameDay.modifiedAt, now: now), 'Today');
+      expect(dates.relativeDate(doc1Day.modifiedAt, now: now), 'Yesterday');
+      expect(dates.relativeDate(doc3Days.modifiedAt, now: now), '3 days ago');
 
       // DatabaseTrashRepository deleted label checks
       final AppDatabase db = AppDatabase(
-        NativeDatabase.memory(),
+        NativeDatabase.memory(setup: registerNaturalOrder),
         clock: () => now,
         idGenerator: IdGenerator(),
       );

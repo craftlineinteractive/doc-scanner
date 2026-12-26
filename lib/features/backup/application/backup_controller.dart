@@ -10,6 +10,7 @@ import '../domain/backup_snapshot.dart';
 import '../domain/backup_status.dart';
 import 'backup_settings_provider.dart';
 import 'restore_controller.dart';
+import '../../home/application/home_providers.dart';
 
 /// Dependency provider for the swappable [BackupRepository].
 final Provider<BackupRepository> backupRepositoryProvider =
@@ -29,6 +30,8 @@ class BackupController extends Notifier<BackupState> {
   Timer? _timer;
   BackupErrorKind? _forcedError;
   bool _hasBackedUp = false;
+  DateTime? _lastBackupAt;
+  String _lastBackupLabel = 'Never';
   BackupState _stateBeforeRun = const BackupNeverBackedUp();
 
   @override
@@ -58,6 +61,7 @@ class BackupController extends Notifier<BackupState> {
     _hasBackedUp =
         frozen is BackupComplete ||
         (frozen is BackupError && frozen.hasCompletedBackup);
+    if (frozen is BackupComplete) _lastBackupLabel = frozen.lastBackupLabel;
     state = frozen;
   }
 
@@ -87,7 +91,8 @@ class BackupController extends Notifier<BackupState> {
       state = BackupError(
         forced,
         hasCompletedBackup: _hasBackedUp,
-        lastBackupLabel: _hasBackedUp ? 'Today, 10:42 AM' : 'Never',
+        lastBackupLabel: _lastBackupLabel,
+        lastBackupAt: _lastBackupAt,
       );
       return;
     }
@@ -109,7 +114,8 @@ class BackupController extends Notifier<BackupState> {
           ? BackupErrorKind.unknown
           : BackupErrorKind.waitingForWifi,
       hasCompletedBackup: _hasBackedUp,
-      lastBackupLabel: _hasBackedUp ? 'Today, 10:42 AM' : 'Never',
+      lastBackupLabel: _lastBackupLabel,
+        lastBackupAt: _lastBackupAt,
     );
     return true;
   }
@@ -134,8 +140,9 @@ class BackupController extends Notifier<BackupState> {
         _timer = null;
         _hasBackedUp = true;
         ref.read(backupRepositoryProvider).startBackup();
-        state = const BackupComplete(
-          lastBackupLabel: 'Today, 10:42 AM',
+        _lastBackupAt = ref.read(libraryClockProvider)();
+        state = BackupComplete(
+          lastBackupAt: _lastBackupAt,
           docCount: _docCount,
           sizeLabel: _sizeLabel,
         );

@@ -14,6 +14,8 @@ import '../../../home/application/library_store.dart';
 import '../dialogs/delete_folder_dialog.dart';
 import '../dialogs/rename_folder_dialog.dart';
 import 'new_folder_sheet.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Bottom sheet displaying actions for a folder (Rename, Style, Select, Delete).
 class FolderOptionsSheet extends ConsumerWidget {
@@ -87,7 +89,11 @@ class FolderOptionsSheet extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    currentFolder.summaryText,
+                    ref.watch(appDateFormatterProvider).folderSummary(
+                      itemCount: currentFolder.itemCount,
+                      lastModified: currentFolder.lastModified,
+                      now: ref.watch(libraryClockProvider)(),
+                    ),
                     style: AppTypography.bodySm.copyWith(
                       color: context.mutedText,
                     ),

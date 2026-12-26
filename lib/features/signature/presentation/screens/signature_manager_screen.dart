@@ -18,6 +18,7 @@ import '../../application/saved_signatures_provider.dart';
 import '../../domain/saved_signature.dart';
 import '../sheets/signature_pad_sheet.dart';
 import '../widgets/signature_strokes_painter.dart';
+import '../../../settings/application/date_formatter_provider.dart';
 
 /// Displays and manages up to 5 saved handwritten signatures.
 class SignatureManagerScreen extends ConsumerStatefulWidget {
@@ -159,7 +160,7 @@ class _SignatureManagerScreenState
   }
 }
 
-class _SignatureCard extends StatelessWidget {
+class _SignatureCard extends ConsumerWidget {
   const _SignatureCard({
     required this.signature,
     required this.surface,
@@ -175,7 +176,11 @@ class _SignatureCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final DateTime? createdAt = signature.createdAt;
+    final String created = createdAt == null
+        ? signature.createdLabel
+        : 'Created ${ref.watch(appDateFormatterProvider).date(createdAt)}';
     return Container(
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
@@ -217,7 +222,7 @@ class _SignatureCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      signature.createdLabel,
+                      created,
                       style: AppTypography.bodySm.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
