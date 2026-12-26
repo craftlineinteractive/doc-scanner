@@ -1638,6 +1638,10 @@ class _GalleryPermissionsNotifier extends PermissionsNotifier {
 
   @override
   PermissionsState build() => PermissionsState(camera: _camStatus);
+
+  /// A preview must not ask the phone, even outside demo mode.
+  @override
+  bool get isLive => false;
 }
 
 class _GalleryAppLockSettingsNotifier extends AppLockSettingsNotifier {

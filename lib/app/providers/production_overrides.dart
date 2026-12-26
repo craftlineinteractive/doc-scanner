@@ -13,6 +13,10 @@ import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
 import '../../features/settings/application/settings_coordinator.dart';
 import '../../features/settings/data/database_settings_store.dart';
+import '../../features/system_states/application/network_providers.dart';
+import '../../features/system_states/application/permission_service_provider.dart';
+import '../../features/system_states/data/permission_handler_service.dart';
+import '../../features/system_states/data/plugin_connectivity_service.dart';
 import '../../features/tags/application/tags_store.dart';
 import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
@@ -66,6 +70,16 @@ List<Override> productionOverrides(AppBootstrapResult result) {
     referencedPathsSourceProvider.overrideWith(
       (Ref ref) => DbReferencedPathsSource(ref.watch(appDatabaseProvider)),
     ),
+    productionPermissionServiceProvider.overrideWith(
+      (Ref ref) =>
+          PermissionHandlerService(logger: ref.watch(appLoggerProvider)),
+    ),
+    productionConnectivityServiceProvider.overrideWith((Ref ref) {
+      final PluginConnectivityService service =
+          PluginConnectivityService.device(logger: ref.watch(appLoggerProvider));
+      ref.onDispose(service.dispose);
+      return service;
+    }),
     startupTempCleanupDelayProvider.overrideWithValue(
       const Duration(seconds: 10),
     ),

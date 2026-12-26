@@ -269,6 +269,14 @@ void main() {
     testWidgets('the debug Demo switch closes and reopens real data', (
       WidgetTester tester,
     ) async {
+      // Real data mode watches the network through this plugin channel.
+      tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+        const EventChannel('dev.fluttercommunity.plus/connectivity_status'),
+        MockStreamHandler.inline(
+          onListen: (_, MockStreamHandlerEventSink events) =>
+              events.success(<String>['wifi']),
+        ),
+      );
       final DemoDataController demo = DemoDataController.instance;
       addTearDown(demo.resetForTest);
       Future<void> until(bool Function() done) async {

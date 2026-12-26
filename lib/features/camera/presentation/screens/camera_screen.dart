@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/camera/camera_top_bar.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/permission_denied_view.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
@@ -58,13 +63,53 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _isSettingsOpen = false;
   bool _showingQrModal = false;
   int _qrMockIndex = 0;
+  bool _paramsPending = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _applyInitialParams();
+      if (!mounted) return;
+      final PermissionsNotifier permissions = ref.read(
+        permissionsProvider.notifier,
+      );
+      if (!permissions.isLive) {
+        _applyInitialParams();
+        return;
+      }
+      _paramsPending = true;
+      unawaited(_askForCamera(permissions.ensureCamera));
     });
+  }
+
+  /// Runs [ask], then opens the camera as requested once access is allowed.
+  Future<void> _askForCamera(Future<AppFailure?> Function() ask) async {
+    final AppFailure? failure = await ask();
+    if (!mounted) return;
+    if (failure != null) _showFailure(userMessage(failure));
+    _applyPendingParams();
+  }
+
+  void _applyPendingParams() {
+    if (!_paramsPending || !ref.read(permissionsProvider).isCameraGranted) {
+      return;
+    }
+    _paramsPending = false;
+    _applyInitialParams();
+  }
+
+  void _showFailure(FailureMessage message) => showAppSnackbar(
+    context: context,
+    message: '${message.title}: ${message.body}',
+  );
+
+  Future<void> _openPhoneSettings() async {
+    final bool opened = await ref
+        .read(permissionsProvider.notifier)
+        .openSettings();
+    if (!opened && mounted) {
+      _showFailure(FailureMessages.permissionPermanentlyDenied);
+    }
   }
 
   @override
@@ -232,6 +277,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   @override
   Widget build(BuildContext context) {
     final PermissionsState perms = ref.watch(permissionsProvider);
+    final PermissionsNotifier permissions = ref.read(
+      permissionsProvider.notifier,
+    );
+    final bool live = permissions.isLive;
+    // Access can also be allowed in the phone settings while this is open.
+    ref.listen<PermissionsState>(permissionsProvider, (_, _) {
+      if (!_paramsPending) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyPendingParams();
+      });
+    });
     if (perms.isCameraDenied) {
       return Scaffold(
         appBar: BackTitleBar(
@@ -247,11 +303,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         body: PermissionDeniedView(
           permission: AppPermissionType.camera,
           permanentlyDenied: perms.isCameraPermanentlyDenied,
-          onAllowPressed: () =>
-              ref.read(permissionsProvider.notifier).grantCamera(),
+          onAllowPressed: () => live
+              ? unawaited(_askForCamera(permissions.requestCamera))
+              : permissions.grantCamera(),
+          onOpenSettings: live ? _openPhoneSettings : null,
           onImportGallery: () => AddDocumentSheet.show(context),
         ),
       );
+    }
+
+    if (live && !perms.isCameraGranted) {
+      // Waiting for the phone's answer: never show the camera without it.
+      return const Scaffold(backgroundColor: Colors.black);
     }
 
     final mode = ref.watch(cameraModeProvider);

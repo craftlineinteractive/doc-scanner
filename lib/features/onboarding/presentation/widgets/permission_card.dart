@@ -33,15 +33,18 @@ class PermissionCard extends StatelessWidget {
     final StatusChipVariant chipVariant;
     switch (status) {
       case PermissionStatus.granted:
+      case PermissionStatus.limited:
         chipLabel = 'Allowed';
         chipVariant = StatusChipVariant.success;
         break;
       case PermissionStatus.denied:
       case PermissionStatus.permanentlyDenied:
+      case PermissionStatus.restricted:
         chipLabel = 'Denied';
         chipVariant = StatusChipVariant.destructive;
         break;
       case PermissionStatus.notAsked:
+      case PermissionStatus.notRequired:
         chipLabel = defaultBadgeLabel;
         chipVariant = defaultBadgeLabel == 'Required'
             ? StatusChipVariant.primary

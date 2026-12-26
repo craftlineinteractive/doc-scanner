@@ -13,11 +13,13 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/theme_presets.dart';
 import '../core/widgets/feedback/app_snackbar.dart';
 import '../features/home/application/home_providers.dart';
+import '../features/onboarding/application/permissions_provider.dart';
 import '../features/settings/application/settings_coordinator.dart';
 import '../features/settings/application/settings_provider.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/settings/domain/settings_codec.dart';
 import '../features/settings/domain/settings_keys.dart';
+import '../features/system_states/application/network_providers.dart';
 import '../features/themes/application/theme_providers.dart';
 import '../features/trash/application/trash_purge_scheduler.dart';
 import 'app_lock_gate.dart';
@@ -100,6 +102,12 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
 
   void _handleAppResume() {
     if (!mounted) return;
+    if (ref.exists(permissionsProvider)) {
+      unawaited(ref.read(permissionsProvider.notifier).onAppResumed());
+    }
+    if (ref.exists(connectivityServiceProvider)) {
+      unawaited(ref.read(connectivityServiceProvider).refresh());
+    }
     if (ref.read(disableStartupMaintenanceProvider)) return;
     final TrashPurgeScheduler? scheduler = ref.read(trashPurgeSchedulerProvider);
     if (scheduler != null) {

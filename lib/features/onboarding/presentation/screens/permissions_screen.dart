@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_durations.dart';
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/failure_messages.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -12,6 +14,7 @@ import '../../../../core/widgets/brand/illustration_frame.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/first_run_provider.dart';
 import '../../application/permissions_provider.dart';
 import '../widgets/illustrations/permissions_header_illustration.dart';
@@ -31,6 +34,7 @@ class PermissionsScreen extends ConsumerStatefulWidget {
 
 class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   Timer? _continueTimer;
+  bool _asking = false;
 
   @override
   void initState() {
@@ -58,6 +62,8 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
         notifier.requestAll();
       } else if (widget.initialState == 'default') {
         notifier.reset();
+      } else {
+        unawaited(notifier.refresh());
       }
     });
   }
@@ -68,9 +74,23 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     super.dispose();
   }
 
-  void _handleAllowAccess() {
-    ref.read(permissionsProvider.notifier).requestAll();
+  Future<void> _handleAllowAccess() async {
+    final PermissionsNotifier permissions = ref.read(
+      permissionsProvider.notifier,
+    );
+    if (permissions.isLive) {
+      if (_asking) return;
+      _asking = true;
+      final AppFailure? failure = await permissions.requestCamera();
+      _asking = false;
+      if (!mounted) return;
+      if (failure != null) _showFailure(userMessage(failure));
+    } else {
+      permissions.requestAll();
+    }
     ref.read(firstRunProvider.notifier).markPermissionsHandled();
+    // A refusal stays on this screen, which now explains it.
+    if (!ref.read(permissionsProvider).isCameraGranted) return;
     _continueTimer?.cancel();
     _continueTimer = Timer(AppDurations.normal, () {
       if (!mounted) return;
@@ -78,7 +98,32 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     });
   }
 
+  void _showFailure(FailureMessage message) => showAppSnackbar(
+    context: context,
+    message: '${message.title}: ${message.body}',
+  );
+
+  Future<void> _handleOpenSettings() async {
+    final PermissionsNotifier permissions = ref.read(
+      permissionsProvider.notifier,
+    );
+    if (!permissions.isLive) {
+      showStubNotice(
+        context,
+        StubKind.openSettings,
+        'Opening Settings',
+        preview: true,
+      );
+      return;
+    }
+    final bool opened = await permissions.openSettings();
+    if (!opened && mounted) {
+      _showFailure(FailureMessages.permissionPermanentlyDenied);
+    }
+  }
+
   void _handleNotNow() {
+    _continueTimer?.cancel();
     ref.read(firstRunProvider.notifier).markPermissionsHandled();
     context.push(AppRoutes.signIn);
   }
@@ -87,6 +132,11 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   Widget build(BuildContext context) {
     final PermissionsState state = ref.watch(permissionsProvider);
     final bool isDenied = state.isCameraDenied;
+    // After one refusal Android can still ask, so keep offering that.
+    final bool useSettings =
+        isDenied &&
+        (state.isCameraPermanentlyDenied ||
+            !ref.read(permissionsProvider.notifier).isLive);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -184,14 +234,9 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   PrimaryButton(
-                    label: isDenied ? 'Open Settings' : 'Allow Access',
-                    onPressed: isDenied
-                        ? () => showStubNotice(
-                            context,
-                            StubKind.openSettings,
-                            'Opening Settings',
-                            preview: true,
-                          )
+                    label: useSettings ? 'Open Settings' : 'Allow Access',
+                    onPressed: useSettings
+                        ? _handleOpenSettings
                         : _handleAllowAccess,
                   ),
                   const SizedBox(height: AppSpacing.xs),
