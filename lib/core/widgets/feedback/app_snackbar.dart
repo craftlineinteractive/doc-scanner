@@ -9,12 +9,16 @@ SnackBar _buildAppSnackBar({
   VoidCallback? onUndo,
   required String undoLabel,
   required Duration duration,
+  required bool keepOpen,
 }) {
   return SnackBar(
     content: Text(message),
     behavior: SnackBarBehavior.floating,
     shape: const RoundedRectangleBorder(borderRadius: AppRadii.roundedInput),
     duration: duration,
+    // Flutter keeps a snackbar with an action open forever by default. Only
+    // screen reader users, who need longer to reach Undo, get that.
+    persist: onUndo != null && keepOpen,
     action: onUndo != null
         ? SnackBarAction(
             label: undoLabel,
@@ -41,6 +45,7 @@ void showAppSnackbar({
       onUndo: onUndo,
       undoLabel: undoLabel,
       duration: duration,
+      keepOpen: MediaQuery.accessibleNavigationOf(context),
     ),
   );
 }
@@ -62,6 +67,7 @@ void showAppSnackbarOnMessenger({
       onUndo: onUndo,
       undoLabel: undoLabel,
       duration: duration,
+      keepOpen: MediaQuery.accessibleNavigationOf(messenger.context),
     ),
   );
 }
