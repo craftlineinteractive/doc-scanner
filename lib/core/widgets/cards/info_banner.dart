@@ -18,7 +18,7 @@ class InfoBanner extends StatelessWidget {
     this.isWarning = false,
     this.actionLabel,
     this.onActionPressed,
-    this.subtitleMaxLines = 1,
+    this.subtitleMaxLines = 8,
   });
 
   final String title;

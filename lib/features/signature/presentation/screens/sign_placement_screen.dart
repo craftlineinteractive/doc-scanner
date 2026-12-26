@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
@@ -208,9 +209,15 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
                           label: item.name,
                           child: ChoiceChip(
                             selected: selected,
-                            avatar: SizedBox(
+                            // White paper behind the ink keeps every pen
+                            // colour visible on dark and selected chips.
+                            avatar: Container(
                               width: 28,
                               height: 18,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: AppRadii.roundedSm,
+                              ),
                               child: CustomPaint(
                                 painter: SignatureStrokesPainter(
                                   strokes: item.strokes,

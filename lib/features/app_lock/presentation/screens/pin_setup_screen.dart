@@ -139,7 +139,8 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           SizedBox(
-                            height: 24,
+                            height:
+                                MediaQuery.textScalerOf(context).scale(12) * 2,
                             child: Semantics(
                               liveRegion: true,
                               child: setup.error == null

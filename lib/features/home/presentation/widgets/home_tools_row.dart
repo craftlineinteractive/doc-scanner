@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -37,8 +38,9 @@ class HomeToolsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double labelSize = MediaQuery.textScalerOf(context).scale(12);
     return SizedBox(
-      height: 70 + MediaQuery.textScalerOf(context).scale(34),
+      height: 70 + labelSize * 2.9,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -52,7 +54,7 @@ class HomeToolsRow extends StatelessWidget {
             excludeSemantics: true,
             onTap: () => GoRouter.maybeOf(context)?.push(item.route),
             child: SizedBox(
-              width: 76,
+              width: math.max(76, labelSize * 5.6),
               child: Column(
                 children: <Widget>[
                   Material(

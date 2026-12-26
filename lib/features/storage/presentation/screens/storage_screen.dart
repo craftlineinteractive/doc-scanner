@@ -94,7 +94,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                       title: 'Low device storage',
                       subtitle: 'Your device is running low on space.',
                       isWarning: true,
-                      subtitleMaxLines: 2,
+                      subtitleMaxLines: 8,
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),

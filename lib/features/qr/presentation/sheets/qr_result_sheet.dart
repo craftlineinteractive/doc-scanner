@@ -88,7 +88,7 @@ class QrResultSheet extends StatelessWidget {
               title: 'Content shortened',
               subtitle: 'Long QR payloads are trimmed to 4,000 characters.',
               icon: Icon(Symbols.info_rounded),
-              subtitleMaxLines: 2,
+              subtitleMaxLines: 8,
             ),
           ],
           const SizedBox(height: AppSpacing.md),

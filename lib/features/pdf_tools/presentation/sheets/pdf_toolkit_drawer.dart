@@ -65,6 +65,7 @@ class PdfToolkitDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
+    final bool largeText = MediaQuery.textScalerOf(context).scale(12) > 13.5;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -119,13 +120,13 @@ class PdfToolkitDrawer extends StatelessWidget {
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          mainAxisExtent: 84,
-                        ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: largeText ? 3 : 4,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      mainAxisExtent:
+                          48 + MediaQuery.textScalerOf(context).scale(12) * 3,
+                    ),
                     itemCount: MockPdfTools.documentTools.length,
                     itemBuilder: (BuildContext context, int index) {
                       final PdfTool tool = MockPdfTools.documentTools[index];
@@ -160,7 +161,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                                 style: AppTypography.labelSm.copyWith(
                                   color: onSurface,
                                 ),
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                               ),
@@ -221,7 +222,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                                           style: AppTypography.labelSm.copyWith(
                                             color: onSurface,
                                           ),
-                                          maxLines: 1,
+                                          maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
@@ -292,7 +293,7 @@ class PdfToolkitDrawer extends StatelessWidget {
                                           style: AppTypography.labelSm.copyWith(
                                             color: onSurface,
                                           ),
-                                          maxLines: 1,
+                                          maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(

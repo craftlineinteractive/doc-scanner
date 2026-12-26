@@ -170,7 +170,7 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
                         'You can save up to 5 signatures. Delete one to add another.',
                     icon: Icon(Symbols.warning_rounded),
                     isWarning: true,
-                    subtitleMaxLines: 2,
+                    subtitleMaxLines: 8,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],

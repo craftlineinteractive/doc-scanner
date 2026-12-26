@@ -71,7 +71,7 @@ class ForgotPinSheet extends ConsumerWidget {
             title: 'Not signed in',
             subtitle:
                 "You aren't signed in. The only way to remove app lock is to reinstall the app, which deletes documents that aren't backed up.",
-            subtitleMaxLines: 4,
+            subtitleMaxLines: 8,
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(

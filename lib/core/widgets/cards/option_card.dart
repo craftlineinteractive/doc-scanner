@@ -106,7 +106,7 @@ class OptionCard extends StatelessWidget {
                       style: AppTypography.bodySm.copyWith(
                         color: context.mutedText,
                       ),
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],

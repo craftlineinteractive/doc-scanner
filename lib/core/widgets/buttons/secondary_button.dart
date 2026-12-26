@@ -60,10 +60,13 @@ class SecondaryButton extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
             ],
             Flexible(
-              child: Text(
-                label,
-                style: AppTypography.headlineSm.copyWith(color: fg),
-                overflow: TextOverflow.ellipsis,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: AppTypography.headlineSm.copyWith(color: fg),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ],

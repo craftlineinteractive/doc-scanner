@@ -159,13 +159,16 @@ class _PanelChip extends StatelessWidget {
                 ),
                 const SizedBox(width: 3),
                 Flexible(
-                  child: Text(
-                    label,
-                    style: AppTypography.labelSm.copyWith(
-                      color: isPrimary ? docColors.onAccent : onSurface,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: AppTypography.labelSm.copyWith(
+                        color: isPrimary ? docColors.onAccent : onSurface,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

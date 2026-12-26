@@ -239,7 +239,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           SizedBox(
-                            height: 36,
+                            height:
+                                MediaQuery.textScalerOf(context).scale(12) * 3,
                             child: Semantics(
                               liveRegion: true,
                               child: isLockedOut

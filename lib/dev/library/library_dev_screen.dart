@@ -152,7 +152,6 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
             color: Theme.of(context).cardTheme.color,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadii.roundedCard,
-              side: BorderSide(color: docColors.hairline),
             ),
             child: SwitchListTile(
               title: const Text('Slow Merge Delay (1.2s / page)'),
@@ -174,7 +173,6 @@ class _LibraryDevScreenState extends ConsumerState<LibraryDevScreen> {
             color: Theme.of(context).cardTheme.color,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadii.roundedCard,
-              side: BorderSide(color: docColors.hairline),
             ),
             child: SwitchListTile(
               title: const Text('Slow Delete Delay (1.2s / file)'),
@@ -399,12 +397,10 @@ class _SnapshotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     return Material(
       color: Theme.of(context).cardTheme.color,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: docColors.hairline),
       ),
       child: Padding(
         padding: AppSpacing.cardPadding,

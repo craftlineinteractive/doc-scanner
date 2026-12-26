@@ -12,7 +12,6 @@ import '../../core/storage/vault_layout.dart';
 import '../../core/storage/vault_maintenance.dart';
 import '../../core/storage/vault_selftest.dart';
 import '../../core/storage/vault_stats.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -373,7 +372,6 @@ class _DevCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +379,7 @@ class _DevCard extends StatelessWidget {
           Text(
             title,
             style: AppTypography.labelSm.copyWith(
-              color: AppColors.textMuted,
+              color: context.mutedText,
               fontWeight: FontWeight.w700,
             ),
           ),

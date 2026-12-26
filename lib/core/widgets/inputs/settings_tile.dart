@@ -104,10 +104,10 @@ class SettingsTile extends StatelessWidget {
                 if (valueText != null) ...<Widget>[
                   const SizedBox(width: AppSpacing.sm),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 130),
+                    constraints: const BoxConstraints(maxWidth: 104),
                     child: Text(
                       valueText!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
                       style: AppTypography.bodyMd.copyWith(

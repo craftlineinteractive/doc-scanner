@@ -288,11 +288,14 @@ class _ActionPillButton extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 48),
       child: OutlinedButton(
         onPressed: onPressed,
-        child: Text(
-          label,
-          style: AppTypography.labelMd.copyWith(color: primary),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: AppTypography.labelMd.copyWith(color: primary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );

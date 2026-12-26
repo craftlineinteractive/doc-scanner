@@ -48,7 +48,7 @@ class UiGalleryScreen extends ConsumerWidget {
               Symbols.speed_rounded,
               color: frameTimingOn
                   ? Theme.of(context).colorScheme.primary
-                  : AppColors.textMuted,
+                  : context.mutedText,
             ),
           ),
           Padding(
@@ -139,7 +139,6 @@ class UiGalleryScreen extends ConsumerWidget {
                 color: Theme.of(context).cardTheme.color,
                 shape: RoundedRectangleBorder(
                   borderRadius: AppRadii.roundedCard,
-                  side: BorderSide(color: docColors.hairline),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ListView.separated(
@@ -165,7 +164,7 @@ class UiGalleryScreen extends ConsumerWidget {
                       subtitle: Text(
                         item.subtitle,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                         ),
                       ),
                       trailing: Row(
@@ -189,10 +188,10 @@ class UiGalleryScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                          const Icon(
+                          Icon(
                             Symbols.chevron_right_rounded,
                             size: 20,
-                            color: AppColors.textMuted,
+                            color: context.mutedText,
                           ),
                         ],
                       ),
@@ -225,14 +224,12 @@ class _DemoDataControlCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -285,7 +282,7 @@ class _DeveloperToolsCard extends StatelessWidget {
             child: Text(
               'Developer tools',
               style: AppTypography.labelMd.copyWith(
-                color: AppColors.textMuted,
+                color: context.mutedText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -294,7 +291,6 @@ class _DeveloperToolsCard extends StatelessWidget {
             color: Theme.of(context).cardTheme.color,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadii.roundedCard,
-              side: BorderSide(color: docColors.hairline),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -318,13 +314,13 @@ class _DeveloperToolsCard extends StatelessWidget {
                   subtitle: Text(
                     'Schema version, pragmas, counts & rolled-back self-test',
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Symbols.chevron_right_rounded,
                     size: 20,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   onTap: onOpenDatabase,
                 ),
@@ -347,13 +343,13 @@ class _DeveloperToolsCard extends StatelessWidget {
                   subtitle: Text(
                     'Seed dead5eed data, wipe, check invariants & slow merge',
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Symbols.chevron_right_rounded,
                     size: 20,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   onTap: onOpenLibrary,
                 ),
@@ -376,13 +372,13 @@ class _DeveloperToolsCard extends StatelessWidget {
                   subtitle: Text(
                     'Layout v1, area byte counts, free space & self-test',
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Symbols.chevron_right_rounded,
                     size: 20,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   onTap: onOpenStorage,
                 ),

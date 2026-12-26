@@ -99,7 +99,7 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
                           title: doc.sections.first.heading,
                           subtitle: doc.sections.first.paragraphs.join(' '),
                           isWarning: true,
-                          subtitleMaxLines: 4,
+                          subtitleMaxLines: 8,
                         ),
                       ),
                     ),

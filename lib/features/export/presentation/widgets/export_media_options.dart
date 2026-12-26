@@ -134,7 +134,7 @@ class TextAndWordOptionsSection extends StatelessWidget {
           const InfoBanner(
             title: 'OCR Text Export',
             subtitle: 'Text is extracted from the scanned pages using OCR.',
-            subtitleMaxLines: 2,
+            subtitleMaxLines: 8,
             icon: Icon(Symbols.text_fields_rounded),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -154,7 +154,7 @@ class TextAndWordOptionsSection extends StatelessWidget {
           title: 'Word Document Conversion',
           subtitle:
               'Pages are converted to an editable document using OCR. Layout may differ.',
-          subtitleMaxLines: 3,
+          subtitleMaxLines: 8,
           icon: Icon(Symbols.description_rounded),
         ),
         if (!isPremium) ...<Widget>[

@@ -51,13 +51,16 @@ class PrimaryButton extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                   ],
                   Flexible(
-                    child: Text(
-                      label,
-                      style: AppTypography.headlineSm.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: AppTypography.headlineSm.copyWith(
+                          color: fg,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

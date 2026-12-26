@@ -4,7 +4,6 @@ import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/theme/doc_colors.dart';
 import '../../core/widgets/feedback/app_error_view.dart';
 import '../../core/widgets/feedback/connectivity_banner.dart';
 import '../../core/widgets/feedback/no_internet_view.dart';
@@ -49,8 +48,6 @@ class _ComponentsPageState extends State<ComponentsPage> {
       data: _selectedThemeData,
       child: Builder(
         builder: (BuildContext themedContext) {
-          final DocColors docColors = themedContext.docColors;
-
           return Scaffold(
             backgroundColor: Theme.of(themedContext).scaffoldBackgroundColor,
             appBar: AppBar(
@@ -59,10 +56,17 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.md),
                   child: Center(
-                    child: SegmentedPill<String>(
-                      items: const <String>['Light', 'Dark', 'Camera'],
-                      selectedItem: _activeTheme,
-                      onSelected: (val) => setState(() => _activeTheme = val),
+                    child: SizedBox(
+                      width: 190,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SegmentedPill<String>(
+                          items: const <String>['Light', 'Dark', 'Camera'],
+                          selectedItem: _activeTheme,
+                          onSelected: (val) =>
+                              setState(() => _activeTheme = val),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -86,7 +90,6 @@ class _ComponentsPageState extends State<ComponentsPage> {
                   decoration: BoxDecoration(
                     color: Theme.of(themedContext).cardTheme.color,
                     borderRadius: AppRadii.roundedCard,
-                    border: Border.all(color: docColors.hairline),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(

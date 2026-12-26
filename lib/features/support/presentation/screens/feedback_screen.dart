@@ -279,7 +279,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         title: 'Opens in your email app',
                         subtitle:
                             'Doc Scanner has no server that receives feedback. Sending opens your email app with your message ready to send.',
-                        subtitleMaxLines: 3,
+                        subtitleMaxLines: 8,
                       ),
                     ],
                   ),

@@ -318,7 +318,7 @@ class _BackupErrorBanner extends StatelessWidget {
     return InfoBanner(
       title: kind.message,
       subtitle: _subtitle,
-      subtitleMaxLines: 2,
+      subtitleMaxLines: 8,
       isDestructive: !kind.isWarning,
       isWarning: kind.isWarning,
       icon: Icon(_icon),

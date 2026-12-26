@@ -180,7 +180,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                       subtitle:
                           'Deleting your account does not cancel your subscription. Cancel it in Google Play first to avoid further charges.',
                       isWarning: true,
-                      subtitleMaxLines: 4,
+                      subtitleMaxLines: 8,
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),

@@ -74,6 +74,7 @@ class _FeatureItem extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurface,
             ),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ),

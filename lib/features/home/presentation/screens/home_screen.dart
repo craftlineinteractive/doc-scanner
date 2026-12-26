@@ -313,6 +313,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     InfoBanner(
                                       title: AppStrings.edgeOcrActive,
                                       subtitle: AppStrings.edgeOcrSubtitle,
+                                      subtitleMaxLines: 2,
                                       icon: const Icon(
                                         Symbols.auto_read_play_rounded,
                                       ),

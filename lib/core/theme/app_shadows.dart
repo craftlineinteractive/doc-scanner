@@ -12,9 +12,4 @@ class AppShadows {
       blurRadius: 24,
     ),
   ];
-
-  // Old names, removed once every feature uses the flat style.
-  static const List<BoxShadow> level1 = <BoxShadow>[];
-  static const List<BoxShadow> level2 = <BoxShadow>[];
-  static const List<BoxShadow> level3 = floating;
 }

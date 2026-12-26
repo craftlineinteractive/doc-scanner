@@ -65,7 +65,7 @@ class AddDocumentSheet extends ConsumerWidget {
               isWarning: true,
               title: 'Photo access is off',
               subtitle: 'Photo access is off. Allow access to import images.',
-              subtitleMaxLines: 2,
+              subtitleMaxLines: 8,
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

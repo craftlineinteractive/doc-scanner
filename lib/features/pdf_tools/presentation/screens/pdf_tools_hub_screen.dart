@@ -148,8 +148,9 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
                                       mainAxisExtent:
                                           78 +
                                           MediaQuery.textScalerOf(
-                                            context,
-                                          ).scale(52),
+                                                context,
+                                              ).scale(13) *
+                                              4,
                                     ),
                                 itemCount: sec.tools.length,
                                 itemBuilder: (BuildContext context, int tIdx) {

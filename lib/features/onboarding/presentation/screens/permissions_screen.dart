@@ -179,7 +179,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                           'Camera access is turned off. Turn it on in Settings to scan.',
                       icon: Icon(Symbols.warning_rounded),
                       isDestructive: true,
-                      subtitleMaxLines: 2,
+                      subtitleMaxLines: 8,
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

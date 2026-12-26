@@ -98,9 +98,13 @@ class CameraViewfinder extends StatelessWidget {
                 .fadeIn(),
           Positioned(
             bottom: 30,
-            child: _buildHintPill(
-              context,
-              'Hold steady • Detecting document edges',
+            left: 8,
+            right: 8,
+            child: Center(
+              child: _buildHintPill(
+                context,
+                'Hold steady • Detecting document edges',
+              ),
             ),
           ),
         ],
@@ -123,12 +127,16 @@ class CameraViewfinder extends StatelessWidget {
           ),
           Positioned(
             bottom: 40,
-            child: _buildHintPill(
-              context,
-              idCardFlipped
-                  ? 'Now flip to the BACK side'
-                  : 'Place ID Card within the frame',
-              isHighlighted: idCardFlipped,
+            left: 8,
+            right: 8,
+            child: Center(
+              child: _buildHintPill(
+                context,
+                idCardFlipped
+                    ? 'Now flip to the BACK side'
+                    : 'Place ID Card within the frame',
+                isHighlighted: idCardFlipped,
+              ),
             ),
           ),
         ],
@@ -156,11 +164,15 @@ class CameraViewfinder extends StatelessWidget {
             Container(height: 230, width: 2, color: AppColors.cameraAccent),
           Positioned(
             bottom: 35,
-            child: _buildHintPill(
-              context,
-              bookScanType == BookScanType.twoPages
-                  ? 'Two pages auto-split active'
-                  : 'Align book pages inside frame',
+            left: 8,
+            right: 8,
+            child: Center(
+              child: _buildHintPill(
+                context,
+                bookScanType == BookScanType.twoPages
+                    ? 'Two pages auto-split active'
+                    : 'Align book pages inside frame',
+              ),
             ),
           ),
         ],
@@ -175,9 +187,13 @@ class CameraViewfinder extends StatelessWidget {
         children: <Widget>[
           Positioned(
             bottom: 230,
-            child: _buildHintPill(
-              context,
-              'Optimal lighting detected • High contrast',
+            left: 8,
+            right: 8,
+            child: Center(
+              child: _buildHintPill(
+                context,
+                'Optimal lighting detected • High contrast',
+              ),
             ),
           ),
         ],
@@ -241,19 +257,22 @@ class CameraViewfinder extends StatelessWidget {
     String text, {
     bool isHighlighted = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: isHighlighted
-            ? AppColors.cameraAccent
-            : Colors.black.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: AppTypography.labelSm.copyWith(
-          color: isHighlighted ? AppColors.textPrimary : Colors.white,
-          fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: isHighlighted
+              ? AppColors.cameraAccent
+              : Colors.black.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          text,
+          style: AppTypography.labelSm.copyWith(
+            color: isHighlighted ? AppColors.textPrimary : Colors.white,
+            fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ),
     );

@@ -175,7 +175,7 @@ class LocalBackupScreen extends ConsumerWidget {
                     subtitle:
                         'Local backups stay on this device. If you lose or reset the phone they are lost too. Turn on Google Drive backup for protection.',
                     isWarning: true,
-                    subtitleMaxLines: 4,
+                    subtitleMaxLines: 8,
                     actionLabel: 'Set up Drive backup',
                     onActionPressed: () => context.push(AppRoutes.backup),
                   ),

@@ -106,7 +106,7 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
                 title: 'Large attachment',
                 subtitle:
                     'Attachment exceeds 20 MB. Consider compressing the PDF before sending.',
-                subtitleMaxLines: 2,
+                subtitleMaxLines: 8,
               ),
               const SizedBox(height: AppSpacing.md),
             ],
