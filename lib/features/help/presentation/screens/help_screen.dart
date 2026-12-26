@@ -50,7 +50,9 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
       if (widget.initialOpenId != null && widget.initialOpenId!.isNotEmpty) {
         _expandedIds.add(widget.initialOpenId!);
       }
-      WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialParams());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _applyInitialParams(),
+      );
     }
   }
 
@@ -109,86 +111,93 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                         ),
                       ),
                     ),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: ChoiceChip(
-                      label: const Text('All'),
-                      selected: search.category == null,
-                      onSelected: (_) => ref
-                          .read(helpSearchProvider.notifier)
-                          .setCategory(null),
+                  SizedBox(
+                    height: 48,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: ChoiceChip(
+                            label: const Text('All'),
+                            selected: search.category == null,
+                            onSelected: (_) => ref
+                                .read(helpSearchProvider.notifier)
+                                .setCategory(null),
+                          ),
+                        ),
+                        for (final FaqCategory category in FaqCategory.values)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: ChoiceChip(
+                              label: Text(category.label),
+                              selected: search.category == category,
+                              onSelected: (_) => ref
+                                  .read(helpSearchProvider.notifier)
+                                  .setCategory(category),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  for (final FaqCategory category in FaqCategory.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: ChoiceChip(
-                        label: Text(category.label),
-                        selected: search.category == category,
-                        onSelected: (_) => ref
-                            .read(helpSearchProvider.notifier)
-                            .setCategory(category),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Expanded(
-              child: items.isEmpty
-                  ? EmptyState(
-                      primaryIcon: Symbols.help_outline_rounded,
-                      title: 'No answers found',
-                      description: 'Try different words or contact us.',
-                      action: PrimaryButton(
-                        label: 'Contact us',
-                        onPressed: () => _openFeedback('question'),
-                      ),
-                      showScanHints: false,
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.xs,
-                        AppSpacing.lg,
-                        AppSpacing.xl,
-                      ),
-                      itemCount: items.length + 1,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.md),
-                      itemBuilder: (BuildContext context, int index) {
-                        if (index == items.length) {
-                          return HelpFooterCard(
-                            onContactUs: () => _openFeedback('question'),
-                            onSendFeedback: () => _openFeedback('problem'),
-                          );
-                        }
-                        final FaqItem item = items[index];
-                        final bool expanded = _expandedIds.contains(item.id);
-                        return FaqAccordionCard(
-                          item: item,
-                          isExpanded: expanded,
-                          query: search.query,
-                          onToggle: () {
-                            setState(() {
-                              if (expanded) {
-                                _expandedIds.remove(item.id);
-                              } else {
-                                _expandedIds.add(item.id);
+                  const SizedBox(height: AppSpacing.sm),
+                  Expanded(
+                    child: items.isEmpty
+                        ? EmptyState(
+                            primaryIcon: Symbols.help_outline_rounded,
+                            title: 'No answers found',
+                            description: 'Try different words or contact us.',
+                            action: PrimaryButton(
+                              label: 'Contact us',
+                              onPressed: () => _openFeedback('question'),
+                            ),
+                            showScanHints: false,
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.xs,
+                              AppSpacing.lg,
+                              AppSpacing.xl,
+                            ),
+                            itemCount: items.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (BuildContext context, int index) {
+                              if (index == items.length) {
+                                return HelpFooterCard(
+                                  onContactUs: () => _openFeedback('question'),
+                                  onSendFeedback: () =>
+                                      _openFeedback('problem'),
+                                );
                               }
-                            });
-                          },
-                        );
-                      },
-                    ),
-            ),
-          ],
+                              final FaqItem item = items[index];
+                              final bool expanded = _expandedIds.contains(
+                                item.id,
+                              );
+                              return FaqAccordionCard(
+                                item: item,
+                                isExpanded: expanded,
+                                query: search.query,
+                                onToggle: () {
+                                  setState(() {
+                                    if (expanded) {
+                                      _expandedIds.remove(item.id);
+                                    } else {
+                                      _expandedIds.add(item.id);
+                                    }
+                                  });
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                ],
               ),
             ),
           ),

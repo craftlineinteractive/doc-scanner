@@ -14,6 +14,7 @@ import '../../domain/app_settings.dart';
 import '../dialogs/date_format_dialog.dart';
 import '../dialogs/recent_count_dialog.dart';
 import '../dialogs/theme_select_dialog.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Renders BACKUP & SYNC and APPEARANCE & HOME settings sections.
 class BackupAppearanceSections extends ConsumerWidget {
@@ -36,13 +37,16 @@ class BackupAppearanceSections extends ConsumerWidget {
     return Column(
       children: <Widget>[
         SettingsSection(
-          title: 'BACKUP & SYNC',
+          title: 'Backup & sync',
           children: <Widget>[
             SettingsTile(
               title: 'Auto Local Backup and Restore',
               subtitle: 'Protect your data from accidental loss',
               icon: const Icon(Symbols.shield_rounded),
-              valueText: ref.watch(localBackupSettingsProvider).autoFrequency.label,
+              valueText: ref
+                  .watch(localBackupSettingsProvider)
+                  .autoFrequency
+                  .label,
               onTap: () => context.push(AppRoutes.localBackup),
             ),
             SettingsTile(
@@ -55,7 +59,7 @@ class BackupAppearanceSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: 'APPEARANCE & HOME',
+          title: 'Appearance & home',
           children: <Widget>[
             SettingsTile(
               title: 'Theme',
@@ -100,7 +104,7 @@ class BackupAppearanceSections extends ConsumerWidget {
               subtitle: 'Show tools on home screen',
               icon: const Icon(Symbols.widgets_rounded),
               onTap: () => notifier.setToolsShortcut(!settings.toolsShortcut),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.toolsShortcut,
                 onChanged: notifier.setToolsShortcut,
               ),
@@ -110,7 +114,7 @@ class BackupAppearanceSections extends ConsumerWidget {
               subtitle: 'Show tags on home screen',
               icon: const Icon(Symbols.label_rounded),
               onTap: () => notifier.setTags(!settings.tags),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.tags,
                 onChanged: notifier.setTags,
               ),
@@ -128,7 +132,7 @@ class BackupAppearanceSections extends ConsumerWidget {
                   : onShowHintToast,
               trailing: IgnorePointer(
                 ignoring: !settings.tags,
-                child: Switch.adaptive(
+                child: PillSwitch(
                   value: settings.favouriteDocuments,
                   onChanged: settings.tags
                       ? notifier.setFavouriteDocuments
@@ -142,7 +146,7 @@ class BackupAppearanceSections extends ConsumerWidget {
               icon: const Icon(Symbols.history_rounded),
               onTap: () =>
                   notifier.setRecentDocuments(!settings.recentDocuments),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.recentDocuments,
                 onChanged: notifier.setRecentDocuments,
               ),

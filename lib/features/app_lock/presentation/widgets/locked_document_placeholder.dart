@@ -14,9 +14,8 @@ class LockedDocumentPlaceholder extends StatelessWidget {
     final DocColors docColors = context.docColors;
     return Container(
       decoration: BoxDecoration(
-        color: docColors.primaryTint,
+        color: docColors.surfaceSubdued,
         borderRadius: AppRadii.roundedInput,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Center(
         child: Icon(

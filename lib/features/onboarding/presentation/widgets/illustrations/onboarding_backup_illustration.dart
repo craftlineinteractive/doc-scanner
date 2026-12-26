@@ -47,11 +47,11 @@ class _OnboardingBackupPainter extends CustomPainter {
 
     canvas.drawPath(
       cloudPath.shift(const Offset(0, 4)),
-      Paint()..color = const Color(0x141E2340),
+      Paint()..color = const Color(0x14000000),
     );
     canvas.drawPath(cloudPath, Paint()..color = const Color(0xFFFFFFFF));
 
-    // Indigo padlock inside the cloud.
+    // Padlock inside the white cloud.
     final RRect lockBody = RRect.fromRectAndRadius(
       Rect.fromCenter(
         center: Offset(w * 0.48, h * 0.35),
@@ -60,7 +60,7 @@ class _OnboardingBackupPainter extends CustomPainter {
       ),
       const Radius.circular(4),
     );
-    canvas.drawRRect(lockBody, Paint()..color = accent);
+    canvas.drawRRect(lockBody, Paint()..color = AppColors.textPrimary);
     canvas.drawArc(
       Rect.fromCenter(
         center: Offset(w * 0.48, h * 0.29),
@@ -71,7 +71,7 @@ class _OnboardingBackupPainter extends CustomPainter {
       3.14159,
       false,
       Paint()
-        ..color = accent
+        ..color = AppColors.textPrimary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.8,
     );
@@ -125,7 +125,7 @@ class _OnboardingBackupPainter extends CustomPainter {
       Rect.fromLTWH(w * 0.20, h * 0.56, 46, 78),
       const Radius.circular(10),
     );
-    canvas.drawRRect(phoneRect, Paint()..color = const Color(0xFF1E2340));
+    canvas.drawRRect(phoneRect, Paint()..color = const Color(0xFF14171C));
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(w * 0.20 + 4, h * 0.56 + 6, 38, 66),
@@ -153,7 +153,7 @@ class _OnboardingBackupPainter extends CustomPainter {
         Rect.fromLTWH(w * 0.54 + 10, h * 0.58 + 14, 48, 8),
         const Radius.circular(4),
       ),
-      Paint()..color = accentTint,
+      Paint()..color = AppColors.primaryTint,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -10,6 +9,8 @@ import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../drawer/domain/drawer_user.dart';
 import '../../domain/backup_settings.dart';
 import '../../domain/backup_status.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 /// Google Drive account header card displayed when signed in.
 class BackupAccountCard extends StatelessWidget {
@@ -37,79 +38,80 @@ class BackupAccountCard extends StatelessWidget {
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: isDark ? null : AppShadows.level1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          InkWell(
-            onTap: onAccountTap,
-            borderRadius: AppRadii.roundedMd,
-            child: Row(
-              children: <Widget>[
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: docColors.primaryTint,
-                  child: Text(
-                    _initials(user.name),
-                  style: AppTypography.headlineSm.copyWith(
+    return SurfaceTheme(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: AppRadii.roundedCard,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            InkWell(
+              onTap: onAccountTap,
+              borderRadius: AppRadii.roundedMd,
+              child: Row(
+                children: <Widget>[
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: docColors.surfaceSubdued,
+                    child: Text(
+                      _initials(user.name),
+                      style: AppTypography.headlineSm.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          user.name,
+                          style: AppTypography.headlineSm.copyWith(
+                            color: onSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          user.email,
+                          style: AppTypography.bodySm.copyWith(color: muted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: onChangeAccountTap,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                ),
+                child: Text(
+                  'Change account',
+                  style: AppTypography.labelMd.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      user.name,
-                      style: AppTypography.headlineSm.copyWith(
-                        color: onSurface,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      user.email,
-                      style: AppTypography.bodySm.copyWith(color: muted),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onChangeAccountTap,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              ),
-              child: Text(
-                'Change account',
-                style: AppTypography.labelMd.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -144,9 +146,7 @@ class BackupInfoAndSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,13 +160,11 @@ class BackupInfoAndSettings extends StatelessWidget {
             decoration: BoxDecoration(
               color: surface,
               borderRadius: AppRadii.roundedCard,
-              border: Border.all(color: docColors.hairline),
-              boxShadow: isDark ? null : AppShadows.level1,
             ),
             child: Column(
               children: <Widget>[
                 _InfoRow(label: 'Last backup', value: _lastBackupValue()),
-                Divider(height: AppSpacing.lg, color: docColors.hairline),
+                const SizedBox(height: AppSpacing.xs),
                 const _InfoRow(
                   label: 'Location',
                   value: 'Your Google Drive (app data)',
@@ -176,14 +174,14 @@ class BackupInfoAndSettings extends StatelessWidget {
           ),
         ),
         SettingsSection(
-          title: 'BACKUP SETTINGS',
+          title: 'Backup settings',
           children: <Widget>[
             SettingsTile(
               icon: const Icon(Symbols.wifi_rounded),
               title: 'Back up over Wi-Fi only',
               subtitle: 'Pause uploads when using mobile data',
               onTap: () => onToggleWifiOnly(!settings.wifiOnly),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.wifiOnly,
                 onChanged: onToggleWifiOnly,
               ),

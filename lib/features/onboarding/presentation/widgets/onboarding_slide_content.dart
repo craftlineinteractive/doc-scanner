@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/brand/illustration_frame.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Responsive slide body for an onboarding page that scales its illustration on
 /// shorter phones and falls back to scrolling when text scale is elevated.
@@ -57,7 +57,7 @@ class OnboardingSlideContent extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: AppTypography.bodyMd.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                       height: 1.45,
                     ),
                     textAlign: TextAlign.center,

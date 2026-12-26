@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/dialogs/radio_dialog.dart';
@@ -10,6 +9,8 @@ import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/settings_sub_providers.dart';
 import '../../domain/pdf_defaults.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Settings sub-screen for default PDF page size, orientation, margins, quality, and OCR.
 class PdfSettingsScreen extends ConsumerWidget {
@@ -23,7 +24,7 @@ class PdfSettingsScreen extends ConsumerWidget {
     final PdfDefaultsNotifier notifier = ref.read(pdfDefaultsProvider.notifier);
 
     return Scaffold(
-      appBar: const BackTitleBar(title: 'PDF Settings'),
+      appBar: const BackTitleBar(large: true, title: 'PDF Settings'),
       body: ListView(
         padding: const EdgeInsets.only(
           top: AppSpacing.sm,
@@ -31,7 +32,7 @@ class PdfSettingsScreen extends ConsumerWidget {
         ),
         children: <Widget>[
           SettingsSection(
-            title: 'DEFAULTS',
+            title: 'Defaults',
             children: <Widget>[
               SettingsTile(
                 title: 'Default page size',
@@ -124,7 +125,7 @@ class PdfSettingsScreen extends ConsumerWidget {
                 onTap: () => notifier.setSearchableByDefault(
                   !defaults.searchableByDefault,
                 ),
-                trailing: Switch.adaptive(
+                trailing: PillSwitch(
                   value: defaults.searchableByDefault,
                   onChanged: notifier.setSearchableByDefault,
                 ),
@@ -138,7 +139,7 @@ class PdfSettingsScreen extends ConsumerWidget {
             ),
             child: Text(
               'These defaults apply automatically when opening Export or Page Size.',
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
           ),
         ],

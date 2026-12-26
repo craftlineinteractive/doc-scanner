@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_config.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
@@ -19,6 +18,8 @@ import '../../../storage/domain/storage_usage.dart';
 import '../../application/settings_provider.dart';
 import '../../application/settings_sub_providers.dart';
 import '../../domain/app_settings.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Renders APP, ABOUT settings sections and the application version caption.
 class AppAboutSections extends ConsumerWidget {
@@ -35,7 +36,7 @@ class AppAboutSections extends ConsumerWidget {
     return Column(
       children: <Widget>[
         SettingsSection(
-          title: 'APP',
+          title: 'App',
           children: <Widget>[
             SettingsTile(
               title: 'Account',
@@ -55,7 +56,7 @@ class AppAboutSections extends ConsumerWidget {
               subtitle: 'Help improve Doc Scanner with anonymous usage data',
               icon: const Icon(Symbols.analytics_rounded),
               onTap: () => notifier.setAnalytics(!settings.analytics),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.analytics,
                 onChanged: notifier.setAnalytics,
               ),
@@ -74,7 +75,7 @@ class AppAboutSections extends ConsumerWidget {
               onTap: () => notifier.setEnableSystemGallery(
                 !settings.enableSystemGallery,
               ),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.enableSystemGallery,
                 onChanged: notifier.setEnableSystemGallery,
               ),
@@ -86,7 +87,7 @@ class AppAboutSections extends ConsumerWidget {
               onTap: () => notifier.setFolderNavigationPath(
                 !settings.folderNavigationPath,
               ),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.folderNavigationPath,
                 onChanged: notifier.setFolderNavigationPath,
               ),
@@ -119,7 +120,7 @@ class AppAboutSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: 'STORAGE',
+          title: 'Storage',
           children: <Widget>[
             SettingsTile(
               title: 'Storage',
@@ -131,7 +132,7 @@ class AppAboutSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: 'ABOUT',
+          title: 'About',
           children: <Widget>[
             SettingsTile(
               title: 'Send Feedback by Email',
@@ -164,7 +165,7 @@ class AppAboutSections extends ConsumerWidget {
           child: Text(
             '${AppConfig.appName} version ${version.versionName}',
             style: AppTypography.labelMd.copyWith(
-              color: AppColors.textMuted,
+              color: context.mutedText,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

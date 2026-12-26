@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../domain/backup_status.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 /// Main status & action card on [BackupSyncScreen] reflecting [state].
 class BackupStatusCard extends StatelessWidget {
@@ -30,91 +30,89 @@ class BackupStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: isDark ? null : AppShadows.level1,
+    return SurfaceTheme(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: AppRadii.roundedCard,
+        ),
+        child: switch (state) {
+          BackupSignedOut() => const SizedBox.shrink(),
+          BackupNeverBackedUp(
+            docCount: final int docs,
+            sizeLabel: final String sz,
+          ) =>
+            _ReadyContent(
+              docCount: docs,
+              sizeLabel: sz,
+              onStartBackup: onStartBackup,
+            ),
+          BackupError(
+            docCount: final int docs,
+            sizeLabel: final String sz,
+            hasCompletedBackup: true,
+            lastBackupLabel: final String lastLabel,
+          ) =>
+            _CompleteContent(
+              lastBackupLabel: lastLabel,
+              docCount: docs,
+              sizeLabel: sz,
+              onBackupAgain: onStartBackup,
+              onRestoreFromDrive: onRestoreFromDrive,
+            ),
+          BackupError(docCount: final int docs, sizeLabel: final String sz) =>
+            _ReadyContent(
+              docCount: docs,
+              sizeLabel: sz,
+              onStartBackup: onStartBackup,
+            ),
+          BackupRunning(
+            progress: final double progress,
+            done: final int done,
+            total: final int total,
+            overWifi: final bool overWifi,
+          ) =>
+            _RunningContent(
+              progress: progress,
+              percent: (progress * 100).round().clamp(0, 100),
+              done: done,
+              total: total,
+              overWifi: overWifi,
+              onPause: onPause,
+              onCancel: onCancel,
+            ),
+          BackupPaused(
+            progress: final double progress,
+            done: final int done,
+            total: final int total,
+            overWifi: final bool overWifi,
+          ) =>
+            _PausedContent(
+              progress: progress,
+              done: done,
+              total: total,
+              overWifi: overWifi,
+              onResume: onResume,
+              onCancel: onCancel,
+            ),
+          BackupComplete(
+            lastBackupLabel: final String lastLabel,
+            docCount: final int docs,
+            sizeLabel: final String sz,
+          ) =>
+            _CompleteContent(
+              lastBackupLabel: lastLabel,
+              docCount: docs,
+              sizeLabel: sz,
+              onBackupAgain: onStartBackup,
+              onRestoreFromDrive: onRestoreFromDrive,
+            ),
+        },
       ),
-      child: switch (state) {
-        BackupSignedOut() => const SizedBox.shrink(),
-        BackupNeverBackedUp(
-          docCount: final int docs,
-          sizeLabel: final String sz,
-        ) =>
-          _ReadyContent(
-            docCount: docs,
-            sizeLabel: sz,
-            onStartBackup: onStartBackup,
-          ),
-        BackupError(
-          docCount: final int docs,
-          sizeLabel: final String sz,
-          hasCompletedBackup: true,
-          lastBackupLabel: final String lastLabel,
-        ) =>
-          _CompleteContent(
-            lastBackupLabel: lastLabel,
-            docCount: docs,
-            sizeLabel: sz,
-            onBackupAgain: onStartBackup,
-            onRestoreFromDrive: onRestoreFromDrive,
-          ),
-        BackupError(docCount: final int docs, sizeLabel: final String sz) =>
-          _ReadyContent(
-            docCount: docs,
-            sizeLabel: sz,
-            onStartBackup: onStartBackup,
-          ),
-        BackupRunning(
-          progress: final double progress,
-          done: final int done,
-          total: final int total,
-          overWifi: final bool overWifi,
-        ) =>
-          _RunningContent(
-            progress: progress,
-            percent: (progress * 100).round().clamp(0, 100),
-            done: done,
-            total: total,
-            overWifi: overWifi,
-            onPause: onPause,
-            onCancel: onCancel,
-          ),
-        BackupPaused(
-          progress: final double progress,
-          done: final int done,
-          total: final int total,
-          overWifi: final bool overWifi,
-        ) =>
-          _PausedContent(
-            progress: progress,
-            done: done,
-            total: total,
-            overWifi: overWifi,
-            onResume: onResume,
-            onCancel: onCancel,
-          ),
-        BackupComplete(
-          lastBackupLabel: final String lastLabel,
-          docCount: final int docs,
-          sizeLabel: final String sz,
-        ) =>
-          _CompleteContent(
-            lastBackupLabel: lastLabel,
-            docCount: docs,
-            sizeLabel: sz,
-            onBackupAgain: onStartBackup,
-            onRestoreFromDrive: onRestoreFromDrive,
-          ),
-      },
     );
   }
 }
@@ -142,7 +140,7 @@ class _ReadyContent extends StatelessWidget {
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: docColors.primaryTint,
+            color: docColors.surfaceSubdued,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -208,8 +206,8 @@ class _RunningContent extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: progress,
                   strokeWidth: 7,
-                  backgroundColor: docColors.primaryTint,
-                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: docColors.surfaceSubdued,
+                  color: docColors.control,
                 ),
               ),
               Text(

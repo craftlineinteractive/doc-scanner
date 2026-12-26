@@ -21,7 +21,9 @@ Future<bool> requireDocumentsUnlock(
   List<ScanDocument> documents,
 ) async {
   final bool hasPin = ref.read(pinVaultProvider).hasPin;
-  final Set<String> sessionUnlocked = ref.read(sessionUnlockedDocumentsProvider);
+  final Set<String> sessionUnlocked = ref.read(
+    sessionUnlockedDocumentsProvider,
+  );
   final List<ScanDocument> needsUnlock = documents
       .where(
         (ScanDocument d) => requiresUnlock(

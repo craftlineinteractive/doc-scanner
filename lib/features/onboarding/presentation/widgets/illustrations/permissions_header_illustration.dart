@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radii.dart';
-import '../../../../../core/theme/app_shadows.dart';
 import '../../../../../core/theme/doc_colors.dart';
 
 /// Header illustration depicting a camera scanner hovering over a document page.
@@ -31,8 +30,6 @@ class PermissionsHeaderIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: cardSurface,
                 borderRadius: AppRadii.roundedCard,
-                border: Border.all(color: docColors.hairline),
-                boxShadow: AppShadows.level1,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,12 +69,11 @@ class PermissionsHeaderIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: context.docColors.accentButton,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 4),
-                boxShadow: AppShadows.level2,
+                border: Border.all(color: cardSurface, width: 4),
               ),
-              child: const Icon(
+              child: Icon(
                 Symbols.photo_camera_rounded,
-                color: Colors.white,
+                color: context.docColors.onAccent,
                 size: 40,
               ),
             ),
@@ -93,7 +89,7 @@ class PermissionsHeaderIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.success,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2.5),
+                border: Border.all(color: cardSurface, width: 2.5),
               ),
               child: const Icon(
                 Symbols.check_rounded,

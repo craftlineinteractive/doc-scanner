@@ -47,16 +47,15 @@ class _RecentCountDialogState extends State<RecentCountDialog> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: docColors.primaryTint,
+              color: docColors.surfaceSubdued,
               borderRadius: AppRadii.roundedInput,
             ),
             child: Text(
-              'COUNT',
+              'Count',
               style: AppTypography.labelSm.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w700,
-                fontSize: 10,
-                letterSpacing: 0.8,
+                fontSize: 12,
               ),
             ),
           ),

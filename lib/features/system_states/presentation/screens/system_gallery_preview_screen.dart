@@ -57,6 +57,7 @@ class _SystemGalleryPreviewScreenState
           title: 'Set up app lock first',
           message: 'Locked documents need a PIN to open.',
           confirmLabel: 'Set up',
+          isDestructive: false,
           cancelLabel: 'Cancel',
         );
         break;

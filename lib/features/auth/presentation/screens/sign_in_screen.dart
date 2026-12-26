@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -87,7 +86,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final ConnectionStatus conn = ref.watch(connectionStatusProvider);
     final SignInUiState uiState = ref.watch(signInProvider);
-    final DocColors docColors = context.docColors;
     final Color canvasBg = Theme.of(context).scaffoldBackgroundColor;
     final bool isLoading = uiState == SignInUiState.loading;
     final bool isError = uiState == SignInUiState.error;
@@ -107,143 +105,132 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     return Scaffold(
       backgroundColor: canvasBg,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.center,
-            colors: <Color>[docColors.primaryTint, canvasBg],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.xxl,
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      const AppLogo(size: 72),
-                      const SizedBox(height: AppSpacing.xl),
-                      Text(
-                        'Back Up Your Scans to Your Google Drive',
-                        style: AppTypography.headlineLg.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        'Sign in to sync across devices and restore anytime. Your files are saved only in your own Google Drive.',
-                        style: AppTypography.bodyMd.copyWith(
-                          color: AppColors.textMuted,
-                          height: 1.45,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      const Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: SignInTrustBadge(
-                              icon: Symbols.lock_rounded,
-                              label: 'Private',
-                            ),
-                          ),
-                          Expanded(
-                            child: SignInTrustBadge(
-                              icon: Symbols.cloud_done_rounded,
-                              label: 'Your Drive',
-                            ),
-                          ),
-                          Expanded(
-                            child: SignInTrustBadge(
-                              icon: Symbols.verified_user_rounded,
-                              label: 'No ad tracking',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenMargin,
-                  AppSpacing.sm,
-                  AppSpacing.screenMargin,
+                  AppSpacing.xl,
+                  AppSpacing.xxl,
+                  AppSpacing.xl,
                   AppSpacing.md,
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    if (isError) ...<Widget>[
-                      const InfoBanner(
-                        title: 'Unable to sign in',
-                        subtitle:
-                            'Sign-in failed. Check your connection and try again.',
-                        icon: Icon(Symbols.wifi_off_rounded),
-                        isDestructive: true,
-                        subtitleMaxLines: 2,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    GoogleSignInButton(
-                      isLoading: isLoading,
-                      isError: isError,
-                      onPressed: isLoading ? null : _handleGoogleSignIn,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Center(
-                      child: TextActionButton(
-                        label: 'Skip for now',
-                        onPressed: isLoading ? null : _handleSkip,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text.rich(
-                      TextSpan(
-                        style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                        children: <InlineSpan>[
-                          const TextSpan(
-                            text: 'By continuing you agree to our ',
-                          ),
-                          TextSpan(
-                            text: 'Terms of Service',
-                            style: AppTypography.bodySm.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            recognizer: _termsRecognizer,
-                          ),
-                          const TextSpan(text: ' and '),
-                          TextSpan(
-                            text: 'Privacy Policy',
-                            style: AppTypography.bodySm.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            recognizer: _privacyRecognizer,
-                          ),
-                        ],
+                    const AppLogo(size: 72),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Back Up Your Scans to Your Google Drive',
+                      style: AppTypography.headlineLg.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                       textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Sign in to sync across devices and restore anytime. Your files are saved only in your own Google Drive.',
+                      style: AppTypography.bodyMd.copyWith(
+                        color: context.mutedText,
+                        height: 1.45,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    const Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: SignInTrustBadge(
+                            icon: Symbols.lock_rounded,
+                            label: 'Private',
+                          ),
+                        ),
+                        Expanded(
+                          child: SignInTrustBadge(
+                            icon: Symbols.cloud_done_rounded,
+                            label: 'Your Drive',
+                          ),
+                        ),
+                        Expanded(
+                          child: SignInTrustBadge(
+                            icon: Symbols.verified_user_rounded,
+                            label: 'No ad tracking',
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenMargin,
+                AppSpacing.sm,
+                AppSpacing.screenMargin,
+                AppSpacing.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (isError) ...<Widget>[
+                    const InfoBanner(
+                      title: 'Unable to sign in',
+                      subtitle:
+                          'Sign-in failed. Check your connection and try again.',
+                      icon: Icon(Symbols.wifi_off_rounded),
+                      isDestructive: true,
+                      subtitleMaxLines: 2,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  GoogleSignInButton(
+                    isLoading: isLoading,
+                    isError: isError,
+                    onPressed: isLoading ? null : _handleGoogleSignIn,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Center(
+                    child: TextActionButton(
+                      label: 'Skip for now',
+                      onPressed: isLoading ? null : _handleSkip,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text.rich(
+                    TextSpan(
+                      style: AppTypography.bodySm.copyWith(
+                        color: context.mutedText,
+                      ),
+                      children: <InlineSpan>[
+                        const TextSpan(text: 'By continuing you agree to our '),
+                        TextSpan(
+                          text: 'Terms of Service',
+                          style: AppTypography.bodySm.copyWith(
+                            color: context.docColors.link,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          recognizer: _termsRecognizer,
+                        ),
+                        const TextSpan(text: ' and '),
+                        TextSpan(
+                          text: 'Privacy Policy',
+                          style: AppTypography.bodySm.copyWith(
+                            color: context.docColors.link,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          recognizer: _privacyRecognizer,
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

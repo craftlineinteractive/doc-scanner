@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radii.dart';
-import '../../../../../core/theme/app_shadows.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/doc_colors.dart';
 
@@ -32,7 +31,7 @@ class OnboardingEnhanceIllustration extends StatelessWidget {
             child: _FilterChipBadge(
               label: 'Auto Enhance',
               background: docColors.accentButton,
-              foreground: Colors.white,
+              foreground: docColors.onAccent,
             ),
           ),
           // Floating filter chip 2 (Vivid Light)
@@ -43,7 +42,6 @@ class OnboardingEnhanceIllustration extends StatelessWidget {
               label: 'Vivid Light',
               background: Theme.of(context).cardTheme.color ?? Colors.white,
               foreground: primary,
-              borderColor: docColors.hairline,
             ),
           ),
         ],
@@ -57,13 +55,11 @@ class _FilterChipBadge extends StatelessWidget {
     required this.label,
     required this.background,
     required this.foreground,
-    this.borderColor,
   });
 
   final String label;
   final Color background;
   final Color foreground;
-  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +68,6 @@ class _FilterChipBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: AppRadii.roundedPill,
-        border: borderColor != null ? Border.all(color: borderColor!) : null,
-        boxShadow: AppShadows.level1,
       ),
       child: Text(
         label,
@@ -107,20 +101,20 @@ class _OnboardingEnhancePainter extends CustomPainter {
     // Left half: dull/shadowy gray (allowed painter exception).
     canvas.drawRect(
       Rect.fromLTWH(w * 0.22, h * 0.26, w * 0.28, h * 0.56),
-      Paint()..color = const Color(0xFFD5DAE6),
+      Paint()..color = const Color(0xFFDDDFE3),
     );
     // Right half: bright clean white (allowed painter exception).
     canvas.drawRect(
       Rect.fromLTWH(midX, h * 0.26, w * 0.28, h * 0.56),
       Paint()..color = const Color(0xFFFFFFFF),
     );
-    // Simulated lines darker on left, crisp indigo-slate on right (allowed exceptions).
+    // Simulated lines darker on left, crisp dark grey on right (allowed exceptions).
     final Paint dullLines = Paint()
-      ..color = const Color(0xFF9AA1B4)
+      ..color = const Color(0xFFA3A7AE)
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 4.5;
     final Paint cleanLines = Paint()
-      ..color = const Color(0xFF334155)
+      ..color = const Color(0xFF3A3E45)
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 4.5;
     for (int i = 0; i < 4; i++) {

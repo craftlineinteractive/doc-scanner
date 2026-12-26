@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/app.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -112,11 +111,10 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final bool isDarkApp = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: const BackTitleBar(title: 'Themes'),
+      appBar: const BackTitleBar(large: true, title: 'Themes'),
       body: SafeArea(
         top: false,
         child: Column(
@@ -179,8 +177,6 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
                         decoration: BoxDecoration(
                           color: surface,
                           borderRadius: AppRadii.roundedCard,
-                          border: Border.all(color: docColors.hairline),
-                          boxShadow: isDarkApp ? null : AppShadows.level1,
                         ),
                         child: Row(
                           children: <Widget>[
@@ -189,10 +185,8 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                color: previewDark
-                                    ? docColors.primaryTint
-                                    : docColors.surfaceSubdued,
-                                borderRadius: AppRadii.roundedInput,
+                                color: docColors.surfaceSubdued,
+                                borderRadius: AppRadii.roundedTile,
                               ),
                               child: Icon(
                                 Symbols.contrast_rounded,
@@ -233,10 +227,6 @@ class _ThemesScreenState extends ConsumerState<ThemesScreen> {
                 AppSpacing.screenMargin,
                 AppSpacing.lg,
               ),
-              decoration: BoxDecoration(
-                color: surface,
-                border: Border(top: BorderSide(color: docColors.hairline)),
-              ),
               child: SizedBox(
                 width: double.infinity,
                 child: PrimaryButton(label: 'Apply', onPressed: _applyTheme),
@@ -274,7 +264,6 @@ class _ThemeModeSegmentBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: docColors.surfaceSubdued,
         borderRadius: AppRadii.roundedPill,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Row(
         children: options.map(((ThemeMode, String) option) {
@@ -285,7 +274,11 @@ class _ThemeModeSegmentBar extends StatelessWidget {
               selected: isSelected,
               label: '${option.$2} theme mode',
               child: Material(
-                color: isSelected ? docColors.accentButton : Colors.transparent,
+                color: isSelected
+                    ? (Theme.of(context).brightness == Brightness.dark
+                          ? docColors.switchOff
+                          : Theme.of(context).cardTheme.color)
+                    : Colors.transparent,
                 borderRadius: AppRadii.roundedPill,
                 child: InkWell(
                   borderRadius: AppRadii.roundedPill,
@@ -299,7 +292,9 @@ class _ThemeModeSegmentBar extends StatelessWidget {
                     child: Text(
                       option.$2,
                       style: AppTypography.labelMd.copyWith(
-                        color: isSelected ? Colors.white : muted,
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.onSurface
+                            : muted,
                         fontWeight: isSelected
                             ? FontWeight.w700
                             : FontWeight.w500,

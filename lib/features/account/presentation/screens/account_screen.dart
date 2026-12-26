@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -52,7 +51,7 @@ class AccountScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Account'),
+            const BackTitleBar(large: true, title: 'Account'),
             Expanded(
               child: user == null
                   ? Center(
@@ -63,15 +62,13 @@ class AccountScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: colors.surface,
                             borderRadius: AppRadii.roundedCard,
-                            border: Border.all(color: doc.hairline),
-                            boxShadow: AppShadows.level1,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               CircleAvatar(
                                 radius: 32,
-                                backgroundColor: doc.primaryTint,
+                                backgroundColor: doc.surfaceSubdued,
                                 child: Icon(
                                   Symbols.account_circle_rounded,
                                   size: 36,
@@ -97,8 +94,7 @@ class AccountScreen extends ConsumerWidget {
                               const SizedBox(height: AppSpacing.lg),
                               PrimaryButton(
                                 label: 'Continue with Google',
-                                onPressed: () =>
-                                    context.push(AppRoutes.signIn),
+                                onPressed: () => context.push(AppRoutes.signIn),
                               ),
                             ],
                           ),
@@ -113,14 +109,12 @@ class AccountScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: colors.surface,
                             borderRadius: AppRadii.roundedCard,
-                            border: Border.all(color: doc.hairline),
-                            boxShadow: AppShadows.level1,
                           ),
                           child: Row(
                             children: <Widget>[
                               CircleAvatar(
                                 radius: 26,
-                                backgroundColor: doc.primaryTint,
+                                backgroundColor: doc.surfaceSubdued,
                                 child: Text(
                                   user.name.isNotEmpty
                                       ? user.name[0].toUpperCase()
@@ -162,11 +156,14 @@ class AccountScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         SettingsSection(
+                          isInset: false,
                           title: 'Subscription & Backup',
                           children: <Widget>[
                             SettingsTile(
                               title: 'Manage subscription',
-                              icon: const Icon(Symbols.workspace_premium_rounded),
+                              icon: const Icon(
+                                Symbols.workspace_premium_rounded,
+                              ),
                               onTap: () => showStubNotice(
                                 context,
                                 StubKind.billing,
@@ -187,6 +184,7 @@ class AccountScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         SettingsSection(
+                          isInset: false,
                           title: 'Danger zone',
                           children: <Widget>[
                             SettingsTile(

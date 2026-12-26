@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -104,6 +103,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                         alignment: Alignment.centerLeft,
                         child: IconCircleButton(
                           icon: const Icon(Symbols.close_rounded),
+                          backgroundColor: context.docColors.controlFill,
                           tooltip: 'Cancel PIN setup',
                           onPressed: _handleClose,
                         ),
@@ -111,7 +111,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                       Column(
                         children: <Widget>[
                           AppLogo(size: compact ? 44 : 56),
-                          SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+                          SizedBox(
+                            height: compact ? AppSpacing.sm : AppSpacing.md,
+                          ),
                           Text(
                             title,
                             style: AppTypography.headlineLg.copyWith(
@@ -123,11 +125,13 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                           Text(
                             subtitle,
                             style: AppTypography.bodyMd.copyWith(
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
+                          SizedBox(
+                            height: compact ? AppSpacing.md : AppSpacing.lg,
+                          ),
                           PinDots(
                             filledCount: setup.enteredDigits.length,
                             hasError: setup.error != null,
@@ -159,7 +163,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                             onDigit: ctrl.appendDigit,
                             onBackspace: ctrl.backspace,
                           ),
-                          SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+                          SizedBox(
+                            height: compact ? AppSpacing.sm : AppSpacing.md,
+                          ),
                           SizedBox(
                             width: double.infinity,
                             child: PrimaryButton(

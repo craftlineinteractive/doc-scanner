@@ -77,8 +77,8 @@ class RestoreProgressDialog extends ConsumerWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: docColors.primaryTint,
-                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: docColors.surfaceSubdued,
+                color: docColors.control,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),

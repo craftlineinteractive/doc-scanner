@@ -49,16 +49,15 @@ class _DateFormatDialogState extends State<DateFormatDialog> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: docColors.primaryTint,
+              color: docColors.surfaceSubdued,
               borderRadius: AppRadii.roundedInput,
             ),
             child: Text(
-              'FORMAT',
+              'Format',
               style: AppTypography.labelSm.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w700,
-                fontSize: 10,
-                letterSpacing: 0.8,
+                fontSize: 12,
               ),
             ),
           ),

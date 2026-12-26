@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import 'google_g_mark.dart';
 
 /// Vertical trust-pillar icon and label displayed above sign-in CTA.
@@ -15,7 +13,6 @@ class SignInTrustBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
 
     return Column(
@@ -24,12 +21,7 @@ class SignInTrustBadge extends StatelessWidget {
         Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(
-            color: surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: docColors.hairline),
-            boxShadow: AppShadows.level1,
-          ),
+          decoration: BoxDecoration(color: surface, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: Icon(
             icon,
@@ -65,7 +57,6 @@ class GoogleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color textColor = Theme.of(context).colorScheme.onSurface;
     final String label = isLoading
@@ -81,8 +72,6 @@ class GoogleSignInButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: surface,
           borderRadius: AppRadii.roundedInput,
-          border: Border.all(color: docColors.hairline),
-          boxShadow: AppShadows.level1,
         ),
         child: Material(
           color: Colors.transparent,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -31,7 +30,8 @@ class ThemePresetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
     final Color primary = Theme.of(context).colorScheme.primary;
-    final Color surface = Theme.of(context).cardTheme.color ?? AppColors.surface;
+    final Color surface =
+        Theme.of(context).cardTheme.color ?? AppColors.surface;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final bool isDarkApp = Theme.of(context).brightness == Brightness.dark;
 
@@ -55,10 +55,9 @@ class ThemePresetCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: AppRadii.roundedCard,
               border: Border.all(
-                color: isSelected ? primary : docColors.hairline,
-                width: isSelected ? 2 : 1,
+                color: isSelected ? primary : Colors.transparent,
+                width: 2,
               ),
-              boxShadow: isDarkApp ? null : AppShadows.level1,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,17 +163,20 @@ class _MiniHomePreview extends StatelessWidget {
     final Color card = !previewDark
         ? AppColors.surface
         : (previewAmoled ? AppColors.amoledSurface : AppColors.darkSurface);
-    final Color hairline = !previewDark
-        ? AppColors.hairline
-        : (previewAmoled ? AppColors.amoledHairline : AppColors.darkHairline);
     final Color accentFg = previewDark ? preset.primaryDark : preset.primary;
+    final DocColors previewColors = DocColors.fromAccent(
+      preset,
+      isDark: previewDark,
+    );
+    final Color accentFill = previewColors.accentButton;
+    final Color onAccentFill = previewColors.onAccent;
     final Color tint = previewDark ? preset.tintDark : preset.primaryTint;
     final Color textBar = previewDark
         ? AppColors.darkTextPrimary.withValues(alpha: 0.72)
         : AppColors.textPrimary.withValues(alpha: 0.68);
     final Color mutedBar = previewDark
         ? AppColors.darkTextMuted.withValues(alpha: 0.45)
-        : AppColors.textMuted.withValues(alpha: 0.4);
+        : context.mutedText.withValues(alpha: 0.4);
 
     return ClipRRect(
       borderRadius: AppRadii.roundedMd,
@@ -182,7 +184,6 @@ class _MiniHomePreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: canvas,
           borderRadius: AppRadii.roundedMd,
-          border: Border.all(color: hairline),
         ),
         child: Stack(
           children: <Widget>[
@@ -228,7 +229,6 @@ class _MiniHomePreview extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: card,
                       borderRadius: AppRadii.roundedPill,
-                      border: Border.all(color: hairline),
                     ),
                     child: Row(
                       children: <Widget>[
@@ -249,7 +249,6 @@ class _MiniHomePreview extends StatelessWidget {
                   // Mini document card 1
                   _MiniDocRow(
                     card: card,
-                    hairline: hairline,
                     tint: tint,
                     accentFg: accentFg,
                     textBar: textBar,
@@ -259,7 +258,6 @@ class _MiniHomePreview extends StatelessWidget {
                   // Mini document card 2
                   _MiniDocRow(
                     card: card,
-                    hairline: hairline,
                     tint: tint,
                     accentFg: accentFg,
                     textBar: textBar,
@@ -276,19 +274,19 @@ class _MiniHomePreview extends StatelessWidget {
                 height: 20,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  color: preset.primary,
+                  color: accentFill,
                   borderRadius: AppRadii.roundedPill,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Icon(
                       Symbols.photo_camera_rounded,
                       size: 11,
-                      color: Colors.white,
+                      color: onAccentFill,
                     ),
-                    SizedBox(width: 4),
-                    Icon(Symbols.add_rounded, size: 11, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Icon(Symbols.add_rounded, size: 11, color: onAccentFill),
                   ],
                 ),
               ),
@@ -302,13 +300,13 @@ class _MiniHomePreview extends StatelessWidget {
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: preset.primary,
+                    color: accentFill,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Symbols.check_rounded,
                     size: 13,
-                    color: Colors.white,
+                    color: onAccentFill,
                     weight: 700,
                   ),
                 ),
@@ -323,7 +321,6 @@ class _MiniHomePreview extends StatelessWidget {
 class _MiniDocRow extends StatelessWidget {
   const _MiniDocRow({
     required this.card,
-    required this.hairline,
     required this.tint,
     required this.accentFg,
     required this.textBar,
@@ -331,7 +328,6 @@ class _MiniDocRow extends StatelessWidget {
   });
 
   final Color card;
-  final Color hairline;
   final Color tint;
   final Color accentFg;
   final Color textBar;
@@ -344,7 +340,6 @@ class _MiniDocRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: card,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: hairline),
       ),
       child: Row(
         children: <Widget>[

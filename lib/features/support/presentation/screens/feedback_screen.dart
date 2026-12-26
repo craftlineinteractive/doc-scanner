@@ -8,7 +8,6 @@ import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
@@ -125,11 +124,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     if (!mounted) return;
     ref.read(feedbackDraftProvider.notifier).reset();
     _allowImmediatePop = true;
-    showStubNotice(
-      context,
-      StubKind.openEmail,
-      'Opening your email app',
-    );
+    showStubNotice(context, StubKind.openEmail, 'Opening your email app');
     _leaveScreen();
   }
 
@@ -148,7 +143,6 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         : (!emailValidation.isValid ? emailValidation.error : null);
 
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final DocColors doc = context.docColors;
 
     return PopScope(
       canPop: _allowImmediatePop || draft.message.trim().isEmpty,
@@ -160,6 +154,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           child: Column(
             children: <Widget>[
               BackTitleBar(
+                large: true,
                 title: 'Contact us',
                 onBack: _handleBackPressed,
               ),
@@ -197,26 +192,21 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                           errorText: hasTypedMsg && !msgValidation.isValid
                               ? msgValidation.errorMessage
                               : null,
-                          border: const OutlineInputBorder(
-                            borderRadius: AppRadii.roundedInput,
-                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       TextField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        onChanged:
-                            ref.read(feedbackDraftProvider.notifier).setEmail,
+                        onChanged: ref
+                            .read(feedbackDraftProvider.notifier)
+                            .setEmail,
                         decoration: InputDecoration(
                           labelText: 'Your email (optional)',
                           helperText: "Only needed if you'd like a reply",
                           errorText: emailValidation.isValid
                               ? null
                               : emailValidation.error,
-                          border: const OutlineInputBorder(
-                            borderRadius: AppRadii.roundedInput,
-                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -225,7 +215,6 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         decoration: BoxDecoration(
                           color: colors.surface,
                           borderRadius: AppRadii.roundedCard,
-                          border: Border.all(color: doc.hairline),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,10 +291,6 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   AppSpacing.sm,
                   AppSpacing.lg,
                   AppSpacing.lg,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border(top: BorderSide(color: doc.hairline)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../domain/premium_plan.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
 
 /// Selectable subscription plan card with pricing, badges, and radio indicator.
 class PremiumPlanCard extends StatelessWidget {
@@ -18,15 +20,13 @@ class PremiumPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color primary = Theme.of(context).colorScheme.primary;
-    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final DocColors docColors = context.docColors;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color unselectedBg = isDark
-        ? Theme.of(context).colorScheme.surfaceContainerLow
-        : Theme.of(context).colorScheme.primary.withValues(alpha: 0.06);
+    final Color fg = isSelected
+        ? docColors.onAccent
+        : Theme.of(context).colorScheme.onSurface;
+    final Color quiet = isSelected
+        ? fg.withValues(alpha: 0.78)
+        : context.mutedText;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -34,28 +34,15 @@ class PremiumPlanCard extends StatelessWidget {
         // Main Card Container
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadii.roundedCard,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? surface : unselectedBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected
-                    ? primary
-                    : primary.withValues(alpha: 0.22),
-                width: isSelected ? 1.8 : 1.0,
-              ),
-              boxShadow: isSelected
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: primary.withValues(alpha: 0.12),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ]
-                  : null,
+              color: isSelected
+                  ? docColors.accentButton
+                  : Theme.of(context).cardTheme.color,
+              borderRadius: AppRadii.roundedCard,
             ),
             child: Row(
               children: <Widget>[
@@ -64,16 +51,16 @@ class PremiumPlanCard extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? primary
-                        : primary.withValues(alpha: 0.18),
+                    color: isSelected ? fg : docColors.surfaceSubdued,
                     shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: Icon(
                       Symbols.check_rounded,
                       size: 15,
-                      color: isSelected ? Colors.white : unselectedBg,
+                      color: isSelected
+                          ? docColors.accentButton
+                          : docColors.switchOff,
                       weight: 700,
                     ),
                   ),
@@ -93,11 +80,7 @@ class PremiumPlanCard extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             plan.title,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: onSurface,
-                            ),
+                            style: AppTypography.headlineSm.copyWith(color: fg),
                           ),
                           if (plan.trialChip != null)
                             Container(
@@ -106,15 +89,15 @@ class PremiumPlanCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: docColors.primaryTint,
-                                borderRadius: BorderRadius.circular(4),
+                                color: isSelected
+                                    ? fg.withValues(alpha: 0.16)
+                                    : docColors.surfaceSubdued,
+                                borderRadius: AppRadii.roundedSm,
                               ),
                               child: Text(
                                 plan.trialChip!,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Theme.of(context).colorScheme.primary,
+                                style: AppTypography.labelSm.copyWith(
+                                  color: fg,
                                 ),
                               ),
                             ),
@@ -123,7 +106,7 @@ class PremiumPlanCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         plan.description,
-                        style: TextStyle(fontSize: 12, color: muted),
+                        style: AppTypography.bodySm.copyWith(color: quiet),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -144,26 +127,18 @@ class PremiumPlanCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           plan.price,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: onSurface,
-                          ),
+                          style: AppTypography.headlineSm.copyWith(color: fg),
                         ),
                         if (plan.periodLabel.isNotEmpty)
                           Text(
                             plan.periodLabel,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: muted,
-                            ),
+                            style: AppTypography.bodySm.copyWith(color: quiet),
                           ),
                       ],
                     ),
                     Text(
                       plan.subtext,
-                      style: TextStyle(fontSize: 11, color: muted),
+                      style: AppTypography.bodySm.copyWith(color: quiet),
                     ),
                   ],
                 ),
@@ -180,18 +155,8 @@ class PremiumPlanCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                color: isDark ? docColors.goldTint : const Color(0xFFFFDBCA),
-                borderRadius: BorderRadius.circular(999),
-                border: isDark
-                    ? Border.all(color: docColors.gold.withValues(alpha: 0.4))
-                    : null,
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x1F000000),
-                    blurRadius: 4,
-                    offset: Offset(0, 1),
-                  ),
-                ],
+                color: docColors.goldTint,
+                borderRadius: AppRadii.roundedPill,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -205,10 +170,7 @@ class PremiumPlanCard extends StatelessWidget {
                   const SizedBox(width: 3),
                   Text(
                     plan.badgeLabel!,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
+                    style: AppTypography.labelSm.copyWith(
                       color: docColors.goldText,
                     ),
                   ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -69,8 +68,10 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
 
     return Scaffold(
       appBar: BackTitleBar(
+        large: true,
         title: 'Send to Email',
-        subtitle: '${emails.length} of ${SavedEmailLimits.maxSavedEmails} saved',
+        subtitle:
+            '${emails.length} of ${SavedEmailLimits.maxSavedEmails} saved',
         actions: <Widget>[
           IconCircleButton(
             icon: const Icon(Symbols.add_rounded),
@@ -87,7 +88,7 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -127,7 +128,7 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
                     child: Text(
                       'Tap an address to set it as default. Swipe or tap delete to remove.',
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     ),
                   );
@@ -155,7 +156,6 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
                       color: Theme.of(context).cardTheme.color,
                       shape: RoundedRectangleBorder(
                         borderRadius: AppRadii.roundedCard,
-                        side: BorderSide(color: docColors.hairline),
                       ),
                       child: InkWell(
                         borderRadius: AppRadii.roundedCard,
@@ -167,8 +167,7 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
                                     .makeDefault(email.id);
                                 showAppSnackbar(
                                   context: context,
-                                  message:
-                                      '${email.address} set as default',
+                                  message: '${email.address} set as default',
                                 );
                               },
                         child: Padding(
@@ -183,7 +182,7 @@ class _SavedEmailsScreenState extends ConsumerState<SavedEmailsScreen> {
                                 size: 22,
                                 color: email.isDefault
                                     ? Theme.of(context).colorScheme.primary
-                                    : AppColors.textMuted,
+                                    : context.mutedText,
                               ),
                               const SizedBox(width: AppSpacing.md),
                               Expanded(

@@ -4,13 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../application/premium_provider.dart';
 import '../../data/mock_plans.dart';
 import '../../domain/premium_plan.dart';
 import '../widgets/premium_features_card.dart';
 import '../widgets/premium_hero_medallion.dart';
 import '../widgets/premium_plan_card.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
 
 /// Premium Paywall Screen matching mockup 10_premium/01_premium_paywall.
 class PremiumScreen extends ConsumerStatefulWidget {
@@ -38,84 +42,30 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
   @override
   Widget build(BuildContext context) {
     final PremiumPlan activePlan = ref.watch(premiumPlanProvider);
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color pageBg = isDark
-        ? Theme.of(context).scaffoldBackgroundColor
-        : const Color(0xFFF8F9FF);
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
-      backgroundColor: pageBg,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
-        child: SafeArea(
-          bottom: false,
-          child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: pageBg,
-              boxShadow: const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x0A000000),
-                  offset: Offset(0, 1),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                // Close button
-                IconButton(
-                  tooltip: 'Close paywall',
-                  icon: Icon(
-                    Symbols.close_rounded,
-                    size: 24,
-                    color: onSurface,
-                  ),
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(AppRoutes.home);
-                    }
-                  },
-                ),
-
-                // Center title
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        Symbols.workspace_premium_rounded,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Premium Paywall',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Balance leading close IconButton to keep title centered.
-                const SizedBox(width: 48),
-              ],
-            ),
-          ),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: BackTitleBar(
+        title: 'Premium Paywall',
+        titleLeading: Icon(
+          Symbols.workspace_premium_rounded,
+          size: 20,
+          color: context.docColors.goldText,
         ),
+        leading: IconCircleButton(
+          tooltip: 'Close paywall',
+          icon: const Icon(Symbols.close_rounded),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.home);
+            }
+          },
+        ),
+        // Balances the close button so the title stays centred.
+        actions: const <Widget>[SizedBox(width: 48)],
       ),
       body: SafeArea(
         top: false,
@@ -146,46 +96,13 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               const SizedBox(height: 20),
 
               // CTA Button
-              SizedBox(
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () => showStubNotice(
-                    context,
-                    StubKind.billing,
-                    'Purchases',
-                    plural: true,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.docColors.accentButton,
-                    foregroundColor: Colors.white,
-                    elevation: 2,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          activePlan.ctaLabel,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Symbols.arrow_forward_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
+              PrimaryButton(
+                label: activePlan.ctaLabel,
+                onPressed: () => showStubNotice(
+                  context,
+                  StubKind.billing,
+                  'Purchases',
+                  plural: true,
                 ),
               ),
               const SizedBox(height: 10),
@@ -193,7 +110,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               // Subtext Fine Print
               Text(
                 activePlan.finePrint,
-                style: TextStyle(fontSize: 12, color: muted),
+                style: AppTypography.bodySm.copyWith(color: muted),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -209,10 +126,9 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   ),
                   child: Text(
                     'Restore Purchase',
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: AppTypography.bodySm.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: context.docColors.link,
                     ),
                   ),
                 ),
@@ -229,15 +145,15 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                     onTap: () => context.push(AppRoutes.terms),
                     child: Text(
                       'Terms of Service',
-                      style: TextStyle(fontSize: 11, color: muted),
+                      style: AppTypography.bodySm.copyWith(color: muted),
                     ),
                   ),
-                  Text('•', style: TextStyle(fontSize: 11, color: muted)),
+                  Text('•', style: AppTypography.bodySm.copyWith(color: muted)),
                   InkWell(
                     onTap: () => context.push(AppRoutes.privacy),
                     child: Text(
                       'Privacy Policy',
-                      style: TextStyle(fontSize: 11, color: muted),
+                      style: AppTypography.bodySm.copyWith(color: muted),
                     ),
                   ),
                 ],

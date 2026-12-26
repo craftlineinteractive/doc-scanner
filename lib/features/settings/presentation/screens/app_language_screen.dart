@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -76,97 +75,102 @@ class _AppLanguageScreenState extends ConsumerState<AppLanguageScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Expanded(
                     child: filtered.isEmpty
-                ? const Center(
-                    child: EmptyState(
-                      showScanHints: false,
-                      title: 'No languages found',
-                      description:
-                          'Try searching by English or native language name.',
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.screenMargin),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.xs),
-                    itemBuilder: (BuildContext context, int index) {
-                      final AppLanguage lang = filtered[index];
-                      final bool isSelected = lang.code == selected.code;
-                      return Semantics(
-                        selected: isSelected,
-                        button: true,
-                        child: Material(
-                          color: isSelected
-                              ? docColors.primaryTint
-                              : Theme.of(context).cardTheme.color,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppRadii.roundedCard,
-                            side: BorderSide(
-                              color: isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : docColors.hairline,
+                        ? const Center(
+                            child: EmptyState(
+                              showScanHints: false,
+                              title: 'No languages found',
+                              description:
+                                  'Try searching by English or native language name.',
                             ),
-                          ),
-                          child: InkWell(
-                            borderRadius: AppRadii.roundedCard,
-                            onTap: () {
-                              ref
-                                  .read(appLanguageProvider.notifier)
-                                  .select(lang);
-                              showAppSnackbar(
-                                context: context,
-                                message:
-                                    'Language set to ${lang.englishName}',
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.md,
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          lang.nativeName,
-                                          style: AppTypography.bodyLg.copyWith(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
-                                            fontWeight: isSelected
-                                                ? FontWeight.w600
-                                                : FontWeight.w500,
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(
+                              AppSpacing.screenMargin,
+                            ),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.xs),
+                            itemBuilder: (BuildContext context, int index) {
+                              final AppLanguage lang = filtered[index];
+                              final bool isSelected =
+                                  lang.code == selected.code;
+                              return Semantics(
+                                selected: isSelected,
+                                button: true,
+                                child: Material(
+                                  color: isSelected
+                                      ? docColors.accentButton
+                                      : Theme.of(context).cardTheme.color,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadii.roundedCard,
+                                  ),
+                                  child: InkWell(
+                                    borderRadius: AppRadii.roundedCard,
+                                    onTap: () {
+                                      ref
+                                          .read(appLanguageProvider.notifier)
+                                          .select(lang);
+                                      showAppSnackbar(
+                                        context: context,
+                                        message:
+                                            'Language set to ${lang.englishName}',
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                        vertical: AppSpacing.md,
+                                      ),
+                                      child: Row(
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                Text(
+                                                  lang.nativeName,
+                                                  style: AppTypography.bodyLg
+                                                      .copyWith(
+                                                        color: isSelected
+                                                            ? docColors.onAccent
+                                                            : Theme.of(context)
+                                                                  .colorScheme
+                                                                  .onSurface,
+                                                        fontWeight: isSelected
+                                                            ? FontWeight.w600
+                                                            : FontWeight.w500,
+                                                      ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  lang.englishName,
+                                                  style: AppTypography.bodySm
+                                                      .copyWith(
+                                                        color: isSelected
+                                                            ? docColors.onAccent
+                                                                  .withValues(
+                                                                    alpha: 0.78,
+                                                                  )
+                                                            : context.mutedText,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          lang.englishName,
-                                          style: AppTypography.bodySm.copyWith(
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ),
-                                      ],
+                                          if (isSelected)
+                                            Icon(
+                                              Symbols.check_rounded,
+                                              color: docColors.onAccent,
+                                            ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  if (isSelected)
-                                    Icon(
-                                      Symbols.check_rounded,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                    ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            },
                           ),
-                        ),
-                      );
-                    },
-                  ),
                   ),
                 ],
               ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Glowing Crown Hero Medallion header for Doc Scanner Pro paywall.
 class PremiumHeroMedallion extends StatelessWidget {
@@ -8,79 +11,37 @@ class PremiumHeroMedallion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DocColors docColors = context.docColors;
     return Column(
       children: <Widget>[
-        const SizedBox(height: 8),
-        // Medallion icon with glowing backdrop
-        Center(
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              // Soft golden blur behind medallion
-              Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0x66FFB690),
-                ),
-              ),
-              // Golden gradient medallion circle
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: <Color>[
-                      Color(0xFFA04500),
-                      Color(0xFFD97706),
-                      Color(0xFFFFB690),
-                    ],
-                    begin: Alignment.bottomLeft,
-                    end: Alignment.topRight,
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: const Color(0xFFA04500).withValues(alpha: 0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(
-                    Symbols.workspace_premium_rounded,
-                    fill: 1.0,
-                    size: 34,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+        const SizedBox(height: AppSpacing.sm),
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: docColors.goldTint,
+            borderRadius: AppRadii.roundedCard,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            Symbols.workspace_premium_rounded,
+            fill: 1,
+            size: 38,
+            color: docColors.goldText,
           ),
         ),
-        const SizedBox(height: 12),
-        // Title
-        const Text(
+        const SizedBox(height: AppSpacing.lg),
+        Text(
           'Doc Scanner Pro',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-            color: AppColors.textPrimary,
+          style: AppTypography.headlineXl.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 4),
-        // Subtitle
-        const Text(
+        const SizedBox(height: AppSpacing.xs),
+        Text(
           'Scan without limits',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textMuted,
-          ),
+          style: AppTypography.bodyMd.copyWith(color: context.mutedText),
           textAlign: TextAlign.center,
         ),
       ],

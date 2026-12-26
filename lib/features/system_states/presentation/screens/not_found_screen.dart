@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -29,7 +28,7 @@ class NotFoundScreen extends StatelessWidget {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -50,7 +49,7 @@ class NotFoundScreen extends StatelessWidget {
                 Text(
                   'The link may be broken or the page was removed.',
                   style: AppTypography.bodyMd.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   textAlign: TextAlign.center,
                 ),

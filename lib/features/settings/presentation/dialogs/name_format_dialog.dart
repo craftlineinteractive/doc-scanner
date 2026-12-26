@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../domain/app_settings.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Modal dialog for editing the automated document naming template.
 class NameFormatDialog extends StatefulWidget {
@@ -60,7 +60,7 @@ class _NameFormatDialogState extends State<NameFormatDialog> {
           Text(
             'Use {date} and {time}',
             style: AppTypography.bodySm.copyWith(
-              color: AppColors.textMuted,
+              color: context.mutedText,
               fontSize: 12,
             ),
           ),

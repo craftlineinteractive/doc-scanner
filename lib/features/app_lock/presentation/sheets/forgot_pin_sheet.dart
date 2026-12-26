@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
@@ -11,6 +10,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../drawer/application/drawer_providers.dart';
 import '../../application/app_lock_providers.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Recovery bottom sheet shown when the user taps "Forgot PIN?".
 class ForgotPinSheet extends ConsumerWidget {
@@ -19,6 +19,7 @@ class ForgotPinSheet extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
+      title: 'Forgot your PIN?',
       child: const ForgotPinSheet(),
     );
   }
@@ -31,46 +32,37 @@ class ForgotPinSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          'Forgot your PIN?',
-          style: AppTypography.headlineSm.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
         if (isSignedIn) ...<Widget>[
           Text(
             "Your PIN is stored only on this device, so we can't reset it. If you're signed in with Google, you can confirm your account to turn app lock off.",
-            style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodyMd.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: SecondaryButton(
-                  label: 'Cancel',
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: PrimaryButton(
-                  label: 'Confirm with Google',
-                  onPressed: () async {
-                    await ref
-                        .read(appLockSettingsProvider.notifier)
-                        .turnOff(clearPin: true);
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                      showAppSnackbar(
-                        context: context,
-                        message: 'App lock turned off',
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: PrimaryButton(
+              label: 'Confirm with Google',
+              onPressed: () async {
+                await ref
+                    .read(appLockSettingsProvider.notifier)
+                    .turnOff(clearPin: true);
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  showAppSnackbar(
+                    context: context,
+                    message: 'App lock turned off',
+                  );
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: SecondaryButton(
+              label: 'Cancel',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ),
         ] else ...<Widget>[
           const InfoBanner(

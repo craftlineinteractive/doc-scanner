@@ -5,15 +5,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
-import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../application/account_providers.dart';
+import '../../../../core/widgets/buttons/secondary_button.dart';
 
 class DeleteProgressDialog extends ConsumerWidget {
-  const DeleteProgressDialog({
-    super.key,
-    required this.onCompleted,
-  });
+  const DeleteProgressDialog({super.key, required this.onCompleted});
 
   final VoidCallback onCompleted;
 
@@ -35,8 +32,7 @@ class DeleteProgressDialog extends ConsumerWidget {
 
     final int total = state.steps.isEmpty ? 1 : state.steps.length;
     final int doneCount = state.stepIndex.clamp(0, total);
-    final String semanticsLabel =
-        state.phase == DeleteAccountPhase.failed
+    final String semanticsLabel = state.phase == DeleteAccountPhase.failed
         ? 'Account deletion failed at step ${state.stepIndex + 1} of $total'
         : 'Deleting account, step ${doneCount + 1} of $total';
 
@@ -76,23 +72,26 @@ class DeleteProgressDialog extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
-                    TextActionButton(
-                      label: 'Close',
-                      onPressed: () {
-                        ref
-                            .read(deleteAccountControllerProvider.notifier)
-                            .reset();
-                        Navigator.of(context).pop();
-                      },
+                    Expanded(
+                      child: SecondaryButton(
+                        label: 'Close',
+                        onPressed: () {
+                          ref
+                              .read(deleteAccountControllerProvider.notifier)
+                              .reset();
+                          Navigator.of(context).pop();
+                        },
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    PrimaryButton(
-                      label: 'Retry',
-                      onPressed: () => ref
-                          .read(deleteAccountControllerProvider.notifier)
-                          .retry(),
+                    Expanded(
+                      child: PrimaryButton(
+                        label: 'Retry',
+                        onPressed: () => ref
+                            .read(deleteAccountControllerProvider.notifier)
+                            .retry(),
+                      ),
                     ),
                   ],
                 ),
@@ -134,7 +133,11 @@ class _StepRow extends StatelessWidget {
 
     final Widget leading;
     if (isDone) {
-      leading = Icon(Symbols.check_circle_rounded, size: 20, color: doc.success);
+      leading = Icon(
+        Symbols.check_circle_rounded,
+        size: 20,
+        color: doc.success,
+      );
     } else if (isFailed) {
       leading = Icon(Symbols.error_rounded, size: 20, color: doc.destructive);
     } else if (isActive) {

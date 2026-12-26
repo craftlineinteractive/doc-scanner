@@ -7,7 +7,6 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
-import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
@@ -18,6 +17,7 @@ import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../application/account_providers.dart';
 import '../../domain/account_rules.dart';
 import '../widgets/delete_progress_dialog.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({
@@ -100,7 +100,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Delete account'),
+            const BackTitleBar(large: true, title: 'Delete account'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -117,7 +117,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: doc.hairline),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,10 +163,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: doc.hairline),
                     ),
                     child: AppSwitch(
-                      title: 'Also delete my Doc Scanner backups from Google Drive',
+                      title:
+                          'Also delete my Doc Scanner backups from Google Drive',
                       value: _alsoDeleteDriveBackups,
                       onChanged: (bool v) =>
                           setState(() => _alsoDeleteDriveBackups = v),
@@ -199,47 +198,49 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: doc.hairline),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                "Confirm it's you",
-                                style: AppTypography.headlineSm.copyWith(
-                                  color: colors.onSurface,
+                  SurfaceTheme(
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: AppRadii.roundedCard,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  "Confirm it's you",
+                                  style: AppTypography.headlineSm.copyWith(
+                                    color: colors.onSurface,
+                                  ),
                                 ),
                               ),
-                            ),
-                            if (_reauthenticated)
-                              const StatusChip(
-                                label: 'Confirmed',
-                                variant: StatusChipVariant.success,
-                              ),
-                          ],
-                        ),
-                        if (!_reauthenticated) ...<Widget>[
-                          const SizedBox(height: AppSpacing.md),
-                          SecondaryButton(
-                            label: 'Confirm with Google',
-                            onPressed: () =>
-                                setState(() => _reauthenticated = true),
+                              if (_reauthenticated)
+                                const StatusChip(
+                                  label: 'Confirmed',
+                                  variant: StatusChipVariant.success,
+                                ),
+                            ],
                           ),
+                          if (!_reauthenticated) ...<Widget>[
+                            const SizedBox(height: AppSpacing.md),
+                            SecondaryButton(
+                              label: 'Confirm with Google',
+                              onPressed: () =>
+                                  setState(() => _reauthenticated = true),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  PrimaryButton(
+                  SecondaryButton(
                     label: 'Delete my account',
+                    isDestructive: true,
                     onPressed: canDelete ? _confirmAndRun : null,
                   ),
                 ],

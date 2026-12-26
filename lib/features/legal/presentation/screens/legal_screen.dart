@@ -5,7 +5,6 @@ import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../data/legal_content.dart';
@@ -63,7 +62,6 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
         : doc.sections;
 
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final DocColors docColors = context.docColors;
 
     return Scaffold(
       floatingActionButton: _showBackToTop
@@ -150,7 +148,6 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
                           decoration: BoxDecoration(
                             color: colors.surface,
                             borderRadius: AppRadii.roundedCard,
-                            border: Border.all(color: docColors.hairline),
                           ),
                           child: Row(
                             children: <Widget>[

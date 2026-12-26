@@ -180,7 +180,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Backup and Sync'),
+            const BackTitleBar(large: true, title: 'Backup and Sync'),
             const ConnectivityBanner(),
             Expanded(
               child: user == null || state is BackupSignedOut
@@ -266,11 +266,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   ) {
     switch (kind) {
       case BackupErrorKind.driveFull:
-        showStubNotice(
-          context,
-          StubKind.openLink,
-          'Managing Drive storage',
-        );
+        showStubNotice(context, StubKind.openLink, 'Managing Drive storage');
       case BackupErrorKind.waitingForWifi:
       case BackupErrorKind.signInExpired:
       case BackupErrorKind.unknown:

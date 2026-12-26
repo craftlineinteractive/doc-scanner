@@ -7,10 +7,8 @@ import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
 import '../../../../core/widgets/inputs/settings_section.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
@@ -24,14 +22,13 @@ class AboutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final DocColors doc = context.docColors;
     final AppVersionInfo version = ref.watch(appVersionProvider);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'About'),
+            const BackTitleBar(large: true, title: 'About'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -68,8 +65,6 @@ class AboutScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: doc.hairline),
-                      boxShadow: AppShadows.level1,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,13 +88,15 @@ class AboutScreen extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.sm),
                         const _TrustLine(
                           icon: Symbols.verified_user_rounded,
-                          text: 'We never see or store your files on our servers.',
+                          text:
+                              'We never see or store your files on our servers.',
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   SettingsSection(
+                    isInset: false,
                     title: 'Legal & Support',
                     children: <Widget>[
                       SettingsTile(

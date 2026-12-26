@@ -21,8 +21,8 @@ class _OnboardingScanPainter extends CustomPainter {
     final double w = size.width;
     final double h = size.height;
 
-    // Soft decorative indigo circles (allowed painter exception).
-    final Paint softShape = Paint()..color = const Color(0x224F46E5);
+    // Soft decorative grey circles (allowed painter exception).
+    final Paint softShape = Paint()..color = const Color(0x14000000);
     canvas.drawCircle(Offset(w * 0.18, h * 0.28), 16, softShape);
     canvas.drawCircle(Offset(w * 0.84, h * 0.72), 12, softShape);
 
@@ -38,7 +38,7 @@ class _OnboardingScanPainter extends CustomPainter {
     // Painter color exception: crisp white paper card and subtle shadow.
     canvas.drawRRect(
       paperRect.shift(const Offset(0, 6)),
-      Paint()..color = const Color(0x181E2340),
+      Paint()..color = const Color(0x14000000),
     );
     canvas.drawRRect(paperRect, Paint()..color = const Color(0xFFFFFFFF));
     canvas.drawRRect(
@@ -51,7 +51,7 @@ class _OnboardingScanPainter extends CustomPainter {
 
     // Faux document text lines (allowed painter exception).
     final Paint barPaint = Paint()
-      ..color = const Color(0xFFCBD5E1)
+      ..color = const Color(0xFFD3D6DB)
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 5;
     canvas.drawLine(const Offset(-42, -46), const Offset(20, -46), barPaint);
@@ -94,12 +94,12 @@ class _OnboardingScanPainter extends CustomPainter {
       const Radius.circular(14),
     );
     // Painter color exception: dark slate device bezel for contrast.
-    canvas.drawRRect(phoneBody, Paint()..color = const Color(0xFF1E2340));
+    canvas.drawRRect(phoneBody, Paint()..color = const Color(0xFF14171C));
     final RRect phoneScreen = RRect.fromRectAndRadius(
       const Rect.fromLTWH(-28, -52, 56, 104),
       const Radius.circular(9),
     );
-    canvas.drawRRect(phoneScreen, Paint()..color = const Color(0xFF282D4F));
+    canvas.drawRRect(phoneScreen, Paint()..color = const Color(0xFF2A2D33));
     // Viewfinder highlight inside screen.
     canvas.drawRRect(
       RRect.fromRectAndRadius(

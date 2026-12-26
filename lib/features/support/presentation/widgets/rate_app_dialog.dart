@@ -41,11 +41,7 @@ class RateAppDialog extends StatelessWidget {
             label: 'Rate on Google Play',
             onPressed: () {
               Navigator.of(context).pop();
-              showStubNotice(
-                context,
-                StubKind.openStore,
-                'Opening the store',
-              );
+              showStubNotice(context, StubKind.openStore, 'Opening the store');
             },
           ),
           const SizedBox(height: AppSpacing.sm),

@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -51,7 +49,6 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final List<SavedEmail> emails = ref.watch(savedEmailsProvider);
     final SavedEmail? activeEmail = emails.isEmpty
         ? null
@@ -70,12 +67,7 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenMargin,
-          AppSpacing.xs,
-          AppSpacing.screenMargin,
-          AppSpacing.lg,
-        ),
+        padding: EdgeInsets.zero,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,12 +88,14 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
                       Text(
                         '${widget.documentTitle} · $sizeText',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                         ),
                       ),
                     ],
                   ),
                 ),
+                // Leaves room for the sheet's close button.
+                const SizedBox(width: 48),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
@@ -124,7 +118,7 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
                 Text(
                   'Recipient',
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -149,36 +143,28 @@ class _ToEmailSheetState extends ConsumerState<ToEmailSheet> {
                 ),
               )
             else
-              Container(
-                decoration: BoxDecoration(
-                  color: docColors.surfaceSubdued,
-                  borderRadius: AppRadii.roundedCard,
-                  border: Border.all(color: docColors.hairline),
-                ),
-                child: Column(
-                  children: <Widget>[
-                    for (int i = 0; i < emails.length; i++) ...<Widget>[
-                      if (i > 0) Divider(height: 1, color: docColors.hairline),
-                      RadioTile<String>(
-                        title: emails[i].address,
-                        value: emails[i].id,
-                        groupValue: activeEmail?.id ?? '',
-                        trailing: emails[i].isDefault
-                            ? const StatusChip(label: 'Default')
-                            : null,
-                        onChanged: (String? v) {
-                          if (v != null) setState(() => _selectedId = v);
-                        },
-                      ),
-                    ],
+              Column(
+                children: <Widget>[
+                  for (int i = 0; i < emails.length; i++) ...<Widget>[
+                    RadioTile<String>(
+                      title: emails[i].address,
+                      value: emails[i].id,
+                      groupValue: activeEmail?.id ?? '',
+                      trailing: emails[i].isDefault
+                          ? const StatusChip(label: 'Default')
+                          : null,
+                      onChanged: (String? v) {
+                        if (v != null) setState(() => _selectedId = v);
+                      },
+                    ),
                   ],
-                ),
+                ],
               ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Format',
               style: AppTypography.labelSm.copyWith(
-                color: AppColors.textMuted,
+                color: context.mutedText,
                 fontWeight: FontWeight.w600,
               ),
             ),

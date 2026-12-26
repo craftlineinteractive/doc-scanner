@@ -15,6 +15,7 @@ import '../../domain/pdf_defaults.dart';
 import '../dialogs/color_filter_dialog.dart';
 import '../dialogs/name_format_dialog.dart';
 import '../dialogs/scan_quality_dialog.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Renders PDF, DOCUMENT, OCR, and CAMERA settings sections.
 class DocumentCameraSections extends ConsumerWidget {
@@ -41,7 +42,7 @@ class DocumentCameraSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: 'DOCUMENT',
+          title: 'Document',
           children: <Widget>[
             SettingsTile(
               title: 'Document Import and Export',
@@ -107,7 +108,7 @@ class DocumentCameraSections extends ConsumerWidget {
               icon: const Icon(Symbols.image_rounded),
               onTap: () =>
                   notifier.setAutoSaveToGallery(!settings.autoSaveToGallery),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.autoSaveToGallery,
                 onChanged: notifier.setAutoSaveToGallery,
               ),
@@ -127,14 +128,14 @@ class DocumentCameraSections extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: 'CAMERA',
+          title: 'Camera',
           children: <Widget>[
             SettingsTile(
               title: 'System Camera',
               subtitle: 'Capture a single document only',
               icon: const Icon(Symbols.photo_camera_rounded),
               onTap: () => notifier.setSystemCamera(!settings.systemCamera),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.systemCamera,
                 onChanged: notifier.setSystemCamera,
               ),
@@ -144,7 +145,7 @@ class DocumentCameraSections extends ConsumerWidget {
               subtitle: 'Open the camera on launch',
               icon: const Icon(Symbols.home_rounded),
               onTap: () => notifier.setCameraAsHome(!settings.cameraAsHome),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.cameraAsHome,
                 onChanged: notifier.setCameraAsHome,
               ),
@@ -154,7 +155,7 @@ class DocumentCameraSections extends ConsumerWidget {
               subtitle: 'Play a sound when capturing',
               icon: const Icon(Symbols.volume_up_rounded),
               onTap: () => notifier.setCaptureSound(!settings.captureSound),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.captureSound,
                 onChanged: notifier.setCaptureSound,
               ),
@@ -166,7 +167,7 @@ class DocumentCameraSections extends ConsumerWidget {
               onTap: () => notifier.setVolumeButtonsCapture(
                 !settings.volumeButtonsCapture,
               ),
-              trailing: Switch.adaptive(
+              trailing: PillSwitch(
                 value: settings.volumeButtonsCapture,
                 onChanged: notifier.setVolumeButtonsCapture,
               ),

@@ -6,7 +6,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_durations.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/brand/illustration_frame.dart';
@@ -17,6 +16,7 @@ import '../../application/first_run_provider.dart';
 import '../../application/permissions_provider.dart';
 import '../widgets/illustrations/permissions_header_illustration.dart';
 import '../widgets/permission_card.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// First-run permission request screen explaining Camera and Photos/Files access.
 class PermissionsScreen extends ConsumerStatefulWidget {
@@ -127,7 +127,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     Text(
                       'Doc Scanner needs a few permissions to work properly.',
                       style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -151,7 +151,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     Text(
                       'You can change this anytime in Settings.',
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),

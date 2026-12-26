@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -198,6 +197,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                           alignment: Alignment.centerLeft,
                           child: IconCircleButton(
                             icon: const Icon(Symbols.close_rounded),
+                            backgroundColor: context.docColors.controlFill,
                             tooltip: 'Cancel',
                             onPressed: () => Navigator.of(context).pop(false),
                           ),
@@ -222,7 +222,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                             Text(
                               widget.documentTitle!,
                               style: AppTypography.bodyMd.copyWith(
-                                color: AppColors.textMuted,
+                                color: context.mutedText,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -254,10 +254,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                         ? const SizedBox.shrink()
                                         : Text(
                                             _statusMessage!,
-                                            style: AppTypography.bodySm.copyWith(
-                                              color: docColors.destructiveText,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                            style: AppTypography.bodySm
+                                                .copyWith(
+                                                  color:
+                                                      docColors.destructiveText,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                             textAlign: TextAlign.center,
                                           )),
                             ),

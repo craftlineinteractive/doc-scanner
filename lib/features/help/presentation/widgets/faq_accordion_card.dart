@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_durations.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -10,6 +9,7 @@ import '../../../../core/utils/text_highlight.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../domain/faq.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 class FaqAccordionCard extends StatelessWidget {
   const FaqAccordionCard({
@@ -42,13 +42,7 @@ class FaqAccordionCard extends StatelessWidget {
           borderRadius: AppRadii.roundedCard,
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              borderRadius: AppRadii.roundedCard,
-              border: Border.all(
-                color: isExpanded ? colors.primary : doc.hairline,
-              ),
-              boxShadow: AppShadows.level1,
-            ),
+            decoration: BoxDecoration(borderRadius: AppRadii.roundedCard),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -63,7 +57,7 @@ class FaqAccordionCard extends StatelessWidget {
                         ),
                         highlightStyle: AppTypography.headlineSm.copyWith(
                           color: colors.primary,
-                          backgroundColor: doc.primaryTint,
+                          backgroundColor: doc.surfaceSubdued,
                         ),
                       ),
                     ),
@@ -112,49 +106,48 @@ class HelpFooterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final DocColors doc = context.docColors;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: doc.hairline),
-        boxShadow: AppShadows.level1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'Still need help?',
-            style: AppTypography.headlineSm.copyWith(color: colors.onSurface),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Send us a question or report a problem.',
-            style: AppTypography.bodyMd.copyWith(
-              color: colors.onSurfaceVariant,
+    return SurfaceTheme(
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: AppRadii.roundedCard,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Still need help?',
+              style: AppTypography.headlineSm.copyWith(color: colors.onSurface),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: PrimaryButton(
-                  label: 'Contact us',
-                  onPressed: onContactUs,
-                ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Send us a question or report a problem.',
+              style: AppTypography.bodyMd.copyWith(
+                color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: SecondaryButton(
-                  label: 'Send feedback',
-                  onPressed: onSendFeedback,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: PrimaryButton(
+                    label: 'Contact us',
+                    onPressed: onContactUs,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Send feedback',
+                    onPressed: onSendFeedback,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

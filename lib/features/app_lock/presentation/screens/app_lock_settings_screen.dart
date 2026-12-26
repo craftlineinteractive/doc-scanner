@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -19,6 +18,7 @@ import '../../application/app_lock_providers.dart';
 import '../../domain/app_lock_settings.dart';
 import '../../domain/auto_lock_policy.dart';
 import '../../domain/biometric_policy.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Settings screen for configuring App Lock PIN, biometrics, timeout, and preview privacy.
 class AppLockSettingsScreen extends ConsumerStatefulWidget {
@@ -143,11 +143,10 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
         (s) => s.documents.where((d) => d.isLocked).length,
       ),
     );
-    final bool bioAvailable =
-        _availability == BiometricAvailability.available;
+    final bool bioAvailable = _availability == BiometricAvailability.available;
 
     return Scaffold(
-      appBar: const BackTitleBar(title: 'App Lock'),
+      appBar: const BackTitleBar(large: true, title: 'App Lock'),
       body: ListView(
         padding: const EdgeInsets.only(
           top: AppSpacing.sm,
@@ -162,7 +161,6 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardTheme.color,
                   borderRadius: AppRadii.roundedCard,
-                  border: Border.all(color: docColors.hairline),
                 ),
                 child: Column(
                   children: <Widget>[
@@ -170,7 +168,7 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: docColors.primaryTint,
+                        color: docColors.surfaceSubdued,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -191,7 +189,7 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
                     Text(
                       "Your PIN is stored only on this device. We can't reset it for you.",
                       style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -200,14 +198,14 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
               ),
             ),
             SettingsSection(
-              title: 'SECURITY',
+              title: 'Security',
               children: <Widget>[
                 SettingsTile(
                   title: 'App lock',
                   subtitle: 'Require a PIN to open Doc Scanner',
                   icon: const Icon(Symbols.lock_rounded),
                   onTap: _enableAppLock,
-                  trailing: Switch.adaptive(
+                  trailing: PillSwitch(
                     value: false,
                     onChanged: (_) => _enableAppLock(),
                   ),
@@ -216,14 +214,14 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
             ),
           ] else ...<Widget>[
             SettingsSection(
-              title: 'SECURITY',
+              title: 'Security',
               children: <Widget>[
                 SettingsTile(
                   title: 'App lock',
                   subtitle: 'Require a PIN to open Doc Scanner',
                   icon: const Icon(Symbols.lock_rounded),
                   onTap: _disableAppLock,
-                  trailing: Switch.adaptive(
+                  trailing: PillSwitch(
                     value: true,
                     onChanged: (_) => _disableAppLock(),
                   ),
@@ -243,7 +241,7 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
                   onTap: bioAvailable
                       ? () => _toggleBiometric(!settings.biometricEnabled)
                       : null,
-                  trailing: Switch.adaptive(
+                  trailing: PillSwitch(
                     value: settings.biometricEnabled,
                     onChanged: bioAvailable ? _toggleBiometric : null,
                   ),
@@ -262,7 +260,7 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
                   onTap: () => ref
                       .read(appLockSettingsProvider.notifier)
                       .setHideRecentPreview(!settings.hideRecentPreview),
-                  trailing: Switch.adaptive(
+                  trailing: PillSwitch(
                     value: settings.hideRecentPreview,
                     onChanged: ref
                         .read(appLockSettingsProvider.notifier)
@@ -272,7 +270,7 @@ class _AppLockSettingsScreenState extends ConsumerState<AppLockSettingsScreen> {
               ],
             ),
             SettingsSection(
-              title: 'DOCUMENTS',
+              title: 'Documents',
               children: <Widget>[
                 SettingsTile(
                   title: 'Locked documents: $lockedDocCount',

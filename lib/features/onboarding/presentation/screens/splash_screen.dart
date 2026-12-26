@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/config/app_version_info.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -55,57 +54,47 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color topColor = Theme.of(context).colorScheme.surface;
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     final bool animateMotion = widget.auto && !disableAnimations;
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[topColor, docColors.primaryTint],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  const Spacer(flex: 2),
-                  AppLogo(size: 96, animateScanLine: animateMotion),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    AppStrings.appName,
-                    style: AppTypography.headlineXl.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    textAlign: TextAlign.center,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                const Spacer(flex: 2),
+                AppLogo(size: 96, animateScanLine: animateMotion),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  AppStrings.appName,
+                  style: AppTypography.headlineXl.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Scan. Enhance. Organize.',
-                    style: AppTypography.bodyLg.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                    textAlign: TextAlign.center,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Scan. Enhance. Organize.',
+                  style: AppTypography.bodyLg.copyWith(
+                    color: context.mutedText,
                   ),
-                  const Spacer(flex: 3),
-                  _SplashProgressBar(animateMotion: animateMotion),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Version ${ref.watch(appVersionProvider).versionName}',
-                    style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                  textAlign: TextAlign.center,
+                ),
+                const Spacer(flex: 3),
+                _SplashProgressBar(animateMotion: animateMotion),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Version ${ref.watch(appVersionProvider).versionName}',
+                  style: AppTypography.bodySm.copyWith(
+                    color: context.mutedText,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
             ),
           ),
         ),

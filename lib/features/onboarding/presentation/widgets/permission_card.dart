@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radii.dart';
-import '../../../../../core/theme/app_shadows.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/doc_colors.dart';
@@ -58,12 +56,6 @@ class PermissionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: AppRadii.roundedCard,
-          border: Border.all(
-            color: status == PermissionStatus.denied
-                ? docColors.destructive.withValues(alpha: 0.35)
-                : docColors.hairline,
-          ),
-          boxShadow: AppShadows.level1,
         ),
         padding: AppSpacing.cardPaddingLg,
         child: Row(
@@ -75,7 +67,7 @@ class PermissionCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: status == PermissionStatus.denied
                     ? docColors.destructiveTint
-                    : docColors.primaryTint,
+                    : docColors.surfaceSubdued,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -111,7 +103,7 @@ class PermissionCard extends StatelessWidget {
                   Text(
                     reason,
                     style: AppTypography.bodyMd.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
                 ],

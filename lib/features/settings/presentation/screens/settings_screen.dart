@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
@@ -99,27 +98,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(
+            Icon(
               Symbols.info_rounded,
-              color: Color(0xFFA5B4FC),
-              size: 16,
+              color: Theme.of(context).snackBarTheme.actionTextColor,
+              size: 18,
             ),
             const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Turn on Tags to use Favourite Documents',
-                style: AppTypography.bodySm.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                ),
-              ),
-            ),
+            Flexible(child: Text('Turn on Tags to use Favourite Documents')),
           ],
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xE61E2340),
-        shape: const StadiumBorder(),
         duration: const Duration(seconds: 2),
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       ),
@@ -192,7 +180,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const BackTitleBar(title: 'Settings'),
+      appBar: const BackTitleBar(large: true, title: 'Settings'),
       body: ListView(
         controller: _scrollController,
         padding: const EdgeInsets.only(top: 8, bottom: 24),
