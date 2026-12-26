@@ -5,6 +5,7 @@ import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/crop_quad.dart';
 import '../../domain/scan_page.dart';
+import '../../../../core/theme/app_radii.dart';
 
 /// Canvas presenting the scanned document preview with interactive crop quad and magnifier loupe.
 class AdjustCanvas extends StatefulWidget {
@@ -45,38 +46,14 @@ class _AdjustCanvasState extends State<AdjustCanvas> {
       constraints: const BoxConstraints(maxHeight: 360, minHeight: 280),
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF171B2F),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x66000000),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: AppColors.cameraSheet,
+        borderRadius: AppRadii.roundedCard,
       ),
       clipBehavior: Clip.none,
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: <Widget>[
-          // Background desk gradient
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: <Color>[Color(0xFF1A1F36), Color(0xFF121526)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
           // Tilted paper document representation
           Center(
             child: Transform.rotate(
@@ -95,7 +72,7 @@ class _AdjustCanvasState extends State<AdjustCanvas> {
           // Crop overlay with 4 corner and midpoint handles
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadii.roundedCard,
               child: CropOverlay(
                 initialTopLeft: widget.page.crop.topLeft,
                 initialTopRight: widget.page.crop.topRight,

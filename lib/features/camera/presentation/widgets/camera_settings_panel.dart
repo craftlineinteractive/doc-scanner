@@ -5,11 +5,11 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/camera/setting_tile.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/camera_settings_provider.dart';
 import '../sheets/scan_quality_sheet.dart';
+import '../../../../core/widgets/buttons/secondary_button.dart';
 
 /// Overlay settings panel displaying 10 camera configuration tiles in a 3-column grid.
 class CameraSettingsPanel extends ConsumerWidget {
@@ -166,24 +166,9 @@ class CameraSettingsPanel extends ConsumerWidget {
               // Close Button on bottom right
               Align(
                 alignment: Alignment.centerRight,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    minimumSize: const Size(100, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                  ),
-                  onPressed: onClose,
-                  child: Text(
-                    'Close',
-                    style: AppTypography.labelMd.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                child: SizedBox(
+                  width: 120,
+                  child: SecondaryButton(label: 'Close', onPressed: onClose),
                 ),
               ),
             ],

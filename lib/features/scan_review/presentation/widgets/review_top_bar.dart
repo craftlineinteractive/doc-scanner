@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
 
 /// Top bar for Review Scan screen with back button, editable document title, and rename trigger.
 class ReviewTopBar extends StatelessWidget {
@@ -15,67 +20,32 @@ class ReviewTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 56,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: const Color(0xFFE2E5EE).withValues(alpha: 0.6),
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: <Widget>[
-          InkWell(
-            onTap: onBack,
-            borderRadius: BorderRadius.circular(20),
-            child: const SizedBox(
-              width: 36,
-              height: 36,
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: Color(0xFF1E2340),
-                size: 22,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: InkWell(
-              onTap: onRename,
-              borderRadius: BorderRadius.circular(4),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
-                        docName,
-                        style: const TextStyle(
-                          color: Color(0xFF1E2340),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.edit_outlined,
-                      size: 14,
-                      color: Color(0xFF8A90A6),
-                    ),
-                  ],
+    return BackTitleBar(
+      title: docName,
+      onBack: onBack,
+      titleWidget: InkWell(
+        onTap: onRename,
+        borderRadius: AppRadii.roundedMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  docName,
+                  style: AppTypography.headlineSm.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
+              const SizedBox(width: 6),
+              Icon(Symbols.edit_rounded, size: 16, color: context.mutedText),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Horizontal spirit level indicator showing a balance line with center bubble.
 class SpiritLevelWidget extends StatelessWidget {
@@ -32,15 +33,8 @@ class SpiritLevelWidget extends StatelessWidget {
                   width: 6,
                   height: 6,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF34D399), // emerald-400
+                    color: AppColors.cameraDetection, // emerald-400
                     shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Color(0xFF34D399),
-                        blurRadius: 4,
-                        spreadRadius: 1,
-                      ),
-                    ],
                   ),
                 ),
               ),

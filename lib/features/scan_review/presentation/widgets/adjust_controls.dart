@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/scan_filter.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/widgets/buttons/secondary_button.dart';
 
 /// Control panels for Adjust screen: filter dropdown, 3 tools, crop toggle, and action buttons.
 class AdjustControls extends StatelessWidget {
@@ -38,48 +45,47 @@ class AdjustControls extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Text(
-                'FILTER',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A90A6),
-                  letterSpacing: 0.8,
+              Text(
+                'Filter',
+                style: AppTypography.labelMd.copyWith(
+                  color: AppColors.darkTextMuted,
                 ),
               ),
-              InkWell(
-                onTap: onOpenFilters,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
+              const SizedBox(width: 12),
+              Flexible(
+                child: InkWell(
+                  onTap: onOpenFilters,
+                  borderRadius: AppRadii.roundedPill,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        currentFilter.label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: AppRadii.roundedPill,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            currentFilter.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelMd.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: Colors.white70,
-                        size: 16,
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Symbols.keyboard_arrow_down_rounded,
+                          color: Colors.white70,
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -91,32 +97,25 @@ class AdjustControls extends StatelessWidget {
           // Tools row (Rotate, Crop, Doc Name)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
-              ),
-            ),
             child: Row(
               children: <Widget>[
                 Expanded(
                   child: _ToolItem(
-                    icon: Icons.rotate_right_rounded,
+                    icon: Symbols.rotate_right_rounded,
                     label: 'Rotate',
                     onTap: onRotate,
                   ),
                 ),
                 Expanded(
                   child: _ToolItem(
-                    icon: Icons.crop_rounded,
+                    icon: Symbols.crop_rounded,
                     label: 'Crop',
                     onTap: onOpenCropShape,
                   ),
                 ),
                 Expanded(
                   child: _ToolItem(
-                    icon: Icons.edit_note_rounded,
+                    icon: Symbols.edit_note_rounded,
                     label: 'Doc Name',
                     onTap: onOpenDocName,
                   ),
@@ -131,22 +130,20 @@ class AdjustControls extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: <Widget>[
                     Icon(
-                      Icons.settings_outlined,
+                      Symbols.settings_rounded,
                       size: 16,
-                      color: Color(0xFF8A90A6),
+                      color: AppColors.darkTextMuted,
                     ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Show crop screen after every capture',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF8A90A6),
-                          fontWeight: FontWeight.w400,
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.darkTextMuted,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -155,15 +152,9 @@ class AdjustControls extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Transform.scale(
-                scale: 0.8,
-                child: Switch(
-                  value: showCropAfterCapture,
-                  onChanged: onToggleCropAfterCapture,
-                  activeTrackColor: Theme.of(context).colorScheme.primary,
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: Colors.white24,
-                ),
+              PillSwitch(
+                value: showCropAfterCapture,
+                onChanged: onToggleCropAfterCapture,
               ),
             ],
           ),
@@ -174,55 +165,11 @@ class AdjustControls extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: SizedBox(
-                  height: 52,
-                  child: OutlinedButton(
-                    onPressed: onRetake,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.3),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Retake',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
+                child: SecondaryButton(label: 'Retake', onPressed: onRetake),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: onContinue,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 4,
-                      shadowColor: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.4),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Continue',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
+                child: PrimaryButton(label: 'Continue', onPressed: onContinue),
               ),
             ],
           ),
@@ -248,22 +195,17 @@ class _ToolItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: AppRadii.roundedInput,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, color: Colors.white, size: 20),
+            Icon(icon, color: Colors.white, size: 24),
             const SizedBox(height: 3),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -0.2,
-              ),
+              style: AppTypography.labelSm.copyWith(color: Colors.white),
             ),
           ],
         ),

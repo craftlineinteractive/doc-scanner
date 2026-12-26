@@ -127,13 +127,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     if (widget.initialQrType != null) {
       final List<String> payloads = ref.read(qrScannerPayloadsProvider);
       if (payloads.isNotEmpty) {
-        final int idx = switch (widget.initialQrType) {
-          'url' => 0,
-          'wifi' => 1,
-          'contact' => 2,
-          'text' => 3,
-          _ => 0,
-        } % payloads.length;
+        final int idx =
+            switch (widget.initialQrType) {
+              'url' => 0,
+              'wifi' => 1,
+              'contact' => 2,
+              'text' => 3,
+              _ => 0,
+            } %
+            payloads.length;
         _showingQrModal = true;
         QrResultSheet.show(
           context,

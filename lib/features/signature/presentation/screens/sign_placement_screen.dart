@@ -3,10 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
@@ -136,11 +133,6 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
         _selectedSignature!,
     ];
 
-    final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: const BackTitleBar(title: 'Place Signature'),
@@ -189,10 +181,6 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
                 AppSpacing.screenMargin,
                 AppSpacing.lg,
               ),
-              decoration: BoxDecoration(
-                color: surface,
-                border: Border(top: BorderSide(color: docColors.hairline)),
-              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,7 +208,6 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
                           label: item.name,
                           child: ChoiceChip(
                             selected: selected,
-                            showCheckmark: false,
                             avatar: SizedBox(
                               width: 28,
                               height: 18,
@@ -232,21 +219,7 @@ class _SignPlacementScreenState extends ConsumerState<SignPlacementScreen> {
                                 ),
                               ),
                             ),
-                            label: Text(
-                              item.name,
-                              style: AppTypography.labelSm.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            selectedColor: docColors.primaryTint,
-                            side: BorderSide(
-                              color: selected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : docColors.hairline,
-                            ),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: AppRadii.roundedPill,
-                            ),
+                            label: Text(item.name),
                             onSelected: (_) =>
                                 setState(() => _selectedSignature = item),
                           ),

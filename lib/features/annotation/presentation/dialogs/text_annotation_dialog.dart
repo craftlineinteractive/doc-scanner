@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../domain/annotation.dart';
 import '../../domain/annotation_palette.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Font size presets for text annotations stored as fractions of page width.
 enum TextSizePreset {
@@ -94,8 +93,6 @@ class _TextAnnotationDialogState extends State<TextAnnotationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final String trimmed = _controller.text.trim();
     final bool canSubmit =
         trimmed.isNotEmpty && trimmed.length <= TextAnnotation.maxLength;
@@ -135,22 +132,8 @@ class _TextAnnotationDialogState extends State<TextAnnotationDialog> {
                     selected: (_sizeNorm - preset.sizeNorm).abs() < 0.005,
                     label: '${preset.label} text size',
                     child: ChoiceChip(
-                      label: Text(
-                        preset.label,
-                        style: AppTypography.labelSm.copyWith(
-                          color: (_sizeNorm - preset.sizeNorm).abs() < 0.005
-                              ? primary
-                              : Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      label: Text(preset.label),
                       selected: (_sizeNorm - preset.sizeNorm).abs() < 0.005,
-                      showCheckmark: false,
-                      selectedColor: docColors.primaryTint,
-                      backgroundColor: docColors.surfaceSubdued,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadii.roundedPill,
-                      ),
                       onSelected: (_) =>
                           setState(() => _sizeNorm = preset.sizeNorm),
                     ),
@@ -188,9 +171,9 @@ class _TextAnnotationDialogState extends State<TextAnnotationDialog> {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: _colorKey == ink.key
-                                    ? primary
-                                    : docColors.hairline,
-                                width: _colorKey == ink.key ? 2.5 : 1,
+                                    ? Theme.of(context).colorScheme.onSurface
+                                    : context.mutedText.withValues(alpha: 0.35),
+                                width: 2,
                               ),
                             ),
                             child: _colorKey == ink.key

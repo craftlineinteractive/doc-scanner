@@ -8,6 +8,9 @@ import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../../scan_review/domain/crop_quad.dart';
 import '../../domain/viewer_page.dart';
 import '../../domain/viewer_tool_tier.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/widgets/feedback/page_count_pill.dart';
 
 /// Canvas viewing area with PageView, pinch-to-zoom, crop overlay, and mode banners.
 class PostScanCanvas extends StatelessWidget {
@@ -34,11 +37,8 @@ class PostScanCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: isDark
-          ? Theme.of(context).scaffoldBackgroundColor
-          : context.docColors.hairline,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Stack(
         children: <Widget>[
           // Page View with Pinch Zoom
@@ -95,12 +95,12 @@ class PostScanCanvas extends StatelessWidget {
                               margin: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 border: Border.all(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withValues(alpha: 0.4),
+                                  color: AppColors.textPrimary.withValues(
+                                    alpha: 0.4,
+                                  ),
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadii.roundedSm,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,11 +117,10 @@ class PostScanCanvas extends StatelessWidget {
                                     color: AppColors.gold.withValues(
                                       alpha: 0.35,
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'GLOBAL LOGISTICS LLC #INV-2026-091',
-                                      style: TextStyle(
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.bold,
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -137,11 +136,10 @@ class PostScanCanvas extends StatelessWidget {
                                     color: AppColors.gold.withValues(
                                       alpha: 0.35,
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'TOTAL DUE \$165.00',
-                                      style: TextStyle(
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.bold,
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -190,17 +188,24 @@ class PostScanCanvas extends StatelessWidget {
                   horizontal: 14,
                   vertical: 8,
                 ),
-                color: context.docColors.accentButton,
-                child: const Row(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: context.docColors.accentButton,
+                  borderRadius: AppRadii.roundedInput,
+                ),
+                child: Row(
                   children: <Widget>[
-                    Icon(Symbols.info_rounded, color: Colors.white, size: 16),
+                    Icon(
+                      Symbols.info_rounded,
+                      color: context.docColors.onAccent,
+                      size: 16,
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Editing Mode Enabled • Touch page to position annotation',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
+                        style: AppTypography.bodySm.copyWith(
+                          color: context.docColors.onAccent,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -217,30 +222,8 @@ class PostScanCanvas extends StatelessWidget {
               left: 0,
               right: 0,
               child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.textPrimary.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 4,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    'Page ${currentIndex + 1} of ${pages.length}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                child: PageCountPill(
+                  text: 'Page ${currentIndex + 1} of ${pages.length}',
                 ),
               ),
             ),

@@ -34,7 +34,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black.withValues(alpha: 0.8),
+      color: AppColors.scrim,
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: SafeArea(
         top: false,
@@ -60,7 +60,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     _buildLeftAction(),
-                    _buildCenterAction(),
+                    Flexible(child: _buildCenterAction()),
                     _buildRightAction(),
                   ],
                 ),
@@ -92,10 +92,6 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.12),
           borderRadius: AppRadii.roundedPill,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.2),
-            width: 1,
-          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -134,13 +130,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: AppRadii.roundedPill,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  width: 1,
-                ),
-              ),
+              decoration: BoxDecoration(borderRadius: AppRadii.roundedPill),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -148,16 +138,20 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
                     width: 8,
                     height: 8,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF34D399), // emerald-400
+                      color: AppColors.cameraDetection,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Auto Detect',
-                    style: AppTypography.labelMd.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      'Auto Detect',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelMd.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

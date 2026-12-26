@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -118,22 +117,8 @@ class AnnotationContextBar extends StatelessWidget {
                         selected: state.shapeKind == kind,
                         label: '${_shapeLabel(kind)} shape',
                         child: ChoiceChip(
-                          label: Text(
-                            _shapeLabel(kind),
-                            style: AppTypography.labelSm.copyWith(
-                              color: state.shapeKind == kind
-                                  ? primary
-                                  : Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          label: Text(_shapeLabel(kind)),
                           selected: state.shapeKind == kind,
-                          showCheckmark: false,
-                          selectedColor: docColors.primaryTint,
-                          backgroundColor: docColors.surfaceSubdued,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.roundedPill,
-                          ),
                           onSelected: (_) => onShapeSelected(kind),
                         ),
                       ),
@@ -167,10 +152,10 @@ class AnnotationContextBar extends StatelessWidget {
                                 border: Border.all(
                                   color: state.currentColorKey == ink.key
                                       ? primary
-                                      : docColors.hairline,
-                                  width: state.currentColorKey == ink.key
-                                      ? 2.5
-                                      : 1,
+                                      : context.mutedText.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                  width: 2.5,
                                 ),
                               ),
                               child: state.currentColorKey == ink.key
@@ -205,7 +190,6 @@ class AnnotationContextBar extends StatelessWidget {
                       ? docColors.hairline
                       : AnnotationPalette.colorForKey(state.currentColorKey),
                   shape: BoxShape.circle,
-                  border: Border.all(color: docColors.hairline),
                 ),
               ),
               Expanded(

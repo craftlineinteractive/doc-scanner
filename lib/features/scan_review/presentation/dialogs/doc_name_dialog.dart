@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/name_validator.dart';
+import '../../../../core/widgets/dialogs/app_dialog.dart';
+import '../../../../core/widgets/buttons/text_action_button.dart';
 
 /// Modal dialog for renaming a document with NameValidator enforcement.
 class DocNameDialog extends StatefulWidget {
@@ -91,119 +92,34 @@ class _DocNameDialogState extends State<DocNameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              const Text(
-                'Document name',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1E2340),
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FF),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE0E7FF)),
-                ),
-                child: TextField(
-                  controller: _controller,
-                  autofocus: true,
-                  maxLength: NameValidator.maxLength,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF1E2340),
-                  ),
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    counterText: '',
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    isDense: true,
-                  ),
-                  onSubmitted: (_) => _submit(),
-                ),
-              ),
-              if (!_validation.isValid && _hasEdited) ...<Widget>[
-                const SizedBox(height: 6),
-                Text(
-                  _validation.errorMessage!,
-                  style: AppTypography.bodySm.copyWith(
-                    color: context.docColors.destructive,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF8A90A6),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                    ),
-                    child: const Text(
-                      'Cancel',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _validation.isValid ? _submit : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.docColors.accentButton,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: context
-                          .docColors
-                          .accentButton
-                          .withValues(alpha: 0.5),
-                      disabledForegroundColor: Colors.white70,
-                      elevation: 2,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'Save',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return AppDialog(
+      title: 'Document name',
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: NameValidator.maxLength,
+        style: AppTypography.bodyLg.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
         ),
+        decoration: InputDecoration(
+          counterText: '',
+          errorText: !_validation.isValid && _hasEdited
+              ? _validation.errorMessage
+              : null,
+          errorMaxLines: 3,
+        ),
+        onSubmitted: (_) => _submit(),
       ),
+      actions: <Widget>[
+        TextActionButton(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        TextActionButton(
+          label: 'Save',
+          onPressed: _validation.isValid ? _submit : null,
+        ),
+      ],
     );
   }
 }

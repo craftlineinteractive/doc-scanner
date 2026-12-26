@@ -174,7 +174,7 @@ class CameraViewfinder extends StatelessWidget {
         alignment: Alignment.center,
         children: <Widget>[
           Positioned(
-            bottom: 60,
+            bottom: 230,
             child: _buildHintPill(
               context,
               'Optimal lighting detected • High contrast',
@@ -248,17 +248,11 @@ class CameraViewfinder extends StatelessWidget {
             ? AppColors.cameraAccent
             : Colors.black.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isHighlighted
-              ? Colors.white
-              : Colors.white.withValues(alpha: 0.15),
-          width: 1,
-        ),
       ),
       child: Text(
         text,
         style: AppTypography.labelSm.copyWith(
-          color: Colors.white,
+          color: isHighlighted ? AppColors.textPrimary : Colors.white,
           fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
         ),
       ),

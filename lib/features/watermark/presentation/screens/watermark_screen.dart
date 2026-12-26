@@ -6,7 +6,6 @@ import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
@@ -21,6 +20,8 @@ import '../../domain/watermark_spec.dart';
 import '../widgets/page_number_controls_card.dart';
 import '../widgets/watermark_controls_card.dart';
 import '../widgets/watermark_overlay.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Live watermark and page numbering editor for any document.
 class WatermarkScreen extends ConsumerStatefulWidget {
@@ -236,11 +237,6 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
     final bool canApply =
         wmError == null && pnError == null && (anyEnabled || hasAppliedBefore);
 
-    final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: BackTitleBar(
@@ -259,7 +255,6 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
               ),
-              color: docColors.surfaceSubdued,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -300,7 +295,8 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        IconButton(
+                        IconCircleButton(
+                          backgroundColor: context.docColors.controlFill,
                           icon: const Icon(Symbols.chevron_left_rounded),
                           tooltip: 'Previous page',
                           onPressed: _previewPage > 0
@@ -313,7 +309,8 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        IconButton(
+                        IconCircleButton(
+                          backgroundColor: context.docColors.controlFill,
                           icon: const Icon(Symbols.chevron_right_rounded),
                           tooltip: 'Next page',
                           onPressed: _previewPage < widget.pageCount - 1
@@ -364,10 +361,6 @@ class _WatermarkScreenState extends ConsumerState<WatermarkScreen> {
                 AppSpacing.md,
                 AppSpacing.screenMargin,
                 AppSpacing.lg,
-              ),
-              decoration: BoxDecoration(
-                color: surface,
-                border: Border(top: BorderSide(color: docColors.hairline)),
               ),
               child: Row(
                 children: <Widget>[

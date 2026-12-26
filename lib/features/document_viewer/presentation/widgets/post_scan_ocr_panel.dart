@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/widgets/navigation/tool_dock.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
 
 /// Bottom OCR preview card with extracted text and export action chips.
 class PostScanOcrPanel extends StatelessWidget {
@@ -24,26 +28,11 @@ class PostScanOcrPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Container(
+    return ToolDock(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: docColors.hairline)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,44 +46,41 @@ class PostScanOcrPanel extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'Extracted Text Preview',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.headlineSm.copyWith(
                         color: onSurface,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       '84 words • 98% accuracy',
-                      style: TextStyle(fontSize: 11, color: muted),
+                      style: AppTypography.bodySm.copyWith(color: muted),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              IconButton(
+              IconCircleButton(
                 icon: const Icon(Symbols.close_rounded, size: 18),
+                size: 32,
+                backgroundColor: docColors.surfaceSubdued,
+                tooltip: 'Close',
                 onPressed: onClose,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(10),
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: docColors.surfaceSubdued,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: docColors.hairline),
+              borderRadius: AppRadii.roundedInput,
             ),
             constraints: const BoxConstraints(maxHeight: 110),
             child: SingleChildScrollView(
               child: Text(
                 extractedText,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 11,
+                style: AppTypography.bodySm.copyWith(
                   height: 1.4,
                   color: onSurface,
                 ),
@@ -157,28 +143,26 @@ class _PanelChip extends StatelessWidget {
     return Expanded(
       child: Material(
         color: isPrimary ? docColors.accentButton : docColors.surfaceSubdued,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppRadii.roundedPill,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppRadii.roundedPill,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Icon(
                   icon,
-                  size: 13,
-                  color: isPrimary ? Colors.white : onSurface,
+                  size: 16,
+                  color: isPrimary ? docColors.onAccent : onSurface,
                 ),
                 const SizedBox(width: 3),
                 Flexible(
                   child: Text(
                     label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: isPrimary ? Colors.white : onSurface,
+                    style: AppTypography.labelSm.copyWith(
+                      color: isPrimary ? docColors.onAccent : onSurface,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

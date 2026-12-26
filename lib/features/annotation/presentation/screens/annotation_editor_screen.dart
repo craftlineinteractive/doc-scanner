@@ -8,7 +8,6 @@ import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
@@ -23,6 +22,8 @@ import '../widgets/annotation_context_bar.dart';
 import '../widgets/annotation_painter.dart';
 import '../widgets/annotation_selection_overlay.dart';
 import '../widgets/annotation_tool_row.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 /// Fullscreen vector annotation editor for Pen, Highlighter, Text, Shapes, Whiteout & Eraser.
 class AnnotationEditorScreen extends ConsumerStatefulWidget {
@@ -355,7 +356,6 @@ class _AnnotationEditorScreenState
   Widget build(BuildContext context) {
     final AnnotationEditorState state = ref.watch(annotationEditorProvider);
     final SavedSignaturesState sigState = ref.watch(savedSignaturesProvider);
-    final DocColors docColors = context.docColors;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -374,68 +374,53 @@ class _AnnotationEditorScreenState
           body: SafeArea(
             child: Column(
               children: <Widget>[
-                Container(
-                  height: 56,
-                  color: surface,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    children: <Widget>[
-                      IconCircleButton(
-                        icon: Icon(Symbols.close_rounded, color: onSurface),
-                        tooltip: 'Close',
-                        onPressed: _handleClose,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          'Annotate',
-                          style: AppTypography.headlineMd.copyWith(
-                            color: onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconCircleButton(
-                        icon: Icon(
-                          Symbols.undo_rounded,
-                          color: state.canUndo
-                              ? onSurface
-                              : Theme.of(context).colorScheme.onSurfaceVariant
-                                    .withValues(alpha: 0.35),
-                        ),
-                        tooltip: 'Undo',
-                        onPressed: state.canUndo
-                            ? () => ref
-                                  .read(annotationEditorProvider.notifier)
-                                  .undo()
-                            : null,
-                      ),
-                      IconCircleButton(
-                        icon: Icon(
-                          Symbols.redo_rounded,
-                          color: state.canRedo
-                              ? onSurface
-                              : Theme.of(context).colorScheme.onSurfaceVariant
-                                    .withValues(alpha: 0.35),
-                        ),
-                        tooltip: 'Redo',
-                        onPressed: state.canRedo
-                            ? () => ref
-                                  .read(annotationEditorProvider.notifier)
-                                  .redo()
-                            : null,
-                      ),
-                      IconCircleButton(
-                        icon: Icon(
-                          Symbols.check_rounded,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        tooltip: 'Done',
-                        onPressed: _handleDone,
-                      ),
-                    ],
+                BackTitleBar(
+                  title: 'Annotate',
+                  leading: IconCircleButton(
+                    icon: Icon(Symbols.close_rounded, color: onSurface),
+                    tooltip: 'Close',
+                    onPressed: _handleClose,
                   ),
+                  actions: <Widget>[
+                    IconCircleButton(
+                      icon: Icon(
+                        Symbols.undo_rounded,
+                        color: state.canUndo
+                            ? onSurface
+                            : Theme.of(context).colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.35),
+                      ),
+                      tooltip: 'Undo',
+                      onPressed: state.canUndo
+                          ? () => ref
+                                .read(annotationEditorProvider.notifier)
+                                .undo()
+                          : null,
+                    ),
+                    IconCircleButton(
+                      icon: Icon(
+                        Symbols.redo_rounded,
+                        color: state.canRedo
+                            ? onSurface
+                            : Theme.of(context).colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.35),
+                      ),
+                      tooltip: 'Redo',
+                      onPressed: state.canRedo
+                          ? () => ref
+                                .read(annotationEditorProvider.notifier)
+                                .redo()
+                          : null,
+                    ),
+                    IconCircleButton(
+                      icon: Icon(
+                        Symbols.check_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      tooltip: 'Done',
+                      onPressed: _handleDone,
+                    ),
+                  ],
                 ),
                 Expanded(
                   child: Padding(
@@ -549,37 +534,41 @@ class _AnnotationEditorScreenState
                     ),
                   ),
                 ),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: surface,
-                    border: Border(top: BorderSide(color: docColors.hairline)),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AnnotationContextBar(
-                        state: state,
-                        onColorSelected: (String key) => ref
-                            .read(annotationEditorProvider.notifier)
-                            .setColorKey(key),
-                        onWidthChanged: (double w) => ref
-                            .read(annotationEditorProvider.notifier)
-                            .setWidthNorm(w),
-                        onShapeSelected: (ShapeKind kind) => ref
-                            .read(annotationEditorProvider.notifier)
-                            .setShapeKind(kind),
-                        onDeleteSelected: () => ref
-                            .read(annotationEditorProvider.notifier)
-                            .deleteSelected(),
-                      ),
-                      AnnotationToolRow(
-                        activeTool: state.activeTool,
-                        onToolSelected: (AnnotationTool tool) => ref
-                            .read(annotationEditorProvider.notifier)
-                            .setTool(tool),
-                      ),
-                    ],
+                SurfaceTheme(
+                  child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: surface,
+                      borderRadius: AppRadii.roundedCardLarge,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AnnotationContextBar(
+                          state: state,
+                          onColorSelected: (String key) => ref
+                              .read(annotationEditorProvider.notifier)
+                              .setColorKey(key),
+                          onWidthChanged: (double w) => ref
+                              .read(annotationEditorProvider.notifier)
+                              .setWidthNorm(w),
+                          onShapeSelected: (ShapeKind kind) => ref
+                              .read(annotationEditorProvider.notifier)
+                              .setShapeKind(kind),
+                          onDeleteSelected: () => ref
+                              .read(annotationEditorProvider.notifier)
+                              .deleteSelected(),
+                        ),
+                        AnnotationToolRow(
+                          activeTool: state.activeTool,
+                          onToolSelected: (AnnotationTool tool) => ref
+                              .read(annotationEditorProvider.notifier)
+                              .setTool(tool),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -604,7 +593,6 @@ class _PageSwitcherPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     return Container(
       height: 36,
@@ -612,7 +600,6 @@ class _PageSwitcherPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedPill,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

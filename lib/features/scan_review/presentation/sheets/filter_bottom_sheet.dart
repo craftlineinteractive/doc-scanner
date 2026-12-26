@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/scan_filter.dart';
+import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
 
 /// Modal bottom sheet for choosing scan filter presets with live updates and thumbnail strip.
 class FilterBottomSheet extends StatefulWidget {
@@ -23,10 +24,7 @@ class FilterBottomSheet extends StatefulWidget {
     return showModalBottomSheet<ScanFilter>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (BuildContext ctx) => FilterBottomSheet(
         initialFilter: currentFilter,
         onFilterChanged: onFilterChanged,
@@ -49,52 +47,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
+    return AppBottomSheet(
+      title: 'Filters',
+      subtitle: '${ScanFilter.values.length} Presets',
+      onClose: () => Navigator.of(context).pop(),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Handle bar
-            Center(
-              child: Container(
-                width: 40,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Header: "Filters" and "5 Presets"
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text(
-                  'Filters',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E2340),
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                Text(
-                  '${ScanFilter.values.length} Presets',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF8A90A6),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
             // Horizontal strip of 5 filter presets
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -131,26 +92,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             ),
             const SizedBox(height: 24),
 
-            // Done action button
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(_selected),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.docColors.accentButton,
-                  foregroundColor: Colors.white,
-                  elevation: 2,
-                  shadowColor:
-                      context.docColors.accentButton.withValues(alpha: 0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Done',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-              ),
+            PrimaryButton(
+              label: 'Done',
+              onPressed: () => Navigator.of(context).pop(_selected),
             ),
           ],
         ),

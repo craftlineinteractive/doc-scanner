@@ -4,6 +4,7 @@ import '../../../annotation/domain/geometry.dart';
 import '../../../annotation/domain/normalized_point.dart';
 import '../../domain/saved_signature.dart';
 import 'signature_strokes_painter.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Interactive draggable & resizable signature box overlaid on a page.
 class SignPlacementOverlay extends StatefulWidget {
@@ -48,7 +49,8 @@ class _SignPlacementOverlayState extends State<SignPlacementOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final Color primary = Theme.of(context).colorScheme.primary;
+    // Handles sit on white paper, so they do not follow the theme.
+    const Color primary = AppColors.cropFrame;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         final double pageW = box.maxWidth;

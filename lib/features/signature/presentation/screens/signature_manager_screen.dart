@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -87,7 +86,7 @@ class _SignatureManagerScreenState
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: const BackTitleBar(title: 'Signatures'),
+      appBar: const BackTitleBar(large: true, title: 'Signatures'),
       body: SafeArea(
         top: false,
         child: Column(
@@ -128,10 +127,6 @@ class _SignatureManagerScreenState
                 AppSpacing.md,
                 AppSpacing.screenMargin,
                 AppSpacing.lg,
-              ),
-              decoration: BoxDecoration(
-                color: surface,
-                border: Border(top: BorderSide(color: docColors.hairline)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -186,8 +181,6 @@ class _SignatureCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: hairline),
-        boxShadow: isDark ? null : AppShadows.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,7 +192,6 @@ class _SignatureCard extends StatelessWidget {
               // Signature ink preview sits on white paper.
               color: AnnotationPalette.paperWhite,
               borderRadius: AppRadii.roundedInput,
-              border: Border.all(color: hairline),
             ),
             child: CustomPaint(
               painter: SignatureStrokesPainter(

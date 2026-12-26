@@ -5,6 +5,8 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../domain/viewer_page.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
 
 /// 2-column grid card displaying document page thumbnail with badge, caption, and filter label.
 class PageManagerGridCard extends StatelessWidget {
@@ -35,7 +37,7 @@ class PageManagerGridCard extends StatelessWidget {
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     IconData filterIcon = Symbols.auto_fix_high_rounded;
-    Color filterColor = Theme.of(context).colorScheme.primary;
+    Color filterColor = onSurface;
 
     if (page.filterLabel == 'Original') {
       filterIcon = Symbols.contrast_rounded;
@@ -47,12 +49,10 @@ class PageManagerGridCard extends StatelessWidget {
 
     return Material(
       color: surface,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 1,
-      shadowColor: Colors.black12,
+      borderRadius: AppRadii.roundedCard,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadii.roundedCard,
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -63,7 +63,7 @@ class PageManagerGridCard extends StatelessWidget {
                 child: Stack(
                   children: <Widget>[
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppRadii.roundedMd,
                       child: Container(
                         color: docColors.surfaceSubdued,
                         width: double.infinity,
@@ -108,8 +108,8 @@ class PageManagerGridCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Container(
-                            width: 20,
-                            height: 20,
+                            width: 24,
+                            height: 24,
                             decoration: BoxDecoration(
                               color: AppColors.textPrimary.withValues(
                                 alpha: 0.8,
@@ -119,10 +119,8 @@ class PageManagerGridCard extends StatelessWidget {
                             child: Center(
                               child: Text(
                                 '$pageNumber',
-                                style: const TextStyle(
+                                style: AppTypography.labelSm.copyWith(
                                   color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -131,22 +129,16 @@ class PageManagerGridCard extends StatelessWidget {
                           GestureDetector(
                             onTap: onMoreTap,
                             child: Container(
-                              width: 20,
-                              height: 20,
+                              width: 24,
+                              height: 24,
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.9),
                                 shape: BoxShape.circle,
-                                boxShadow: const <BoxShadow>[
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 2,
-                                  ),
-                                ],
                               ),
                               child: const Center(
                                 child: Icon(
                                   Symbols.more_vert_rounded,
-                                  size: 14,
+                                  size: 16,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
@@ -171,8 +163,7 @@ class PageManagerGridCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           'Page $pageNumber',
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: AppTypography.bodySm.copyWith(
                             fontWeight: FontWeight.w700,
                             color: onSurface,
                           ),
@@ -185,8 +176,7 @@ class PageManagerGridCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 page.filterLabel,
-                                style: TextStyle(
-                                  fontSize: 11,
+                                style: AppTypography.bodySm.copyWith(
                                   fontWeight: FontWeight.w500,
                                   color: filterColor,
                                 ),

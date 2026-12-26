@@ -16,6 +16,10 @@ import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
 import '../sheets/page_manager_action_drawer.dart';
 import '../widgets/page_manager_grid_card.dart';
 import '../widgets/page_manager_search_view.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
 
 /// Multi-Page Manager Screen implementing frames 1 to 3 of suite 03.
 class PageManagerScreen extends ConsumerStatefulWidget {
@@ -163,27 +167,16 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: surface,
-        elevation: 1,
-        scrolledUnderElevation: 1,
-        leading: IconButton(
-          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go(AppRoutes.home),
-        ),
-        titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      appBar: BackTitleBar(
+        title: doc.title,
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
+        titleWidget: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
               doc.title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: onSurface,
-              ),
+              style: AppTypography.headlineSm.copyWith(color: onSurface),
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
             ),
@@ -202,9 +195,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                 Flexible(
                   child: Text(
                     doc.isSynced ? 'Cloud Synced' : 'Local Only',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: AppTypography.labelSm.copyWith(
                       color: docColors.successText,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -215,45 +206,20 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
           ],
         ),
         actions: <Widget>[
-          IconButton(
-            icon: Icon(Symbols.search_rounded, color: onSurface),
+          IconCircleButton(
+            icon: const Icon(Symbols.search_rounded),
             onPressed: () => setState(() => _isSearchActive = true),
             tooltip: 'Search document',
           ),
-          InkWell(
-            onTap: () => context.push(
+          IconCircleButton(
+            icon: const Icon(Symbols.picture_as_pdf_rounded),
+            tooltip: 'PDF',
+            onPressed: () => context.push(
               '${AppRoutes.savedViewer}?id=${widget.initialDocId}&frame=5',
             ),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: context.docColors.primaryTint,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Symbols.picture_as_pdf_rounded,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'PDF',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
-          IconButton(
-            icon: Icon(Symbols.more_vert_rounded, color: onSurface),
+          IconCircleButton(
+            icon: const Icon(Symbols.more_vert_rounded),
             onPressed: _showActionDrawer,
             tooltip: 'More options',
           ),
@@ -270,7 +236,6 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  color: docColors.surfaceSubdued,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
@@ -280,13 +245,15 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                             Icon(
                               Symbols.folder_open_rounded,
                               size: 16,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: muted,
                             ),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 '${doc.pageCount} Pages • ${doc.sizeMb.toStringAsFixed(1)} MB • ${doc.scannedLabel}',
-                                style: TextStyle(fontSize: 12, color: muted),
+                                style: AppTypography.bodySm.copyWith(
+                                  color: muted,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -301,14 +268,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: docColors.hairline),
+                          borderRadius: AppRadii.roundedPill,
                         ),
                         child: Text(
                           'Pg 1-${doc.pageCount}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                          style: AppTypography.labelSm.copyWith(
                             color: onSurface,
                           ),
                         ),
@@ -326,7 +290,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
-                          childAspectRatio: 0.68,
+                          childAspectRatio: 0.66,
                         ),
                     itemCount: doc.pages.length,
                     itemBuilder: (BuildContext context, int index) {

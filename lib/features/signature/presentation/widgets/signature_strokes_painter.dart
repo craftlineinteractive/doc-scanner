@@ -23,7 +23,7 @@ class SignatureStrokesPainter extends CustomPainter {
     if (showBaseline) {
       final Paint linePaint = Paint()
         // Fixed light guide line on white signature paper pad.
-        ..color = const Color(0xFFDDE2EE)
+        ..color = const Color(0xFFDDDFE3)
         ..strokeWidth = 1.2
         ..style = PaintingStyle.stroke;
       final double y = size.height * 0.74;

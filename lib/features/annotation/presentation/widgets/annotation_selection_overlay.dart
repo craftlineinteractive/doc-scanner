@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../domain/annotation.dart';
 import '../../domain/normalized_point.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Dashed selection box with move drag, top-right delete, and bottom-right resize.
 class AnnotationSelectionOverlay extends StatefulWidget {
@@ -99,7 +100,8 @@ class _AnnotationSelectionOverlayState
 
   @override
   Widget build(BuildContext context) {
-    final Color primary = Theme.of(context).colorScheme.primary;
+    // Handles sit on white paper, so they do not follow the theme.
+    const Color primary = AppColors.cropFrame;
     final NormalizedRect rect = _active.bounds(widget.pageAspect);
     final double leftPx = rect.left * widget.pageSize.width;
     final double topPx = rect.top * widget.pageSize.height;
@@ -145,7 +147,7 @@ class _AnnotationSelectionOverlayState
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.error,
+                  color: AppColors.destructive,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 1.5),
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Content card rendering recognized text with interactive edit/done toggle.
@@ -47,7 +49,6 @@ class _OcrContentCardState extends State<OcrContentCard> {
   @override
   Widget build(BuildContext context) {
     final List<String> paragraphs = widget.text.split('\n\n');
-    final DocColors docColors = context.docColors;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -57,15 +58,7 @@ class _OcrContentCardState extends State<OcrContentCard> {
     return Container(
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: docColors.hairline),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.04),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: AppRadii.roundedCard,
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -77,13 +70,8 @@ class _OcrContentCardState extends State<OcrContentCard> {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'RECOGNIZED TEXT CONTENT',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: muted,
-                    letterSpacing: 0.8,
-                  ),
+                  'Recognized text content',
+                  style: AppTypography.labelSm.copyWith(color: muted),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -95,11 +83,11 @@ class _OcrContentCardState extends State<OcrContentCard> {
                   }
                   widget.onToggleEdit();
                 },
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadii.roundedMd,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
+                    horizontal: 8,
+                    vertical: 8,
                   ),
                   child: Row(
                     children: <Widget>[
@@ -108,15 +96,13 @@ class _OcrContentCardState extends State<OcrContentCard> {
                             ? Symbols.check_rounded
                             : Symbols.edit_rounded,
                         size: 15,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: context.docColors.link,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         widget.isEditing ? 'Done' : 'Edit',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.primary,
+                        style: AppTypography.labelSm.copyWith(
+                          color: context.docColors.link,
                         ),
                       ),
                     ],
@@ -125,8 +111,6 @@ class _OcrContentCardState extends State<OcrContentCard> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          const Divider(height: 1),
           const SizedBox(height: 12),
 
           // Body text (Read view or Multiline editable TextField)
@@ -139,11 +123,13 @@ class _OcrContentCardState extends State<OcrContentCard> {
                     expands: true,
                     keyboardType: TextInputType.multiline,
                     decoration: const InputDecoration(
+                      filled: false,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
                     ),
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: AppTypography.bodySm.copyWith(
                       height: 1.6,
                       color: onSurface,
                     ),
@@ -157,9 +143,7 @@ class _OcrContentCardState extends State<OcrContentCard> {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
                               paragraphs.first,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.headlineSm.copyWith(
                                 color: onSurface,
                                 height: 1.4,
                               ),
@@ -172,8 +156,7 @@ class _OcrContentCardState extends State<OcrContentCard> {
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: Text(
                                   p,
-                                  style: TextStyle(
-                                    fontSize: 13,
+                                  style: AppTypography.bodySm.copyWith(
                                     height: 1.6,
                                     color: onSurface,
                                   ),

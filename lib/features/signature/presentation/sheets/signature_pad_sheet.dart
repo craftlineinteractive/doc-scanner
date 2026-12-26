@@ -19,6 +19,7 @@ import '../../application/saved_signatures_provider.dart';
 import '../../domain/saved_signature.dart';
 import '../widgets/signature_pad_controls.dart';
 import '../widgets/signature_strokes_painter.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Tall keyboard-safe bottom sheet for drawing and naming a handwritten signature.
 class SignaturePadSheet extends ConsumerStatefulWidget {
@@ -73,9 +74,7 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
       text: nextDefaultSignatureName(existing),
     );
     if (widget.initialDrawn && existing.isNotEmpty) {
-      _strokes.value = List<List<NormalizedPoint>>.from(
-        existing.first.strokes,
-      );
+      _strokes.value = List<List<NormalizedPoint>>.from(existing.first.strokes);
     }
   }
 
@@ -143,7 +142,6 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final SavedSignaturesState sigState = ref.watch(savedSignaturesProvider);
     final String? nameError = validateSignatureName(
       _nameController.text,
@@ -195,9 +193,8 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
                           child: Container(
                             decoration: BoxDecoration(
                               // Paper drawing pad stays white for realistic ink preview.
-                              color: AnnotationPalette.paperWhite,
+                              color: AppColors.canvas,
                               borderRadius: AppRadii.roundedCard,
-                              border: Border.all(color: docColors.hairline),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: RepaintBoundary(
@@ -231,7 +228,7 @@ class _SignaturePadSheetState extends ConsumerState<SignaturePadSheet> {
                                         'Sign here',
                                         style: AppTypography.headlineSm.copyWith(
                                           // Soft placeholder on white paper pad.
-                                          color: const Color(0xFF94A3B8),
+                                          color: context.mutedText,
                                         ),
                                       ),
                                     ),

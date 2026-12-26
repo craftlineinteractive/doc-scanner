@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -139,7 +138,7 @@ class _SavedDocumentViewerScreenState
                 Text(
                   'Try importing the file again.',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -182,43 +181,18 @@ class _SavedDocumentViewerScreenState
 
     final ViewerPage? currentPage = doc.getPage(_currentPage);
 
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go(AppRoutes.home),
-        ),
-        title: Text(
-          doc.title,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
+      appBar: BackTitleBar(
+        title: doc.title,
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
         actions: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                '${_currentPage + 1} / ${doc.pageCount}',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              '${_currentPage + 1} / ${doc.pageCount}',
+              style: AppTypography.labelMd.copyWith(color: context.mutedText),
             ),
           ),
         ],

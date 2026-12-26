@@ -4,6 +4,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../application/id_scan_sides.dart';
+import '../../../../core/widgets/dialogs/app_dialog.dart';
+import '../../../../core/widgets/buttons/text_action_button.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Modal dialog allowing the user to select between Single Side or Both Sides ID card scan.
 class IdCardModeDialog extends StatelessWidget {
@@ -31,121 +35,81 @@ class IdCardModeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        width: 340,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'Scan ID Card',
-              style: AppTypography.headlineSm.copyWith(
-                color: const Color(0xFF1E2340),
-                fontWeight: FontWeight.w700,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
+    return AppDialog(
+      title: 'Scan ID Card',
+      content: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final IdScanSides sides in IdScanSides.values) ...<Widget>[
+            if (sides != IdScanSides.values.first)
+              const SizedBox(width: AppSpacing.md),
+            Expanded(child: _buildOptionCard(context, sides: sides)),
+          ],
+        ],
+      ),
+      actions: <Widget>[
+        TextActionButton(
+          label: 'Close',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
 
-            // Two selectable cards side by side
-            Row(
+  Widget _buildOptionCard(BuildContext context, {required IdScanSides sides}) {
+    final DocColors docColors = context.docColors;
+    final bool isSelected = sides == currentSides;
+    final Color fg = isSelected
+        ? docColors.onAccent
+        : Theme.of(context).colorScheme.onSurface;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? docColors.accentButton : docColors.surfaceSubdued,
+        borderRadius: AppRadii.roundedCard,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            onSelected(sides);
+            Navigator.of(context).pop(sides);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Expanded(
-                  child: _buildOptionCard(
-                    context,
-                    sides: IdScanSides.single,
-                    isSelected: currentSides == IdScanSides.single,
+                _buildIllustration(sides),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  sides.title,
+                  style: AppTypography.headlineSm.copyWith(
+                    fontSize: 15,
+                    color: fg,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _buildOptionCard(
-                    context,
-                    sides: IdScanSides.both,
-                    isSelected: currentSides == IdScanSides.both,
+                const SizedBox(height: 2),
+                Text(
+                  sides.subtitle,
+                  style: AppTypography.bodySm.copyWith(
+                    color: isSelected
+                        ? fg.withValues(alpha: 0.8)
+                        : context.mutedText,
                   ),
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
-
-            // Close text button
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Close',
-                style: AppTypography.labelMd.copyWith(
-                  color: const Color(0xFF8A90A6),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildOptionCard(
-    BuildContext context, {
-    required IdScanSides sides,
-    required bool isSelected,
-  }) {
-    final borderColor = isSelected
-        ? AppColors.primary
-        : const Color(0xFFE5E7EB);
-    final bgColor = isSelected
-        ? const Color(0xFFEEF0FF).withValues(alpha: 0.6)
-        : Colors.white;
-
-    return InkWell(
-      onTap: () {
-        onSelected(sides);
-        Navigator.of(context).pop(sides);
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: isSelected ? 2.0 : 1.0),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _buildIllustration(sides, isSelected),
-            const SizedBox(height: 12),
-            Text(
-              sides.title,
-              style: AppTypography.labelSm.copyWith(
-                color: const Color(0xFF1E2340),
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              sides.subtitle,
-              style: AppTypography.labelSm.copyWith(
-                color: const Color(0xFF8A90A6),
-                fontSize: 10,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIllustration(IdScanSides sides, bool isSelected) {
+  Widget _buildIllustration(IdScanSides sides) {
     if (sides == IdScanSides.single) {
       return Container(
         width: 56,
@@ -153,17 +117,6 @@ class IdCardModeDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFD1D5DB),
-            width: 1.5,
-          ),
-          boxShadow: const <BoxShadow>[
-            BoxShadow(
-              color: Color(0x11000000),
-              offset: Offset(0, 2),
-              blurRadius: 4,
-            ),
-          ],
         ),
         padding: const EdgeInsets.all(4),
         child: Row(
@@ -225,9 +178,8 @@ class IdCardModeDialog extends StatelessWidget {
               width: 44,
               height: 30,
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
+                color: AppColors.switchOff,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFD1D5DB), width: 1),
               ),
             ),
           ),
@@ -240,19 +192,6 @@ class IdCardModeDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: isSelected
-                      ? AppColors.primary
-                      : const Color(0xFF9CA3AF),
-                  width: 1.2,
-                ),
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x15000000),
-                    offset: Offset(0, 2),
-                    blurRadius: 4,
-                  ),
-                ],
               ),
               padding: const EdgeInsets.all(3),
               child: Row(

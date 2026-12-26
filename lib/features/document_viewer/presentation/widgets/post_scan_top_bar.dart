@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
 
 /// Top bar for Post-Scan Viewer supporting normal, crop, and OCR modes.
 class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -40,85 +44,77 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     if (isCropMode) {
-      return AppBar(
-        backgroundColor: surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(Symbols.close_rounded, color: onSurface),
+      return BackTitleBar(
+        title: 'Crop & Perspective',
+        leading: IconCircleButton(
+          icon: const Icon(Symbols.close_rounded),
+          tooltip: 'Cancel crop',
           onPressed: onCropCancel,
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Crop & Perspective',
-              style: TextStyle(
-                color: onSurface,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+        titleWidget: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'Crop & Perspective',
+                style: AppTypography.headlineSm.copyWith(color: onSurface),
               ),
-            ),
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: AppColors.cameraDetection,
-                    shape: BoxShape.circle,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppColors.cameraDetection,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
+                  const SizedBox(width: 4),
+                  Text(
                     'Auto Edge Detection ON',
-                    style: TextStyle(
+                    style: AppTypography.bodySm.copyWith(
                       color: muted,
-                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
         actions: <Widget>[
-          IconButton(
-            icon: Icon(
-              Symbols.check_rounded,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          IconCircleButton(
+            icon: const Icon(Symbols.check_rounded),
+            iconColor: docColors.onAccent,
+            backgroundColor: docColors.accentButton,
+            tooltip: 'Apply crop',
             onPressed: onCropApply,
           ),
         ],
       );
     }
 
+    final Widget more = IconCircleButton(
+      icon: const Icon(Symbols.more_vert_rounded),
+      tooltip: 'More options',
+      onPressed: onMoreTap,
+    );
+
     if (isOcrActive) {
-      return AppBar(
-        backgroundColor: surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
-          onPressed: onBack,
-        ),
-        centerTitle: true,
-        title: Container(
+      return BackTitleBar(
+        title: title,
+        onBack: onBack,
+        titleWidget: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: docColors.successTint,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadii.roundedPill,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -132,10 +128,8 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
               Flexible(
                 child: Text(
                   'OCR Extracted • 98% accuracy',
-                  style: TextStyle(
+                  style: AppTypography.labelSm.copyWith(
                     color: docColors.successText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -144,41 +138,25 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
         ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'More options',
-            icon: Icon(Symbols.more_vert_rounded, color: onSurface),
-            onPressed: onMoreTap,
-          ),
-        ],
+        actions: <Widget>[more],
       );
     }
 
-    return AppBar(
-      backgroundColor: surface,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      leading: IconButton(
-        icon: Icon(Symbols.arrow_back_rounded, color: onSurface),
-        onPressed: onBack,
-      ),
-      titleSpacing: 0,
-      title: InkWell(
+    return BackTitleBar(
+      title: title,
+      onBack: onBack,
+      titleWidget: InkWell(
         onTap: onTitleTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppRadii.roundedMd,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Flexible(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    color: onSurface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.headlineSm.copyWith(color: onSurface),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -190,33 +168,24 @@ class PostScanTopBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: <Widget>[
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           margin: const EdgeInsets.only(right: 4),
           decoration: BoxDecoration(
-            color: docColors.surfaceSubdued,
-            borderRadius: BorderRadius.circular(12),
+            color: Theme.of(context).cardTheme.color,
+            borderRadius: AppRadii.roundedPill,
           ),
           child: Text(
             '$currentPage / $totalPages',
-            style: TextStyle(
-              color: muted,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.labelSm.copyWith(color: muted),
           ),
         ),
-        IconButton(
-          icon: Icon(
-            isFavorite ? Symbols.star_rounded : Symbols.star_outline_rounded,
-            color: isFavorite ? docColors.gold : muted,
-          ),
+        IconCircleButton(
+          icon: Icon(Symbols.star_rounded, fill: isFavorite ? 1 : 0),
+          iconColor: isFavorite ? docColors.gold : muted,
+          tooltip: isFavorite ? 'Remove from favourites' : 'Add to favourites',
           onPressed: onFavoriteToggle,
         ),
-        IconButton(
-          tooltip: 'More options',
-          icon: Icon(Symbols.more_vert_rounded, color: onSurface),
-          onPressed: onMoreTap,
-        ),
+        more,
       ],
     );
   }

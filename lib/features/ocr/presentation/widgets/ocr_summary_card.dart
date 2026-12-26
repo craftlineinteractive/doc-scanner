@@ -3,6 +3,9 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/ocr_result.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
 
 /// Collapsible thumbnail card with expandable original document preview.
 class OcrSummaryCard extends StatelessWidget {
@@ -33,25 +36,13 @@ class OcrSummaryCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isExpanded
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)
-              : docColors.hairline,
-        ),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.04),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: AppRadii.roundedCard,
       ),
       child: Column(
         children: <Widget>[
           InkWell(
             onTap: onToggleExpand,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadii.roundedCard,
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(
@@ -62,8 +53,7 @@ class OcrSummaryCard extends StatelessWidget {
                     height: 56,
                     decoration: BoxDecoration(
                       color: docColors.surfaceSubdued,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: docColors.hairline),
+                      borderRadius: AppRadii.roundedMd,
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
@@ -74,8 +64,7 @@ class OcrSummaryCard extends StatelessWidget {
                           height: 40,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: docColors.hairline),
+                            borderRadius: AppRadii.roundedSm,
                           ),
                           padding: const EdgeInsets.all(4),
                           child: Column(
@@ -110,9 +99,7 @@ class OcrSummaryCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 1),
                             child: Text(
                               result.documentTag,
-                              style: const TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.labelSm.copyWith(
                                 color: Colors.white,
                               ),
                               textAlign: TextAlign.center,
@@ -134,8 +121,7 @@ class OcrSummaryCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 result.title,
-                                style: TextStyle(
-                                  fontSize: 13,
+                                style: AppTypography.bodySm.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: onSurface,
                                 ),
@@ -150,13 +136,11 @@ class OcrSummaryCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: docColors.successTint,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadii.roundedSm,
                               ),
                               child: Text(
                                 result.accuracyLabel,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                style: AppTypography.labelSm.copyWith(
                                   color: docColors.successText,
                                 ),
                               ),
@@ -169,8 +153,7 @@ class OcrSummaryCard extends StatelessWidget {
                           children: <Widget>[
                             Text(
                               '${result.pageCount} ${result.pageCount == 1 ? 'page' : 'pages'} • ',
-                              style: TextStyle(
-                                fontSize: 11,
+                              style: AppTypography.bodySm.copyWith(
                                 color: muted,
                               ),
                             ),
@@ -180,7 +163,7 @@ class OcrSummaryCard extends StatelessWidget {
                                   'OCR language ${languageName ?? result.language}, tap to change',
                               child: InkWell(
                                 onTap: onLanguageTap,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadii.roundedSm,
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 4,
@@ -188,11 +171,8 @@ class OcrSummaryCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     languageName ?? result.language,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: context.docColors.link,
                                       decoration: TextDecoration.underline,
                                     ),
                                   ),
@@ -201,8 +181,7 @@ class OcrSummaryCard extends StatelessWidget {
                             ),
                             Text(
                               ' • Tap to preview original',
-                              style: TextStyle(
-                                fontSize: 11,
+                              style: AppTypography.bodySm.copyWith(
                                 color: muted,
                               ),
                             ),
@@ -232,7 +211,7 @@ class OcrSummaryCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 children: <Widget>[
-                  const Divider(height: 16),
+                  const SizedBox(height: AppSpacing.xs),
                   const SizedBox(
                     height: 220,
                     child: MockDocumentPage(

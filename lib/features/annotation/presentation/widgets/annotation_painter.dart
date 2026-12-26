@@ -289,7 +289,7 @@ class LiveAnnotationPainter extends CustomPainter {
         c,
         r,
         Paint()
-          ..color = const Color(0xFF4F46E5)
+          ..color = const Color(0xFF2673D1)
           ..strokeWidth = 1.5
           ..style = PaintingStyle.stroke,
       );

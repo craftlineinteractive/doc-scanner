@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../annotation/domain/annotation_palette.dart';
 import '../../domain/saved_signature.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Ink colour & thickness selector row for [SignaturePadSheet].
 class SignaturePadControls extends StatelessWidget {
@@ -31,9 +29,7 @@ class SignaturePadControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color primary = Theme.of(context).colorScheme.primary;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
 
     return Wrap(
       spacing: AppSpacing.sm,
@@ -65,8 +61,8 @@ class SignaturePadControls extends StatelessWidget {
                           border: Border.all(
                             color: selectedColorKey == ink.key
                                 ? primary
-                                : docColors.hairline,
-                            width: selectedColorKey == ink.key ? 2.5 : 1,
+                                : context.mutedText.withValues(alpha: 0.35),
+                            width: 2.5,
                           ),
                         ),
                         child: selectedColorKey == ink.key
@@ -92,26 +88,8 @@ class SignaturePadControls extends StatelessWidget {
                 selected: selectedThickness == preset,
                 label: '${preset.label} stroke',
                 child: ChoiceChip(
-                  label: Text(
-                    preset.label,
-                    style: AppTypography.labelSm.copyWith(
-                      color: selectedThickness == preset ? primary : onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  label: Text(preset.label),
                   selected: selectedThickness == preset,
-                  showCheckmark: false,
-                  selectedColor: docColors.primaryTint,
-                  backgroundColor: docColors.surfaceSubdued,
-                  side: BorderSide(
-                    color: selectedThickness == preset
-                        ? primary
-                        : docColors.hairline,
-                  ),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadii.roundedPill,
-                  ),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (_) => onThicknessChanged(preset),
                 ),
               ),

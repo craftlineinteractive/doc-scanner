@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../export/domain/export_format.dart';
@@ -12,6 +11,13 @@ import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../settings/presentation/sheets/to_email_sheet.dart';
 import '../../domain/saved_document.dart';
 import 'document_details_sheet.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../../core/widgets/sheets/sheet_option_tile.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
 
 /// Modal action drawer for Multi-Page Manager matching Frame 2.
 class PageManagerActionDrawer extends ConsumerWidget {
@@ -51,367 +57,301 @@ class PageManagerActionDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Handle
-          Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 8),
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: docColors.hairline,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
+      child: AppBottomSheet(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
               children: <Widget>[
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
-                    borderRadius: BorderRadius.circular(12),
+                    color: context.docColors.surfaceSubdued,
+                    borderRadius: AppRadii.roundedTile,
                   ),
-                  child: Center(
-                    child: Icon(
-                      Symbols.description_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 22,
-                    ),
+                  child: Icon(
+                    Symbols.description_rounded,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    size: 24,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
                         document.title,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: onSurface,
+                        style: AppTypography.headlineMd.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
                       Text(
                         '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • PDF Ready',
-                        style: TextStyle(fontSize: 12, color: muted),
+                        style: AppTypography.bodySm.copyWith(
+                          color: context.mutedText,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: Icon(
-                    Symbols.edit_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                IconCircleButton(
+                  icon: const Icon(Symbols.edit_rounded),
                   onPressed: onRenameTap,
+                  size: 40,
+                  backgroundColor: docColors.surfaceSubdued,
                   tooltip: 'Quick Rename',
                 ),
               ],
             ),
-          ),
-
-          Divider(color: docColors.hairline, height: 1),
-
-          // Scrollable content
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Document Actions Header
-                  Text(
-                    'DOCUMENT ACTIONS',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: muted,
-                      letterSpacing: 0.5,
+            const SizedBox(height: AppSpacing.md),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Document Actions Header
+                    Text(
+                      'Document actions',
+                      style: AppTypography.bodySm.copyWith(
+                        color: context.mutedText,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
-                  // 3x2 Action Matrix
-                  GridView.count(
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.0,
-                    children: <Widget>[
-                      _ActionTile(
-                        icon: Symbols.picture_as_pdf_rounded,
-                        label: 'PDF / JPG',
-                        iconColor: Theme.of(context).colorScheme.primary,
-                        iconBg: context.docColors.primaryTint,
-                        onTap: () {
-                          final NavigatorState nav = Navigator.of(context);
-                          nav.pop();
-                          ExportSheet.openForDocument(
-                            nav.context,
-                            ref,
-                            title: document.title,
-                            pageCount: document.pageCount,
-                            format: ExportFormat.pdf,
-                          );
-                        },
-                      ),
-                      _ActionTile(
-                        icon: Symbols.share_rounded,
-                        label: 'Share',
-                        onTap: () {
-                          final NavigatorState nav = Navigator.of(context);
-                          nav.pop();
-                          ExportSheet.openForDocument(
-                            nav.context,
-                            ref,
-                            title: document.title,
-                            pageCount: document.pageCount,
-                          );
-                        },
-                      ),
-                      _ActionTile(
-                        icon: Symbols.mail_rounded,
-                        label: 'To Email',
-                        onTap: () {
-                          final NavigatorState nav = Navigator.of(context);
-                          nav.pop();
-                          ToEmailSheet.show(
-                            nav.context,
-                            documentTitle: document.title,
-                            sizeMb: document.sizeMb,
-                          );
-                        },
-                      ),
-                      _ActionTile(
-                        icon: Symbols.compress_rounded,
-                        label: 'Compress',
-                        onTap: () {
-                          final NavigatorState nav = Navigator.of(context);
-                          nav.pop();
-                          ExportSheet.openForDocument(
-                            nav.context,
-                            ref,
-                            title: document.title,
-                            pageCount: document.pageCount,
-                            format: ExportFormat.pdf,
-                            quality: ExportQuality.medium,
-                          );
-                        },
-                      ),
-                      _ActionTile(
-                        icon: Symbols.download_rounded,
-                        label: 'Save Gallery',
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          showAppSnackbar(
-                            context: context,
-                            message: 'Saved pages to photo gallery',
-                          );
-                        },
-                      ),
-                      _ActionTile(
-                        icon: Symbols.delete_rounded,
-                        label: 'Delete',
-                        iconColor: docColors.destructive,
-                        iconBg: docColors.destructiveTint,
-                        textColor: docColors.destructiveText,
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          onDeleteDoc();
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // File Management Header
-                  const Text(
-                    'FILE MANAGEMENT',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textMuted,
-                      letterSpacing: 0.5,
+                    // 3x2 Action Matrix
+                    GridView.count(
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.0,
+                      children: <Widget>[
+                        _ActionTile(
+                          icon: Symbols.picture_as_pdf_rounded,
+                          label: 'PDF / JPG',
+                          onTap: () {
+                            final NavigatorState nav = Navigator.of(context);
+                            nav.pop();
+                            ExportSheet.openForDocument(
+                              nav.context,
+                              ref,
+                              title: document.title,
+                              pageCount: document.pageCount,
+                              format: ExportFormat.pdf,
+                            );
+                          },
+                        ),
+                        _ActionTile(
+                          icon: Symbols.share_rounded,
+                          label: 'Share',
+                          onTap: () {
+                            final NavigatorState nav = Navigator.of(context);
+                            nav.pop();
+                            ExportSheet.openForDocument(
+                              nav.context,
+                              ref,
+                              title: document.title,
+                              pageCount: document.pageCount,
+                            );
+                          },
+                        ),
+                        _ActionTile(
+                          icon: Symbols.mail_rounded,
+                          label: 'To Email',
+                          onTap: () {
+                            final NavigatorState nav = Navigator.of(context);
+                            nav.pop();
+                            ToEmailSheet.show(
+                              nav.context,
+                              documentTitle: document.title,
+                              sizeMb: document.sizeMb,
+                            );
+                          },
+                        ),
+                        _ActionTile(
+                          icon: Symbols.compress_rounded,
+                          label: 'Compress',
+                          onTap: () {
+                            final NavigatorState nav = Navigator.of(context);
+                            nav.pop();
+                            ExportSheet.openForDocument(
+                              nav.context,
+                              ref,
+                              title: document.title,
+                              pageCount: document.pageCount,
+                              format: ExportFormat.pdf,
+                              quality: ExportQuality.medium,
+                            );
+                          },
+                        ),
+                        _ActionTile(
+                          icon: Symbols.download_rounded,
+                          label: 'Save Gallery',
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            showAppSnackbar(
+                              context: context,
+                              message: 'Saved pages to photo gallery',
+                            );
+                          },
+                        ),
+                        _ActionTile(
+                          icon: Symbols.delete_rounded,
+                          label: 'Delete',
+                          iconColor: docColors.destructiveText,
+                          iconBg: docColors.destructiveTint,
+                          textColor: docColors.destructiveText,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            onDeleteDoc();
+                          },
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 16),
 
-                  _DrawerListTile(
-                    icon: Symbols.drive_file_move_rounded,
-                    label: 'Move to Folder',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      showAppSnackbar(
-                        context: context,
-                        message: 'Moved to Folder: Scans',
-                      );
-                    },
-                  ),
-                  _DrawerListTile(
-                    icon: Symbols.content_copy_rounded,
-                    label: 'Make a Copy',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      showAppSnackbar(
-                        context: context,
-                        message: 'Created duplicate copy',
-                      );
-                    },
-                  ),
-                  _DrawerListTile(
-                    icon: Symbols.dashboard_rounded,
-                    label: 'MultiSide Doc / Collage',
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                    // File Management Header
+                    Text(
+                      'File management',
+                      style: AppTypography.bodySm.copyWith(
+                        color: context.mutedText,
+                        fontWeight: FontWeight.w600,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.goldTint,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'PRO',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.gold,
+                    ),
+                    const SizedBox(height: 8),
+
+                    SheetOptionTile(
+                      icon: Symbols.drive_file_move_rounded,
+                      label: 'Move to Folder',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        showAppSnackbar(
+                          context: context,
+                          message: 'Moved to Folder: Scans',
+                        );
+                      },
+                    ),
+                    SheetOptionTile(
+                      icon: Symbols.content_copy_rounded,
+                      label: 'Make a Copy',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        showAppSnackbar(
+                          context: context,
+                          message: 'Created duplicate copy',
+                        );
+                      },
+                    ),
+                    SheetOptionTile(
+                      icon: Symbols.dashboard_rounded,
+                      label: 'MultiSide Doc / Collage',
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.docColors.goldTint,
+                          borderRadius: AppRadii.roundedPill,
+                        ),
+                        child: Text(
+                          'PRO',
+                          style: AppTypography.labelSm.copyWith(
+                            color: context.docColors.goldText,
+                          ),
                         ),
                       ),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        showAppSnackbar(
+                          context: context,
+                          message: 'Collage tool available with Pro',
+                        );
+                      },
                     ),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      showAppSnackbar(
-                        context: context,
-                        message: 'Collage tool available with Pro',
-                      );
-                    },
-                  ),
-                  _DrawerListTile(
-                    icon: document.isFavorite
-                        ? Symbols.star_rounded
-                        : Symbols.star_outline_rounded,
-                    iconColor: document.isFavorite ? AppColors.gold : null,
-                    label: 'Mark as Favorite',
-                    trailing: Icon(
-                      document.isFavorite
-                          ? Symbols.check_box_rounded
-                          : Symbols.check_box_outline_blank_rounded,
-                      size: 20,
-                      color: document.isFavorite
-                          ? Theme.of(context).colorScheme.primary
-                          : AppColors.textMuted,
-                    ),
-                    onTap: onFavoriteToggle,
-                  ),
-                  _DrawerListTile(
-                    icon: Symbols.text_fields_rounded,
-                    iconColor: Theme.of(context).colorScheme.primary,
-                    label: 'OCR Extract All Text',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.push(AppRoutes.ocrResult);
-                    },
-                  ),
-                  _DrawerListTile(
-                    icon: Symbols.info_rounded,
-                    label: 'Storage & Resolution Details',
-                    trailing: const Text(
-                      '300 DPI',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMuted,
+                    SheetOptionTile(
+                      icon: document.isFavorite
+                          ? Symbols.star_rounded
+                          : Symbols.star_outline_rounded,
+                      iconColor: document.isFavorite
+                          ? context.docColors.gold
+                          : null,
+                      label: 'Mark as Favorite',
+                      trailing: Icon(
+                        document.isFavorite
+                            ? Symbols.check_box_rounded
+                            : Symbols.check_box_outline_blank_rounded,
+                        size: 20,
+                        color: document.isFavorite
+                            ? context.docColors.control
+                            : context.mutedText,
                       ),
+                      onTap: onFavoriteToggle,
                     ),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (BuildContext ctx) =>
-                            DocumentDetailsSheet(document: document),
-                      );
-                    },
-                  ),
-                ],
+                    SheetOptionTile(
+                      icon: Symbols.text_fields_rounded,
+                      label: 'OCR Extract All Text',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.ocrResult);
+                      },
+                    ),
+                    SheetOptionTile(
+                      icon: Symbols.info_rounded,
+                      label: 'Storage & Resolution Details',
+                      trailing: Text(
+                        '300 DPI',
+                        style: AppTypography.labelSm.copyWith(
+                          color: context.mutedText,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (BuildContext ctx) =>
+                              DocumentDetailsSheet(document: document),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-
-          // Safe Footer
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: docColors.surfaceSubdued,
-              border: Border(top: BorderSide(color: docColors.hairline)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            const SizedBox(height: AppSpacing.sm),
+            Row(
               children: <Widget>[
                 Expanded(
                   child: Text(
                     'Storage Location: Device Internal / Scans',
-                    style: TextStyle(fontSize: 11, color: muted),
+                    style: AppTypography.bodySm.copyWith(
+                      color: context.mutedText,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 8),
-                TextButton(
+                const SizedBox(width: AppSpacing.sm),
+                PrimaryButton(
+                  label: 'Done',
                   onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    backgroundColor: surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: docColors.hairline),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                  ),
-                  child: Text(
-                    'Done',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: onSurface,
-                    ),
-                  ),
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -444,10 +384,10 @@ class _ActionTile extends StatelessWidget {
 
     return Material(
       color: docColors.surfaceSubdued,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.roundedInput,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.roundedInput,
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -467,9 +407,7 @@ class _ActionTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.labelSm.copyWith(
                   color: textColor ?? onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -478,56 +416,6 @@ class _ActionTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DrawerListTile extends StatelessWidget {
-  const _DrawerListTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.trailing,
-    this.iconColor,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Widget? trailing;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: 20, color: iconColor ?? onSurface),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: onSurface,
-                ),
-              ),
-            ),
-            if (trailing != null)
-              trailing!
-            else
-              Icon(Symbols.chevron_right_rounded, size: 18, color: muted),
-          ],
         ),
       ),
     );

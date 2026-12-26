@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -12,6 +13,9 @@ import '../sheets/crop_shape_sheet.dart';
 import '../sheets/filter_bottom_sheet.dart';
 import '../widgets/adjust_canvas.dart';
 import '../widgets/adjust_controls.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Fullscreen dark adjust screen shown after camera capture for border cropping and filters.
 class AdjustScreen extends ConsumerStatefulWidget {
@@ -107,137 +111,120 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
     final activePage = session.currentPage ?? session.pages.first;
     final bool forceDrag = widget.initialDrag == 'true';
 
-    return Theme(
-      data: AppTheme.camera,
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0F1220),
-        body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              // Top App Bar (56px)
-              SizedBox(
-                height: 56,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Theme(
+        data: AppTheme.camera,
+        child: Scaffold(
+          backgroundColor: AppColors.cameraBackground,
+          body: SafeArea(
+            child: Column(
+              children: <Widget>[
+                BackTitleBar(
+                  title: 'Adjust',
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  onBack: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.camera);
+                    }
+                  },
+                  actions: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: AppRadii.roundedPill,
+                      ),
+                      child: Text(
+                        '${session.currentIndex + 1}/${session.pageCount}',
+                        style: AppTypography.labelSm.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Document Canvas Area with interactive quad
+                Expanded(
+                  child: Center(
+                    child: AdjustCanvas(
+                      page: activePage,
+                      forceShowMagnifier: forceDrag,
+                      onCropChanged: (quad) {
+                        ref
+                            .read(scanSessionProvider.notifier)
+                            .setCrop(session.currentIndex, quad);
+                      },
+                    ),
+                  ),
+                ),
+
+                // Helper instruction hint
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          color: Colors.white,
-                        ),
-                        onPressed: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go(AppRoutes.camera);
-                          }
-                        },
+                      Icon(
+                        Symbols.info_rounded,
+                        size: 14,
+                        color: AppColors.darkTextMuted,
                       ),
-                      const Text(
-                        'Adjust',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                      SizedBox(width: 6),
+                      Flexible(
                         child: Text(
-                          '${session.currentIndex + 1}/${session.pageCount}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withValues(alpha: 0.7),
+                          'Drag the points to adjust the borders.',
+                          style: AppTypography.bodySm.copyWith(
+                            color: AppColors.darkTextMuted,
                           ),
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
 
-              // Document Canvas Area with interactive quad
-              Expanded(
-                child: Center(
-                  child: AdjustCanvas(
-                    page: activePage,
-                    forceShowMagnifier: forceDrag,
-                    onCropChanged: (quad) {
-                      ref
-                          .read(scanSessionProvider.notifier)
-                          .setCrop(session.currentIndex, quad);
-                    },
-                  ),
+                // Controls Panel
+                AdjustControls(
+                  currentFilter: activePage.filter,
+                  showCropAfterCapture: session.showCropAfterCapture,
+                  onOpenFilters: _showFilterSheet,
+                  onRotate: () {
+                    ref
+                        .read(scanSessionProvider.notifier)
+                        .rotate(session.currentIndex);
+                  },
+                  onOpenCropShape: _showCropShapeSheet,
+                  onOpenDocName: _showDocNameDialog,
+                  onToggleCropAfterCapture: (val) {
+                    ref
+                        .read(scanSessionProvider.notifier)
+                        .setShowCropAfterCapture(val);
+                  },
+                  onRetake: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.camera);
+                    }
+                  },
+                  onContinue: () {
+                    context.go(AppRoutes.reviewScan);
+                  },
                 ),
-              ),
-
-              // Helper instruction hint
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 14,
-                      color: Color(0xFF8A90A6),
-                    ),
-                    SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'Drag the points to adjust the borders.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF8A90A6),
-                        ),
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Controls Panel
-              AdjustControls(
-                currentFilter: activePage.filter,
-                showCropAfterCapture: session.showCropAfterCapture,
-                onOpenFilters: _showFilterSheet,
-                onRotate: () {
-                  ref
-                      .read(scanSessionProvider.notifier)
-                      .rotate(session.currentIndex);
-                },
-                onOpenCropShape: _showCropShapeSheet,
-                onOpenDocName: _showDocNameDialog,
-                onToggleCropAfterCapture: (val) {
-                  ref
-                      .read(scanSessionProvider.notifier)
-                      .setShowCropAfterCapture(val);
-                },
-                onRetake: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go(AppRoutes.camera);
-                  }
-                },
-                onContinue: () {
-                  context.go(AppRoutes.reviewScan);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
