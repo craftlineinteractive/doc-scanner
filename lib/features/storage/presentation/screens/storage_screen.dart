@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +59,17 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Deleting, restoring and purging change files too, so measure again.
+    for (final StreamProvider<int> bytes in <StreamProvider<int>>[
+      libraryActiveBytesProvider,
+      libraryTrashedBytesProvider,
+    ]) {
+      ref.listen(bytes, (AsyncValue<int>? before, AsyncValue<int> now) {
+        if (before?.value != null && before?.value != now.value) {
+          unawaited(ref.read(storageTelemetryProvider.notifier).refresh());
+        }
+      });
+    }
     final StorageUsage usage = ref.watch(storageUsageProvider);
     final double? freeMb = ref.watch(effectiveFreeMbProvider);
     final ColorScheme colors = Theme.of(context).colorScheme;

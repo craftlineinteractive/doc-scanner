@@ -5,6 +5,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/storage/app_directories.dart';
 import '../../../core/storage/vault_stats.dart';
+import '../../../core/utils/clock_provider.dart';
 
 /// True only inside `demoOverrides()` so UI Gallery & widget tests keep fixed
 /// sample storage values instead of walking the test host disk.
@@ -52,6 +53,9 @@ class StorageTelemetryState {
 
 /// On-demand notifier measuring free space, OS cache, and private vault totals.
 class StorageTelemetryNotifier extends Notifier<StorageTelemetryState> {
+  int _requested = 0;
+  Future<void>? _running;
+
   @override
   StorageTelemetryState build() => const StorageTelemetryState();
 
@@ -59,7 +63,26 @@ class StorageTelemetryNotifier extends Notifier<StorageTelemetryState> {
   /// No-op when [storageUseFixedDemoValuesProvider] is active.
   Future<void> refresh() async {
     if (ref.read(storageUseFixedDemoValuesProvider)) return;
-    if (state.isRefreshing) return;
+    // A change during a measurement needs a new one, not the old result.
+    _requested++;
+    if (_running != null) return _running;
+    _running = _measureUntilCurrent();
+    try {
+      await _running;
+    } finally {
+      _running = null;
+    }
+  }
+
+  Future<void> _measureUntilCurrent() async {
+    int measured;
+    do {
+      measured = _requested;
+      await _measure();
+    } while (ref.mounted && measured != _requested);
+  }
+
+  Future<void> _measure() async {
     state = state.copyWith(isRefreshing: true);
 
     int? freeBytes;
@@ -89,16 +112,8 @@ class StorageTelemetryNotifier extends Notifier<StorageTelemetryState> {
       cacheBytes: report?.cacheBytes ?? state.cacheBytes,
       vaultBytes: report?.totalVaultBytes ?? state.vaultBytes,
       stats: report ?? state.stats,
-      measuredAt: DateTime.now().toUtc(),
+      measuredAt: ref.read(clockProvider)().toUtc(),
       isRefreshing: false,
-    );
-  }
-
-  /// Updates cache telemetry immediately after clearing OS cache contents.
-  void setCacheBytes(int bytes) {
-    state = state.copyWith(
-      cacheBytes: bytes < 0 ? 0 : bytes,
-      measuredAt: DateTime.now().toUtc(),
     );
   }
 }

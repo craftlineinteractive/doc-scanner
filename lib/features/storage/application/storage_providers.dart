@@ -12,6 +12,8 @@ import '../../trash/application/trash_providers.dart';
 import '../../trash/domain/trash_item.dart';
 import '../domain/storage_usage.dart';
 import 'storage_telemetry_provider.dart';
+import '../../../core/storage/vault_layout.dart';
+import '../../../core/storage/vault_stats.dart';
 
 /// Initial cache size in MB (0.0 in production; seeded only in demo mode).
 final Provider<double> storageInitialCacheMbProvider = Provider<double>(
@@ -59,14 +61,12 @@ class StorageController extends Notifier<StorageMockMutableState> {
         vaultMaintenanceProvider.future,
       );
       final CacheClearReport report = await maintenance.clearCache();
-      if (!report.succeeded) {
-        return false;
-      }
-      ref.read(storageTelemetryProvider.notifier).setCacheBytes(0);
+      // Measured again even after a partial failure: some files are gone.
+      await ref.read(storageTelemetryProvider.notifier).refresh();
+      if (!report.succeeded) return false;
       state = state.copyWith(cacheMb: 0.0);
       return true;
     } on UnimplementedError {
-      ref.read(storageTelemetryProvider.notifier).setCacheBytes(0);
       state = state.copyWith(cacheMb: 0.0);
       return true;
     }
@@ -103,15 +103,21 @@ final storageUsageProvider = Provider<StorageUsage>((Ref ref) {
   final bool useFixedDemo = ref.watch(storageUseFixedDemoValuesProvider);
   final LibraryState library = ref.watch(libraryStoreProvider);
   final int? activeBytes = ref.watch(libraryActiveBytesProvider).asData?.value;
+  final VaultStatsReport? stats = ref.watch(
+    storageTelemetryProvider.select((StorageTelemetryState s) => s.stats),
+  );
   final double docsMb = !useFixedDemo && activeBytes != null
-      ? (activeBytes / (1024.0 * 1024.0))
+      ? ((activeBytes + (stats?.areas[kVaultThumbsDir]?.bytes ?? 0)) /
+            (1024.0 * 1024.0))
       : library.documents.fold<double>(
           0.0,
           (double sum, ScanDocument d) => sum + d.sizeMb,
         );
 
-  final languages = ref.watch(ocrLanguagesProvider);
-  final double ocrMb = LanguageRules.storageUsedMb(languages).toDouble();
+  // Language packs are simulated until F-027 and take no space.
+  final double ocrMb = useFixedDemo
+      ? LanguageRules.storageUsedMb(ref.watch(ocrLanguagesProvider)).toDouble()
+      : 0;
 
   final TrashState trash = ref.watch(trashProvider);
   final int? trashedBytes =
@@ -132,10 +138,12 @@ final storageUsageProvider = Provider<StorageUsage>((Ref ref) {
       : (telemetryCacheBytes / (1024.0 * 1024.0));
 
   final List<LocalBackup> localBackups = ref.watch(localBackupsProvider);
-  final double localBackupsMb = localBackups.fold<double>(
-    0.0,
-    (double sum, LocalBackup b) => sum + b.sizeMb,
-  );
+  final double localBackupsMb = useFixedDemo
+      ? localBackups.fold<double>(
+          0.0,
+          (double sum, LocalBackup b) => sum + b.sizeMb,
+        )
+      : (stats?.areas[kVaultBackupsDir]?.bytes ?? 0) / (1024.0 * 1024.0);
 
   return StorageUsage(
     documentsMb: docsMb,
