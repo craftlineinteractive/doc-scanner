@@ -41,9 +41,18 @@ class TempDirScope {
   }
 
   /// Deletes the temporary directory recursively if it still exists.
+  ///
+  /// Windows can hold a just-closed database file for a moment, so a refused
+  /// delete is retried for up to two seconds. A handle that stays open still
+  /// fails the test.
   Future<void> dispose() async {
-    if (await dir.exists()) {
-      await dir.delete(recursive: true);
+    for (int attempt = 0; await dir.exists(); attempt++) {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        if (!Platform.isWindows || attempt >= 20) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     }
   }
 

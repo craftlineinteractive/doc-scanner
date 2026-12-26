@@ -305,8 +305,10 @@ Every item is on the new style and was looked at on the emulator.
 ### Shared parts
 
 - [x] AppBottomSheet (sheet base)
-- [x] AppDialog, ConfirmDialog, JobProgressDialog, LowStorageDialog (dialog base)
-- [x] AppDrawer
+- [x] AppDialog, ConfirmDialog, RadioDialog, JobProgressDialog, JobFailedDialog,
+  LowStorageDialog (dialog base)
+- [x] AppDrawer, PageManagerActionDrawer, PdfToolkitDrawer, HomeOverflowMenu
+  (files under `sheets/` that are drawers or a menu, so not in the sheet count)
 - [x] AppTopBar, BackTitleBar, ExpandableSearchTitleBar
 - [x] ToolDock
 - [x] Snackbars, banners, empty and error views, skeletons
