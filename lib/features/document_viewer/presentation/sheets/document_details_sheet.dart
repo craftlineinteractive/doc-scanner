@@ -4,12 +4,36 @@ import '../../domain/saved_document.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/models/scan_document.dart';
+import '../../../home/application/library_store.dart';
+import '../../../library/presentation/sheets/document_details_sheet.dart';
 
 /// Modal bottom sheet showing complete document metadata and file properties.
 class DocumentDetailsSheet extends StatelessWidget {
   const DocumentDetailsSheet({super.key, required this.document});
 
   final SavedDocument document;
+
+  /// Opens the library details when [document] is stored, otherwise this sheet
+  /// with what the open viewer knows.
+  static Future<void> show(
+    BuildContext context,
+    WidgetRef ref,
+    SavedDocument document,
+  ) {
+    for (final ScanDocument stored in ref.read(libraryStoreProvider).documents) {
+      if (stored.id == document.id) {
+        return LibraryDocumentDetailsSheet.show(context, document: stored);
+      }
+    }
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DocumentDetailsSheet(document: document),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,16 +63,6 @@ class DocumentDetailsSheet extends StatelessWidget {
               label: 'Folder Location',
               value: document.folderName,
               icon: Symbols.folder_rounded,
-            ),
-            _DetailTile(
-              label: 'Resolution',
-              value: '${document.dpi} DPI (High Quality)',
-              icon: Symbols.high_quality_rounded,
-            ),
-            _DetailTile(
-              label: 'Storage Path',
-              value: document.storagePath,
-              icon: Symbols.sd_card_rounded,
             ),
             _DetailTile(
               label: 'Cloud Status',

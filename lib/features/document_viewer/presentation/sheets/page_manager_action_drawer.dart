@@ -309,22 +309,11 @@ class PageManagerActionDrawer extends ConsumerWidget {
                     ),
                     SheetOptionTile(
                       icon: Symbols.info_rounded,
-                      label: 'Storage & Resolution Details',
-                      trailing: Text(
-                        '300 DPI',
-                        style: AppTypography.labelSm.copyWith(
-                          color: context.mutedText,
-                        ),
-                      ),
+                      label: 'Document details',
                       onTap: () {
-                        Navigator.of(context).pop();
-                        showModalBottomSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (BuildContext ctx) =>
-                              DocumentDetailsSheet(document: document),
-                        );
+                        final NavigatorState nav = Navigator.of(context);
+                        nav.pop();
+                        DocumentDetailsSheet.show(nav.context, ref, document);
                       },
                     ),
                   ],

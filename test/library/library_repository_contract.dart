@@ -8,6 +8,8 @@ import 'package:docscanner/features/home/domain/library_types.dart';
 import 'package:docscanner/features/home/domain/sort_option.dart';
 import 'package:docscanner/features/library/domain/document_details.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:docscanner/features/settings/domain/app_date_formatter.dart';
+import 'package:docscanner/features/settings/domain/app_settings.dart';
 
 typedef LibraryRepoFactory =
     Future<LibraryRepository> Function({DateTime Function()? clock});
@@ -231,20 +233,15 @@ void defineLibraryRepositoryContractSuite({
       expect((await repo.getDocument(alpha.id))?.isLocked, isTrue);
 
       final ScanDocument beforeOpen = (await repo.getDocument(alpha.id))!;
+      final AppDateFormatter dates = AppDateFormatter(
+        SettingsDateTimeFormat.format1,
+      );
       final List<DocumentDetailsGroup> detailsBefore = buildDocumentDetails(
-        id: beforeOpen.id,
-        name: beforeOpen.title,
-        pageCount: beforeOpen.pageCount,
-        sizeMb: beforeOpen.sizeMb,
-        modifiedAt: beforeOpen.modifiedAt,
+        document: beforeOpen,
         folderName: null,
-        isSynced: false,
-        isLocked: beforeOpen.isLocked,
         tags: const [],
-        mockToday: now,
-        createdAt: beforeOpen.createdAt,
-        lastOpenedAt: beforeOpen.lastOpenedAt,
-        isExactMetadata: true,
+        dates: dates,
+        now: now,
       );
       expect(
         detailsBefore[1].rows.map((r) => '${r.label}:${r.value}'),
@@ -253,16 +250,15 @@ void defineLibraryRepositoryContractSuite({
 
       // Clock skew check: document newer than clock renders 'Just now'.
       expect(
-        beforeOpen.relativeDateText(
-          referenceDate: beforeOpen.modifiedAt.subtract(
-            const Duration(hours: 2),
-          ),
+        dates.relativeDate(
+          beforeOpen.modifiedAt,
+          now: beforeOpen.modifiedAt.subtract(const Duration(hours: 2)),
         ),
         'Just now',
       );
       // Same-day delta <1d renders 'Today'.
       expect(
-        beforeOpen.relativeDateText(referenceDate: now),
+        dates.relativeDate(beforeOpen.modifiedAt, now: now),
         'Today',
       );
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
@@ -23,9 +24,15 @@ import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
 import '../../../tags/presentation/sheets/tag_picker_sheet.dart';
 import '../../domain/document_details.dart';
+import '../../../../core/storage/page_file_probe.dart';
+import '../../../../core/widgets/cards/info_banner.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../settings/application/settings_provider.dart';
+import '../../../settings/domain/app_settings.dart';
+import '../../application/document_files_provider.dart';
 
 /// Tall bottom sheet showing full metadata, tags, and quick actions for a [ScanDocument].
-class LibraryDocumentDetailsSheet extends ConsumerWidget {
+class LibraryDocumentDetailsSheet extends ConsumerStatefulWidget {
   const LibraryDocumentDetailsSheet({super.key, required this.document});
 
   final ScanDocument document;
@@ -42,12 +49,30 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryDocumentDetailsSheet> createState() =>
+      _LibraryDocumentDetailsSheetState();
+}
+
+class _LibraryDocumentDetailsSheetState
+    extends ConsumerState<LibraryDocumentDetailsSheet> {
+  late final Future<PageFilesReport?> _filesRead = ref.read(
+    documentFilesReaderProvider,
+  )(widget.document.id);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PageFilesReport?>(future: _filesRead, builder: _build);
+  }
+
+  Widget _build(
+    BuildContext context,
+    AsyncSnapshot<PageFilesReport?> filesRead,
+  ) {
     final DocColors docColors = context.docColors;
     final LibraryState library = ref.watch(libraryStoreProvider);
     final ScanDocument current = library.documents.firstWhere(
-      (ScanDocument d) => d.id == document.id,
-      orElse: () => document,
+      (ScanDocument d) => d.id == widget.document.id,
+      orElse: () => widget.document,
     );
     final String? folderName = current.folderId == null
         ? null
@@ -62,20 +87,22 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
         if (current.tagIds.contains(t.id)) t,
     ];
 
+    final PageFilesReport? files = filesRead.data;
+    final int unreadable = files == null
+        ? 0
+        : files.unreadablePages +
+              (current.pageCount - files.pageCount).clamp(0, current.pageCount);
+
     final List<DocumentDetailsGroup> groups = buildDocumentDetails(
-      id: current.id,
-      name: current.title,
-      pageCount: current.pageCount,
-      sizeMb: current.sizeMb,
-      modifiedAt: current.modifiedAt,
+      document: current,
       folderName: folderName,
-      isSynced: current.isSynced,
-      isLocked: current.isLocked,
       tags: docTags,
-      mockToday: ref.watch(libraryClockProvider)(),
-      createdAt: current.createdAt,
-      lastOpenedAt: current.lastOpenedAt,
-      isExactMetadata: current.createdAt != null,
+      dates: ref.watch(appDateFormatterProvider),
+      now: ref.watch(libraryClockProvider)(),
+      files: files,
+      showPath: ref.watch(
+        settingsProvider.select((AppSettings s) => s.folderNavigationPath),
+      ),
     );
 
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.85;
@@ -132,6 +159,19 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  if (filesRead.hasError || unreadable > 0) ...<Widget>[
+                    InfoBanner(
+                      isWarning: true,
+                      icon: const Icon(Symbols.warning_amber_rounded),
+                      title: 'Some page files cannot be read',
+                      subtitle: filesRead.hasError
+                          ? 'The files of this document could not be checked.'
+                          : '$unreadable of ${current.pageCount} '
+                                '${current.pageCount == 1 ? 'page is' : 'pages are'} '
+                                'missing or damaged.',
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   for (final DocumentDetailsGroup group in groups.where(
                     (DocumentDetailsGroup g) => g.title != 'Tags',
                   )) ...<Widget>[
@@ -292,8 +332,12 @@ class _DetailRowTile extends StatelessWidget {
               icon: const Icon(Symbols.content_copy_rounded, size: 18),
               tooltip: 'Copy path',
               size: 36,
-              onPressed: () =>
-                  showAppSnackbar(context: context, message: 'Path copied'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: row.value));
+                if (context.mounted) {
+                  showAppSnackbar(context: context, message: 'Path copied');
+                }
+              },
             ),
           ],
         ],

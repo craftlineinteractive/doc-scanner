@@ -14,6 +14,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
 import '../../../../core/widgets/sheets/sheet_option_tile.dart';
+import '../../../settings/application/date_formatter_provider.dart';
+import '../../../home/application/home_providers.dart';
 
 /// Bottom sheet displaying 7 document actions matching Frame 05.
 class DocumentMoreOptionsSheet extends ConsumerWidget {
@@ -64,7 +66,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • ${document.scannedLabel}',
+                        '${document.pageCount} Pages • ${document.sizeMb.toStringAsFixed(1)} MB • ${ref.watch(appDateFormatterProvider).event(document.scannedAt, now: ref.watch(libraryClockProvider)(), fallback: document.scannedLabel)}',
                         style: AppTypography.bodySm.copyWith(
                           color: context.mutedText,
                         ),
@@ -128,14 +130,9 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
               icon: Symbols.info_rounded,
               label: 'Document Details & Info',
               onTap: () {
-                Navigator.of(context).pop();
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (BuildContext ctx) =>
-                      DocumentDetailsSheet(document: document),
-                );
+                final NavigatorState nav = Navigator.of(context);
+                nav.pop();
+                DocumentDetailsSheet.show(nav.context, ref, document);
               },
             ),
             SheetOptionTile(

@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'helpers/test_app_helper.dart';
+import 'package:docscanner/features/settings/domain/app_date_formatter.dart';
+import 'package:docscanner/features/settings/domain/app_settings.dart';
 
 void main() {
   setUpAll(() {
@@ -101,18 +103,19 @@ void main() {
     });
 
     test('favouriteDocuments sorts newest first and buildHomeSections respects toggles', () {
-      final List<({String id, bool fav, DateTime dt})> docs =
-          <({String id, bool fav, DateTime dt})>[
-            (id: 'old', fav: true, dt: DateTime(2026, 10, 1)),
-            (id: 'not', fav: false, dt: DateTime(2026, 11, 1)),
-            (id: 'new', fav: true, dt: DateTime(2026, 11, 3)),
-          ];
-      final List<({String id, bool fav, DateTime dt})> favs =
-          favouriteDocuments(
-            docs,
-            isFavorite: (d) => d.fav,
-            modifiedAt: (d) => d.dt,
+      ScanDocument doc(String id, bool favourite, DateTime modified) =>
+          ScanDocument(
+            id: id,
+            title: id,
+            pageCount: 1,
+            isFavorite: favourite,
+            modifiedAt: modified,
           );
+      final List<ScanDocument> favs = favouriteDocuments(<ScanDocument>[
+        doc('old', true, DateTime(2026, 10, 1)),
+        doc('not', false, DateTime(2026, 11, 1)),
+        doc('new', true, DateTime(2026, 11, 3)),
+      ]);
       expect(favs.map((d) => d.id).toList(), <String>['new', 'old']);
 
       final List<HomeSectionType> defaultSections = buildHomeSections(
@@ -154,16 +157,19 @@ void main() {
 
     test('buildDocumentDetails builds grouped metadata deterministically', () {
       final List<DocumentDetailsGroup> groups = buildDocumentDetails(
-        id: 'doc_1',
-        name: 'Rent Agreement',
-        pageCount: 4,
-        sizeMb: 2.5,
-        modifiedAt: DateTime(2026, 11, 3),
+        document: ScanDocument(
+          id: 'doc_1',
+          title: 'Rent Agreement',
+          pageCount: 4,
+          sizeMb: 2.5,
+          createdAt: DateTime(2026, 10, 9, 14, 5),
+          modifiedAt: DateTime(2026, 11, 3, 14, 5),
+          isSynced: true,
+        ),
         folderName: null,
-        isSynced: true,
-        isLocked: false,
         tags: const <Tag>[Tag(id: 't1', name: 'Contract', colorKey: 'indigo')],
-        mockToday: DateTime(2026, 11, 4),
+        dates: AppDateFormatter(SettingsDateTimeFormat.format1),
+        now: DateTime(2026, 11, 4),
       );
       expect(groups.map((g) => g.title), <String>[
         'General',
@@ -175,7 +181,10 @@ void main() {
       final DocumentDetailRow loc = groups[2].rows.first;
       expect(loc.value, 'Uncategorized');
       expect(groups[2].rows[1].copyable, isTrue);
-      expect(groups[1].rows[1].value, 'Yesterday');
+      expect(
+        groups[1].rows.map((DocumentDetailRow r) => r.value),
+        <String>['9 Oct 2026, 2:05 PM', 'Yesterday, 2:05 PM', 'Never'],
+      );
     });
 
     test('email rules validate, cap at 10, reject duplicates, promote default', () {

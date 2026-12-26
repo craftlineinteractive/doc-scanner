@@ -1,3 +1,6 @@
+import '../../../core/models/scan_document.dart';
+import '../../../core/storage/page_file_probe.dart';
+import '../../settings/domain/app_date_formatter.dart';
 import '../../tags/domain/tag.dart';
 
 class DocumentDetailRow {
@@ -19,131 +22,114 @@ class DocumentDetailsGroup {
   final List<DocumentDetailRow> rows;
 }
 
-const List<String> _months = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-String _formatDetailDate(DateTime date, DateTime mockToday) {
-  final DateTime d = DateTime(date.year, date.month, date.day);
-  final DateTime today = DateTime(
-    mockToday.year,
-    mockToday.month,
-    mockToday.day,
-  );
-  if (date.isAfter(mockToday) && d.isAfter(today)) return 'Just now';
-  final int diff = today.difference(d).inDays;
-  if (diff < 0) return 'Just now';
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  return '${d.day} ${_months[d.month - 1]} ${d.year}';
+/// Bytes as "812 B", "340 KB" or "1.8 MB".
+String formatFileSize(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  final int kb = (bytes / 1024).round();
+  if (kb < 1024) return '$kb KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-String _formatSize(double sizeMb) {
-  if (sizeMb < 1.0) return '${(sizeMb * 1024).round()} KB';
-  return '${sizeMb.toStringAsFixed(1)} MB';
+String _imageSizeText(List<(int, int)> sizes) {
+  final (int width, int height) = sizes.first;
+  final String first = '$width × $height px';
+  return sizes.length == 1 ? first : '$first and ${sizes.length - 1} more';
 }
 
-bool _deriveOcrExtracted(String id) {
-  final int sum = id.codeUnits.fold<int>(0, (int a, int b) => a + b);
-  return sum % 3 != 0;
-}
+/// Location text for [folderName], or for documents outside folders.
+String documentPathText(String? folderName) =>
+    folderName == null ? 'Doc Scanner' : 'Doc Scanner / $folderName';
 
-/// Builds grouped metadata rows for [DocumentDetailsSheet] using [mockToday].
+/// Builds the details groups for [document] from known values only: rows whose
+/// value is unknown are left out.
+///
+/// [files] is what the page files say, once they have been read. [showPath]
+/// follows the folder path setting.
 List<DocumentDetailsGroup> buildDocumentDetails({
-  required String id,
-  required String name,
-  required int pageCount,
-  required double sizeMb,
-  required DateTime modifiedAt,
+  required ScanDocument document,
   required String? folderName,
-  required bool isSynced,
-  required bool isLocked,
   required List<Tag> tags,
-  DateTime? mockToday,
-  DateTime? createdAt,
-  DateTime? lastOpenedAt,
-  bool isExactMetadata = false,
+  required AppDateFormatter dates,
+  required DateTime now,
+  PageFilesReport? files,
+  bool showPath = true,
 }) {
-  final DateTime today = mockToday ?? DateTime(2026, 11, 4);
-  final int offsetDays = (pageCount % 9) + 1;
-  final DateTime resolvedCreatedAt =
-      createdAt ?? modifiedAt.subtract(Duration(days: offsetDays));
-  final String resolvedLastOpenedText = isExactMetadata
-      ? (lastOpenedAt == null ? 'Never' : _formatDetailDate(lastOpenedAt, today))
-      : _formatDetailDate(lastOpenedAt ?? modifiedAt, today);
-  final String resolvedFolder =
-      (folderName == null || folderName.trim().isEmpty)
-      ? 'Uncategorized'
-      : folderName;
+  final DateTime? createdAt = document.createdAt;
+  final DateTime? lastOpenedAt = document.lastOpenedAt;
+  final bool filesComplete =
+      files != null && files.pageCount > 0 && files.unreadablePages == 0;
+  final int bytes = filesComplete
+      ? files.totalBytes
+      : document.sizeBytesExact ?? (document.sizeMb * 1024 * 1024).round();
+  final int pages = document.pageCount;
 
   return <DocumentDetailsGroup>[
     DocumentDetailsGroup(
       title: 'General',
       rows: <DocumentDetailRow>[
-        DocumentDetailRow(label: 'Name', value: name),
-        const DocumentDetailRow(label: 'Type', value: 'PDF document'),
+        DocumentDetailRow(label: 'Name', value: document.title),
         DocumentDetailRow(
           label: 'Pages',
-          value: pageCount == 1 ? '1 page' : '$pageCount pages',
+          value: pages == 1 ? '1 page' : '$pages pages',
         ),
-        DocumentDetailRow(label: 'Size', value: _formatSize(sizeMb)),
-        const DocumentDetailRow(label: 'Resolution', value: '300 DPI'),
-        const DocumentDetailRow(label: 'Colour mode', value: 'Colour'),
+        DocumentDetailRow(label: 'Size', value: formatFileSize(bytes)),
+        if (files != null && files.sizes.isNotEmpty)
+          DocumentDetailRow(
+            label: 'Image size',
+            value: _imageSizeText(files.sizes),
+          ),
       ],
     ),
     DocumentDetailsGroup(
       title: 'Dates',
       rows: <DocumentDetailRow>[
-        DocumentDetailRow(
-          label: 'Created',
-          value: _formatDetailDate(resolvedCreatedAt, today),
-        ),
+        if (createdAt != null)
+          DocumentDetailRow(
+            label: 'Created',
+            value: dates.dateTime(createdAt, now: now),
+          ),
         DocumentDetailRow(
           label: 'Modified',
-          value: _formatDetailDate(modifiedAt, today),
+          value: dates.dateTime(document.modifiedAt, now: now),
         ),
-        DocumentDetailRow(
-          label: 'Last opened',
-          value: resolvedLastOpenedText,
-        ),
+        // Stored documents have a creation date; for them a missing opening
+        // date means "never", not "unknown".
+        if (lastOpenedAt != null || createdAt != null)
+          DocumentDetailRow(
+            label: 'Last opened',
+            value: dates.event(lastOpenedAt, now: now, fallback: 'Never'),
+          ),
       ],
     ),
     DocumentDetailsGroup(
       title: 'Location',
       rows: <DocumentDetailRow>[
-        DocumentDetailRow(label: 'Folder', value: resolvedFolder),
         DocumentDetailRow(
-          label: 'Path',
-          value: 'Doc Scanner / $resolvedFolder',
-          copyable: true,
+          label: 'Folder',
+          value: folderName ?? 'Uncategorized',
         ),
+        if (showPath)
+          DocumentDetailRow(
+            label: 'Path',
+            value: documentPathText(folderName),
+            copyable: true,
+          ),
       ],
     ),
     DocumentDetailsGroup(
       title: 'Status',
       rows: <DocumentDetailRow>[
         DocumentDetailRow(
-          label: 'Text recognition',
-          value: _deriveOcrExtracted(id) ? 'Text extracted' : 'Not extracted',
-        ),
-        DocumentDetailRow(
           label: 'Backup',
-          value: isSynced ? 'Synced' : 'Not backed up',
+          value: document.isSynced ? 'Synced' : 'Not backed up',
         ),
         DocumentDetailRow(
           label: 'Protection',
-          value: isLocked ? 'Locked' : 'Not locked',
+          value: document.isLocked ? 'Locked' : 'Not locked',
+        ),
+        DocumentDetailRow(
+          label: 'Favourite',
+          value: document.isFavorite ? 'Yes' : 'No',
         ),
       ],
     ),
@@ -152,9 +138,7 @@ List<DocumentDetailsGroup> buildDocumentDetails({
       rows: <DocumentDetailRow>[
         DocumentDetailRow(
           label: 'Assigned',
-          value: tags.isEmpty
-              ? 'None'
-              : tags.map((Tag t) => t.name).join(', '),
+          value: tags.isEmpty ? 'None' : tags.map((Tag t) => t.name).join(', '),
         ),
       ],
     ),
