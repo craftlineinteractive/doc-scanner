@@ -27,6 +27,9 @@ import '../dialogs/rename_folder_dialog.dart';
 import '../sheets/folder_options_sheet.dart';
 import '../widgets/folder_documents_slivers.dart';
 import '../widgets/folder_empty_view.dart';
+import '../../../../core/widgets/navigation/folder_path_bar.dart';
+import '../../../settings/application/settings_provider.dart';
+import '../../../settings/domain/app_settings.dart';
 
 /// Screen displaying all documents within a single folder, with search,
 /// sort, view mode toggle, selection mode, options sheet, and empty state.
@@ -100,8 +103,7 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
   }
 
   ScanFolder? _resolveFolder(LibraryState library) {
-    return library.folderById(widget.folderId) ??
-        (library.folders.isEmpty ? null : library.folders.first);
+    return library.folderById(widget.folderId);
   }
 
   @override
@@ -131,6 +133,9 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
     final (Color accent, _) = FolderStyleTokens.resolveColors(
       folder.categoryColorKey,
       docColors,
+    );
+    final bool showPath = ref.watch(
+      settingsProvider.select((AppSettings s) => s.folderNavigationPath),
     );
     final bool forceEmpty = widget.initialState == 'empty';
     final List<ScanDocument> rawDocs = forceEmpty
@@ -200,7 +205,23 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                   ),
                 ],
               ),
-        body: Stack(
+        body: Column(
+          children: <Widget>[
+            if (showPath && !isSelecting)
+              FolderPathBar(
+                steps: <FolderPathStep>[
+                  FolderPathStep(
+                    label: 'Home',
+                    onTap: () {
+                      ref.read(selectionProvider.notifier).clear();
+                      context.go(AppRoutes.home);
+                    },
+                  ),
+                  FolderPathStep(label: folder.name),
+                ],
+              ),
+            Expanded(
+              child: Stack(
           children: <Widget>[
             if (docs.isEmpty)
               Positioned.fill(child: FolderEmptyView(folder: folder))
@@ -272,6 +293,9 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                   ),
                 ),
               ),
+          ],
+              ),
+            ),
           ],
         ),
       ),

@@ -173,7 +173,8 @@ void main() {
         await tester.pump();
         await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
-        expect(find.text('VIP Clients'), findsOneWidget);
+        // Title and folder path.
+        expect(find.text('VIP Clients'), findsNWidgets(2));
 
         // Delete folder moves its 4 docs to Trash & pops to Home
         await tester.tap(find.byTooltip('Folder options'));
