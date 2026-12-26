@@ -68,7 +68,9 @@ Future<void> dispatchPdfTool(
       return;
     case 'to_image':
       if (currentSource != null) {
-        ref.read(exportOptionsProvider.notifier).configure(
+        ref
+            .read(exportOptionsProvider.notifier)
+            .configure(
               title: currentSource.baseName,
               pageCount: currentSource.pageCount,
               format: ExportFormat.jpg,
@@ -94,15 +96,15 @@ Future<void> dispatchPdfTool(
       return;
     case 'share_long_image':
       if (currentSource != null) {
-        ref.read(exportOptionsProvider.notifier).configure(
+        ref
+            .read(exportOptionsProvider.notifier)
+            .configure(
               title: currentSource.baseName,
               pageCount: currentSource.pageCount,
               format: ExportFormat.jpg,
             );
       }
-      ref
-          .read(exportOptionsProvider.notifier)
-          .setMergePagesIntoLongImage(true);
+      ref.read(exportOptionsProvider.notifier).setMergePagesIntoLongImage(true);
       await ExportSheet.show(context, initialFormat: ExportFormat.jpg);
       return;
     case 'share_secure_link':

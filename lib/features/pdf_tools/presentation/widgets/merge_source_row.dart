@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -38,7 +37,6 @@ class MergeSourceRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Row(
         children: <Widget>[
@@ -46,12 +44,12 @@ class MergeSourceRow extends StatelessWidget {
             index: index,
             child: Semantics(
               label: 'Reorder ${source.name}',
-              child: const SizedBox(
+              child: SizedBox(
                 width: 48,
                 height: 56,
                 child: Icon(
                   Symbols.drag_indicator_rounded,
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                 ),
               ),
             ),
@@ -61,7 +59,7 @@ class MergeSourceRow extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: docColors.primaryTint,
+              color: docColors.surfaceSubdued,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -92,7 +90,7 @@ class MergeSourceRow extends StatelessWidget {
                   Text(
                     source.summaryLabel,
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
                 ],
@@ -117,10 +115,10 @@ class MergeSourceRow extends StatelessWidget {
           IconButton(
             tooltip: 'Remove PDF',
             onPressed: onRemove,
-            icon: const Icon(
+            icon: Icon(
               Symbols.close_rounded,
               size: 20,
-              color: AppColors.textMuted,
+              color: context.mutedText,
             ),
           ),
         ],

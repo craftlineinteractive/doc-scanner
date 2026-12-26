@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -27,9 +26,8 @@ class RotatePageGridTile extends StatelessWidget {
     final DocColors docColors = context.docColors;
     final Color primary = Theme.of(context).colorScheme.primary;
     final int pageNum = item.originalIndex + 1;
-    final MockDocumentVariant variant =
-        MockDocumentVariant.values[item.originalIndex %
-            MockDocumentVariant.values.length];
+    final MockDocumentVariant variant = MockDocumentVariant
+        .values[item.originalIndex % MockDocumentVariant.values.length];
 
     return Semantics(
       button: true,
@@ -44,12 +42,6 @@ class RotatePageGridTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
             borderRadius: AppRadii.roundedCard,
-            border: Border.all(
-              color: selected
-                  ? primary
-                  : (item.deleted ? docColors.destructive : docColors.hairline),
-              width: selected ? 2 : 1,
-            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
@@ -89,17 +81,18 @@ class RotatePageGridTile extends StatelessWidget {
                 top: 6,
                 right: 6,
                 child: Container(
-                  width: 22,
-                  height: 22,
+                  width: 24,
+                  height: 24,
                   decoration: BoxDecoration(
-                    color: selected ? primary : Colors.black38,
+                    color: selected
+                        ? docColors.accentOnPaper
+                        : docColors.switchOff,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
                   ),
                   child: selected
-                      ? const Icon(
+                      ? Icon(
                           Symbols.check_rounded,
-                          size: 14,
+                          size: 16,
                           color: Colors.white,
                         )
                       : null,
@@ -110,14 +103,17 @@ class RotatePageGridTile extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onRestore,
                     style: TextButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      backgroundColor: docColors.surfaceSubdued,
                       foregroundColor: primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                     ),
-                    icon: const Icon(Symbols.restore_from_trash_rounded, size: 16),
+                    icon: const Icon(
+                      Symbols.restore_from_trash_rounded,
+                      size: 16,
+                    ),
                     label: Text(
                       'Restore',
                       style: AppTypography.labelSm.copyWith(
@@ -137,7 +133,7 @@ class RotatePageGridTile extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: docColors.primaryTint,
+                      color: docColors.surfaceSubdued,
                       borderRadius: AppRadii.roundedPill,
                     ),
                     child: Text(
@@ -147,16 +143,6 @@ class RotatePageGridTile extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ),
-              if (!item.deleted && selected)
-                Positioned(
-                  bottom: 6,
-                  left: 6,
-                  child: Icon(
-                    Symbols.check_circle_rounded,
-                    size: 16,
-                    color: AppColors.primary.withValues(alpha: 0.0),
                   ),
                 ),
             ],

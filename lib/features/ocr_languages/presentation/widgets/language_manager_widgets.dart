@@ -3,6 +3,7 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Tabs in `OcrLanguageManagerScreen`.
 enum OcrLanguageTab { downloaded, available }
@@ -21,7 +22,6 @@ class LanguageSummaryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
 
     return Padding(
@@ -30,9 +30,8 @@ class LanguageSummaryBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: docColors.primaryTint,
+          color: docColors.surfaceSubdued,
           borderRadius: AppRadii.roundedCard,
-          border: Border.all(color: primary.withValues(alpha: 0.16)),
         ),
         child: Text(
           '$downloadedTotal languages downloaded • $usedMb MB',
@@ -72,7 +71,6 @@ class LanguageTabBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: docColors.surfaceSubdued,
           borderRadius: AppRadii.roundedPill,
-          border: Border.all(color: docColors.hairline),
         ),
         padding: const EdgeInsets.all(3),
         child: Row(
@@ -107,8 +105,11 @@ class _TabSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+    final ThemeData theme = Theme.of(context);
+    final Color surface = theme.brightness == Brightness.dark
+        ? context.docColors.switchOff
+        : theme.cardTheme.color ?? Colors.white;
+    final Color onSurface = theme.colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Expanded(
@@ -164,8 +165,6 @@ class LanguageWifiFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
@@ -175,10 +174,6 @@ class LanguageWifiFooter extends StatelessWidget {
         AppSpacing.sm,
         AppSpacing.screenMargin,
         AppSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: docColors.hairline)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -191,7 +186,7 @@ class LanguageWifiFooter extends StatelessWidget {
                   style: AppTypography.bodyMd.copyWith(color: onSurface),
                 ),
               ),
-              Switch.adaptive(value: wifiOnly, onChanged: onChanged),
+              PillSwitch(value: wifiOnly, onChanged: onChanged),
             ],
           ),
           Text(

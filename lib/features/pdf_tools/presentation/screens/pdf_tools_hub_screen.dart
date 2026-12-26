@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -113,7 +112,7 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
                       illustration: Icon(
                         Symbols.search_off_rounded,
                         size: 48,
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       title: 'No tools found',
                       description:
@@ -121,47 +120,52 @@ class _PdfToolsHubScreenState extends ConsumerState<PdfToolsHubScreen> {
                       showScanHints: false,
                     )
                   : ListView.builder(
-                    padding: const EdgeInsets.all(AppSpacing.screenMargin),
-                    itemCount: visible.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final _HubSection sec = visible[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              sec.title,
-                              style: AppTypography.headlineSm.copyWith(
-                                fontWeight: FontWeight.w700,
+                      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+                      itemCount: visible.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final _HubSection sec = visible[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                sec.title,
+                                style: AppTypography.headlineSm.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: AppSpacing.sm,
-                                    crossAxisSpacing: AppSpacing.sm,
-                                    childAspectRatio: 0.78,
-                                  ),
-                              itemCount: sec.tools.length,
-                              itemBuilder: (BuildContext context, int tIdx) {
-                                final PdfTool tool = sec.tools[tIdx];
-                                return _HubToolTile(
-                                  tool: tool,
-                                  onTap: () =>
-                                      dispatchPdfTool(context, ref, tool.id),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                              const SizedBox(height: AppSpacing.sm),
+                              GridView.builder(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 3,
+                                      mainAxisSpacing: AppSpacing.sm,
+                                      crossAxisSpacing: AppSpacing.sm,
+                                      mainAxisExtent:
+                                          78 +
+                                          MediaQuery.textScalerOf(
+                                            context,
+                                          ).scale(52),
+                                    ),
+                                itemCount: sec.tools.length,
+                                itemBuilder: (BuildContext context, int tIdx) {
+                                  final PdfTool tool = sec.tools[tIdx];
+                                  return _HubToolTile(
+                                    tool: tool,
+                                    onTap: () =>
+                                        dispatchPdfTool(context, ref, tool.id),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
             ),
           ),
         ],
@@ -191,7 +195,6 @@ class _HubToolTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
             borderRadius: AppRadii.roundedCard,
-            border: Border.all(color: docColors.hairline),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -201,7 +204,7 @@ class _HubToolTile extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: docColors.primaryTint,
+                  color: docColors.surfaceSubdued,
                   borderRadius: AppRadii.roundedInput,
                 ),
                 child: Icon(tool.icon, color: primary, size: 22),
@@ -225,8 +228,8 @@ class _HubToolTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 10,
+                    color: context.mutedText,
+                    fontSize: 12,
                   ),
                 ),
               ],

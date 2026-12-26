@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -102,13 +101,11 @@ class _QrHistoryScreenState extends ConsumerState<QrHistoryScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: BackTitleBar(
+        large: true,
         title: 'Scan History',
         actions: <Widget>[
           if (!state.isEmpty)
-            TextActionButton(
-              label: 'Clear all',
-              onPressed: _confirmClearAll,
-            ),
+            TextActionButton(label: 'Clear all', onPressed: _confirmClearAll),
         ],
       ),
       body: SafeArea(
@@ -119,7 +116,7 @@ class _QrHistoryScreenState extends ConsumerState<QrHistoryScreen> {
                   width: 112,
                   height: 112,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -156,12 +153,12 @@ class _QrHistoryScreenState extends ConsumerState<QrHistoryScreen> {
                       alignment: Alignment.centerRight,
                       padding: const EdgeInsets.only(right: AppSpacing.lg),
                       decoration: BoxDecoration(
-                        color: docColors.destructive,
+                        color: docColors.destructiveTint,
                         borderRadius: AppRadii.roundedCard,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Symbols.delete_rounded,
-                        color: Colors.white,
+                        color: docColors.destructiveText,
                       ),
                     ),
                     child: _HistoryCard(
@@ -208,14 +205,11 @@ class _HistoryCard extends StatelessWidget {
         Theme.of(context).colorScheme.surface;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
         color: surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: isDark ? null : AppShadows.level1,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -233,7 +227,7 @@ class _HistoryCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: docColors.primaryTint,
+                  color: docColors.surfaceSubdued,
                   borderRadius: AppRadii.roundedInput,
                 ),
                 alignment: Alignment.center,

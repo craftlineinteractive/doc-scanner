@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -81,14 +80,16 @@ class _PdfSourcePickerSheetState extends ConsumerState<PdfSourcePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final List<PdfSource> all = ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> all = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     final Set<String> unlocked = ref.watch(unlockedPdfIdsProvider);
     final String query = _searchController.text.trim().toLowerCase();
     final List<PdfSource> filtered = query.isEmpty
         ? all
         : all
-            .where((PdfSource s) => s.name.toLowerCase().contains(query))
-            .toList();
+              .where((PdfSource s) => s.name.toLowerCase().contains(query))
+              .toList();
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.68,
@@ -107,14 +108,14 @@ class _PdfSourcePickerSheetState extends ConsumerState<PdfSourcePickerSheet> {
                     child: Text(
                       'No PDFs found',
                       style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     ),
                   )
                 : ListView.separated(
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) =>
-                        Divider(color: context.docColors.hairline, height: 1),
+                        const SizedBox(height: AppSpacing.xs),
                     itemBuilder: (BuildContext context, int index) {
                       final PdfSource source = filtered[index];
                       final bool alreadyAdded = widget.alreadySelectedIds
@@ -220,7 +221,7 @@ class _PdfPickerRow extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: docColors.primaryTint,
+          color: docColors.surfaceSubdued,
           borderRadius: AppRadii.roundedInput,
         ),
         child: Icon(
@@ -235,13 +236,13 @@ class _PdfPickerRow extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: AppTypography.labelMd.copyWith(
           color: disabled
-              ? AppColors.textMuted
+              ? context.mutedText
               : Theme.of(context).colorScheme.onSurface,
         ),
       ),
       subtitle: Text(
         source.summaryLabel,
-        style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+        style: AppTypography.bodySm.copyWith(color: context.mutedText),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -255,7 +256,10 @@ class _PdfPickerRow extends StatelessWidget {
               ),
             ),
           if (multiSelect)
-            Checkbox(value: checked, onChanged: disabled ? null : (_) => onTap?.call()),
+            Checkbox(
+              value: checked,
+              onChanged: disabled ? null : (_) => onTap?.call(),
+            ),
         ],
       ),
     );

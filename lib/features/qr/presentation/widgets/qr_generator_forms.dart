@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/inputs/app_switch.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
@@ -112,17 +110,12 @@ class _QrWifiFormState extends State<QrWifiForm> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final String? ssidError = widget.showError
         ? validateWifiSsid(widget.ssidController.text)
         : null;
     final String? passError = widget.showError
-        ? validateWifiPassword(
-            widget.passwordController.text,
-            widget.security,
-          )
+        ? validateWifiPassword(widget.passwordController.text, widget.security)
         : null;
 
     return Column(
@@ -149,15 +142,6 @@ class _QrWifiFormState extends State<QrWifiForm> {
             return ChoiceChip(
               label: Text(sec.label),
               selected: selected,
-              selectedColor: docColors.primaryTint,
-              side: BorderSide(color: selected ? primary : docColors.hairline),
-              labelStyle: AppTypography.labelMd.copyWith(
-                color: selected ? primary : onSurface,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppRadii.roundedPill,
-              ),
               onSelected: (_) => widget.onSecurityChanged(sec),
             );
           }).toList(),
@@ -244,7 +228,8 @@ class QrContactForm extends StatelessWidget {
           label: 'Phone number',
           hintText: '+1 415 555 0198',
           keyboardType: TextInputType.phone,
-          errorText: contactError != null && phoneController.text.trim().isNotEmpty
+          errorText:
+              contactError != null && phoneController.text.trim().isNotEmpty
               ? contactError
               : null,
           onChanged: (_) => onChanged(),
@@ -255,7 +240,8 @@ class QrContactForm extends StatelessWidget {
           label: 'Email address',
           hintText: 'name@example.com',
           keyboardType: TextInputType.emailAddress,
-          errorText: contactError != null &&
+          errorText:
+              contactError != null &&
                   (emailController.text.trim().isNotEmpty ||
                       phoneController.text.trim().isEmpty)
               ? contactError

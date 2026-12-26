@@ -47,7 +47,7 @@ class GoogleDriveLinkSheet extends ConsumerWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: docColors.primaryTint,
+                color: docColors.surfaceSubdued,
                 shape: BoxShape.circle,
               ),
               child: Icon(

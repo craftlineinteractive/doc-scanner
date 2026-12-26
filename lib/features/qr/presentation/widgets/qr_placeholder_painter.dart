@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class QrPlaceholderPainter extends CustomPainter {
   const QrPlaceholderPainter({
     required this.payload,
-    this.moduleColor = const Color(0xFF1E2340),
+    this.moduleColor = const Color(0xFF14171C),
     this.backgroundColor = const Color(0xFFFFFFFF),
   });
 

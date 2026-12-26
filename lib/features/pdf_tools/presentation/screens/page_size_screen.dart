@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../settings/application/settings_sub_providers.dart';
 import '../../../settings/domain/pdf_defaults.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
@@ -19,14 +18,11 @@ import '../sheets/pdf_source_picker_sheet.dart';
 import '../widgets/page_size_preview.dart';
 import '../widgets/pdf_source_card.dart';
 import '../widgets/tool_sticky_footer.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Page size, orientation, margin, and content-fit configurator for a PDF.
 class PageSizeScreen extends ConsumerStatefulWidget {
-  const PageSizeScreen({
-    super.key,
-    this.initialSourceId,
-    this.initialState,
-  });
+  const PageSizeScreen({super.key, this.initialSourceId, this.initialState});
 
   final String? initialSourceId;
   final String? initialState;
@@ -73,8 +69,9 @@ class _PageSizeScreenState extends ConsumerState<PageSizeScreen> {
     _heightController = TextEditingController(text: '297');
 
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     if (found != null) {
       _source = found;
     } else if (widget.initialState != null && sources.isNotEmpty) {
@@ -206,7 +203,8 @@ class _PageSizeScreenState extends ConsumerState<PageSizeScreen> {
                   selectedItem: _orientation,
                   expandItems: true,
                   itemLabels: <PdfPageOrientation, String>{
-                    for (final PdfPageOrientation o in PdfPageOrientation.values)
+                    for (final PdfPageOrientation o
+                        in PdfPageOrientation.values)
                       o: o.label,
                   },
                   onSelected: (PdfPageOrientation o) =>
@@ -227,7 +225,9 @@ class _PageSizeScreenState extends ConsumerState<PageSizeScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   _fitMode.description,
-                  style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+                  style: AppTypography.bodySm.copyWith(
+                    color: context.mutedText,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text('Margins', style: AppTypography.labelMd),

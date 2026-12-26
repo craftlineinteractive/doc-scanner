@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -24,26 +22,15 @@ class ExportSelectableChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color selectedFg = Theme.of(context).colorScheme.primary;
+    final Color selectedFg = docColors.onAccent;
 
     return Semantics(
       selected: isSelected,
       button: true,
       label: label,
       child: Material(
-        color: isSelected
-            ? docColors.primaryTint
-            : (Theme.of(context).cardTheme.color ??
-                  Theme.of(context).colorScheme.surface),
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.roundedInput,
-          side: BorderSide(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : docColors.hairline,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
+        color: isSelected ? docColors.accentButton : docColors.controlFill,
+        shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -73,7 +60,7 @@ class ExportSelectableChip extends StatelessWidget {
                     Icon(
                       Symbols.workspace_premium_rounded,
                       size: 16,
-                      color: docColors.gold,
+                      color: isSelected ? selectedFg : docColors.goldText,
                     ),
                   ],
                 ],
@@ -112,7 +99,7 @@ class ExportChipGroup<T> extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
-          style: AppTypography.labelMd.copyWith(color: AppColors.textMuted),
+          style: AppTypography.labelMd.copyWith(color: context.mutedText),
         ),
         const SizedBox(height: AppSpacing.xs),
         Wrap(

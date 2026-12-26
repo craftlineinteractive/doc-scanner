@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -54,11 +53,13 @@ class _CompressPdfScreenState extends ConsumerState<CompressPdfScreen> {
     }
 
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     if (found != null) {
       _source = found;
-    } else if (widget.initialState == 'alreadyOptimized' && sources.length > 2) {
+    } else if (widget.initialState == 'alreadyOptimized' &&
+        sources.length > 2) {
       _source = sources[2];
     } else if (widget.initialState != null && sources.isNotEmpty) {
       _source = sources.length > 1 ? sources[1] : sources.first;
@@ -133,7 +134,7 @@ class _CompressPdfScreenState extends ConsumerState<CompressPdfScreen> {
                 Container(
                   padding: AppSpacing.cardPadding,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     borderRadius: AppRadii.roundedCard,
                   ),
                   child: Column(
@@ -188,7 +189,8 @@ class _CompressPdfScreenState extends ConsumerState<CompressPdfScreen> {
                   fileNames: <String>['${source.baseName}_compressed.pdf'],
                   sizeLabel: estLabel,
                   pageCount: source.pageCount,
-                  extraLine: 'Saved $savings% (${source.sizeLabel} to $estLabel)',
+                  extraLine:
+                      'Saved $savings% (${source.sizeLabel} to $estLabel)',
                 ),
               );
             },
@@ -215,7 +217,12 @@ class _CompressionLevelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
+    final Color fg = selected
+        ? docColors.onAccent
+        : Theme.of(context).colorScheme.onSurface;
+    final Color quiet = selected
+        ? fg.withValues(alpha: 0.78)
+        : context.mutedText;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -230,12 +237,8 @@ class _CompressionLevelCard extends StatelessWidget {
         child: Container(
           padding: AppSpacing.cardPadding,
           decoration: BoxDecoration(
-            color: selected ? docColors.primaryTint : surface,
+            color: selected ? docColors.accentButton : surface,
             borderRadius: AppRadii.roundedCard,
-            border: Border.all(
-              color: selected ? primary : docColors.hairline,
-              width: selected ? 1.5 : 1,
-            ),
           ),
           child: Row(
             children: <Widget>[
@@ -251,7 +254,7 @@ class _CompressionLevelCard extends StatelessWidget {
                           level.label,
                           style: AppTypography.headlineSm.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: fg,
                           ),
                         ),
                         if (level == CompressionLevel.recommended)
@@ -264,16 +267,14 @@ class _CompressionLevelCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       level.description,
-                      style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                      style: AppTypography.bodySm.copyWith(color: quiet),
                     ),
                     if (needsCompressionWarning(level)) ...<Widget>[
                       const SizedBox(height: 4),
                       Text(
                         'Images may look softer',
                         style: AppTypography.labelSm.copyWith(
-                          color: docColors.categoryAmber,
+                          color: selected ? fg : docColors.goldText,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -285,7 +286,7 @@ class _CompressionLevelCard extends StatelessWidget {
               Text(
                 estimatedLabel,
                 style: AppTypography.labelMd.copyWith(
-                  color: primary,
+                  color: fg,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -129,7 +129,7 @@ class LanguageRowTile extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: language.downloadProgress,
                     strokeWidth: 2.5,
-                    color: primary,
+                    color: docColors.control,
                   ),
                 ),
               ),
@@ -242,7 +242,6 @@ class _ManagerDownloadBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int percent = (language.downloadProgress * 100).round().clamp(0, 100);
-    final Color primary = Theme.of(context).colorScheme.primary;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final DocColors docColors = context.docColors;
 
@@ -258,8 +257,8 @@ class _ManagerDownloadBar extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: language.downloadProgress,
                   minHeight: 6,
-                  backgroundColor: docColors.primaryTint,
-                  color: primary,
+                  backgroundColor: docColors.surfaceSubdued,
+                  color: docColors.control,
                 ),
               ),
             ),
@@ -284,23 +283,11 @@ class _ActionPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).colorScheme.primary;
-    final DocColors docColors = context.docColors;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: OutlinedButton(
         onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          side: BorderSide(color: docColors.hairline),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedPill,
-          ),
-        ),
         child: Text(
           label,
           style: AppTypography.labelMd.copyWith(color: primary),

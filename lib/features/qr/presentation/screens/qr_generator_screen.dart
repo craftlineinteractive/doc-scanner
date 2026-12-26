@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/secondary_button.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
@@ -15,14 +13,11 @@ import '../../application/qr_history_provider.dart';
 import '../../domain/qr_generator.dart';
 import '../widgets/qr_generator_forms.dart';
 import '../widgets/qr_placeholder_painter.dart';
+import '../../../../core/theme/surface_theme.dart';
 
 /// Interactive QR Generator supporting Text, URL, Wi-Fi, and Contact payloads.
 class QrGeneratorScreen extends ConsumerStatefulWidget {
-  const QrGeneratorScreen({
-    super.key,
-    this.initialType,
-    this.initialPrefill,
-  });
+  const QrGeneratorScreen({super.key, this.initialType, this.initialPrefill});
 
   final QrGenerateType? initialType;
   final String? initialPrefill;
@@ -145,14 +140,11 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     final String? validPayload = _currentValidPayload();
     final bool isValid = validPayload != null;
@@ -181,20 +173,6 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
                             child: ChoiceChip(
                               label: Text(t.label),
                               selected: selected,
-                              selectedColor: docColors.primaryTint,
-                              backgroundColor: surface,
-                              side: BorderSide(
-                                color: selected ? primary : docColors.hairline,
-                              ),
-                              labelStyle: AppTypography.labelMd.copyWith(
-                                color: selected ? primary : onSurface,
-                                fontWeight: selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                              ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: AppRadii.roundedPill,
-                              ),
                               onSelected: (_) => setState(() => _type = t),
                             ),
                           ),
@@ -208,41 +186,41 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
                     decoration: BoxDecoration(
                       color: surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: docColors.hairline),
-                      boxShadow: isDark ? null : AppShadows.level1,
                     ),
-                    child: switch (_type) {
-                      QrGenerateType.text => QrTextForm(
-                        controller: _textController,
-                        showError: _hasEdited,
-                        onChanged: _onChanged,
-                      ),
-                      QrGenerateType.url => QrUrlForm(
-                        controller: _urlController,
-                        showError: _hasEdited,
-                        onChanged: _onChanged,
-                      ),
-                      QrGenerateType.wifi => QrWifiForm(
-                        ssidController: _ssidController,
-                        passwordController: _wifiPassController,
-                        security: _wifiSecurity,
-                        hidden: _wifiHidden,
-                        showError: _hasEdited,
-                        onSecurityChanged: (WifiGenSecurity s) =>
-                            setState(() => _wifiSecurity = s),
-                        onHiddenChanged: (bool v) =>
-                            setState(() => _wifiHidden = v),
-                        onChanged: _onChanged,
-                      ),
-                      QrGenerateType.contact => QrContactForm(
-                        nameController: _nameController,
-                        phoneController: _phoneController,
-                        emailController: _emailController,
-                        orgController: _orgController,
-                        showError: _hasEdited,
-                        onChanged: _onChanged,
-                      ),
-                    },
+                    child: SurfaceTheme(
+                      child: switch (_type) {
+                        QrGenerateType.text => QrTextForm(
+                          controller: _textController,
+                          showError: _hasEdited,
+                          onChanged: _onChanged,
+                        ),
+                        QrGenerateType.url => QrUrlForm(
+                          controller: _urlController,
+                          showError: _hasEdited,
+                          onChanged: _onChanged,
+                        ),
+                        QrGenerateType.wifi => QrWifiForm(
+                          ssidController: _ssidController,
+                          passwordController: _wifiPassController,
+                          security: _wifiSecurity,
+                          hidden: _wifiHidden,
+                          showError: _hasEdited,
+                          onSecurityChanged: (WifiGenSecurity s) =>
+                              setState(() => _wifiSecurity = s),
+                          onHiddenChanged: (bool v) =>
+                              setState(() => _wifiHidden = v),
+                          onChanged: _onChanged,
+                        ),
+                        QrGenerateType.contact => QrContactForm(
+                          nameController: _nameController,
+                          phoneController: _phoneController,
+                          emailController: _emailController,
+                          orgController: _orgController,
+                          showError: _hasEdited,
+                          onChanged: _onChanged,
+                        ),
+                      },
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Container(
@@ -250,19 +228,19 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
                     decoration: BoxDecoration(
                       color: surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: docColors.hairline),
-                      boxShadow: isDark ? null : AppShadows.level1,
                     ),
                     child: Column(
                       children: <Widget>[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            Text(
-                              'QR Preview',
-                              style: AppTypography.labelMd.copyWith(
-                                color: onSurface,
-                                fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Text(
+                                'QR Preview',
+                                style: AppTypography.labelMd.copyWith(
+                                  color: onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                             StatusChip(
@@ -280,7 +258,6 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: AppRadii.roundedInput,
-                            border: Border.all(color: docColors.hairline),
                           ),
                           child: Opacity(
                             opacity: isValid ? 1.0 : 0.28,
@@ -314,10 +291,6 @@ class _QrGeneratorScreenState extends ConsumerState<QrGeneratorScreen> {
                 AppSpacing.md,
                 AppSpacing.screenMargin,
                 AppSpacing.lg,
-              ),
-              decoration: BoxDecoration(
-                color: surface,
-                border: Border(top: BorderSide(color: docColors.hairline)),
               ),
               child: Row(
                 children: <Widget>[

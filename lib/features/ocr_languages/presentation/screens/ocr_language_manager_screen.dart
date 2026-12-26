@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/navigation/expandable_search_title_bar.dart';
@@ -151,7 +150,6 @@ class _OcrLanguageManagerScreenState
         )
         .toList(growable: false);
 
-    final DocColors docColors = context.docColors;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
@@ -199,7 +197,6 @@ class _OcrLanguageManagerScreenState
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: AppRadii.roundedCard,
-                            side: BorderSide(color: docColors.hairline),
                           ),
                           child: LanguageRowTile(
                             language: lang,

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -25,7 +23,6 @@ class PdfSourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -38,8 +35,6 @@ class PdfSourceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: isDark ? null : AppShadows.level1,
       ),
       child: Row(
         children: <Widget>[
@@ -47,7 +42,7 @@ class PdfSourceCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: docColors.primaryTint,
+              color: docColors.surfaceSubdued,
               borderRadius: AppRadii.roundedInput,
             ),
             child: Icon(
@@ -74,7 +69,7 @@ class PdfSourceCard extends StatelessWidget {
                 Text(
                   subtitleOverride ?? source.summaryLabel,
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
               ],

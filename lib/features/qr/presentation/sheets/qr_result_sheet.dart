@@ -15,10 +15,7 @@ class QrResultSheet extends StatelessWidget {
 
   final QrPayload payload;
 
-  static Future<void> show(
-    BuildContext context, {
-    required QrPayload payload,
-  }) {
+  static Future<void> show(BuildContext context, {required QrPayload payload}) {
     return AppBottomSheet.show<void>(
       context: context,
       child: QrResultSheet(payload: payload),
@@ -52,7 +49,7 @@ class QrResultSheet extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: docColors.primaryTint,
+                  color: docColors.surfaceSubdued,
                   borderRadius: AppRadii.roundedInput,
                 ),
                 alignment: Alignment.center,
@@ -81,6 +78,8 @@ class QrResultSheet extends StatelessWidget {
                   ],
                 ),
               ),
+              // Leaves room for the sheet's close button.
+              const SizedBox(width: 48),
             ],
           ),
           if (payload.isTruncated) ...<Widget>[

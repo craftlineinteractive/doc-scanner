@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -25,8 +24,6 @@ class ExportSuccessDriveCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-        boxShadow: AppShadows.level1,
       ),
       child: alreadyQueued
           ? const Center(
@@ -41,7 +38,7 @@ class ExportSuccessDriveCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     borderRadius: AppRadii.roundedInput,
                   ),
                   child: Icon(
@@ -62,11 +59,8 @@ class ExportSuccessDriveCard extends StatelessWidget {
                 ),
                 TextActionButton(
                   label: 'Upload',
-                  onPressed: () => showStubNotice(
-                    context,
-                    StubKind.nativeFeature,
-                    'Upload',
-                  ),
+                  onPressed: () =>
+                      showStubNotice(context, StubKind.nativeFeature, 'Upload'),
                 ),
               ],
             ),

@@ -20,45 +20,36 @@ class ToolStickyFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: docColors.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenMargin,
-            AppSpacing.sm,
-            AppSpacing.screenMargin,
-            AppSpacing.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (errorReason != null) ...<Widget>[
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    errorReason!,
-                    style: AppTypography.bodySm.copyWith(
-                      color: docColors.destructiveText,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          AppSpacing.sm,
+          AppSpacing.screenMargin,
+          AppSpacing.md,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (errorReason != null) ...<Widget>[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  errorReason!,
+                  style: AppTypography.bodySm.copyWith(
+                    color: docColors.destructiveText,
+                    fontWeight: FontWeight.w600,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: AppSpacing.xs),
-              ],
-              PrimaryButton(label: buttonLabel, onPressed: onPressed),
+              ),
+              const SizedBox(height: AppSpacing.xs),
             ],
-          ),
+            PrimaryButton(label: buttonLabel, onPressed: onPressed),
+          ],
         ),
       ),
     );

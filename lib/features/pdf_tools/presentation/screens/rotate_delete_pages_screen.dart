@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -19,6 +18,7 @@ import '../dialogs/simulated_job_dialog.dart';
 import '../sheets/pdf_source_picker_sheet.dart';
 import '../widgets/rotate_page_grid_tile.dart';
 import '../widgets/tool_sticky_footer.dart';
+import '../../../../core/widgets/navigation/tool_dock.dart';
 
 /// Multi-select page rotation and soft-deletion editor with 30-step Undo/Redo.
 class RotateDeletePagesScreen extends ConsumerStatefulWidget {
@@ -46,16 +46,17 @@ class _RotateDeletePagesScreenState
   void initState() {
     super.initState();
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     if (found != null) {
       _initForSource(found);
     } else if (widget.initialState != null && sources.isNotEmpty) {
       _initForSource(sources.first);
       if (widget.initialState == 'edited') {
-        _editState = _editState
-            .rotate(<int>{0, 1}, clockwise: true)
-            .delete(<int>{3});
+        _editState = _editState.rotate(<int>{0, 1}, clockwise: true).delete(
+          <int>{3},
+        );
         _selected.addAll(<int>{0, 2});
       } else if (widget.initialState == 'discardDialog') {
         _editState = _editState.rotate(<int>{0}, clockwise: true);
@@ -190,7 +191,7 @@ class _RotateDeletePagesScreenState
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     ),
                   ),
@@ -225,11 +226,7 @@ class _RotateDeletePagesScreenState
                 },
               ),
             ),
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                border: Border(top: BorderSide(color: docColors.hairline)),
-              ),
+            ToolDock(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,

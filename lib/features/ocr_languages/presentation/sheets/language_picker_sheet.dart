@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/inputs/app_search_field.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
@@ -91,7 +90,6 @@ class _LanguagePickerSheetState extends ConsumerState<LanguagePickerSheet> {
     ];
 
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final DocColors docColors = context.docColors;
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -128,7 +126,7 @@ class _LanguagePickerSheetState extends ConsumerState<LanguagePickerSheet> {
                       itemBuilder: (_, int index) => listItems[index],
                     ),
             ),
-            Divider(height: AppSpacing.md, color: docColors.hairline),
+            const SizedBox(height: AppSpacing.xs),
             Center(
               child: TextActionButton(
                 label: 'Manage languages',
@@ -162,11 +160,10 @@ class _SectionLabel extends StatelessWidget {
         AppSpacing.xs,
       ),
       child: Text(
-        title.toUpperCase(),
+        title,
         style: AppTypography.labelSm.copyWith(
           color: muted,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.0,
         ),
       ),
     );

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
@@ -10,6 +9,7 @@ import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../application/tool_source_providers.dart';
 import '../../domain/pdf_source.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Password unlock dialog for encrypted PDFs; never logs or persists passwords.
 class UnlockDialog extends ConsumerStatefulWidget {
@@ -95,7 +95,7 @@ class _UnlockDialogState extends ConsumerState<UnlockDialog> {
             widget.source.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySm.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.md),
           AppTextField(
@@ -127,7 +127,7 @@ class _UnlockDialogState extends ConsumerState<UnlockDialog> {
       actions: <Widget>[
         TextActionButton(
           label: 'Cancel',
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(false),
         ),
         SizedBox(

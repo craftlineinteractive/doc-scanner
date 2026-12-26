@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -33,7 +32,6 @@ class ImagesOrderRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Row(
         children: <Widget>[
@@ -41,12 +39,12 @@ class ImagesOrderRow extends StatelessWidget {
             index: index,
             child: Semantics(
               label: 'Reorder ${image.name}',
-              child: const SizedBox(
+              child: SizedBox(
                 width: 48,
                 height: 52,
                 child: Icon(
                   Symbols.drag_indicator_rounded,
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                 ),
               ),
             ),
@@ -56,7 +54,7 @@ class ImagesOrderRow extends StatelessWidget {
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: docColors.primaryTint,
+              color: docColors.surfaceSubdued,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -87,10 +85,10 @@ class ImagesOrderRow extends StatelessWidget {
           IconButton(
             tooltip: 'Remove image',
             onPressed: onRemove,
-            icon: const Icon(
+            icon: Icon(
               Symbols.close_rounded,
               size: 20,
-              color: AppColors.textMuted,
+              color: context.mutedText,
             ),
           ),
         ],

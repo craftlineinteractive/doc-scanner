@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
@@ -13,6 +12,7 @@ import '../../domain/tool_job.dart';
 import '../dialogs/simulated_job_dialog.dart';
 import '../sheets/image_picker_sheet.dart';
 import '../sheets/pdf_source_picker_sheet.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Dialog choosing where selected gallery images are inserted in a PDF.
 class InsertImagesDialog extends StatefulWidget {
@@ -111,7 +111,7 @@ class _InsertImagesDialogState extends State<InsertImagesDialog> {
       actions: <Widget>[
         TextActionButton(
           label: 'Cancel',
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(),
         ),
         SizedBox(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -48,16 +47,15 @@ class _SplitPdfScreenState extends ConsumerState<SplitPdfScreen> {
     super.initState();
     _mode = widget.initialMode ?? SplitMode.ranges;
     _rangesController = TextEditingController(
-      text: widget.initialState == 'rangesError'
-          ? '15'
-          : '1-3, 4-8, 9-12',
+      text: widget.initialState == 'rangesError' ? '15' : '1-3, 4-8, 9-12',
     );
     if (widget.initialState == 'everyN') _mode = SplitMode.everyN;
     if (widget.initialState == 'pickPages') _mode = SplitMode.extractSelected;
 
     final PdfSource? found = findPdfSourceById(ref, widget.initialSourceId);
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     if (found != null) {
       _source = found;
     } else if (widget.initialState != null && sources.isNotEmpty) {
@@ -208,7 +206,6 @@ class _OutputPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final List<String> shown = fileNames.take(5).toList();
     final int more = fileNames.length - shown.length;
 
@@ -217,7 +214,6 @@ class _OutputPreviewCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +230,7 @@ class _OutputPreviewCard extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySm.copyWith(color: context.mutedText),
               ),
             ),
           if (more > 0)

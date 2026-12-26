@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -57,7 +56,7 @@ class SplitModeControls extends StatelessWidget {
               Text(
                 '${plan.outputs.length} '
                 '${plan.outputs.length == 1 ? 'file' : 'files'} will be created',
-                style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySm.copyWith(color: context.mutedText),
               ),
             ],
           ],
@@ -78,11 +77,15 @@ class SplitModeControls extends StatelessWidget {
               children: <Widget>[
                 IconButton(
                   tooltip: 'Decrease pages per file',
-                  onPressed: everyN > 1 ? () => onEveryNChanged(everyN - 1) : null,
+                  onPressed: everyN > 1
+                      ? () => onEveryNChanged(everyN - 1)
+                      : null,
                   icon: const Icon(Symbols.remove_circle_outline_rounded),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Text(
                     '$everyN',
                     style: AppTypography.headlineMd.copyWith(
@@ -116,7 +119,7 @@ class SplitModeControls extends StatelessWidget {
           style: AppTypography.bodyMd.copyWith(
             color: plan.error != null
                 ? context.docColors.destructiveText
-                : AppColors.textMuted,
+                : context.mutedText,
           ),
         );
 
@@ -135,13 +138,16 @@ class SplitModeControls extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextActionButton(label: 'Select all', onPressed: onSelectAllPages),
+                TextActionButton(
+                  label: 'Select all',
+                  onPressed: onSelectAllPages,
+                ),
                 TextActionButton(label: 'Clear', onPressed: onClearPages),
               ],
             ),
             Text(
               'One file will be created',
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: AppSpacing.sm),
             GridView.builder(
@@ -157,7 +163,6 @@ class SplitModeControls extends StatelessWidget {
               itemBuilder: (BuildContext context, int index) {
                 final int pageNum = index + 1;
                 final bool selected = selectedPages.contains(pageNum);
-                final Color primary = Theme.of(context).colorScheme.primary;
                 final DocColors docColors = context.docColors;
                 return Semantics(
                   button: true,
@@ -170,22 +175,19 @@ class SplitModeControls extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected
-                            ? docColors.primaryTint
+                            ? docColors.accentButton
                             : Theme.of(context).cardTheme.color,
                         borderRadius: AppRadii.roundedInput,
-                        border: Border.all(
-                          color: selected ? primary : docColors.hairline,
-                          width: selected ? 1.5 : 1,
-                        ),
                       ),
                       child: Text(
                         'Page $pageNum',
                         style: AppTypography.labelMd.copyWith(
                           color: selected
-                              ? primary
+                              ? docColors.onAccent
                               : Theme.of(context).colorScheme.onSurface,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
                     ),

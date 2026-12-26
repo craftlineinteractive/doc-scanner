@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -102,9 +101,6 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: 'Password',
-                  border: OutlineInputBorder(
-                    borderRadius: AppRadii.roundedInput,
-                  ),
                   suffixIcon: IconCircleButton(
                     icon: Icon(
                       _obscurePass
@@ -131,7 +127,8 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
                       ),
                     ),
                   ),
-                  if (strength.level != PasswordStrengthLevel.empty) ...<Widget>[
+                  if (strength.level !=
+                      PasswordStrengthLevel.empty) ...<Widget>[
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       strength.level.label,
@@ -159,16 +156,15 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
                   errorStyle: AppTypography.bodySm.copyWith(
                     color: docColors.destructive,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: AppRadii.roundedInput,
-                  ),
                   suffixIcon: IconCircleButton(
                     icon: Icon(
                       _obscureConfirm
                           ? Symbols.visibility_rounded
                           : Symbols.visibility_off_rounded,
                     ),
-                    tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+                    tooltip: _obscureConfirm
+                        ? 'Show password'
+                        : 'Hide password',
                     onPressed: () =>
                         setState(() => _obscureConfirm = !_obscureConfirm),
                   ),
@@ -177,7 +173,7 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 "You'll need this password to open the file. We can't recover it.",
-                style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySm.copyWith(color: context.mutedText),
               ),
             ],
           ),
@@ -186,12 +182,12 @@ class _SetPasswordDialogState extends State<SetPasswordDialog> {
       actions: <Widget>[
         TextActionButton(
           label: AppStrings.cancel,
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(null),
         ),
         TextActionButton(
           label: 'Set password',
-          color: canSet ? null : AppColors.textMuted.withValues(alpha: 0.45),
+          color: canSet ? null : context.mutedText.withValues(alpha: 0.45),
           onPressed: canSet ? () => Navigator.of(context).pop(pass) : null,
         ),
       ],

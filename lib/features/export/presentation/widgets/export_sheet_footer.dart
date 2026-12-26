@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -50,7 +48,7 @@ class ExportFileNameSection extends StatelessWidget {
               child: Text(
                 format.dotExtension,
                 style: AppTypography.bodyMd.copyWith(
-                  color: AppColors.textMuted,
+                  color: context.mutedText,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -64,14 +62,13 @@ class ExportFileNameSection extends StatelessWidget {
             errorStyle: AppTypography.bodySm.copyWith(
               color: docColors.destructive,
             ),
-            border: OutlineInputBorder(borderRadius: AppRadii.roundedInput),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           'Estimated size: $estimatedLabel',
           style: AppTypography.bodySm.copyWith(
-            color: AppColors.textMuted,
+            color: context.mutedText,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -107,7 +104,7 @@ class ExportActionButtons extends StatelessWidget {
             onPressed: canSubmit ? onSaveDevice : null,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         SizedBox(
           width: double.infinity,
           child: SecondaryButton(
@@ -115,7 +112,7 @@ class ExportActionButtons extends StatelessWidget {
             onPressed: canSubmit ? onShare : null,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         SizedBox(
           width: double.infinity,
           child: PrimaryButton(

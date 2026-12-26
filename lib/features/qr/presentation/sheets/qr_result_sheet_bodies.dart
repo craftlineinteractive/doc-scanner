@@ -44,7 +44,6 @@ class QrUrlResultBody extends StatelessWidget {
           decoration: BoxDecoration(
             color: docColors.surfaceSubdued,
             borderRadius: AppRadii.roundedInput,
-            border: Border.all(color: docColors.hairline),
           ),
           child: Text(
             payload.url,
@@ -55,11 +54,8 @@ class QrUrlResultBody extends StatelessWidget {
         PrimaryButton(
           label: 'Open Link',
           icon: const Icon(Symbols.open_in_new_rounded, size: 18),
-          onPressed: () => showStubNotice(
-            context,
-            StubKind.openLink,
-            'Opening link',
-          ),
+          onPressed: () =>
+              showStubNotice(context, StubKind.openLink, 'Opening link'),
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
@@ -79,11 +75,8 @@ class QrUrlResultBody extends StatelessWidget {
               child: SecondaryButton(
                 label: 'Share',
                 icon: const Icon(Symbols.share_rounded, size: 18),
-                onPressed: () => showStubNotice(
-                  context,
-                  StubKind.share,
-                  'Share',
-                ),
+                onPressed: () =>
+                    showStubNotice(context, StubKind.share, 'Share'),
               ),
             ),
           ],
@@ -141,13 +134,12 @@ class _QrWifiResultBodyState extends State<QrWifiResultBody> {
           decoration: BoxDecoration(
             color: docColors.surfaceSubdued,
             borderRadius: AppRadii.roundedInput,
-            border: Border.all(color: docColors.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'NETWORK (SSID)',
+                'Network (SSID)',
                 style: AppTypography.labelSm.copyWith(color: muted),
               ),
               const SizedBox(height: 2),
@@ -163,7 +155,7 @@ class _QrWifiResultBodyState extends State<QrWifiResultBody> {
                 )
               else ...<Widget>[
                 Text(
-                  'PASSWORD',
+                  'Password',
                   style: AppTypography.labelSm.copyWith(color: muted),
                 ),
                 Row(
@@ -183,7 +175,9 @@ class _QrWifiResultBodyState extends State<QrWifiResultBody> {
                             : Symbols.visibility_rounded,
                         size: 20,
                       ),
-                      tooltip: _showPassword ? 'Hide password' : 'Show password',
+                      tooltip: _showPassword
+                          ? 'Hide password'
+                          : 'Show password',
                       onPressed: () =>
                           setState(() => _showPassword = !_showPassword),
                     ),
@@ -251,7 +245,6 @@ class QrContactResultBody extends StatelessWidget {
           decoration: BoxDecoration(
             color: docColors.surfaceSubdued,
             borderRadius: AppRadii.roundedInput,
-            border: Border.all(color: docColors.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +253,7 @@ class QrContactResultBody extends StatelessWidget {
                 children: <Widget>[
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: docColors.primaryTint,
+                    backgroundColor: docColors.surfaceSubdued,
                     child: Text(
                       _initials(payload.name),
                       style: AppTypography.headlineSm.copyWith(color: primary),
@@ -370,7 +363,6 @@ class QrTextResultBody extends StatelessWidget {
             decoration: BoxDecoration(
               color: docColors.surfaceSubdued,
               borderRadius: AppRadii.roundedInput,
-              border: Border.all(color: docColors.hairline),
             ),
             child: SingleChildScrollView(
               child: Text(
@@ -401,11 +393,8 @@ class QrTextResultBody extends StatelessWidget {
               child: PrimaryButton(
                 label: 'Share',
                 icon: const Icon(Symbols.share_rounded, size: 18),
-                onPressed: () => showStubNotice(
-                  context,
-                  StubKind.share,
-                  'Share',
-                ),
+                onPressed: () =>
+                    showStubNotice(context, StubKind.share, 'Share'),
               ),
             ),
           ],

@@ -85,10 +85,7 @@ class ExportProgressDialog extends ConsumerWidget {
         ref.read(exportControllerProvider.notifier).cancel();
         final NavigatorState nav = Navigator.of(context);
         nav.pop();
-        showAppSnackbar(
-          context: nav.context,
-          message: 'Export cancelled',
-        );
+        showAppSnackbar(context: nav.context, message: 'Export cancelled');
       },
     );
   }

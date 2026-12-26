@@ -7,6 +7,7 @@ import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../domain/pdf_page_content.dart';
 import '../../domain/pdf_search_match.dart';
 import 'pdf_chart_painter.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Renders a single simulated high-fidelity PDF page sheet.
 class PdfPageCard extends StatelessWidget {
@@ -21,21 +22,20 @@ class PdfPageCard extends StatelessWidget {
   final String searchQuery;
   final PdfSearchMatch? currentMatch;
 
+  // The sheet is document content: white paper in every app theme.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.light,
+    child: Builder(builder: _buildSheet),
+  );
+
+  Widget _buildSheet(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.08),
-            blurRadius: 20,
-            offset: Offset(0, 4),
-          ),
-        ],
       ),
       child: Stack(
         children: <Widget>[
@@ -69,10 +69,10 @@ class PdfPageCard extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 content.company.toUpperCase(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textMuted,
+                                  color: context.mutedText,
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -129,10 +129,10 @@ class PdfPageCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               content.growthLabel ?? 'Revenue Growth',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textMuted,
+                                color: context.mutedText,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -178,9 +178,9 @@ class PdfPageCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             entry.key,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),

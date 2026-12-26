@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/name_validator.dart';
@@ -15,6 +14,7 @@ import '../../domain/pdf_source.dart';
 import '../../domain/tool_job.dart';
 import '../../domain/zip_estimator.dart';
 import '../dialogs/simulated_job_dialog.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Bottom sheet configuring and launching a simulated ZIP archive export.
 class ZipExportSheet extends ConsumerStatefulWidget {
@@ -22,10 +22,7 @@ class ZipExportSheet extends ConsumerStatefulWidget {
 
   final PdfSource source;
 
-  static Future<void> show(
-    BuildContext context, {
-    required PdfSource source,
-  }) {
+  static Future<void> show(BuildContext context, {required PdfSource source}) {
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,
@@ -84,7 +81,7 @@ class _ZipExportSheetState extends ConsumerState<ZipExportSheet> {
             '${widget.source.name} • ${widget.source.summaryLabel}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySm.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.sm),
           for (final ZipContent option in ZipContent.values)
@@ -116,7 +113,7 @@ class _ZipExportSheetState extends ConsumerState<ZipExportSheet> {
                   Text(
                     '.zip',
                     style: AppTypography.labelMd.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
                 ],
@@ -127,7 +124,7 @@ class _ZipExportSheetState extends ConsumerState<ZipExportSheet> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             'A ZIP archive can hold many files in one',
-            style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySm.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(

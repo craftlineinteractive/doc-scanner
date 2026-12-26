@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
@@ -22,6 +21,7 @@ import '../widgets/pdf_page_card.dart';
 import '../widgets/pdf_search_bar.dart';
 import '../widgets/pdf_search_jump_card.dart';
 import '../widgets/pdf_top_bar.dart';
+import '../../../../core/widgets/feedback/page_count_pill.dart';
 
 /// Interactive PDF Viewer screen implementing Frame 1 of Suite 06.
 class PdfViewerScreen extends ConsumerStatefulWidget {
@@ -91,8 +91,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   }
 
   void _openToolkitDrawer() {
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     final PdfViewerDocumentData? docData = ref.read(pdfViewerDocumentProvider);
     final String targetName = widget.title ?? docData?.fileName ?? '';
     PdfSource? currentSource;
@@ -110,12 +111,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       },
       onNavigateToOcr: () => context.push(AppRoutes.ocrResult),
       onShowAddPassword: () => AddPasswordDialog.show(context),
-      onToolIdSelected: (String toolId) => dispatchPdfTool(
-        context,
-        ref,
-        toolId,
-        currentSource: currentSource,
-      ),
+      onToolIdSelected: (String toolId) =>
+          dispatchPdfTool(context, ref, toolId, currentSource: currentSource),
     );
   }
 
@@ -150,8 +147,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         body: EmptyState(
           primaryIcon: Symbols.picture_as_pdf_rounded,
           title: 'No PDF document open',
-          description:
-              'Choose a PDF file from PDF Tools or Import to view it.',
+          description: 'Choose a PDF file from PDF Tools or Import to view it.',
           showScanHints: false,
           action: SizedBox(
             width: 200,
@@ -219,116 +215,88 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : const Color(0xFFE9ECF3),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: topBar,
-      body: SafeArea(
-        child: Stack(
-          children: <Widget>[
-            // Interactive viewer for pinch-to-zoom
-            InteractiveViewer(
-              minScale: 1.0,
-              maxScale: 4.0,
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.only(top: 12, bottom: 96),
-                itemCount: pages.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return PdfPageCard(
-                    content: pages[index],
-                    searchQuery: state.searchActive ? state.searchQuery : '',
-                    currentMatch: state.currentMatch,
-                  );
-                },
-              ),
-            ),
-
-            // Floating Page Count Pill
-            Positioned(
-              bottom: state.searchActive ? 84 : 84,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.textPrimary.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    pillText,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+        body: SafeArea(
+          child: Stack(
+            children: <Widget>[
+              // Interactive viewer for pinch-to-zoom
+              InteractiveViewer(
+                minScale: 1.0,
+                maxScale: 4.0,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.only(top: 12, bottom: 132),
+                  itemCount: pages.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return PdfPageCard(
+                      content: pages[index],
+                      searchQuery: state.searchActive ? state.searchQuery : '',
+                      currentMatch: state.currentMatch,
+                    );
+                  },
                 ),
               ),
-            ),
 
-            // Fixed Bottom Area: Search Jump Card or Dock
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: state.searchActive ? 16 : 0,
-              child: state.searchActive
-                  ? (state.currentMatch != null
-                        ? PdfSearchJumpCard(
-                            match: state.currentMatch!,
-                            totalMatches: state.matches.length,
-                            onJump: () =>
-                                _scrollToPage(state.currentMatch!.pageIndex),
-                          )
-                        : const SizedBox.shrink())
-                  : PdfBottomDock(
-                      onToolkitTap: _openToolkitDrawer,
-                      onToolTap: (String tool) {
-                        if (tool == 'Share' || tool == 'Save') {
-                          ExportSheet.openForDocument(
-                            context,
-                            ref,
-                            title: docData.baseName,
-                            pageCount: pages.length,
-                          );
-                          return;
-                        }
-                        if (tool == 'Edit') {
-                          context.push(
-                            '${AppRoutes.annotate}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}&tool=pen',
-                          );
-                          return;
-                        }
-                        if (tool == 'Watermark') {
-                          context.push(
-                            '${AppRoutes.watermark}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}',
-                          );
-                          return;
-                        }
-                        final StubKind dockKind = switch (tool) {
-                          'Print' => StubKind.print,
-                          'Open In' => StubKind.openLink,
-                          'Share' => StubKind.share,
-                          _ => StubKind.nativeFeature,
-                        };
-                        showStubNotice(context, dockKind, tool);
-                      },
-                    ),
-            ),
-          ],
+              // Floating Page Count Pill
+              Positioned(
+                bottom: 88,
+                left: 0,
+                right: 0,
+                child: Center(child: PageCountPill(text: pillText)),
+              ),
+
+              // Fixed Bottom Area: Search Jump Card or Dock
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: state.searchActive ? 16 : 0,
+                child: state.searchActive
+                    ? (state.currentMatch != null
+                          ? PdfSearchJumpCard(
+                              match: state.currentMatch!,
+                              totalMatches: state.matches.length,
+                              onJump: () =>
+                                  _scrollToPage(state.currentMatch!.pageIndex),
+                            )
+                          : const SizedBox.shrink())
+                    : PdfBottomDock(
+                        onToolkitTap: _openToolkitDrawer,
+                        onToolTap: (String tool) {
+                          if (tool == 'Share' || tool == 'Save') {
+                            ExportSheet.openForDocument(
+                              context,
+                              ref,
+                              title: docData.baseName,
+                              pageCount: pages.length,
+                            );
+                            return;
+                          }
+                          if (tool == 'Edit') {
+                            context.push(
+                              '${AppRoutes.annotate}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}&tool=pen',
+                            );
+                            return;
+                          }
+                          if (tool == 'Watermark') {
+                            context.push(
+                              '${AppRoutes.watermark}?docId=${docData.docId}&page=$_visiblePage&pageCount=${pages.length}',
+                            );
+                            return;
+                          }
+                          final StubKind dockKind = switch (tool) {
+                            'Print' => StubKind.print,
+                            'Open In' => StubKind.openLink,
+                            'Share' => StubKind.share,
+                            _ => StubKind.nativeFeature,
+                          };
+                          showStubNotice(context, dockKind, tool);
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

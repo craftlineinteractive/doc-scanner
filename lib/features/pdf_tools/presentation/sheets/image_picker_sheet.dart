@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -95,7 +94,7 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
           ],
           Text(
             '${_orderedIds.length} selected',
-            style: AppTypography.labelMd.copyWith(color: AppColors.textMuted),
+            style: AppTypography.labelMd.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
@@ -104,7 +103,7 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
                     child: Text(
                       'No images found',
                       style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     ),
                   )
@@ -121,9 +120,8 @@ class _ImagePickerSheetState extends ConsumerState<ImagePickerSheet> {
                       final ImageItem img = images[index];
                       final int order = _orderedIds.indexOf(img.id);
                       final bool selected = order != -1;
-                      final MockDocumentVariant variant =
-                          MockDocumentVariant.values[index %
-                              MockDocumentVariant.values.length];
+                      final MockDocumentVariant variant = MockDocumentVariant
+                          .values[index % MockDocumentVariant.values.length];
                       return _ImageGridTile(
                         image: img,
                         orderNumber: selected ? order + 1 : null,
@@ -189,27 +187,17 @@ class _ImageGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
     final bool selected = orderNumber != null;
 
     return Semantics(
       button: true,
       selected: selected,
-      label: selected
-          ? '${image.name}, selected $orderNumber'
-          : image.name,
+      label: selected ? '${image.name}, selected $orderNumber' : image.name,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadii.roundedCard,
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.roundedCard,
-            border: Border.all(
-              color: selected ? primary : docColors.hairline,
-              width: selected ? 2 : 1,
-            ),
-          ),
+          decoration: BoxDecoration(borderRadius: AppRadii.roundedCard),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,
@@ -223,9 +211,10 @@ class _ImageGridTile extends StatelessWidget {
                   height: 24,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? primary : Colors.black45,
+                    color: selected
+                        ? context.docColors.accentOnPaper
+                        : Colors.black45,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
                   ),
                   child: selected
                       ? Text(

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -47,7 +46,8 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
   void initState() {
     super.initState();
     final String seededText = ref.read(textToPdfSampleProvider);
-    final String initial = widget.initialState == 'seeded' && seededText.isNotEmpty
+    final String initial =
+        widget.initialState == 'seeded' && seededText.isNotEmpty
         ? List<String>.filled(20, seededText).join('\n\n')
         : '';
     _textController = TextEditingController(text: initial);
@@ -101,7 +101,7 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
                         style: AppTypography.labelSm.copyWith(
                           color: rawText.length > PdfToolLimits.maxTextChars
                               ? docColors.destructiveText
-                              : AppColors.textMuted,
+                              : context.mutedText,
                         ),
                       ),
                     ),
@@ -182,8 +182,6 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
                     // Paper preview stays white to reflect exported PDF page.
                     color: AppColors.surface,
                     borderRadius: AppRadii.roundedCard,
-                    border: Border.all(color: docColors.hairline),
-                    boxShadow: AppShadows.level1,
                   ),
                   child: Text(
                     _previewText.trim().isEmpty
@@ -213,7 +211,7 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
                         Text(
                           '.pdf',
                           style: AppTypography.labelMd.copyWith(
-                            color: AppColors.textMuted,
+                            color: context.mutedText,
                           ),
                         ),
                       ],

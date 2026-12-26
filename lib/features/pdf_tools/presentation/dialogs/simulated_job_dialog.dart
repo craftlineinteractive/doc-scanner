@@ -98,7 +98,9 @@ class _SimulatedJobDialogState extends ConsumerState<SimulatedJobDialog> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(toolJobControllerProvider.notifier).start(
+      ref
+          .read(toolJobControllerProvider.notifier)
+          .start(
             label: widget.label,
             result: widget.result,
             pageCount: widget.pageCount,
@@ -141,10 +143,7 @@ class _SimulatedJobDialogState extends ConsumerState<SimulatedJobDialog> {
         ref.read(toolJobControllerProvider.notifier).cancel();
         final NavigatorState nav = Navigator.of(context);
         nav.pop();
-        showAppSnackbar(
-          context: nav.context,
-          message: 'Operation cancelled',
-        );
+        showAppSnackbar(context: nav.context, message: 'Operation cancelled');
       },
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
 
 /// Transformed in-document search top bar matching Frame 3.
 class PdfSearchBar extends StatefulWidget implements PreferredSizeWidget {
@@ -61,7 +63,6 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
         ? '${widget.currentMatchIndex + 1} / ${widget.totalMatches}'
         : '0 / 0';
 
-    final DocColors docColors = context.docColors;
     final Color surface =
         Theme.of(context).cardTheme.color ??
         Theme.of(context).colorScheme.surface;
@@ -73,7 +74,7 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: Container(
-        color: surface,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -82,9 +83,12 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: Row(
                 children: <Widget>[
-                  IconButton(
-                    icon: const Icon(Symbols.arrow_back_rounded),
-                    color: onSurface,
+                  IconCircleButton(
+                    icon: const Icon(
+                      Symbols.arrow_back_ios_new_rounded,
+                      size: 20,
+                    ),
+                    backgroundColor: surface,
                     onPressed: widget.onClose,
                     tooltip: 'Leave search',
                   ),
@@ -92,19 +96,15 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
                   // Search Input Well
                   Expanded(
                     child: Container(
-                      height: 40,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: docColors.surfaceSubdued,
-                        borderRadius: BorderRadius.circular(12),
+                        color: surface,
+                        borderRadius: AppRadii.roundedPill,
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Row(
                         children: <Widget>[
-                          Icon(
-                            Symbols.search_rounded,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          Icon(Symbols.search_rounded, size: 18, color: muted),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
@@ -112,14 +112,16 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
                               autofocus: widget.initialQuery.isEmpty,
                               onChanged: widget.onQueryChanged,
                               decoration: InputDecoration(
+                                filled: false,
                                 border: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                enabledBorder: InputBorder.none,
                                 isDense: true,
                                 contentPadding: EdgeInsets.zero,
                                 hintText: 'Search...',
                                 hintStyle: TextStyle(color: muted),
                               ),
-                              style: TextStyle(
-                                fontSize: 14,
+                              style: AppTypography.bodyMd.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: onSurface,
                               ),
@@ -148,16 +150,12 @@ class _PdfSearchBarState extends State<PdfSearchBar> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: context.docColors.primaryTint,
-                      borderRadius: BorderRadius.circular(8),
+                      color: surface,
+                      borderRadius: AppRadii.roundedPill,
                     ),
                     child: Text(
                       counterText,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                      style: AppTypography.labelSm.copyWith(color: muted),
                     ),
                   ),
                   const SizedBox(width: 2),

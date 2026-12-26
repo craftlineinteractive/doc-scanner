@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -27,11 +26,7 @@ import '../widgets/tool_sticky_footer.dart';
 
 /// Reorderable multi-PDF merge screen with lock check and live page/size summary.
 class MergePdfScreen extends ConsumerStatefulWidget {
-  const MergePdfScreen({
-    super.key,
-    this.initialSourceId,
-    this.initialState,
-  });
+  const MergePdfScreen({super.key, this.initialSourceId, this.initialState});
 
   final String? initialSourceId;
   final String? initialState;
@@ -47,7 +42,9 @@ class _MergePdfScreenState extends ConsumerState<MergePdfScreen> {
   @override
   void initState() {
     super.initState();
-    final List<PdfSource> all = ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> all = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     final String defaultName = uniqueName(
       'Merged_Document',
       all.map((PdfSource s) => s.baseName),
@@ -154,7 +151,8 @@ class _MergePdfScreenState extends ConsumerState<MergePdfScreen> {
                       index: index,
                       source: item,
                       isLocked: isLocked,
-                      onUnlockTap: () => UnlockDialog.show(context, source: item),
+                      onUnlockTap: () =>
+                          UnlockDialog.show(context, source: item),
                       onRemove: () => setState(() => _items.removeAt(index)),
                     );
                   },
@@ -169,7 +167,7 @@ class _MergePdfScreenState extends ConsumerState<MergePdfScreen> {
                 Container(
                   padding: AppSpacing.cardPadding,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     borderRadius: AppRadii.roundedCard,
                   ),
                   child: Text(
@@ -197,7 +195,7 @@ class _MergePdfScreenState extends ConsumerState<MergePdfScreen> {
                         Text(
                           '.pdf',
                           style: AppTypography.labelMd.copyWith(
-                            color: AppColors.textMuted,
+                            color: context.mutedText,
                           ),
                         ),
                       ],

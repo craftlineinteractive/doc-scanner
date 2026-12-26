@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -53,7 +52,7 @@ class ImageExportOptionsSection extends StatelessWidget {
             children: <Widget>[
               Text(
                 'Quality',
-                style: AppTypography.labelMd.copyWith(color: AppColors.textMuted),
+                style: AppTypography.labelMd.copyWith(color: context.mutedText),
               ),
               Text(
                 '${options.imageQuality}%',
@@ -76,9 +75,13 @@ class ImageExportOptionsSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                'Compression',
-                style: AppTypography.labelMd.copyWith(color: AppColors.textMuted),
+              Expanded(
+                child: Text(
+                  'Compression',
+                  style: AppTypography.labelMd.copyWith(
+                    color: context.mutedText,
+                  ),
+                ),
               ),
               const StatusChip(
                 label: 'Lossless',
@@ -97,7 +100,7 @@ class ImageExportOptionsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Text(
             imageCountLabel,
-            style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySm.copyWith(color: context.mutedText),
           ),
         ),
       ],
@@ -179,7 +182,7 @@ class TextAndWordOptionsSection extends StatelessWidget {
                       child: Text(
                         'Pro feature — Doc Scanner Pro required to export Word.',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.goldDark,
+                          color: context.docColors.goldText,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

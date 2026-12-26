@@ -33,7 +33,6 @@ class PageSizePreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: docColors.surfaceSubdued,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Center(
         child: AspectRatio(
@@ -113,9 +112,7 @@ class _PageFitPainter extends CustomPainter {
         ..strokeWidth = 1.4,
     );
     final double lineStep = math.max(8.0, fRect.height * 0.14);
-    for (double y = fRect.top + lineStep;
-        y < fRect.bottom - 6;
-        y += lineStep) {
+    for (double y = fRect.top + lineStep; y < fRect.bottom - 6; y += lineStep) {
       canvas.drawLine(
         Offset(fRect.left + 8, y),
         Offset(fRect.right - 8, y),

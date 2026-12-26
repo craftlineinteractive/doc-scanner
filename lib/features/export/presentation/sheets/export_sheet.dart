@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/name_validator.dart';
@@ -21,6 +20,7 @@ import '../dialogs/set_password_dialog.dart';
 import '../widgets/export_choice_chips.dart';
 import '../widgets/export_format_options.dart';
 import '../widgets/export_sheet_footer.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Scrollable modal sheet configuring export format, quality, name, and destination.
 class ExportSheet extends ConsumerStatefulWidget {
@@ -67,7 +67,9 @@ class ExportSheet extends ConsumerStatefulWidget {
     ExportFormat? format,
     ExportQuality? quality,
   }) {
-    ref.read(exportOptionsProvider.notifier).configure(
+    ref
+        .read(exportOptionsProvider.notifier)
+        .configure(
           title: title,
           pageCount: pageCount,
           format: format,
@@ -161,7 +163,9 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     if (widget.onStartExport != null) {
       widget.onStartExport!(nav.context, dest);
     } else {
-      ref.read(exportControllerProvider.notifier).startExport(destination: dest);
+      ref
+          .read(exportControllerProvider.notifier)
+          .startExport(destination: dest);
       ExportProgressDialog.show(nav.context);
     }
   }
@@ -197,7 +201,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           children: <Widget>[
             Text(
               '${draft.document.title} • ${draft.document.pagesLabel}',
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: AppSpacing.md),
             Flexible(

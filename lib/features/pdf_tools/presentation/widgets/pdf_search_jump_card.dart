@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../domain/pdf_search_match.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_shadows.dart';
 
 /// Floating snippet action card with Jump button matching Frame 3.
 class PdfSearchJumpCard extends StatelessWidget {
@@ -18,23 +19,15 @@ class PdfSearchJumpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final DocColors docColors = context.docColors;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? docColors.surfaceSubdued : AppColors.textPrimary,
-        borderRadius: BorderRadius.circular(16),
-        border: isDark ? Border.all(color: docColors.hairline) : null,
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: AppRadii.roundedCard,
+        boxShadow: AppShadows.floating,
       ),
       child: Row(
         children: <Widget>[
@@ -45,20 +38,15 @@ class PdfSearchJumpCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'Match ${match.matchIndex + 1} of $totalMatches (Page ${match.pageIndex + 1})',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: isDark
-                        ? Theme.of(context).colorScheme.primary
-                        : const Color(0xFFC3C0FF),
+                  style: AppTypography.labelSm.copyWith(
+                    color: scheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   match.snippet,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.85),
+                  style: AppTypography.bodySm.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -69,20 +57,7 @@ class PdfSearchJumpCard extends StatelessWidget {
           const SizedBox(width: 12),
           ElevatedButton(
             onPressed: onJump,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.docColors.accentButton,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              visualDensity: VisualDensity.compact,
-            ),
-            child: const Text(
-              'Jump',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            ),
+            child: Text('Jump', style: AppTypography.labelSm),
           ),
         ],
       ),

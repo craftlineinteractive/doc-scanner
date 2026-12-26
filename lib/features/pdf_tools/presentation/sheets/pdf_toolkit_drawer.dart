@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../data/mock_pdf_tools.dart';
 import '../../domain/pdf_tool.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../../core/widgets/sheets/sheet_option_tile.dart';
+import '../../../../core/widgets/chips/status_chip.dart';
 
 /// Full-height Toolkit Drawer modal implementing Frame 2 of Suite 06.
 class PdfToolkitDrawer extends StatelessWidget {
@@ -66,401 +71,269 @@ class PdfToolkitDrawer extends StatelessWidget {
     final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.22),
-            blurRadius: 32,
-            offset: Offset(0, -12),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Drag Handle
-          const SizedBox(height: 12),
-          Container(
-            width: 48,
-            height: 5,
-            decoration: BoxDecoration(
-              color: docColors.hairline,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: AppBottomSheet(
+        title: 'PDF Toolkit',
+        subtitle: 'Manage, convert, and secure your PDF documents',
+        onClose: onClose,
+        trailing: const Padding(
+          padding: EdgeInsets.only(top: AppSpacing.sm),
+          child: StatusChip(label: '14 tools'),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Scrollable Tools Body
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: <Widget>[
+                  // Section 1: PDF Document Tools (9 actions)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: <Widget>[
-                          Text(
-                            'PDF Toolkit',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: onSurface,
-                            ),
+                      Expanded(
+                        child: Text(
+                          'PDF Document Tools',
+                          style: AppTypography.headlineSm.copyWith(
+                            color: onSurface,
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: docColors.primaryTint,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '14 TOOLS',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                        ],
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(width: 8),
                       Text(
-                        'Manage, convert, and secure your PDF documents',
-                        style: TextStyle(fontSize: 12, color: muted),
+                        '9 actions',
+                        style: AppTypography.bodySm.copyWith(
+                          fontSize: 12,
+                          color: muted,
+                        ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Symbols.close_rounded, size: 20),
-                  color: muted,
-                  onPressed: onClose,
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-
-          // Scrollable Tools Body
-          Flexible(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: <Widget>[
-                // Section 1: PDF Document Tools (9 actions)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        'PDF Document Tools',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: onSurface,
+                  const SizedBox(height: 10),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          mainAxisExtent: 84,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '9 actions',
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                    childAspectRatio: 0.95,
+                    itemCount: MockPdfTools.documentTools.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final PdfTool tool = MockPdfTools.documentTools[index];
+                      return InkWell(
+                        onTap: () => _handleToolTap(context, tool),
+                        borderRadius: AppRadii.roundedInput,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: docColors.surfaceSubdued,
+                            borderRadius: AppRadii.roundedInput,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: surface,
+                                  borderRadius: AppRadii.roundedMd,
+                                ),
+                                child: Icon(
+                                  tool.icon,
+                                  size: 20,
+                                  color: onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                tool.label,
+                                style: AppTypography.labelSm.copyWith(
+                                  color: onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  itemCount: MockPdfTools.documentTools.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final PdfTool tool = MockPdfTools.documentTools[index];
-                    return InkWell(
-                      onTap: () => _handleToolTap(context, tool),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: docColors.surfaceSubdued,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Container(
-                              width: 36,
-                              height: 36,
+                  const SizedBox(height: 16),
+
+                  // Section 2: PDF to Other Format (3 cols)
+                  Text(
+                    'PDF to Other Format',
+                    style: AppTypography.headlineSm.copyWith(color: onSurface),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: MockPdfTools.toOtherFormat.map((PdfTool tool) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: InkWell(
+                            onTap: () => _handleToolTap(context, tool),
+                            borderRadius: AppRadii.roundedInput,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
-                                color: surface,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: const <BoxShadow>[
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 4,
-                                    offset: Offset(0, 1),
+                                color: docColors.surfaceSubdued,
+                                borderRadius: AppRadii.roundedInput,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: surface,
+                                      borderRadius: AppRadii.roundedMd,
+                                    ),
+                                    child: Icon(
+                                      tool.icon,
+                                      size: 18,
+                                      color: onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          tool.label,
+                                          style: AppTypography.labelSm.copyWith(
+                                            color: onSurface,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          tool.subtitle ?? '',
+                                          style: AppTypography.bodySm.copyWith(
+                                            fontSize: 12,
+                                            color: muted,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
-                              child: Icon(
-                                tool.icon,
-                                size: 20,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              tool.label,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                color: onSurface,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Section 2: PDF to Other Format (3 cols)
-                Text(
-                  'PDF to Other Format',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: onSurface,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: MockPdfTools.toOtherFormat.map((PdfTool tool) {
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: InkWell(
-                          onTap: () => _handleToolTap(context, tool),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: docColors.surfaceSubdued,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: docColors.primaryTint,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    tool.icon,
-                                    size: 18,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        tool.label,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: onSurface,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        tool.subtitle ?? '',
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          color: muted,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-
-                // Section 3: Other Format to PDF (2 cols)
-                Text(
-                  'Other Format to PDF',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: onSurface,
+                      );
+                    }).toList(),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: MockPdfTools.formatToPdf.map((PdfTool tool) {
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: InkWell(
-                          onTap: () => _handleToolTap(context, tool),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: docColors.surfaceSubdued,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: docColors.successTint,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    tool.icon,
-                                    size: 20,
-                                    color: docColors.successText,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        tool.label,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: onSurface,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        tool.subtitle ?? '',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: muted,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                // Section 4: More Options (2 list rows)
-                Text(
-                  'More Options',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: onSurface,
+                  // Section 3: Other Format to PDF (2 cols)
+                  Text(
+                    'Other Format to PDF',
+                    style: AppTypography.headlineSm.copyWith(color: onSurface),
                   ),
-                ),
-                const SizedBox(height: 6),
-                ...MockPdfTools.moreOptions.map((PdfTool tool) {
-                  return InkWell(
-                    onTap: () => _handleToolTap(context, tool),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 8,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            tool.icon,
-                            size: 20,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              tool.label,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: onSurface,
+                  const SizedBox(height: 10),
+                  Row(
+                    children: MockPdfTools.formatToPdf.map((PdfTool tool) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: InkWell(
+                            onTap: () => _handleToolTap(context, tool),
+                            borderRadius: AppRadii.roundedInput,
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: docColors.surfaceSubdued,
+                                borderRadius: AppRadii.roundedInput,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: surface,
+                                      borderRadius: AppRadii.roundedMd,
+                                    ),
+                                    child: Icon(
+                                      tool.icon,
+                                      size: 20,
+                                      color: onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          tool.label,
+                                          style: AppTypography.labelSm.copyWith(
+                                            color: onSurface,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          tool.subtitle ?? '',
+                                          style: AppTypography.bodySm.copyWith(
+                                            fontSize: 12,
+                                            color: muted,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          Icon(
-                            Symbols.chevron_right_rounded,
-                            size: 18,
-                            color: muted,
-                          ),
-                        ],
-                      ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Section 4: More Options (2 list rows)
+                  Text(
+                    'More Options',
+                    style: AppTypography.headlineSm.copyWith(color: onSurface),
+                  ),
+                  const SizedBox(height: 6),
+                  for (final PdfTool tool in MockPdfTools.moreOptions)
+                    SheetOptionTile(
+                      icon: tool.icon,
+                      label: tool.label,
+                      onTap: () => _handleToolTap(context, tool),
                     ),
-                  );
-                }),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

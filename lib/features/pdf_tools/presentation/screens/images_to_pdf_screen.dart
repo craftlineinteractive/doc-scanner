@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -154,7 +153,8 @@ class _ImagesToPdfScreenState extends ConsumerState<ImagesToPdfScreen> {
                   selectedItem: _options.orientation,
                   expandItems: true,
                   itemLabels: <PdfPageOrientation, String>{
-                    for (final PdfPageOrientation o in PdfPageOrientation.values)
+                    for (final PdfPageOrientation o
+                        in PdfPageOrientation.values)
                       o: o.label,
                   },
                   onSelected: (PdfPageOrientation o) => setState(
@@ -199,7 +199,7 @@ class _ImagesToPdfScreenState extends ConsumerState<ImagesToPdfScreen> {
                 Container(
                   padding: AppSpacing.cardPadding,
                   decoration: BoxDecoration(
-                    color: docColors.primaryTint,
+                    color: docColors.surfaceSubdued,
                     borderRadius: AppRadii.roundedCard,
                   ),
                   child: Text(
@@ -226,7 +226,7 @@ class _ImagesToPdfScreenState extends ConsumerState<ImagesToPdfScreen> {
                         Text(
                           '.pdf',
                           style: AppTypography.labelMd.copyWith(
-                            color: AppColors.textMuted,
+                            color: context.mutedText,
                           ),
                         ),
                       ],

@@ -36,8 +36,9 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
   }
 
   void _present(String state) {
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     final PdfSource annual = sources.isNotEmpty
         ? sources.first
         : const PdfSource(
@@ -142,8 +143,9 @@ class _PdfToolGalleryHostState extends ConsumerState<PdfToolGalleryHost> {
 
   @override
   Widget build(BuildContext context) {
-    final List<PdfSource> sources =
-        ref.read(pdfToolsRepositoryProvider).getSources();
+    final List<PdfSource> sources = ref
+        .read(pdfToolsRepositoryProvider)
+        .getSources();
     final String baseName = sources.length > 1
         ? sources[1].baseName
         : (sources.isNotEmpty ? sources.first.baseName : 'Document');
