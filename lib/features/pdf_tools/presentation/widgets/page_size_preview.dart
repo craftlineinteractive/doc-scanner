@@ -24,7 +24,7 @@ class PageSizePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
+    final Color primary = docColors.accentOnPaper;
     final PureSize resolved = resolvePageMm(pageMm, orientation);
 
     return Container(
