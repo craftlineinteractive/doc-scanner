@@ -75,6 +75,8 @@ class DocumentListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read here, not in the list: list items do not follow a live theme change.
+    final Color? card = Theme.of(context).cardTheme.color;
     return ListView.separated(
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap
@@ -89,7 +91,7 @@ class DocumentListSkeleton extends StatelessWidget {
         return Container(
           padding: AppSpacing.cardPadding,
           decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
+            color: card,
             borderRadius: AppRadii.roundedCard,
           ),
           child: Row(

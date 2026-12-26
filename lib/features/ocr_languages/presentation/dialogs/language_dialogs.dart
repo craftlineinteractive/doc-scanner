@@ -20,17 +20,20 @@ class MobileDataDownloadDialog {
     BuildContext context,
     OcrLanguage language,
   ) {
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
     final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final Color primary = Theme.of(context).colorScheme.primary;
 
     return AppDialog.show<MobileDataDownloadChoice>(
       context: context,
       title: 'Download over mobile data?',
-      content: Text(
-        '${language.englishName} is ${language.sizeMb} MB. '
-        'Wi-Fi is not connected.',
-        style: AppTypography.bodyMd.copyWith(color: onSurface),
+      content: Builder(
+        builder: (BuildContext context) => Text(
+          '${language.englishName} is ${language.sizeMb} MB. '
+          'Wi-Fi is not connected.',
+          style: AppTypography.bodyMd.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
       ),
       actions: <Widget>[
         TextActionButton(

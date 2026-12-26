@@ -38,6 +38,9 @@ class HomeToolsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read here, not in the list: list items do not follow a live theme change.
+    final Color? tile = Theme.of(context).cardTheme.color;
+    final Color ink = Theme.of(context).colorScheme.onSurface;
     final double labelSize = MediaQuery.textScalerOf(context).scale(12);
     return SizedBox(
       height: 70 + labelSize * 2.9,
@@ -58,7 +61,7 @@ class HomeToolsRow extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   Material(
-                    color: Theme.of(context).cardTheme.color,
+                    color: tile,
                     borderRadius: AppRadii.roundedCard,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -69,7 +72,7 @@ class HomeToolsRow extends StatelessWidget {
                         child: Icon(
                           item.icon,
                           size: 26,
-                          color: Theme.of(context).colorScheme.onSurface,
+                          color: ink,
                         ),
                       ),
                     ),
@@ -82,7 +85,7 @@ class HomeToolsRow extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTypography.labelSm.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: ink,
                     ),
                   ),
                 ],

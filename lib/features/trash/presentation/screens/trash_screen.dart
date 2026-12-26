@@ -371,11 +371,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                 value: 'select',
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      Symbols.checklist_rounded,
-                      size: 18,
-                      color: context.mutedText,
-                    ),
+                    _MenuIcon(Symbols.checklist_rounded),
                     SizedBox(width: 12),
                     Text('Select', style: AppTypography.bodyMd),
                   ],
@@ -385,11 +381,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                 value: 'restore_all',
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      Symbols.restore_from_trash_rounded,
-                      size: 18,
-                      color: context.mutedText,
-                    ),
+                    _MenuIcon(Symbols.restore_from_trash_rounded),
                     SizedBox(width: 12),
                     Text('Restore all', style: AppTypography.bodyMd),
                   ],
@@ -397,21 +389,23 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               ),
               PopupMenuItem<String>(
                 value: 'empty_trash',
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Symbols.delete_forever_rounded,
-                      size: 18,
-                      color: context.docColors.destructiveText,
-                    ),
-                    SizedBox(width: 12),
-                    Text(
-                      'Empty trash',
-                      style: AppTypography.headlineSm.copyWith(
+                child: Builder(
+                  builder: (BuildContext context) => Row(
+                    children: <Widget>[
+                      Icon(
+                        Symbols.delete_forever_rounded,
+                        size: 18,
                         color: context.docColors.destructiveText,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 12),
+                      Text(
+                        'Empty trash',
+                        style: AppTypography.headlineSm.copyWith(
+                          color: context.docColors.destructiveText,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -508,4 +502,16 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       ],
     );
   }
+}
+
+/// Menu icon that reads its colour where it is drawn, so an open menu follows
+/// a live theme change.
+class _MenuIcon extends StatelessWidget {
+  const _MenuIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(icon, size: 18, color: context.mutedText);
 }

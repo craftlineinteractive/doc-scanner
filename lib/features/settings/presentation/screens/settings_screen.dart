@@ -98,10 +98,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
-              Symbols.info_rounded,
-              color: Theme.of(context).snackBarTheme.actionTextColor,
-              size: 18,
+            Builder(
+              builder: (BuildContext context) => Icon(
+                Symbols.info_rounded,
+                color: Theme.of(context).snackBarTheme.actionTextColor,
+                size: 18,
+              ),
             ),
             const SizedBox(width: 8),
             Flexible(child: Text('Turn on Tags to use Favourite Documents')),
