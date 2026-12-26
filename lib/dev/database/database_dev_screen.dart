@@ -8,14 +8,13 @@ import '../../core/database/app_database.dart';
 import '../../core/database/database_opener.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/database/database_selftest.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/theme/doc_colors.dart';
 import '../../core/widgets/buttons/primary_button.dart';
 import '../../core/widgets/chips/status_chip.dart';
 import '../../core/widgets/navigation/back_title_bar.dart';
+import 'dev_info_card.dart';
+import 'settings_dev_panel.dart';
 
 /// Debug/profile diagnostics screen for SQLite configuration and rolled-back
 /// CRUD/trash self-testing. Displays schema & count metrics only.
@@ -125,7 +124,7 @@ class _DatabaseDevScreenState extends ConsumerState<DatabaseDevScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (_errorText != null)
-              _InfoCard(
+              DevInfoCard(
                 docColors: docColors,
                 title: 'Error',
                 rows: <MapEntry<String, String>>[
@@ -133,7 +132,7 @@ class _DatabaseDevScreenState extends ConsumerState<DatabaseDevScreen> {
                 ],
               )
             else if (snap != null) ...<Widget>[
-              _InfoCard(
+              DevInfoCard(
                 docColors: docColors,
                 title: 'PRAGMA & STORAGE',
                 rows: <MapEntry<String, String>>[
@@ -149,7 +148,7 @@ class _DatabaseDevScreenState extends ConsumerState<DatabaseDevScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              _InfoCard(
+              DevInfoCard(
                 docColors: docColors,
                 title: 'TABLE ROW COUNTS',
                 rows: snap.rowCounts.entries
@@ -167,7 +166,7 @@ class _DatabaseDevScreenState extends ConsumerState<DatabaseDevScreen> {
             ),
             if (_report != null) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
-              _InfoCard(
+              DevInfoCard(
                 docColors: docColors,
                 title: 'SELF-TEST RESULT',
                 rows: _report!.steps
@@ -180,61 +179,10 @@ class _DatabaseDevScreenState extends ConsumerState<DatabaseDevScreen> {
                     .toList(),
               ),
             ],
+            const SizedBox(height: AppSpacing.lg),
+            const SettingsDevPanel(),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    required this.docColors,
-    required this.title,
-    required this.rows,
-  });
-
-  final DocColors docColors;
-  final String title;
-  final List<MapEntry<String, String>> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            title,
-            style: AppTypography.labelSm.copyWith(
-              color: AppColors.textMuted,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final MapEntry<String, String> row in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(row.key, style: AppTypography.bodyMd),
-                  Text(
-                    row.value,
-                    style: AppTypography.labelMd.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
       ),
     );
   }

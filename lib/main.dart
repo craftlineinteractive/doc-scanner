@@ -5,6 +5,7 @@ import 'app/bootstrap.dart';
 import 'app/providers/boot_settings_loader.dart';
 import 'app/providers/database_selftest_runner.dart';
 import 'app/providers/production_overrides.dart';
+import 'app/providers/settings_selftest_runner.dart';
 import 'app/providers/storage_selftest_runner.dart';
 import 'dev/demo_data_scope.dart';
 import 'dev/frame_timing_logger.dart';
@@ -32,6 +33,9 @@ Future<void> main() async {
     if (const bool.fromEnvironment('LIBRARY_SELFTEST')) {
       await runBootLibrarySelfTest();
     }
+    if (const bool.fromEnvironment('SETTINGS_SELFTEST')) {
+      await runBootSettingsSelfTest();
+    }
     return;
   }
 
@@ -51,5 +55,8 @@ Future<void> main() async {
   }
   if (const bool.fromEnvironment('LIBRARY_SELFTEST')) {
     await runBootLibrarySelfTest();
+  }
+  if (const bool.fromEnvironment('SETTINGS_SELFTEST')) {
+    await runBootSettingsSelfTest();
   }
 }
