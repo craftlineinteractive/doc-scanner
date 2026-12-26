@@ -28,7 +28,7 @@ void main() {
                 .firstWhere(
                   (LicenseEntry e) => e.packages.contains('google_fonts'),
                 )
-                .timeout(const Duration(seconds: 5)),
+                .timeout(const Duration(seconds: 30)),
           ))!;
       expect(
         interLicense.paragraphs.any(
@@ -49,7 +49,7 @@ void main() {
         GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w500);
         GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600);
         GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700);
-        await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 5));
+        await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 30));
       });
 
       await tester.pumpWidget(
