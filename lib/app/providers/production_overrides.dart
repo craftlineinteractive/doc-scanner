@@ -33,7 +33,7 @@ List<Override> productionOverrides(AppBootstrapResult result) {
     appVersionProvider.overrideWithValue(result.versionInfo),
     appLoggerProvider.overrideWithValue(AppLogger.instance),
     appDatabaseProvider.overrideWith((Ref ref) {
-      final AppDatabase db = DatabaseOpener.claimProduction();
+      final AppDatabase db = DatabaseOpener.openProduction();
       final SerialWriteQueue writeQueue = ref.read(libraryWriteQueueProvider);
       ref.onDispose(
         () => DatabaseOpener.scheduleProductionClose(

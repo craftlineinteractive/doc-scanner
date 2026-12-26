@@ -17,13 +17,15 @@ const String kDatabaseFolderName = 'db';
 /// SQLite filename inside [kDatabaseFolderName].
 const String kDatabaseFileName = 'doc_scanner.sqlite';
 
+/// Schema version that introduced `app_settings`.
+const int _kSettingsSchemaVersion = 2;
+
 /// Opens [AppDatabase] lazily in a background isolate with pre-flight
 /// downgrade and corruption checks.
 class DatabaseOpener {
   const DatabaseOpener._();
 
   static AppDatabase? _activeProductionDb;
-  static AppDatabase? _preopenedDb;
   static Future<void>? _pendingClose;
 
   /// Production handles created since launch; tests assert boot adds only one.
@@ -43,7 +45,6 @@ class DatabaseOpener {
       } catch (_) {}
     }
     final AppDatabase? active = _activeProductionDb;
-    _preopenedDb = null;
     if (active != null) {
       _activeProductionDb = null;
       final Future<void> closing = active.close();
@@ -58,24 +59,41 @@ class DatabaseOpener {
     }
   }
 
-  /// Opens the production handle before `runApp`. [claimProduction] then hands
-  /// out this same handle, even when the boot read timed out.
-  static AppDatabase preopenProduction() => _preopenedDb ??= openProduction();
-
-  /// Closes a [preopenProduction] handle nobody claimed yet.
-  static Future<void> discardPreopened() async {
-    final AppDatabase? preopened = _preopenedDb;
-    if (preopened == null) return;
-    _preopenedDb = null;
-    if (identical(_activeProductionDb, preopened)) _activeProductionDb = null;
-    await preopened.close();
-  }
-
-  /// Returns the unclaimed [preopenProduction] handle, or opens a new one.
-  static AppDatabase claimProduction() {
-    final AppDatabase? preopened = _preopenedDb;
-    _preopenedDb = null;
-    return preopened ?? openProduction();
+  /// Reads [keys] from `app_settings` straight from the file, before `runApp`,
+  /// without starting Drift or its isolate. The file is never written.
+  ///
+  /// Returns an empty map when nothing can be saved yet: no database file, or
+  /// one still on the schema before `app_settings` existed.
+  static Future<Map<String, String>> readSettingsReadOnly(
+    Set<String> keys,
+  ) async {
+    await _waitForPendingClose();
+    final File file = await resolveProductionDatabaseFile();
+    if (!await file.exists() || await file.length() == 0) {
+      return const <String, String>{};
+    }
+    Database? db;
+    try {
+      db = sqlite3.open(file.path, mode: OpenMode.readOnly);
+      db.execute('PRAGMA busy_timeout = 500');
+      final int version =
+          db.select('PRAGMA user_version').first.values.first! as int;
+      if (version > kAppSchemaVersion) {
+        throw const AppException(AppFailure.unsupported());
+      }
+      if (version < _kSettingsSchemaVersion) return const <String, String>{};
+      return <String, String>{
+        for (final Row row in db.select('SELECT key, value FROM app_settings'))
+          if (keys.contains(row['key']))
+            row['key'] as String: row['value'] as String,
+      };
+    } on AppException {
+      rethrow;
+    } catch (error, stackTrace) {
+      throw AppException(failureFromError(error, stackTrace));
+    } finally {
+      db?.close();
+    }
   }
 
   /// Registers [db] closure when its owning provider container disposes.

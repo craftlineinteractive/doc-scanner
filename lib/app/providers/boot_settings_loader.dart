@@ -1,18 +1,9 @@
 import '../../core/database/database_opener.dart';
 import '../../features/settings/domain/settings_keys.dart';
 
-/// Reads [SettingKeys.firstFrameKeys] through the one production handle that
-/// `productionOverrides` claims afterwards.
+/// Reads [SettingKeys.firstFrameKeys] with one read-only query.
 ///
-/// A slow open keeps that handle for the app. A failed open discards it, since
-/// a lazily opened database replays its first error forever.
-Future<Map<String, String>> loadProductionBootSettings() async {
-  try {
-    return await DatabaseOpener.preopenProduction().settingsDao.getMany(
-      SettingKeys.firstFrameKeys,
-    );
-  } catch (_) {
-    await DatabaseOpener.discardPreopened();
-    rethrow;
-  }
-}
+/// The app's own database handle still opens lazily after the first frame;
+/// opening it here made cold starts about 20% slower.
+Future<Map<String, String>> loadProductionBootSettings() =>
+    DatabaseOpener.readSettingsReadOnly(SettingKeys.firstFrameKeys.toSet());

@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../support/fake_logger.dart';
 import '../support/temp_dir_scope.dart';
@@ -225,41 +226,45 @@ void main() {
       },
     );
 
-    test('a boot timeout still hands the opened handle to the app', () async {
-      final BootSettings boot = await readBootSettings(
-        loadProductionBootSettings,
-        timeout: Duration.zero,
-      );
-      expect(boot.readFailed, isTrue);
-      final ProviderContainer c = ProviderContainer(
-        overrides: productionOverrides(_result(boot)),
-      );
-      await c.read(settingsCoordinatorProvider).idleForTest;
-      expect(DatabaseOpener.productionOpenCount, 1);
-      expect(c.read(firstRunReadFailedProvider), isFalse);
-      c.dispose();
-    });
+    test(
+      'a file from before settings existed reads as a fresh install',
+      () async {
+        final File file = await DatabaseOpener.resolveProductionDatabaseFile();
+        sqlite3.open(file.path)
+          ..execute('PRAGMA user_version = 1')
+          ..close();
+        final List<int> bytes = await file.readAsBytes();
+        final BootSettings boot = await readBootSettings(
+          loadProductionBootSettings,
+        );
+        expect(boot.readFailed, isFalse);
+        expect(boot.values, isEmpty);
+        expect(await file.readAsBytes(), bytes);
+      },
+    );
 
-    test('a failed open is dropped so the app opens a healthy one', () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            channel,
-            (_) async => throw PlatformException(code: 'no_dir'),
-          );
-      final BootSettings boot = await readBootSettings(
-        loadProductionBootSettings,
-        timeout: const Duration(seconds: 20),
-      );
-      expect(boot.readFailed, isTrue);
-      expect(DatabaseOpener.hasActiveOrClosingProductionDb, isFalse);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (_) async => temp.dir.path);
-      final ProviderContainer c = ProviderContainer(
-        overrides: productionOverrides(_result(boot)),
-      );
-      expect(await c.read(appDatabaseProvider).settingsDao.getAll(), isEmpty);
-      c.dispose();
-    });
+    test(
+      'a damaged or newer file, or no folder, counts as a failed read',
+      () async {
+        Future<bool> failed() async =>
+            (await readBootSettings(loadProductionBootSettings)).readFailed;
+        final File file = await DatabaseOpener.resolveProductionDatabaseFile();
+        await file.writeAsString('not a database ' * 100);
+        expect(await failed(), isTrue);
+        await file.delete();
+        sqlite3.open(file.path)
+          ..execute('PRAGMA user_version = 99')
+          ..close();
+        expect(await failed(), isTrue);
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              channel,
+              (_) async => throw PlatformException(code: 'no_dir'),
+            );
+        expect(await failed(), isTrue);
+        expect(DatabaseOpener.productionOpenCount, 0);
+      },
+    );
 
     testWidgets('the debug Demo switch closes and reopens real data', (
       WidgetTester tester,
