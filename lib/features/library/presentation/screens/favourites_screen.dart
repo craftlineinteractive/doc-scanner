@@ -82,9 +82,7 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
     final SortOption sortOption = ref.watch(folderSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
-    final bool showTags = ref.watch(
-      settingsProvider.select((s) => s.tags),
-    );
+    final bool showTags = ref.watch(settingsProvider.select((s) => s.tags));
     final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
     final Map<String, Tag> tagsById = <String, Tag>{
       for (final Tag t in allTags) t.id: t,
@@ -124,6 +122,7 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
                     .selectAll(docs.map((ScanDocument d) => d.id)),
               )
             : BackTitleBar(
+                large: true,
                 title: 'Favourites',
                 subtitle:
                     '${docs.length} ${docs.length == 1 ? 'document' : 'documents'}',

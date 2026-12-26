@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -70,7 +69,6 @@ class DocumentOptionsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final LibraryState library = ref.watch(libraryStoreProvider);
-    final DocColors docColors = context.docColors;
     final ScanDocument doc = library.documents.firstWhere(
       (d) => d.id == document.id,
       orElse: () => document,
@@ -117,16 +115,18 @@ class DocumentOptionsSheet extends ConsumerWidget {
                       Text(
                         '$pagesText • $sizeText',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                         ),
                       ),
                     ],
                   ),
                 ),
+                // Leaves room for the sheet's close button.
+                const SizedBox(width: 48),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Divider(height: 1, color: docColors.hairline),
+            const SizedBox(height: AppSpacing.xs),
             const SizedBox(height: AppSpacing.xs),
             _DocOptionTile(
               icon: Symbols.open_in_new_rounded,
@@ -194,6 +194,7 @@ class DocumentOptionsSheet extends ConsumerWidget {
                       title: 'Set up app lock first',
                       message: 'Locked documents need a PIN to open.',
                       confirmLabel: 'Set up',
+                      isDestructive: false,
                       cancelLabel: 'Cancel',
                     );
                     if (setup == true && host.mounted) {
@@ -278,21 +279,19 @@ class DocumentOptionsSheet extends ConsumerWidget {
                   return;
                 }
                 nav.pop();
-                final List<ScanDocument>? created =
-                    await runAsyncLibraryOpWithProgress<List<ScanDocument>>(
-                      hostContext: host,
-                      title: 'Duplicating...',
-                      subtitle: '${doc.pageCount} ${doc.pageCount == 1 ? 'page' : 'pages'}',
-                      action: (cancelToken) => store.duplicateDocumentsAsync(
-                        <String>{doc.id},
-                        cancelToken: cancelToken,
-                      ),
-                    );
-                if (created == null || created.isEmpty || !host.mounted) return;
-                showAppSnackbar(
-                  context: host,
-                  message: 'Document duplicated',
+                final List<ScanDocument>?
+                created = await runAsyncLibraryOpWithProgress<List<ScanDocument>>(
+                  hostContext: host,
+                  title: 'Duplicating...',
+                  subtitle:
+                      '${doc.pageCount} ${doc.pageCount == 1 ? 'page' : 'pages'}',
+                  action: (cancelToken) => store.duplicateDocumentsAsync(
+                    <String>{doc.id},
+                    cancelToken: cancelToken,
+                  ),
                 );
+                if (created == null || created.isEmpty || !host.mounted) return;
+                showAppSnackbar(context: host, message: 'Document duplicated');
               },
             ),
             _DocOptionTile(

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
@@ -19,6 +18,9 @@ import '../widgets/trash_card.dart';
 import '../widgets/trash_empty_state.dart';
 import '../widgets/trash_info_banner.dart';
 import '../widgets/trash_selection_bottom_bar.dart';
+import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/selection/selection_top_bar.dart';
 
 /// Screen presenting deleted documents and folders with batch restore and cleanup.
 class TrashScreen extends ConsumerStatefulWidget {
@@ -42,7 +44,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   void _applyInitialState() {
     final TrashNotifier notifier = ref.read(trashProvider.notifier);
     if (notifier.isPersistent && widget.initialState == 'list') {
-      final TrashPurgeScheduler? scheduler = ref.read(trashPurgeSchedulerProvider);
+      final TrashPurgeScheduler? scheduler = ref.read(
+        trashPurgeSchedulerProvider,
+      );
       if (scheduler != null) {
         unawaited(scheduler.runOnTrashOpened());
       }
@@ -148,16 +152,11 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
   void _handlePersistentRestoreOutcome(LibraryRestoreResult res) {
     if (res.hasConflict) {
-      showAppSnackbar(
-        context: context,
-        message: res.conflictMessage!,
-      );
+      showAppSnackbar(context: context, message: res.conflictMessage!);
       return;
     }
     if (res.restoredIds.isNotEmpty) {
-      _showRestoredToast(
-        hasMissingFolder: res.restoredToRootIds.isNotEmpty,
-      );
+      _showRestoredToast(hasMissingFolder: res.restoredToRootIds.isNotEmpty);
     }
   }
 
@@ -304,7 +303,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: state.isSelecting
             ? _buildSelectionAppBar(state, notifier)
             : _buildStandardAppBar(state, notifier),
@@ -330,6 +329,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     TrashNotifier notifier,
   ) {
     return BackTitleBar(
+      large: true,
       title: 'Trash',
       actions: <Widget>[
         if (state.isEmpty)
@@ -346,15 +346,15 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         else
           PopupMenuButton<String>(
             key: _menuKey,
+            style: IconButton.styleFrom(
+              backgroundColor: context.docColors.controlFill,
+              fixedSize: const Size(44, 44),
+            ),
             icon: Icon(
               Symbols.more_vert_rounded,
               color: Theme.of(context).colorScheme.onSurface,
               size: 20,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            elevation: 4,
             onSelected: (String action) {
               if (action == 'select') {
                 if (state.items.isNotEmpty) {
@@ -367,52 +367,48 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               }
             },
             itemBuilder: (context) => <PopupMenuEntry<String>>[
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'select',
                 child: Row(
                   children: <Widget>[
                     Icon(
                       Symbols.checklist_rounded,
                       size: 18,
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                     SizedBox(width: 12),
-                    Text('Select', style: TextStyle(fontSize: 14)),
+                    Text('Select', style: AppTypography.bodyMd),
                   ],
                 ),
               ),
-              const PopupMenuDivider(height: 1),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'restore_all',
                 child: Row(
                   children: <Widget>[
                     Icon(
                       Symbols.restore_from_trash_rounded,
                       size: 18,
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                     SizedBox(width: 12),
-                    Text('Restore all', style: TextStyle(fontSize: 14)),
+                    Text('Restore all', style: AppTypography.bodyMd),
                   ],
                 ),
               ),
-              const PopupMenuDivider(height: 1),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'empty_trash',
                 child: Row(
                   children: <Widget>[
                     Icon(
                       Symbols.delete_forever_rounded,
                       size: 18,
-                      color: AppColors.destructive,
+                      color: context.docColors.destructiveText,
                     ),
                     SizedBox(width: 12),
                     Text(
                       'Empty trash',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.destructive,
+                      style: AppTypography.headlineSm.copyWith(
+                        color: context.docColors.destructiveText,
                       ),
                     ),
                   ],
@@ -428,36 +424,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     TrashState state,
     TrashNotifier notifier,
   ) {
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-
-    return AppBar(
-      backgroundColor: surface,
-      elevation: 0.5,
-      leading: IconButton(
-        icon: Icon(Symbols.close_rounded, color: onSurface),
-        onPressed: notifier.clearSelection,
-      ),
-      title: Text(
-        '${state.selectedIds.length} selected',
-        style: TextStyle(
-          color: onSurface,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      actions: <Widget>[
-        IconButton(
-          icon: Icon(
-            Symbols.select_all_rounded,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          tooltip: 'Select all',
-          onPressed: notifier.selectAll,
-        ),
-      ],
+    return SelectionTopBar(
+      selectedCount: state.selectedIds.length,
+      onClose: notifier.clearSelection,
+      onSelectAll: notifier.selectAll,
     );
   }
 
@@ -477,12 +447,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
-              'FOLDERS (${folders.length})',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+              'Folders (${folders.length})',
+              style: AppTypography.labelSm.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                letterSpacing: 0.8,
               ),
             ),
           ),
@@ -512,12 +479,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
-              'DOCUMENTS (${docs.length})',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+              'Documents (${docs.length})',
+              style: AppTypography.labelSm.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                letterSpacing: 0.8,
               ),
             ),
           ),

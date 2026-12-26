@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -51,16 +49,10 @@ class SearchResultCard extends StatelessWidget {
         : (result.pageCount == 1 ? 'page' : 'pages');
 
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: AppRadii.roundedCard,
-        boxShadow: AppShadows.level1,
-      ),
+      decoration: BoxDecoration(borderRadius: AppRadii.roundedCard),
       child: Material(
         color: cardBg,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.roundedCard,
-          side: BorderSide(color: docColors.hairline),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -76,7 +68,7 @@ class SearchResultCard extends StatelessWidget {
                         width: 44,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: docColors.primaryTint,
+                          color: docColors.surfaceSubdued,
                           borderRadius: AppRadii.roundedMd,
                         ),
                         alignment: Alignment.center,
@@ -117,7 +109,7 @@ class SearchResultCard extends StatelessWidget {
                           Text(
                             '${result.folderName} • ${_formatDate(result.modifiedAt)} • ${result.pageCount} $countUnit',
                             style: AppTypography.bodySm.copyWith(
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -132,7 +124,7 @@ class SearchResultCard extends StatelessWidget {
                   Text(
                     'Locked document',
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -142,7 +134,7 @@ class SearchResultCard extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: docColors.primaryTint.withValues(alpha: 0.55),
+                      color: docColors.surfaceSubdued,
                       borderRadius: AppRadii.roundedInput,
                     ),
                     child: Row(

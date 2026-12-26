@@ -5,7 +5,6 @@ import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 
 class _HomeShortcut {
   const _HomeShortcut(this.label, this.icon, this.route);
@@ -38,60 +37,53 @@ class HomeToolsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
-
     return SizedBox(
-      height: 84,
+      height: 70 + MediaQuery.textScalerOf(context).scale(34),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         itemCount: _kShortcuts.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
         itemBuilder: (BuildContext context, int index) {
           final _HomeShortcut item = _kShortcuts[index];
           return Semantics(
             button: true,
             label: item.label,
-            child: InkWell(
-              onTap: () => GoRouter.maybeOf(context)?.push(item.route),
-              borderRadius: AppRadii.roundedCard,
-              child: Container(
-                width: 72,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardTheme.color,
-                  borderRadius: AppRadii.roundedCard,
-                  border: Border.all(color: docColors.hairline),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: docColors.primaryTint,
-                        borderRadius: AppRadii.roundedInput,
-                      ),
-                      child: Icon(item.icon, size: 18, color: primary),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.labelSm.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurface,
+            excludeSemantics: true,
+            onTap: () => GoRouter.maybeOf(context)?.push(item.route),
+            child: SizedBox(
+              width: 76,
+              child: Column(
+                children: <Widget>[
+                  Material(
+                    color: Theme.of(context).cardTheme.color,
+                    borderRadius: AppRadii.roundedCard,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => GoRouter.maybeOf(context)?.push(item.route),
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: Icon(
+                          item.icon,
+                          size: 26,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelSm.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ],
               ),
             ),
           );

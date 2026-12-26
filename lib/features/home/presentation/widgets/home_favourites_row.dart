@@ -36,8 +36,7 @@ class HomeFavouritesRow extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Favourites',
-                style: AppTypography.headlineSm.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.sectionTitle.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -51,7 +50,7 @@ class HomeFavouritesRow extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         SizedBox(
-          height: 112,
+          height: 128,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: favourites.length,
@@ -65,21 +64,24 @@ class HomeFavouritesRow extends ConsumerWidget {
               );
               return InkWell(
                 onTap: () async {
-                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  final bool ok = await requireDocumentUnlock(
+                    context,
+                    ref,
+                    doc,
+                  );
                   if (ok && context.mounted) {
-                    GoRouter.maybeOf(context)?.push(
-                      '${AppRoutes.pageManager}?id=${doc.id}',
-                    );
+                    GoRouter.maybeOf(
+                      context,
+                    )?.push('${AppRoutes.pageManager}?id=${doc.id}');
                   }
                 },
                 borderRadius: AppRadii.roundedCard,
                 child: Container(
                   width: 120,
-                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: Theme.of(context).cardTheme.color,
                     borderRadius: AppRadii.roundedCard,
-                    border: Border.all(color: docColors.hairline),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

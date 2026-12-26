@@ -55,10 +55,10 @@ class FolderColorPicker extends StatelessWidget {
                         : null,
                   ),
                   child: isSelected
-                      ? const Icon(
+                      ? Icon(
                           Symbols.check_rounded,
                           size: 18,
-                          color: Colors.white,
+                          color: Theme.of(context).cardTheme.color,
                         )
                       : null,
                 ),
@@ -87,7 +87,7 @@ class FolderIconPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DocColors docColors = context.docColors;
-    final (Color accent, Color tint) = FolderStyleTokens.resolveColors(
+    final (Color accent, _) = FolderStyleTokens.resolveColors(
       selectedColorKey,
       docColors,
     );
@@ -113,18 +113,14 @@ class FolderIconPicker extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isSelected ? tint : docColors.surfaceSubdued,
-                    borderRadius: AppRadii.roundedMd,
-                    border: Border.all(
-                      color: isSelected ? accent : docColors.hairline,
-                      width: isSelected ? 1.8 : 1,
-                    ),
+                    color: isSelected ? accent : docColors.surfaceSubdued,
+                    borderRadius: AppRadii.roundedTile,
                   ),
                   child: Icon(
                     option.icon,
                     size: 20,
                     color: isSelected
-                        ? accent
+                        ? Theme.of(context).cardTheme.color
                         : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),

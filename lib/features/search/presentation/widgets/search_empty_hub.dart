@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../domain/search_scope.dart';
+import '../../../../core/widgets/inputs/app_switch.dart';
 
 /// Search State 1 (focused and empty): recent searches, quick filters,
 /// OCR search toggle, and recently opened documents.
@@ -40,7 +39,6 @@ class SearchEmptyHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
     final Color cardBg = Theme.of(context).cardTheme.color ?? Colors.white;
     final Color textColor = Theme.of(context).colorScheme.onSurface;
 
@@ -74,11 +72,6 @@ class SearchEmptyHub extends StatelessWidget {
               return ActionChip(
                 label: Text(term),
                 avatar: const Icon(Symbols.history_rounded, size: 16),
-                backgroundColor: cardBg,
-                side: BorderSide(color: docColors.hairline),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadii.roundedPill,
-                ),
                 onPressed: () => onTapRecentTerm(term),
               );
             }).toList(),
@@ -130,15 +123,6 @@ class SearchEmptyHub extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   label: Text(spec.label),
-                  backgroundColor: docColors.primaryTint,
-                  side: BorderSide.none,
-                  labelStyle: AppTypography.labelMd.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadii.roundedPill,
-                  ),
                   onPressed: () => onSelectQuickFilter(spec.filter),
                 );
               }).toList(),
@@ -150,20 +134,13 @@ class SearchEmptyHub extends StatelessWidget {
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: AppRadii.roundedCard,
-            border: Border.all(color: docColors.hairline),
-            boxShadow: AppShadows.level1,
           ),
           clipBehavior: Clip.antiAlias,
           child: SettingsTile(
             title: 'Search inside scanned text (OCR)',
             icon: const Icon(Symbols.document_scanner_rounded),
             onTap: () => onToggleOcr(!includeOcrText),
-            trailing: Switch.adaptive(
-              value: includeOcrText,
-              activeThumbColor: Colors.white,
-              activeTrackColor: docColors.accentButton,
-              onChanged: onToggleOcr,
-            ),
+            trailing: PillSwitch(value: includeOcrText, onChanged: onToggleOcr),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

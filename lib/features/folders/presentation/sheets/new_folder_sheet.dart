@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -70,8 +68,8 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
     _controller = TextEditingController(
       text: widget.initialDuplicateError
           ? (ref.read(libraryStoreProvider).folders.isNotEmpty
-              ? ref.read(libraryStoreProvider).folders.first.name
-              : 'Folder')
+                ? ref.read(libraryStoreProvider).folders.first.name
+                : 'Folder')
           : (existing?.name ?? ''),
     );
     _colorKey = existing?.categoryColorKey ?? FolderStyleTokens.colorKeys.first;
@@ -141,8 +139,7 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
     final DocColors docColors = context.docColors;
     final NameValidationResult validation = _validate(library);
     final bool showError =
-        !validation.isValid &&
-        (_hasInteracted || _controller.text.isNotEmpty);
+        !validation.isValid && (_hasInteracted || _controller.text.isNotEmpty);
     final (Color accent, Color tint) = FolderStyleTokens.resolveColors(
       _colorKey,
       docColors,
@@ -183,15 +180,12 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
                 errorStyle: AppTypography.bodySm.copyWith(
                   color: docColors.destructive,
                 ),
-                border: OutlineInputBorder(borderRadius: AppRadii.roundedInput),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Color',
-              style: AppTypography.labelMd.copyWith(
-                color: AppColors.textMuted,
-              ),
+              style: AppTypography.labelMd.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: AppSpacing.xs),
             FolderColorPicker(
@@ -201,9 +195,7 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Icon',
-              style: AppTypography.labelMd.copyWith(
-                color: AppColors.textMuted,
-              ),
+              style: AppTypography.labelMd.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: AppSpacing.xs),
             FolderIconPicker(

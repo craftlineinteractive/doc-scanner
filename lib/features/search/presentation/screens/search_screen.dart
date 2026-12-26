@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/stubs/stub_action.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
@@ -149,8 +148,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final List<ScanDocument> recentlyOpened = ref.watch(
       recentlyOpenedDocsProvider,
     );
-    final DocColors docColors = context.docColors;
-    final Color surface = Theme.of(context).cardTheme.color ?? Colors.white;
     final bool hasText =
         _controller.text.isNotEmpty || uiState.query.text.isNotEmpty;
 
@@ -159,8 +156,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            Container(
-              color: surface,
+            Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.sm,
                 AppSpacing.sm,
@@ -170,7 +166,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Row(
                 children: <Widget>[
                   IconCircleButton(
-                    icon: const Icon(Symbols.arrow_back_rounded),
+                    icon: const Icon(Symbols.arrow_back_ios_new_rounded),
                     tooltip: 'Back',
                     onPressed: () {
                       if (context.canPop()) {
@@ -198,7 +194,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       trailingAction: hasText
                           ? IconCircleButton(
                               icon: const Icon(Symbols.close_rounded),
-                              iconColor: AppColors.textMuted,
+                              iconColor: context.mutedText,
                               size: 36,
                               tooltip: 'Clear search',
                               onPressed: () {
@@ -208,7 +204,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             )
                           : IconCircleButton(
                               icon: const Icon(Symbols.mic_rounded),
-                              iconColor: AppColors.textMuted,
+                              iconColor: context.mutedText,
                               size: 36,
                               tooltip: 'Voice search',
                               onPressed: () => showStubNotice(
@@ -222,7 +218,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ],
               ),
             ),
-            Divider(height: 1, color: docColors.hairline),
+            const SizedBox(height: AppSpacing.xs),
             Expanded(
               child: !uiState.query.isSearchActive
                   ? SearchEmptyHub(

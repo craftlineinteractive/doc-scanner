@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -90,16 +89,18 @@ class FolderOptionsSheet extends ConsumerWidget {
                   Text(
                     currentFolder.summaryText,
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                     ),
                   ),
                 ],
               ),
             ),
+            // Leaves room for the sheet's close button.
+            const SizedBox(width: 48),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        Divider(height: 1, color: docColors.hairline),
+        const SizedBox(height: AppSpacing.xs),
         const SizedBox(height: AppSpacing.xs),
         _FolderOptionTile(
           icon: Symbols.edit_rounded,
@@ -197,7 +198,7 @@ class _FolderOptionTile extends StatelessWidget {
           ? null
           : Text(
               subtitle!,
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
       onTap: onTap,
     );

@@ -33,9 +33,7 @@ class AllDocumentsScreen extends ConsumerWidget {
     final SortOption sortOption = ref.watch(homeSortProvider);
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
-    final bool showTags = ref.watch(
-      settingsProvider.select((s) => s.tags),
-    );
+    final bool showTags = ref.watch(settingsProvider.select((s) => s.tags));
     final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
     final Map<String, Tag> tagsById = <String, Tag>{
       for (final Tag t in allTags) t.id: t,
@@ -67,6 +65,7 @@ class AllDocumentsScreen extends ConsumerWidget {
                     .selectAll(docs.map((ScanDocument d) => d.id)),
               )
             : BackTitleBar(
+                large: true,
                 title: 'All documents',
                 subtitle:
                     '${docs.length} ${docs.length == 1 ? 'document' : 'documents'}',
@@ -90,47 +89,49 @@ class AllDocumentsScreen extends ConsumerWidget {
               )
             else
               Positioned.fill(
-              child: CustomScrollView(
-                slivers: <Widget>[
-                  if (!isSelecting)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenMargin,
-                        AppSpacing.md,
-                        AppSpacing.screenMargin,
-                        AppSpacing.sm,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: FolderControlsRow(
-                          sortOption: sortOption,
-                          viewMode: viewMode,
-                          onSortTap: () => SortSheet.showForHome(context, ref),
-                          onViewModeToggle: () =>
-                              ref.read(homeViewModeProvider.notifier).toggle(),
+                child: CustomScrollView(
+                  slivers: <Widget>[
+                    if (!isSelecting)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screenMargin,
+                          AppSpacing.md,
+                          AppSpacing.screenMargin,
+                          AppSpacing.sm,
                         ),
+                        sliver: SliverToBoxAdapter(
+                          child: FolderControlsRow(
+                            sortOption: sortOption,
+                            viewMode: viewMode,
+                            onSortTap: () =>
+                                SortSheet.showForHome(context, ref),
+                            onViewModeToggle: () => ref
+                                .read(homeViewModeProvider.notifier)
+                                .toggle(),
+                          ),
+                        ),
+                      )
+                    else
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppSpacing.md),
                       ),
-                    )
-                  else
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: AppSpacing.md),
+                    FolderDocumentsSliver(
+                      docs: docs,
+                      viewMode: viewMode,
+                      isSelecting: isSelecting,
+                      selectedIds: selection.selectedIds,
+                      showTags: showTags,
+                      tagsById: tagsById,
+                      onToggleSelectDoc: (ScanDocument doc) =>
+                          ref.read(selectionProvider.notifier).toggle(doc.id),
+                      onLongPressDoc: (ScanDocument doc) =>
+                          ref.read(selectionProvider.notifier).start(doc.id),
+                      onMoreTap: (ScanDocument doc) =>
+                          DocumentOptionsSheet.show(context, document: doc),
                     ),
-                  FolderDocumentsSliver(
-                    docs: docs,
-                    viewMode: viewMode,
-                    isSelecting: isSelecting,
-                    selectedIds: selection.selectedIds,
-                    showTags: showTags,
-                    tagsById: tagsById,
-                    onToggleSelectDoc: (ScanDocument doc) =>
-                        ref.read(selectionProvider.notifier).toggle(doc.id),
-                    onLongPressDoc: (ScanDocument doc) =>
-                        ref.read(selectionProvider.notifier).start(doc.id),
-                    onMoreTap: (ScanDocument doc) =>
-                        DocumentOptionsSheet.show(context, document: doc),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             if (isSelecting)
               Positioned(
                 left: 0,

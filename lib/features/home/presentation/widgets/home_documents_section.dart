@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -75,7 +74,6 @@ class HomeDocumentsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DocColors docColors = context.docColors;
     final DateTime referenceDate = ref.watch(libraryClockProvider)();
 
     if (recentHidden) {
@@ -84,14 +82,13 @@ class HomeDocumentsSection extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: AppRadii.roundedCard,
-          border: Border.all(color: docColors.hairline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
               'Recent documents are hidden',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodyMd.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: AppSpacing.xs),
             Align(
@@ -133,8 +130,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                       headerTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.headlineSm.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: AppTypography.sectionTitle.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
@@ -153,33 +149,29 @@ class HomeDocumentsSection extends ConsumerWidget {
             // Date sort chip
             Material(
               color: Theme.of(context).cardTheme.color,
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadii.roundedPill,
-                side: BorderSide(color: docColors.hairline),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedPill),
               child: InkWell(
                 onTap: () => SortSheet.showForHome(context, ref),
                 borderRadius: AppRadii.roundedPill,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                    horizontal: 14,
+                    vertical: 10,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
                         sortOption.shortLabel,
-                        style: AppTypography.labelSm.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w500,
+                        style: AppTypography.labelMd.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(width: 2),
-                      const Icon(
+                      Icon(
                         Symbols.expand_more_rounded,
                         size: 16,
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     ],
                   ),
@@ -193,10 +185,10 @@ class HomeDocumentsSection extends ConsumerWidget {
         // Collection representation
         if (documents.isEmpty && activeTag != null)
           EmptyState(
-            illustration: const Icon(
+            illustration: Icon(
               Symbols.label_off_rounded,
               size: 48,
-              color: AppColors.textMuted,
+              color: context.mutedText,
             ),
             title: 'No documents with this tag',
             description: 'Try clearing the filter or tagging more scans.',
@@ -245,7 +237,11 @@ class HomeDocumentsSection extends ConsumerWidget {
                     onToggleSelectDoc?.call(doc);
                     return;
                   }
-                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  final bool ok = await requireDocumentUnlock(
+                    context,
+                    ref,
+                    doc,
+                  );
                   if (ok && context.mounted) {
                     context.push('${AppRoutes.pageManager}?id=${doc.id}');
                   }
@@ -302,7 +298,11 @@ class HomeDocumentsSection extends ConsumerWidget {
                     onToggleSelectDoc?.call(doc);
                     return;
                   }
-                  final bool ok = await requireDocumentUnlock(context, ref, doc);
+                  final bool ok = await requireDocumentUnlock(
+                    context,
+                    ref,
+                    doc,
+                  );
                   if (ok && context.mounted) {
                     context.push('${AppRoutes.pageManager}?id=${doc.id}');
                   }
@@ -332,7 +332,7 @@ class HomeDocumentsSection extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMd.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: context.docColors.link,
                 ),
               ),
             ),

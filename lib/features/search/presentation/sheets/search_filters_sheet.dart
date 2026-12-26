@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -102,7 +100,7 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            _sectionLabel(context, 'TYPE'),
+            _sectionLabel(context, 'Type'),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.sm,
@@ -129,7 +127,7 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            _sectionLabel(context, 'FOLDER'),
+            _sectionLabel(context, 'Folder'),
             const SizedBox(height: AppSpacing.xs),
             SettingsTile(
               title: 'Folder',
@@ -139,7 +137,7 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            _sectionLabel(context, 'DATE'),
+            _sectionLabel(context, 'Date'),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.sm,
@@ -160,7 +158,7 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            _sectionLabel(context, 'SORT BY'),
+            _sectionLabel(context, 'Sort by'),
             const SizedBox(height: AppSpacing.xs),
             for (final MapEntry<SearchSort, String> entry
                 in const <MapEntry<SearchSort, String>>[
@@ -210,10 +208,7 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
   Widget _sectionLabel(BuildContext context, String label) {
     return Text(
       label,
-      style: AppTypography.labelSm.copyWith(
-        color: AppColors.textMuted,
-        letterSpacing: 0.7,
-      ),
+      style: AppTypography.labelSm.copyWith(color: context.mutedText),
     );
   }
 }
@@ -231,26 +226,10 @@ class _SheetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: docColors.primaryTint,
-      backgroundColor: Theme.of(context).cardTheme.color,
-      side: BorderSide(
-        color: selected
-            ? Theme.of(context).colorScheme.primary
-            : docColors.hairline,
-      ),
-      labelStyle: AppTypography.labelMd.copyWith(
-        color: selected
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.onSurface,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.roundedPill),
     );
   }
 }

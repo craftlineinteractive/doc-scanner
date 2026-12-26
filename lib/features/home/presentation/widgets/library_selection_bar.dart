@@ -41,14 +41,8 @@ class LibrarySelectionBar extends ConsumerWidget {
         documentIds: selectedIds,
         onMoved: () => ref.read(selectionProvider.notifier).clear(),
       ),
-      onDelete: () => BulkDeleteDialog.show(
-        context,
-        documentIds: selectedIds,
-      ),
-      onMore: () => SelectionMoreSheet.show(
-        context,
-        selectedIds: selectedIds,
-      ),
+      onDelete: () => BulkDeleteDialog.show(context, documentIds: selectedIds),
+      onMore: () => SelectionMoreSheet.show(context, selectedIds: selectedIds),
     );
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
+import '../../../../core/theme/doc_colors.dart';
 
 /// Selectable destination folder row inside [MoveToFolderSheet].
 class DestinationFolderRow extends StatelessWidget {
@@ -71,7 +71,7 @@ class DestinationFolderRow extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+          style: AppTypography.bodySm.copyWith(color: context.mutedText),
         ),
         trailing: Icon(
           isSelected
@@ -79,7 +79,7 @@ class DestinationFolderRow extends StatelessWidget {
               : Symbols.radio_button_unchecked_rounded,
           color: isSelected
               ? Theme.of(context).colorScheme.primary
-              : AppColors.textMuted,
+              : context.mutedText,
         ),
         onTap: onTap,
       ),

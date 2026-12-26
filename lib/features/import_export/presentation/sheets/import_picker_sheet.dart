@@ -91,11 +91,8 @@ class _ImportPickerSheetState extends ConsumerState<ImportPickerSheet> {
                             vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
-                            color: checked ? doc.primaryTint : colors.surface,
+                            color: doc.surfaceSubdued,
                             borderRadius: AppRadii.roundedCard,
-                            border: Border.all(
-                              color: checked ? colors.primary : doc.hairline,
-                            ),
                           ),
                           child: Row(
                             children: <Widget>[

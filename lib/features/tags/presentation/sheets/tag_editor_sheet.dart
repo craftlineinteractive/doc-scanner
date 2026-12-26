@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -18,11 +17,7 @@ import '../../domain/tag_rules.dart';
 
 /// Keyboard-safe bottom sheet for creating, renaming, or recolouring a tag.
 class TagEditorSheet extends ConsumerStatefulWidget {
-  const TagEditorSheet({
-    super.key,
-    this.editingTag,
-    this.initialName,
-  });
+  const TagEditorSheet({super.key, this.editingTag, this.initialName});
 
   final Tag? editingTag;
   final String? initialName;
@@ -42,10 +37,7 @@ class TagEditorSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       child: UncontrolledProviderScope(
         container: container,
-        child: TagEditorSheet(
-          editingTag: editingTag,
-          initialName: initialName,
-        ),
+        child: TagEditorSheet(editingTag: editingTag, initialName: initialName),
       ),
     );
   }
@@ -64,7 +56,8 @@ class _TagEditorSheetState extends ConsumerState<TagEditorSheet> {
     _nameController = TextEditingController(
       text: widget.editingTag?.name ?? widget.initialName ?? '',
     );
-    _colorKey = widget.editingTag?.colorKey ?? FolderStyleTokens.colorKeys.first;
+    _colorKey =
+        widget.editingTag?.colorKey ?? FolderStyleTokens.colorKeys.first;
   }
 
   @override
@@ -104,13 +97,11 @@ class _TagEditorSheetState extends ConsumerState<TagEditorSheet> {
             ],
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text('Tag name', style: AppTypography.labelMd),
-                ),
+                Expanded(child: Text('Tag name', style: AppTypography.labelMd)),
                 Text(
                   '${_nameController.text.length}/${TagLimits.maxTagNameLength}',
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
               ],

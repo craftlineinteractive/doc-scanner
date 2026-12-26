@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -30,9 +29,7 @@ class ManageTagsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Tag> tags = ref.watch(tagsStoreProvider).tags;
     final Map<String, int> counts = ref.watch(activeTagCountsProvider);
-    final bool tagsEnabled = ref.watch(
-      settingsProvider.select((s) => s.tags),
-    );
+    final bool tagsEnabled = ref.watch(settingsProvider.select((s) => s.tags));
 
     if (initialState != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -55,7 +52,7 @@ class ManageTagsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: const BackTitleBar(title: 'Manage Tags'),
+      appBar: const BackTitleBar(large: true, title: 'Manage Tags'),
       body: Column(
         children: <Widget>[
           Padding(
@@ -69,9 +66,7 @@ class ManageTagsScreen extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 '${tags.length} of ${TagLimits.maxTags} tags',
-                style: AppTypography.labelMd.copyWith(
-                  color: AppColors.textMuted,
-                ),
+                style: AppTypography.labelMd.copyWith(color: context.mutedText),
               ),
             ),
           ),
@@ -112,12 +107,15 @@ class ManageTagsScreen extends ConsumerWidget {
                               message:
                                   'Turn on Tags in Settings to filter by tag',
                               undoLabel: 'Settings',
-                              onUndo: () =>
-                                  GoRouter.maybeOf(context)?.push(AppRoutes.settings),
+                              onUndo: () => GoRouter.maybeOf(
+                                context,
+                              )?.push(AppRoutes.settings),
                             );
                             return;
                           }
-                          ref.read(homeTagFilterProvider.notifier).select(tag.id);
+                          ref
+                              .read(homeTagFilterProvider.notifier)
+                              .select(tag.id);
                           GoRouter.maybeOf(context)?.go(AppRoutes.home);
                         },
                         onRename: () =>
@@ -192,10 +190,7 @@ class _TagManageRow extends StatelessWidget {
 
     return Material(
       color: Theme.of(context).cardTheme.color,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadii.roundedCard,
-        side: BorderSide(color: docColors.hairline),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedCard),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: onTap,
@@ -216,7 +211,7 @@ class _TagManageRow extends StatelessWidget {
         ),
         subtitle: Text(
           '$docCount ${docCount == 1 ? 'document' : 'documents'}',
-          style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+          style: AppTypography.bodySm.copyWith(color: context.mutedText),
         ),
         trailing: PopupMenuButton<String>(
           tooltip: 'Tag options',
@@ -227,10 +222,7 @@ class _TagManageRow extends StatelessWidget {
             if (value == 'delete') onDelete();
           },
           itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-            const PopupMenuItem<String>(
-              value: 'rename',
-              child: Text('Rename'),
-            ),
+            const PopupMenuItem<String>(value: 'rename', child: Text('Rename')),
             const PopupMenuItem<String>(
               value: 'color',
               child: Text('Change colour'),

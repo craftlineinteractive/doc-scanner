@@ -27,8 +27,9 @@ class LocalBackupScreen extends ConsumerWidget {
   const LocalBackupScreen({super.key});
 
   Future<void> _pickFrequency(BuildContext context, WidgetRef ref) async {
-    final LocalAutoBackupFrequency current =
-        ref.read(localBackupSettingsProvider).autoFrequency;
+    final LocalAutoBackupFrequency current = ref
+        .read(localBackupSettingsProvider)
+        .autoFrequency;
     final LocalAutoBackupFrequency? chosen =
         await RadioDialog.show<LocalAutoBackupFrequency>(
           context: context,
@@ -156,7 +157,7 @@ class LocalBackupScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Local Backup'),
+            const BackTitleBar(large: true, title: 'Local Backup'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -180,6 +181,7 @@ class LocalBackupScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   SettingsSection(
+                    isInset: false,
                     title: 'Schedule & Retention',
                     children: <Widget>[
                       SettingsTile(
@@ -223,11 +225,8 @@ class LocalBackupScreen extends ConsumerWidget {
                       LocalBackupTile(
                         backup: b,
                         onRestore: () => _restoreBackup(context, ref, b),
-                        onShare: () => showStubNotice(
-                          context,
-                          StubKind.share,
-                          'Share',
-                        ),
+                        onShare: () =>
+                            showStubNotice(context, StubKind.share, 'Share'),
                         onDelete: () => _deleteBackup(context, ref, b),
                       ),
                       const SizedBox(height: AppSpacing.sm),

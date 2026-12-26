@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
+import '../../../../core/widgets/chips/app_choice_chip.dart';
 import '../../../../core/widgets/chips/tag_chip.dart';
 import '../../../tags/application/tags_store.dart';
 import '../../../tags/domain/tag.dart';
@@ -19,48 +17,16 @@ class HomeTagsRow extends ConsumerWidget {
     final List<Tag> tags = ref.watch(tagsStoreProvider).tags;
     final String? activeTagId = ref.watch(homeTagFilterProvider);
     final Map<String, int> counts = ref.watch(activeTagCountsProvider);
-    final DocColors docColors = context.docColors;
-    final Color primary = Theme.of(context).colorScheme.primary;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: <Widget>[
-          Semantics(
-            button: true,
+          AppChoiceChip(
+            label: 'All',
+            semanticLabel: 'All tags',
             selected: activeTagId == null,
-            label: 'All tags',
-            child: InkWell(
-              onTap: () => ref.read(homeTagFilterProvider.notifier).clear(),
-              borderRadius: AppRadii.roundedPill,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: activeTagId == null
-                      ? docColors.primaryTint
-                      : Theme.of(context).cardTheme.color,
-                  borderRadius: AppRadii.roundedPill,
-                  border: Border.all(
-                    color: activeTagId == null ? primary : docColors.hairline,
-                    width: activeTagId == null ? 1.5 : 1,
-                  ),
-                ),
-                child: Text(
-                  'All',
-                  style: AppTypography.labelMd.copyWith(
-                    color: activeTagId == null
-                        ? primary
-                        : Theme.of(context).colorScheme.onSurface,
-                    fontWeight: activeTagId == null
-                        ? FontWeight.w700
-                        : FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+            onTap: () => ref.read(homeTagFilterProvider.notifier).clear(),
           ),
           for (final Tag tag in tags) ...<Widget>[
             const SizedBox(width: AppSpacing.xs),
@@ -69,35 +35,16 @@ class HomeTagsRow extends ConsumerWidget {
               colorKey: tag.colorKey,
               count: counts[tag.id] ?? 0,
               selected: activeTagId == tag.id,
-              onTap: () => ref.read(homeTagFilterProvider.notifier).select(tag.id),
+              onTap: () =>
+                  ref.read(homeTagFilterProvider.notifier).select(tag.id),
             ),
           ],
           const SizedBox(width: AppSpacing.xs),
-          Semantics(
-            button: true,
-            label: 'Manage tags',
-            child: InkWell(
-              onTap: () => GoRouter.maybeOf(context)?.push(AppRoutes.manageTags),
-              borderRadius: AppRadii.roundedPill,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardTheme.color,
-                  borderRadius: AppRadii.roundedPill,
-                  border: Border.all(color: docColors.hairline),
-                ),
-                child: Text(
-                  'Manage',
-                  style: AppTypography.labelMd.copyWith(
-                    color: primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+          AppChoiceChip(
+            label: 'Manage',
+            semanticLabel: 'Manage tags',
+            selected: false,
+            onTap: () => GoRouter.maybeOf(context)?.push(AppRoutes.manageTags),
           ),
         ],
       ),

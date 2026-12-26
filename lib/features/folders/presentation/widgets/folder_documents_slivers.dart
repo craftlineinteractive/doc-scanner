@@ -8,7 +8,6 @@ import '../../../../features/app_lock/application/app_lock_providers.dart';
 import '../../../../features/app_lock/domain/document_lock_rules.dart';
 import '../../../../features/app_lock/presentation/utils/document_unlock_gate.dart';
 import '../../../../features/tags/domain/tag.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -37,17 +36,12 @@ class FolderControlsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Material(
           color: Theme.of(context).cardTheme.color,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.roundedPill,
-            side: BorderSide(color: docColors.hairline),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.roundedPill),
           child: InkWell(
             onTap: onSortTap,
             borderRadius: AppRadii.roundedPill,
@@ -62,15 +56,15 @@ class FolderControlsRow extends StatelessWidget {
                   Text(
                     sortOption.shortLabel,
                     style: AppTypography.labelSm.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.mutedText,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(
+                  Icon(
                     Symbols.expand_more_rounded,
                     size: 16,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ],
               ),

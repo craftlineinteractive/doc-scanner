@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -39,8 +38,6 @@ class StorageHeaderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: doc.hairline),
-        boxShadow: AppShadows.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

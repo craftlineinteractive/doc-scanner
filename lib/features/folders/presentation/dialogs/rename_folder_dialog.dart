@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/name_validator.dart';
@@ -98,13 +96,12 @@ class _RenameFolderDialogState extends ConsumerState<RenameFolderDialog> {
           errorStyle: AppTypography.bodySm.copyWith(
             color: docColors.destructive,
           ),
-          border: OutlineInputBorder(borderRadius: AppRadii.roundedInput),
         ),
       ),
       actions: <Widget>[
         TextActionButton(
           label: 'Cancel',
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(false),
         ),
         TextActionButton(

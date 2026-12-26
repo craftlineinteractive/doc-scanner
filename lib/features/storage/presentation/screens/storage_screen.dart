@@ -5,7 +5,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/dialogs/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
@@ -40,14 +39,16 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final bool? confirmed = await ConfirmDialog.show(
       context: context,
       title: 'Clear cache?',
-      message: 'Temporary files will be deleted. Your documents are not affected.',
+      message:
+          'Temporary files will be deleted. Your documents are not affected.',
       cancelLabel: 'Cancel',
       confirmLabel: 'Clear',
       isDestructive: false,
     );
     if (confirmed == true && context.mounted) {
-      final bool cleared =
-          await ref.read(storageControllerProvider.notifier).clearCache();
+      final bool cleared = await ref
+          .read(storageControllerProvider.notifier)
+          .clearCache();
       if (cleared && context.mounted) {
         showAppSnackbar(context: context, message: 'Cache cleared');
       }
@@ -59,13 +60,12 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final StorageUsage usage = ref.watch(storageUsageProvider);
     final double? freeMb = ref.watch(effectiveFreeMbProvider);
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final DocColors doc = context.docColors;
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Storage'),
+            const BackTitleBar(large: true, title: 'Storage'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -77,15 +77,12 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: AppRadii.roundedCard,
-                      border: Border.all(color: doc.hairline),
                     ),
                     child: Column(
                       children: StorageCategory.values
                           .map(
-                            (StorageCategory c) => StorageLegendRow(
-                              category: c,
-                              usage: usage,
-                            ),
+                            (StorageCategory c) =>
+                                StorageLegendRow(category: c, usage: usage),
                           )
                           .toList(),
                     ),
@@ -102,6 +99,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   SettingsSection(
+                    isInset: false,
                     title: 'Manage storage',
                     children: <Widget>[
                       SettingsTile(

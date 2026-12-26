@@ -73,13 +73,11 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         RenameFolderDialog.show(context, folder: folder);
         break;
       case 'delete':
-        DeleteFolderDialog.show(
-          context,
-          folder: folder,
-          itemCount: count,
-        ).then((bool deleted) {
-          if (deleted && mounted) _handleDeleted();
-        });
+        DeleteFolderDialog.show(context, folder: folder, itemCount: count).then(
+          (bool deleted) {
+            if (deleted && mounted) _handleDeleted();
+          },
+        );
         break;
       case 'sort':
         SortSheet.showForFolder(context, ref);

@@ -33,17 +33,19 @@ class DocumentImportExportScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const BackTitleBar(title: 'Import and Export'),
+            const BackTitleBar(large: true, title: 'Import and Export'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: <Widget>[
                   SettingsSection(
+                    isInset: false,
                     title: 'Import',
                     children: <Widget>[
                       SettingsTile(
                         title: 'Import PDFs and images',
-                        subtitle: 'Supported: PDF, JPG, PNG, WebP (up to 200 MB)',
+                        subtitle:
+                            'Supported: PDF, JPG, PNG, WebP (up to 200 MB)',
                         icon: const Icon(Symbols.upload_file_rounded),
                         onTap: () => runImportFilesFlow(context),
                       ),
@@ -57,6 +59,7 @@ class DocumentImportExportScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   SettingsSection(
+                    isInset: false,
                     title: 'Export',
                     children: <Widget>[
                       SettingsTile(

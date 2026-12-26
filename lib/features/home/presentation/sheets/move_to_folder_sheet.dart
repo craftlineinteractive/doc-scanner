@@ -4,7 +4,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -23,11 +22,7 @@ const String _rootLocationKey = '__root__';
 
 /// Tall bottom sheet allowing single or bulk document moves to root or a folder.
 class MoveToFolderSheet extends ConsumerStatefulWidget {
-  const MoveToFolderSheet({
-    super.key,
-    required this.documentIds,
-    this.onMoved,
-  });
+  const MoveToFolderSheet({super.key, required this.documentIds, this.onMoved});
 
   final Set<String> documentIds;
   final VoidCallback? onMoved;
@@ -140,7 +135,7 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: docColors.primaryTint,
+                  color: docColors.surfaceSubdued,
                   borderRadius: AppRadii.roundedInput,
                 ),
                 child: Icon(
@@ -157,7 +152,7 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
               ),
               onTap: _openNewFolder,
             ),
-            Divider(height: 1, color: docColors.hairline),
+            const SizedBox(height: AppSpacing.xs),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -165,7 +160,7 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
                   if (showRoot)
                     DestinationFolderRow(
                       icon: Symbols.folder_open_rounded,
-                      accentColor: AppColors.textMuted,
+                      accentColor: context.mutedText,
                       tintColor: docColors.surfaceSubdued,
                       title: 'Uncategorized',
                       subtitle: '${library.rootDocuments.length} items',

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -47,7 +45,6 @@ class SearchResultsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SearchResponse response = uiState.response;
     final int visibleCount = response.results.length;
-    final DocColors docColors = context.docColors;
     final bool hasPin = ref.watch(pinVaultProvider).hasPin;
     final Set<String> sessionUnlocked = ref.watch(
       sessionUnlockedDocumentsProvider,
@@ -69,13 +66,14 @@ class SearchResultsView extends ConsumerWidget {
           ),
           child: Row(
             children: <Widget>[
-              Text(
-                '$visibleCount ${visibleCount == 1 ? 'result' : 'results'}',
-                style: AppTypography.labelMd.copyWith(
-                  color: AppColors.textMuted,
+              Expanded(
+                child: Text(
+                  '$visibleCount ${visibleCount == 1 ? 'result' : 'results'}',
+                  style: AppTypography.labelMd.copyWith(
+                    color: context.mutedText,
+                  ),
                 ),
               ),
-              const Spacer(),
               TextActionButton(
                 label: 'Filters',
                 icon: const Icon(Symbols.tune_rounded),
@@ -107,24 +105,6 @@ class SearchResultsView extends ConsumerWidget {
                         label: Text('${entry.value} $count'),
                         selected: selected,
                         onSelected: (_) => onSelectTypeFilter(entry.key),
-                        selectedColor: docColors.primaryTint,
-                        backgroundColor: Theme.of(context).cardTheme.color,
-                        side: BorderSide(
-                          color: selected
-                              ? Theme.of(context).colorScheme.primary
-                              : docColors.hairline,
-                        ),
-                        labelStyle: AppTypography.labelMd.copyWith(
-                          color: selected
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurface,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                        ),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: AppRadii.roundedPill,
-                        ),
                       ),
                     ),
                   );
@@ -149,7 +129,8 @@ class SearchResultsView extends ConsumerWidget {
               final ScanDocument? doc = item.isFolder
                   ? null
                   : docsById[item.id];
-              final bool hideThumb = doc != null &&
+              final bool hideThumb =
+                  doc != null &&
                   !thumbnailVisible(
                     isLocked: doc.isLocked,
                     hasPin: hasPin,

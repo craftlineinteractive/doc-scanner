@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/doc_colors.dart';
 
 /// Magnifying glass over an empty document illustration for Search no-results state.
@@ -33,8 +32,6 @@ class SearchEmptyIllustration extends StatelessWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).cardTheme.color ?? Colors.white,
               borderRadius: AppRadii.roundedCard,
-              border: Border.all(color: docColors.hairline),
-              boxShadow: AppShadows.level1,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,11 +78,10 @@ class SearchEmptyIllustration extends StatelessWidget {
                   color: Theme.of(context).cardTheme.color ?? Colors.white,
                   width: 3,
                 ),
-                boxShadow: AppShadows.level2,
               ),
-              child: const Icon(
+              child: Icon(
                 Symbols.search_off_rounded,
-                color: Colors.white,
+                color: context.docColors.onAccent,
                 size: 22,
               ),
             ),

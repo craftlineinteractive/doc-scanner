@@ -40,8 +40,7 @@ class HomeFoldersSection extends StatelessWidget {
               children: <Widget>[
                 Text(
                   AppStrings.folders,
-                  style: AppTypography.headlineSm.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: AppTypography.sectionTitle.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -51,7 +50,7 @@ class HomeFoldersSection extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Symbols.create_new_folder_rounded, size: 20),
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).colorScheme.onSurface,
               tooltip: 'New folder',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: () => NewFolderSheet.show(context),
@@ -71,15 +70,19 @@ class HomeFoldersSection extends StatelessWidget {
                   return const Expanded(child: SizedBox.shrink());
                 }
                 final ScanFolder folder = folders[index];
-                final (Color accent, Color pastel) =
-                    FolderStyleTokens.resolveColors(
-                      folder.categoryColorKey,
-                      docColors,
-                    );
+                final (
+                  Color accent,
+                  Color pastel,
+                ) = FolderStyleTokens.resolveColors(
+                  folder.categoryColorKey,
+                  docColors,
+                );
 
                 return Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(right: col < 2 ? AppSpacing.sm : 0),
+                    padding: EdgeInsets.only(
+                      right: col < 2 ? AppSpacing.sm : 0,
+                    ),
                     child: FolderTile(
                       title: folder.name,
                       itemCountText: folder.summaryText,

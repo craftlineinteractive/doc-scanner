@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -99,17 +97,18 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
     final NavigatorState nav = Navigator.of(context);
     final BuildContext host = nav.context;
     nav.pop(true);
-    final ScanDocument? merged = await runAsyncLibraryOpWithProgress<ScanDocument?>(
-      hostContext: host,
-      title: 'Merging documents...',
-      subtitle: 'Combining $docCount documents',
-      action: (cancelToken) => store.mergeDocumentsAsync(
-        _orderedIds,
-        name: validation.trimmed,
-        keepOriginals: _keepOriginals,
-        cancelToken: cancelToken,
-      ),
-    );
+    final ScanDocument? merged =
+        await runAsyncLibraryOpWithProgress<ScanDocument?>(
+          hostContext: host,
+          title: 'Merging documents...',
+          subtitle: 'Combining $docCount documents',
+          action: (cancelToken) => store.mergeDocumentsAsync(
+            _orderedIds,
+            name: validation.trimmed,
+            keepOriginals: _keepOriginals,
+            cancelToken: cancelToken,
+          ),
+        );
     if (merged == null || !host.mounted) return;
     selection.clear();
     showAppSnackbar(
@@ -163,9 +162,6 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
                   errorStyle: AppTypography.bodySm.copyWith(
                     color: docColors.destructive,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: AppRadii.roundedInput,
-                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -188,25 +184,21 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
                       ),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: docColors.hairline),
-                        ),
-                      ),
+                      decoration: BoxDecoration(),
                       child: Row(
                         children: <Widget>[
                           ReorderableDragStartListener(
                             index: index,
                             child: Semantics(
                               label: 'Reorder ${doc.title}',
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 40,
                                 height: 48,
                                 child: Center(
                                   child: Icon(
                                     Symbols.drag_handle_rounded,
                                     size: 20,
-                                    color: AppColors.textMuted,
+                                    color: context.mutedText,
                                   ),
                                 ),
                               ),
@@ -222,10 +214,10 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           if (doc.isLocked) ...<Widget>[
-                            const Icon(
+                            Icon(
                               Symbols.lock_rounded,
                               size: 16,
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                             const SizedBox(width: AppSpacing.xs),
                           ],
@@ -244,7 +236,7 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
                           Text(
                             '${doc.pageCount} pgs',
                             style: AppTypography.bodySm.copyWith(
-                              color: AppColors.textMuted,
+                              color: context.mutedText,
                             ),
                           ),
                         ],
@@ -274,7 +266,7 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
       actions: <Widget>[
         TextActionButton(
           label: AppStrings.cancel,
-          color: AppColors.textMuted,
+          color: context.mutedText,
           onPressed: () => Navigator.of(context).pop(false),
         ),
         TextActionButton(

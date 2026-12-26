@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../domain/trash_item.dart';
+import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../../core/widgets/sheets/sheet_option_tile.dart';
 
 /// Bottom sheet presenting quick actions for a single trash item.
 class TrashItemOptionsSheet extends StatelessWidget {
@@ -35,69 +36,26 @@ class TrashItemOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DocColors docColors = context.docColors;
-    final Color surface =
-        Theme.of(context).cardTheme.color ??
-        Theme.of(context).colorScheme.surface;
-    final Color onSurface = Theme.of(context).colorScheme.onSurface;
-    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
-
-    return Material(
-      color: surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      child: SafeArea(
-        top: false,
+    return AppBottomSheet(
+      title: 'Item options',
+      onClose: () => Navigator.of(context).pop(),
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                'ITEM OPTIONS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: muted,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-            Divider(height: 1, color: docColors.hairline),
-            ListTile(
-              leading: Icon(
-                Symbols.restore_from_trash_rounded,
-                color: Theme.of(context).colorScheme.primary,
-                size: 22,
-              ),
-              title: Text(
-                'Restore',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: onSurface,
-                ),
-              ),
+            SheetOptionTile(
+              icon: Symbols.restore_from_trash_rounded,
+              label: 'Restore',
+              showChevron: false,
               onTap: () {
                 Navigator.of(context).pop();
                 onRestore();
               },
             ),
-            Divider(height: 1, color: docColors.hairline),
-            ListTile(
-              leading: Icon(
-                Symbols.delete_forever_rounded,
-                color: docColors.destructive,
-                size: 22,
-              ),
-              title: Text(
-                'Delete forever',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: docColors.destructiveText,
-                ),
-              ),
+            SheetOptionTile(
+              icon: Symbols.delete_forever_rounded,
+              label: 'Delete forever',
+              isDestructive: true,
               onTap: () {
                 Navigator.of(context).pop();
                 onDeleteForever();

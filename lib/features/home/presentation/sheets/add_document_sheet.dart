@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -56,7 +55,7 @@ class AddDocumentSheet extends ConsumerWidget {
             tagColor: docColors.success,
             icon: const Icon(Symbols.photo_library_rounded),
             iconColor: Theme.of(context).colorScheme.primary,
-            iconBackgroundColor: docColors.primaryTint,
+            iconBackgroundColor: docColors.surfaceSubdued,
             onTap: () => _runAfterClosing(context, runImportGalleryFlow),
           ),
           if (photosDenied) ...<Widget>[
@@ -113,7 +112,7 @@ class AddDocumentSheet extends ConsumerWidget {
                       child: Text(
                         'AI auto-cropping active for all imports',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                           fontSize: 12,
                         ),
                         overflow: TextOverflow.ellipsis,

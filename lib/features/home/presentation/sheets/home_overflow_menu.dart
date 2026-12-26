@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -94,11 +93,10 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadii.roundedCard,
-        boxShadow: AppShadows.level3,
-        border: Border.all(color: docColors.hairline),
+        borderRadius: AppRadii.roundedCardLarge,
+        boxShadow: AppShadows.floating,
       ),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -113,17 +111,16 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
                 Expanded(
                   child: Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Symbols.picture_as_pdf_rounded,
                         size: 20,
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Flexible(
                         child: Text(
                           'Export Preset',
-                          style: AppTypography.labelMd.copyWith(
-                            fontWeight: FontWeight.w500,
+                          style: AppTypography.rowTitle.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -141,7 +138,6 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
               ],
             ),
           ),
-          _buildDivider(),
 
           // Import expandable row
           InkWell(
@@ -149,23 +145,22 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
-                vertical: 8,
+                vertical: 12,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Symbols.drive_folder_upload_rounded,
                         size: 20,
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
                         'Import',
-                        style: AppTypography.labelMd.copyWith(
-                          fontWeight: FontWeight.w500,
+                        style: AppTypography.rowTitle.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
@@ -176,7 +171,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
                         ? Symbols.expand_more_rounded
                         : Symbols.chevron_right_rounded,
                     size: 18,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ],
               ),
@@ -215,7 +210,6 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
               context.push(AppRoutes.pdfToolsHub);
             },
           ),
-          _buildDivider(),
 
           // Sort By
           _buildMenuItem(
@@ -223,7 +217,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             label: 'Sort By',
             trailing: Text(
               sortOption.shortLabel,
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
             onTap: () {
               final NavigatorState navigator = Navigator.of(context);
@@ -252,7 +246,6 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
               NewFolderSheet.show(navigator.context);
             },
           ),
-          _buildDivider(),
 
           // Sync Now
           _buildMenuItem(
@@ -281,7 +274,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: docColors.hairline,
+                color: docColors.surfaceSubdued,
                 borderRadius: AppRadii.roundedPill,
               ),
               child: Text(
@@ -313,7 +306,7 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: 9,
+          vertical: 12,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -321,13 +314,12 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
             Expanded(
               child: Row(
                 children: <Widget>[
-                  Icon(icon, size: 20, color: AppColors.textMuted),
+                  Icon(icon, size: 20, color: context.mutedText),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Text(
                       label,
-                      style: AppTypography.labelMd.copyWith(
-                        fontWeight: FontWeight.w500,
+                      style: AppTypography.rowTitle.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                       maxLines: 1,
@@ -355,37 +347,31 @@ class _HomeOverflowMenuState extends ConsumerState<HomeOverflowMenu> {
         } else if (label == 'Files (PDF, Doc)') {
           runImportFilesFlow(navigator.context);
         } else if (label == 'ID Badge') {
-          GoRouter.of(navigator.context).push('${AppRoutes.camera}?mode=idCard');
+          GoRouter.of(
+            navigator.context,
+          ).push('${AppRoutes.camera}?mode=idCard');
         } else {
           GoRouter.of(
             navigator.context,
           ).push('${AppRoutes.camera}?mode=photo&dialog=photo');
         }
       },
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: AppRadii.roundedPill,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isPrimary ? docColors.primaryTint : docColors.hairline,
-          borderRadius: BorderRadius.circular(6),
+          color: isPrimary ? docColors.accentButton : docColors.surfaceSubdued,
+          borderRadius: AppRadii.roundedPill,
         ),
         child: Text(
           label,
           style: AppTypography.labelSm.copyWith(
-            fontWeight: FontWeight.w500,
             color: isPrimary
-                ? Theme.of(context).colorScheme.primary
+                ? docColors.onAccent
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 3),
-      child: Divider(color: AppColors.hairline, height: 1),
     );
   }
 }

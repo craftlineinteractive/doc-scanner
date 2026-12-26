@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -88,7 +87,7 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenMargin,
+              0,
               AppSpacing.xs,
               AppSpacing.md,
               AppSpacing.md,
@@ -121,10 +120,12 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
+                // Leaves room for the sheet's close button.
+                const SizedBox(width: 48),
               ],
             ),
           ),
-          Divider(height: 1, color: docColors.hairline),
+          const SizedBox(height: AppSpacing.xs),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.screenMargin),
@@ -137,7 +138,7 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                     Text(
                       group.title,
                       style: AppTypography.labelSm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -146,13 +147,15 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: docColors.surfaceSubdued,
                         borderRadius: AppRadii.roundedCard,
-                        border: Border.all(color: docColors.hairline),
                       ),
                       child: Column(
                         children: <Widget>[
-                          for (int i = 0; i < group.rows.length; i++) ...<Widget>[
-                            if (i > 0)
-                              Divider(height: 1, color: docColors.hairline),
+                          for (
+                            int i = 0;
+                            i < group.rows.length;
+                            i++
+                          ) ...<Widget>[
+                            if (i > 0) const SizedBox(height: AppSpacing.xs),
                             _DetailRowTile(row: group.rows[i]),
                           ],
                         ],
@@ -166,7 +169,7 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                       Text(
                         'Tags',
                         style: AppTypography.labelSm.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.mutedText,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -183,7 +186,7 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
                     Text(
                       'No tags assigned',
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.mutedText,
                       ),
                     )
                   else
@@ -199,7 +202,7 @@ class LibraryDocumentDetailsSheet extends ConsumerWidget {
               ),
             ),
           ),
-          Divider(height: 1, color: docColors.hairline),
+          const SizedBox(height: AppSpacing.xs),
           SafeArea(
             top: false,
             child: Padding(
@@ -268,7 +271,7 @@ class _DetailRowTile extends StatelessWidget {
             flex: 2,
             child: Text(
               row.label,
-              style: AppTypography.bodySm.copyWith(color: AppColors.textMuted),
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),

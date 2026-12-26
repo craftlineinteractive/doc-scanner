@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -29,8 +28,6 @@ class LocalBackupStatusCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: doc.hairline),
-        boxShadow: AppShadows.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -39,7 +36,7 @@ class LocalBackupStatusCard extends StatelessWidget {
             children: <Widget>[
               CircleAvatar(
                 radius: 22,
-                backgroundColor: doc.primaryTint,
+                backgroundColor: doc.surfaceSubdued,
                 child: Icon(Symbols.folder_zip_rounded, color: colors.primary),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -99,13 +96,12 @@ class LocalBackupTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: doc.hairline),
       ),
       child: Row(
         children: <Widget>[
           CircleAvatar(
             radius: 20,
-            backgroundColor: doc.primaryTint,
+            backgroundColor: doc.surfaceSubdued,
             child: Icon(
               Symbols.inventory_2_rounded,
               size: 20,
@@ -165,10 +161,7 @@ class LocalBackupTile extends StatelessWidget {
               ),
               PopupMenuItem<String>(
                 value: 'delete',
-                child: Text(
-                  'Delete',
-                  style: TextStyle(color: doc.destructive),
-                ),
+                child: Text('Delete', style: TextStyle(color: doc.destructive)),
               ),
             ],
           ),

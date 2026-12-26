@@ -95,7 +95,9 @@ Future<void> runPdfAsImageFlow(BuildContext context) async {
   final PdfSource? picked = await PdfSourcePickerSheet.pickSingle(context);
   if (picked == null || !context.mounted) return;
 
-  container.read(exportOptionsProvider.notifier).configure(
+  container
+      .read(exportOptionsProvider.notifier)
+      .configure(
         title: picked.baseName,
         pageCount: picked.pageCount,
         format: ExportFormat.jpg,

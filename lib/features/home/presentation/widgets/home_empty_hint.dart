@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -29,7 +28,6 @@ class HomeEmptyHint extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadii.roundedCard,
-        border: Border.all(color: docColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,21 +42,21 @@ class HomeEmptyHint extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Digitize receipts, ID cards, notes, or import existing files effortlessly.',
-            style: AppTypography.bodyMd.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodyMd.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: AppSpacing.md),
           _HintActionRow(
             icon: Symbols.photo_camera_rounded,
-            iconColor: colors.primary,
-            iconBg: docColors.primaryTint,
+            iconColor: colors.onSurface,
+            iconBg: Theme.of(context).cardTheme.color ?? docColors.primaryTint,
             label: AppStrings.hintCamera,
             onTap: onCameraTap ?? () => context.push(AppRoutes.camera),
           ),
           const SizedBox(height: AppSpacing.sm),
           _HintActionRow(
             icon: Symbols.add_photo_alternate_rounded,
-            iconColor: docColors.success,
-            iconBg: docColors.successTint,
+            iconColor: colors.onSurface,
+            iconBg: Theme.of(context).cardTheme.color ?? docColors.primaryTint,
             label: AppStrings.hintPlus,
             onTap: onImportTap ?? () => AddDocumentSheet.show(context),
           ),
@@ -124,10 +122,10 @@ class _HintActionRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Symbols.chevron_right_rounded,
                     size: 18,
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ],
               ),

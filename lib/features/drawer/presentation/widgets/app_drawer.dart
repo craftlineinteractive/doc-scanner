@@ -9,7 +9,6 @@ import '../../../../core/constants/app_config.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/navigation/drawer_header_signed_in.dart';
 import '../../../../core/widgets/navigation/drawer_header_signed_out.dart';
@@ -20,6 +19,7 @@ import '../../../support/domain/rating_rules.dart';
 import '../../../support/presentation/widgets/rate_app_dialog.dart';
 import '../../application/drawer_providers.dart';
 import '../../domain/drawer_user.dart';
+import '../../../../core/theme/app_radii.dart';
 
 /// Application navigation drawer containing user profile, premium upsell,
 /// categorized feature destinations, and app version details.
@@ -66,7 +66,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       child: Drawer(
         backgroundColor: Theme.of(context).cardTheme.color,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
+          borderRadius: AppRadii.drawerRadius,
         ),
         child: Column(
           children: <Widget>[
@@ -115,8 +115,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.favorite_rounded),
                         label: 'Favourites',
-                        iconColor: const Color(0xFFF43F5E),
-                        backgroundColor: const Color(0xFFFFF1F2),
                         onTap: () => _onAction(
                           'Favourites',
                           customAction: () =>
@@ -126,8 +124,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.label_rounded),
                         label: 'Manage Tags',
-                        iconColor: const Color(0xFFD97706),
-                        backgroundColor: const Color(0xFFFFFBEB),
                         onTap: () => _onAction(
                           'Manage Tags',
                           customAction: () =>
@@ -137,8 +133,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.delete_rounded),
                         label: AppStrings.trash,
-                        iconColor: const Color(0xFF64748B),
-                        backgroundColor: const Color(0xFFF1F5F9),
                         onTap: () => _onAction(
                           AppStrings.trash,
                           customAction: () => context.push(AppRoutes.trash),
@@ -147,11 +141,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.settings_rounded),
                         label: AppStrings.settings,
-                        iconColor: Theme.of(context).colorScheme.primary,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.12),
                         onTap: () => _onAction(
                           AppStrings.settings,
                           customAction: () => context.push(AppRoutes.settings),
@@ -159,7 +148,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       ),
                     ],
                   ),
-                  _buildDivider(),
 
                   // TOOLS Section
                   ExpandableSection(
@@ -169,8 +157,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.picture_as_pdf_rounded),
                         label: 'PDF Tools',
-                        iconColor: const Color(0xFFE5484D),
-                        backgroundColor: const Color(0xFFFFECEB),
                         onTap: () => _onAction(
                           'PDF Tools',
                           customAction: () =>
@@ -180,8 +166,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.edit_document_rounded),
                         label: 'Edit / Create PDF',
-                        iconColor: const Color(0xFF7C3AED),
-                        backgroundColor: const Color(0xFFF5F3FF),
                         onTap: () => _onAction(
                           'Edit / Create PDF',
                           customAction: () =>
@@ -191,37 +175,33 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.draw_rounded),
                         label: 'Signature',
-                        iconColor: const Color(0xFF059669),
-                        backgroundColor: const Color(0xFFECFDF5),
                         onTap: () => _onAction(
                           'Signature',
-                          customAction: () => context.push(AppRoutes.signatures),
+                          customAction: () =>
+                              context.push(AppRoutes.signatures),
                         ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.qr_code_scanner_rounded),
                         label: 'QR Scanner',
-                        iconColor: const Color(0xFF2563EB),
-                        backgroundColor: const Color(0xFFEFF6FF),
                         onTap: () => _onAction(
                           'QR Scanner',
-                          customAction: () =>
-                              context.push('${AppRoutes.camera}?mode=qrScanner'),
+                          customAction: () => context.push(
+                            '${AppRoutes.camera}?mode=qrScanner',
+                          ),
                         ),
                       ),
                       DrawerItem(
                         icon: const Icon(Symbols.qr_code_2_rounded),
                         label: 'QR Generator',
-                        iconColor: const Color(0xFF0891B2),
-                        backgroundColor: const Color(0xFFECFEFF),
                         onTap: () => _onAction(
                           'QR Generator',
-                          customAction: () => context.push(AppRoutes.qrGenerator),
+                          customAction: () =>
+                              context.push(AppRoutes.qrGenerator),
                         ),
                       ),
                     ],
                   ),
-                  _buildDivider(),
 
                   // OTHER Section
                   ExpandableSection(
@@ -231,8 +211,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.help_rounded),
                         label: 'Help & FAQ',
-                        iconColor: const Color(0xFFD97706),
-                        backgroundColor: const Color(0xFFFFFBEB),
                         onTap: () => _onAction(
                           'Help & FAQ',
                           customAction: () => context.push(AppRoutes.help),
@@ -241,11 +219,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.mail_rounded),
                         label: 'Contact Us',
-                        iconColor: Theme.of(context).colorScheme.primary,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.12),
                         onTap: () => _onAction(
                           'Contact Us',
                           customAction: () => context.push(AppRoutes.feedback),
@@ -253,20 +226,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       ),
                     ],
                   ),
-                  _buildDivider(),
 
                   // About Us Single Row
                   DrawerItem(
                     icon: const Icon(Symbols.info_rounded),
                     label: 'About Us',
-                    iconColor: const Color(0xFF2563EB),
-                    backgroundColor: const Color(0xFFEFF6FF),
                     onTap: () => _onAction(
                       'About Us',
                       customAction: () => context.push(AppRoutes.about),
                     ),
                   ),
-                  _buildDivider(),
 
                   // MORE Section
                   ExpandableSection(
@@ -276,8 +245,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.star_rounded),
                         label: 'Rate Us',
-                        iconColor: const Color(0xFFF5B301),
-                        backgroundColor: const Color(0xFFFFF6DD),
                         onTap: () {
                           Navigator.of(context).pop();
                           showRateAppDialog(context);
@@ -286,8 +253,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       DrawerItem(
                         icon: const Icon(Symbols.share_rounded),
                         label: 'Share App',
-                        iconColor: const Color(0xFF059669),
-                        backgroundColor: const Color(0xFFECFDF5),
                         onTap: () {
                           buildShareText(AppConfig.storeUrl);
                           _onAction('Share App', kind: StubKind.share);
@@ -300,58 +265,51 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             ),
 
             // Footer note
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                border: Border(
-                  top: BorderSide(color: context.docColors.hairline, width: 1),
+            SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
                 ),
-              ),
-              child: Builder(
-                builder: (BuildContext context) {
-                  final AppVersionInfo version = ref.watch(appVersionProvider);
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          '${AppConfig.appName} v${version.versionName}',
-                          style: AppTypography.labelSm.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 11,
+                child: Builder(
+                  builder: (BuildContext context) {
+                    final AppVersionInfo version = ref.watch(
+                      appVersionProvider,
+                    );
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            '${AppConfig.appName} v${version.versionName}',
+                            style: AppTypography.labelSm.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      Text(
-                        'Build ${version.buildNumber}',
-                        style: AppTypography.labelSm.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 11,
+                        Text(
+                          'Build ${version.buildNumber}',
+                          style: AppTypography.labelSm.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
-      ),
-      child: Divider(color: context.docColors.hairline, height: 1),
     );
   }
 }

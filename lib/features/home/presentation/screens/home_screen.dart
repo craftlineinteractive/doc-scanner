@@ -92,10 +92,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
       return;
     }
-    final List<ScanDocument> rootDocs =
-        ref.read(libraryStoreProvider).rootDocuments;
-    final List<String> previewIds =
-        rootDocs.take(3).map((d) => d.id).toList();
+    final List<ScanDocument> rootDocs = ref
+        .read(libraryStoreProvider)
+        .rootDocuments;
+    final List<String> previewIds = rootDocs.take(3).map((d) => d.id).toList();
 
     switch (widget.initialState) {
       case 'selecting':
@@ -108,16 +108,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         MergeDialog.show(context, documentIds: previewIds);
         break;
       case 'bulkDelete':
-        BulkDeleteDialog.show(
-          context,
-          documentIds: previewIds.toSet(),
-        );
+        BulkDeleteDialog.show(context, documentIds: previewIds.toSet());
         break;
       case 'toast':
         showAppSnackbar(
           context: context,
           message: '3 documents moved to Trash',
-          onUndo: () => ref.read(libraryStoreProvider.notifier).undoLastAction(),
+          onUndo: () =>
+              ref.read(libraryStoreProvider.notifier).undoLastAction(),
         );
         break;
       case 'newFolder':
@@ -189,14 +187,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<bool>(
-      settingsProvider.select((AppSettings s) => s.tags),
-      (bool? prev, bool next) {
-        if (prev == true && !next && ref.read(homeTagFilterProvider) != null) {
-          ref.read(homeTagFilterProvider.notifier).clear();
-        }
-      },
-    );
+    ref.listen<bool>(settingsProvider.select((AppSettings s) => s.tags), (
+      bool? prev,
+      bool next,
+    ) {
+      if (prev == true && !next && ref.read(homeTagFilterProvider) != null) {
+        ref.read(homeTagFilterProvider.notifier).clear();
+      }
+    });
 
     final LibraryState library = ref.watch(libraryStoreProvider);
     final SortOption sortOption = ref.watch(homeSortProvider);
@@ -300,104 +298,109 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       children: <Widget>[
                         Positioned.fill(
                           child: ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenMargin,
-                        AppSpacing.md,
-                        AppSpacing.screenMargin,
-                        AppSpacing.bottomListPadding,
-                      ),
-                      children: <Widget>[
-                        if (!isSelecting) ...<Widget>[
-                          for (final HomeSectionType sec
-                              in sections) ...<Widget>[
-                            if (sec == HomeSectionType.banner) ...<Widget>[
-                              InfoBanner(
-                                title: AppStrings.edgeOcrActive,
-                                subtitle: AppStrings.edgeOcrSubtitle,
-                                icon: const Icon(
-                                  Symbols.auto_read_play_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                                trailingChip: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: docColors.successTint,
-                                    borderRadius: AppRadii.roundedPill,
-                                  ),
-                                  child: Text(
-                                    AppStrings.onDeviceBadge,
-                                    style: AppTypography.labelSm.copyWith(
-                                      color: docColors.success,
-                                      fontWeight: FontWeight.w600,
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.screenMargin,
+                              AppSpacing.xs,
+                              AppSpacing.screenMargin,
+                              AppSpacing.bottomListPadding,
+                            ),
+                            children: <Widget>[
+                              if (!isSelecting) ...<Widget>[
+                                for (final HomeSectionType sec
+                                    in sections) ...<Widget>[
+                                  if (sec ==
+                                      HomeSectionType.banner) ...<Widget>[
+                                    InfoBanner(
+                                      title: AppStrings.edgeOcrActive,
+                                      subtitle: AppStrings.edgeOcrSubtitle,
+                                      icon: const Icon(
+                                        Symbols.auto_read_play_rounded,
+                                      ),
+                                      trailingChip: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: docColors.successTint,
+                                          borderRadius: AppRadii.roundedPill,
+                                        ),
+                                        child: Text(
+                                          AppStrings.onDeviceBadge,
+                                          style: AppTypography.labelSm.copyWith(
+                                            color: docColors.successText,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ] else if (sec ==
+                                      HomeSectionType.tools) ...<Widget>[
+                                    const HomeToolsRow(),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ] else if (sec ==
+                                      HomeSectionType.tags) ...<Widget>[
+                                    const HomeTagsRow(),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ] else if (sec ==
+                                      HomeSectionType.favourites) ...<Widget>[
+                                    HomeFavouritesRow(favourites: favs),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ] else if (sec ==
+                                      HomeSectionType.folders) ...<Widget>[
+                                    HomeFoldersSection(folders: folders),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ],
+                                ],
+                              ],
+                              HomeDocumentsSection(
+                                documents: documents,
+                                viewMode: viewMode,
+                                isSelecting: isSelecting,
+                                selectedIds: selection.selectedIds,
+                                showTags: settings.tags,
+                                tagsById: tagsById,
+                                activeTag: activeTag,
+                                onClearTagFilter: () => ref
+                                    .read(homeTagFilterProvider.notifier)
+                                    .clear(),
+                                recentHidden: docSlice.hidden,
+                                onShowRecent: () => ref
+                                    .read(settingsProvider.notifier)
+                                    .setRecentDocuments(true),
+                                totalCount: filteredDocs.length,
+                                onViewAll: () =>
+                                    context.push(AppRoutes.allDocuments),
+                                onToggleSelectDoc: (doc) => ref
+                                    .read(selectionProvider.notifier)
+                                    .toggle(doc.id),
+                                onLongPressDoc: (doc) => ref
+                                    .read(selectionProvider.notifier)
+                                    .start(doc.id),
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                            ] else if (sec == HomeSectionType.tools) ...<Widget>[
-                              const HomeToolsRow(),
-                              const SizedBox(height: AppSpacing.lg),
-                            ] else if (sec == HomeSectionType.tags) ...<Widget>[
-                              const HomeTagsRow(),
-                              const SizedBox(height: AppSpacing.lg),
-                            ] else if (sec ==
-                                HomeSectionType.favourites) ...<Widget>[
-                              HomeFavouritesRow(favourites: favs),
-                              const SizedBox(height: AppSpacing.lg),
-                            ] else if (sec ==
-                                HomeSectionType.folders) ...<Widget>[
-                              HomeFoldersSection(folders: folders),
-                              const SizedBox(height: AppSpacing.lg),
                             ],
-                          ],
-                        ],
-                        HomeDocumentsSection(
-                          documents: documents,
-                          viewMode: viewMode,
-                          isSelecting: isSelecting,
-                          selectedIds: selection.selectedIds,
-                          showTags: settings.tags,
-                          tagsById: tagsById,
-                          activeTag: activeTag,
-                          onClearTagFilter: () =>
-                              ref.read(homeTagFilterProvider.notifier).clear(),
-                          recentHidden: docSlice.hidden,
-                          onShowRecent: () => ref
-                              .read(settingsProvider.notifier)
-                              .setRecentDocuments(true),
-                          totalCount: filteredDocs.length,
-                          onViewAll: () =>
-                              context.push(AppRoutes.allDocuments),
-                          onToggleSelectDoc: (doc) =>
-                              ref.read(selectionProvider.notifier).toggle(doc.id),
-                          onLongPressDoc: (doc) =>
-                              ref.read(selectionProvider.notifier).start(doc.id),
+                          ),
                         ),
+                        if (isSelecting)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: LibrarySelectionBar(
+                              selectedIds: selection.selectedIds,
+                            ),
+                          )
+                        else
+                          Positioned(
+                            bottom: AppSpacing.screenMargin + 8,
+                            right: AppSpacing.screenMargin,
+                            child: DualPillFab(
+                              onCameraTap: () => context.push(AppRoutes.camera),
+                              onPlusTap: () => AddDocumentSheet.show(context),
+                            ),
+                          ),
                       ],
                     ),
-            ),
-            if (isSelecting)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: LibrarySelectionBar(selectedIds: selection.selectedIds),
-              )
-            else
-              Positioned(
-                bottom: AppSpacing.screenMargin + 8,
-                right: AppSpacing.screenMargin,
-                child: DualPillFab(
-                  onCameraTap: () => context.push(AppRoutes.camera),
-                  onPlusTap: () => AddDocumentSheet.show(context),
-                ),
-              ),
-          ],
-        ),
             ),
           ],
         ),

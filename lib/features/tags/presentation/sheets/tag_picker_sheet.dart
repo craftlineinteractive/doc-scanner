@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/models/scan_document.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -90,7 +89,9 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final List<Tag> tags = ref.watch(tagsStoreProvider).tags;
-    final List<ScanDocument> allDocs = ref.watch(libraryStoreProvider).documents;
+    final List<ScanDocument> allDocs = ref
+        .watch(libraryStoreProvider)
+        .documents;
     final Map<String, Set<String>> currentByDoc = <String, Set<String>>{
       for (final ScanDocument d in allDocs)
         if (widget.docIds.contains(d.id)) d.id: d.tagIds,
@@ -105,9 +106,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
     final String lowerQ = query.toLowerCase();
     final List<Tag> filtered = lowerQ.isEmpty
         ? tags
-        : tags
-              .where((Tag t) => t.name.toLowerCase().contains(lowerQ))
-              .toList();
+        : tags.where((Tag t) => t.name.toLowerCase().contains(lowerQ)).toList();
     final bool exactMatch = tags.any(
       (Tag t) => t.name.trim().toLowerCase() == lowerQ,
     );
@@ -118,7 +117,8 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
         tags.length < TagLimits.maxTags &&
         createVal.isValid;
 
-    final int singleCount = widget.docIds.length == 1 &&
+    final int singleCount =
+        widget.docIds.length == 1 &&
             previewResult.isValid &&
             previewResult.updated!.isNotEmpty
         ? previewResult.updated!.values.first.length
@@ -139,7 +139,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                 child: Text(
                   '${widget.docIds.length} documents selected',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.mutedText,
                   ),
                 ),
               ),
@@ -155,7 +155,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                 style: AppTypography.labelSm.copyWith(
                   color: previewResult.error != null
                       ? docColors.destructiveText
-                      : AppColors.textMuted,
+                      : context.mutedText,
                 ),
               ),
             if (previewResult.error != null) ...<Widget>[
@@ -184,8 +184,8 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                             .read(tagsStoreProvider.notifier)
                             .createTag(
                               name: createVal.trimmed,
-                              colorKey: FolderStyleTokens.colorKeys[
-                                  tags.length %
+                              colorKey:
+                                  FolderStyleTokens.colorKeys[tags.length %
                                       FolderStyleTokens.colorKeys.length],
                             );
                         setState(() {
