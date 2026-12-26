@@ -17,7 +17,7 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Owner review of all 18 FAQ answers | `lib/features/help/data/faq_content.dart` | OPEN |
 | Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
 | Google Play Store listing text, screenshots & feature graphic | Store console / release assets | OPEN |
-| Production adaptive app icon & splash assets | `android/app/src/main/res/`, `assets/` | OPEN |
+| Production adaptive app icon & splash assets | `assets/doc_scanner.png`, built by `tool/generate_app_icons.py` into `android/app/src/main/res/` and `assets/images/` | DONE for Android; iOS still has the Flutter icon |
 | Final package ID & release signing keystore | `android/app/build.gradle.kts`, `AppConfig.packageId` | OPEN |
 | Google Play Data Safety form & external web account-deletion link | Google Play Console | OPEN |
 | Analytics opt-in SDK & privacy disclosure decision | Architecture / `legal_content.dart` | OPEN |

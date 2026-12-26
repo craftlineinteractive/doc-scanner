@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 draws this at 288 dp and shows only the middle 192 dp circle.
+     One third is 96 dp, the logo size on SplashScreen, clear of the circle. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launch_logo"
+    android:inset="33.333%" />

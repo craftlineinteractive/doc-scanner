@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Average edge colour of the icon artwork. -->
+    <color name="ic_launcher_background">#0B0B0B</color>
+    <!-- AppColors.canvas; the night version is AppColors.darkCanvas. -->
+    <color name="launch_canvas">#F2F3F5</color>
+</resources>

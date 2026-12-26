@@ -1,6 +1,7 @@
 import 'package:docscanner/app/app.dart';
 import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/app/routes.dart';
+import 'package:docscanner/core/widgets/brand/app_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +109,7 @@ void main() {
           ],
         );
         addTearDown(container.dispose);
+        await tester.runAsync(warmUpAppLogo);
 
         await tester.pumpWidget(
           UncontrolledProviderScope(

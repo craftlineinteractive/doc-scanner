@@ -7,6 +7,8 @@ class AppAssets {
   static const String mockDir = 'assets/mock';
   static const String fontsDir = 'assets/fonts';
 
-  // Empty list for now until physical assets are placed
-  static const List<String> allAssets = <String>[];
+  /// The app icon artwork, built by `tool/generate_app_icons.py`.
+  static const String appLogo = '$imagesDir/app_logo.png';
+
+  static const List<String> allAssets = <String>[appLogo];
 }

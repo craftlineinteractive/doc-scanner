@@ -59,46 +59,79 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Spacer(flex: 2),
-                AppLogo(size: 96, animateScanLine: animateMotion),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  AppStrings.appName,
-                  style: AppTypography.headlineXl.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Scan. Enhance. Organize.',
-                  style: AppTypography.bodyLg.copyWith(
-                    color: context.mutedText,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const Spacer(flex: 3),
-                _SplashProgressBar(animateMotion: animateMotion),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Version ${ref.watch(appVersionProvider).versionName}',
-                  style: AppTypography.bodySm.copyWith(
-                    color: context.mutedText,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-              ],
+      // The logo sits in the middle of the whole window, exactly where Android's
+      // launch screen shows it.
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Spacer(),
+          const Center(child: AppLogo(size: 96)),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) =>
+                    SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: _SplashDetails(animateMotion: animateMotion),
+                      ),
+                    ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
+    );
+  }
+}
+
+class _SplashDetails extends ConsumerWidget {
+  const _SplashDetails({required this.animateMotion});
+
+  final bool animateMotion;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Column(
+          children: <Widget>[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              AppStrings.appName,
+              style: AppTypography.headlineXl.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Scan. Enhance. Organize.',
+              style: AppTypography.bodyLg.copyWith(color: context.mutedText),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        ),
+        Column(
+          children: <Widget>[
+            _SplashProgressBar(animateMotion: animateMotion),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Version ${ref.watch(appVersionProvider).versionName}',
+              style: AppTypography.bodySm.copyWith(color: context.mutedText),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
+        ),
+      ],
     );
   }
 }

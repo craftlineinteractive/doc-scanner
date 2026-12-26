@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/config/app_version_info.dart';
 import '../core/logging/app_logger.dart';
+import '../core/widgets/brand/app_logo.dart';
 import '../core/widgets/feedback/app_error_view.dart';
 import 'bootstrap_settings.dart';
 
@@ -63,6 +64,7 @@ Future<AppBootstrapResult> bootstrap(
   BootstrapStep? loggerSetup,
   BootstrapVersionLoader? versionLoader,
   BootstrapStep? fontSetup,
+  BootstrapStep? logoSetup,
   BootstrapSettingsLoader? settingsLoader,
   Duration stepTimeout = const Duration(seconds: 2),
   Duration settingsTimeout = kBootSettingsTimeout,
@@ -101,6 +103,9 @@ Future<AppBootstrapResult> bootstrap(
     }
   }
 
+  // Runs beside the other steps; the splash needs it in its first frame.
+  final Future<void> logoReady = runStep('logo', logoSetup ?? warmUpAppLogo);
+
   await runStep('errorHooks', errorHooksSetup);
   await runStep('logger', loggerSetup);
 
@@ -126,6 +131,7 @@ Future<AppBootstrapResult> bootstrap(
           timeout: settingsTimeout,
           onError: (Object error) => recordWarning('bootSettings', error),
         );
+  await logoReady;
   stopwatch.stop();
 
   return AppBootstrapResult(

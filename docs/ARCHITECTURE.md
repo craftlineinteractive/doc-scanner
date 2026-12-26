@@ -162,3 +162,10 @@ Design: [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_c
 - New screens that can hold unsaved work belong in `kLinkWorkRoutes`.
 - Links never carry instructions: only a checked id and page number get through. Logs hold the kind and the outcome.
 - Debug and profile builds keep the router's own link handling for developer routes.
+
+## 12. App icon and launch screen
+
+- `assets/doc_scanner.png` is the only source. Replace it, then run `python tool/generate_app_icons.py` (needs Pillow). Never edit the generated sizes.
+- `AppLogo` is the one logo widget. `bootstrap` decodes it before the first frame.
+- The launch screen shows the logo at 96 dp in the middle of the window, and `SplashScreen` puts it in the same place. Change both together.
+- `launch_canvas` in `values/colors.xml` and `values-night/colors.xml` must match `AppColors.canvas` and `AppColors.darkCanvas`.
