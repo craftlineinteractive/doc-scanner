@@ -36,7 +36,7 @@ enum SettingsScanQuality {
 /// Immutable configuration model storing all application preferences.
 class AppSettings {
   const AppSettings({
-    this.themeChoice = ThemeChoice.light,
+    this.themeChoice = ThemeChoice.system,
     this.cloudSyncOn = false,
     this.dateTimeFormat = SettingsDateTimeFormat.format1,
     this.toolsShortcut = true,

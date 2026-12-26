@@ -130,8 +130,8 @@ void main() {
       await tester.tap(find.text('Theme'));
       await tester.pumpAndSettle();
 
-      expect(find.text('System default'), findsOneWidget);
-      expect(find.text('Light'), findsNWidgets(2)); // tile value + radio
+      expect(find.text('System default'), findsNWidgets(2)); // tile + radio
+      expect(find.text('Light'), findsOneWidget);
       expect(find.text('Dark'), findsOneWidget);
 
       await tester.tap(find.text('Dark'));
@@ -272,14 +272,14 @@ void main() {
 
       expect(find.text('Settings reset'), findsOneWidget);
 
-      // Scroll up to check Theme went back to Light
+      // Scroll up to check Theme follows the phone again
       await tester.scrollUntilVisible(
         find.text('Theme'),
         -300,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Light'), findsOneWidget);
+      expect(find.text('System default'), findsOneWidget);
     });
   });
 }

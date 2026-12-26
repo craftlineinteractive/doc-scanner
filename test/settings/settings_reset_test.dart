@@ -100,13 +100,13 @@ void main() {
       expect(c.read(savedEmailsProvider), emails);
       expect(c.read(appLockSettingsProvider), lock);
       expect(c.read(firstRunProvider).onboardingDone, isTrue);
-      expect(c.read(themeModeProvider), ThemeMode.light);
+      expect(c.read(themeModeProvider), ThemeMode.system);
       expect(c.read(settingsProvider).recentOnHomeCount, 50);
       await app.close();
 
       final DbLaunch next = DbLaunch(file);
       await next.settle();
-      expect(next.container.read(themeModeProvider), ThemeMode.light);
+      expect(next.container.read(themeModeProvider), ThemeMode.system);
       expect(next.container.read(firstRunProvider).onboardingDone, isTrue);
       await next.close();
     },
@@ -125,7 +125,7 @@ void main() {
       final Future<bool> reset = c
           .read(settingsProvider.notifier)
           .resetSettings();
-      expect(c.read(themeModeProvider), ThemeMode.light);
+      expect(c.read(themeModeProvider), ThemeMode.system);
       expect(c.read(settingsProvider).analytics, isFalse);
       expect(scheduler.delays, isEmpty);
       expect(await reset, isTrue);
@@ -161,7 +161,7 @@ void main() {
     await c.read(settingsProvider.notifier).resetSettings();
     store.loadGate!.complete(_saved);
     await c.read(settingsCoordinatorProvider).idleForTest;
-    expect(c.read(settingsProvider).themeChoice, ThemeChoice.light);
+    expect(c.read(settingsProvider).themeChoice, ThemeChoice.system);
     expect(c.read(firstRunProvider).onboardingDone, isTrue);
   });
 
@@ -200,7 +200,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(store.resets, 1);
-    expect(c.read(settingsProvider).themeChoice, ThemeChoice.light);
+    expect(c.read(settingsProvider).themeChoice, ThemeChoice.system);
     expect(find.text('Settings reset'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });

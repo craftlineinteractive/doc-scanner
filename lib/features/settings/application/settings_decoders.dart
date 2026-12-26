@@ -43,7 +43,7 @@ extension SettingsDecoders on SettingsCoordinator {
       themeChoice: SettingsCodec.readEnum(
         raw,
         SettingKeys.appThemeChoice,
-        defaultValue: ThemeChoice.light,
+        defaultValue: const AppSettings().themeChoice,
         byKey: SettingsCodec.keyToThemeChoice,
       ),
       cloudSyncOn: SettingsCodec.readBool(
@@ -140,7 +140,7 @@ extension SettingsDecoders on SettingsCoordinator {
     final ThemeChoice choice = SettingsCodec.readEnum(
       raw,
       SettingKeys.appThemeChoice,
-      defaultValue: ThemeChoice.light,
+      defaultValue: const AppSettings().themeChoice,
       byKey: SettingsCodec.keyToThemeChoice,
     );
     return SettingsUiCodec.themeModeFromChoice(choice);

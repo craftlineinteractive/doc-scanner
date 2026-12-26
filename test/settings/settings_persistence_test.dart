@@ -84,7 +84,7 @@ final Map<String, _Case> _cases = <String, _Case>{
     edit: (ProviderContainer c) =>
         c.read(settingsProvider.notifier).setThemeChoice(ThemeChoice.dark),
     read: (ProviderContainer c) => c.read(themeModeProvider),
-    fallback: ThemeMode.light,
+    fallback: ThemeMode.system,
     changed: ThemeMode.dark,
     stored: 'dark',
   ),
