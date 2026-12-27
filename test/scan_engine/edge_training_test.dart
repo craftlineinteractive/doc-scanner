@@ -28,6 +28,8 @@ void main() {
   testWidgets('writes measured outlines of the training scenes', (
     WidgetTester tester,
   ) async {
+    // `--run-skipped` for all heavy tests starts this one too.
+    if (_out.isEmpty) return markTestSkipped('EDGE_TRAINING is not set');
     await tester.runAsync(() async {
       await (FontLoader('Inter')..addFont(interFont())).load();
       final List<String> rows = await onScenes(
@@ -36,10 +38,7 @@ void main() {
       );
       File(_out).writeAsStringSync('${rows.join('\n')}\n');
     });
-  },
-    skip: _out.isEmpty,
-    timeout: const Timeout(Duration(minutes: 15)),
-  );
+  }, timeout: const Timeout(Duration(minutes: 15)));
 }
 
 String _measure(SceneSpec spec, ScenePhoto photo) {
