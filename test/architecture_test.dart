@@ -33,6 +33,7 @@ const Set<String> _allowedApplicationDataImports = <String>{
 const Set<String> _allowedDatabaseDataFiles = <String>{
   'lib/features/home/data/database_library_ops.dart',
   'lib/features/home/data/database_library_repository.dart',
+  'lib/features/library/data/database_thumbnail_repository.dart',
   'lib/features/settings/data/database_settings_store.dart',
   'lib/features/tags/data/database_tags_repository.dart',
   'lib/features/trash/data/database_trash_repository.dart',
@@ -315,5 +316,49 @@ void main() {
       reason:
           'Storage & Vault boundary violations:\n${storageBoundaryViolations.join('\n')}',
     );
+  });
+
+  test('scan engine: one door to OpenCV, no camera, no private data in logs', () {
+    const String engine = 'lib/core/scan_engine/';
+    final RegExp import = RegExp(
+      r"""^(?:import|export)\s+['"]([^'"]+)['"]""",
+      multiLine: true,
+    );
+    final List<String> wrong = <String>[];
+    for (final File file
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((File f) => f.path.endsWith('.dart'))) {
+      final String path = file.path.replaceAll(r'\', '/');
+      final String text = file.readAsStringSync();
+      for (final RegExpMatch m in import.allMatches(text)) {
+        final String target = m.group(1)!;
+        if (target.startsWith('package:dartcv4/') &&
+            !path.startsWith('${engine}data/')) {
+          wrong.add('$path uses OpenCV outside the engine');
+        }
+        if (path.startsWith(engine) &&
+            (target.contains('camera') || target.contains('/features/'))) {
+          wrong.add('$path knows about $target');
+        }
+        if (path.startsWith('${engine}domain/') &&
+            (target.startsWith('package:flutter') || target == 'dart:ui')) {
+          wrong.add('$path is not plain Dart: $target');
+        }
+      }
+      if (path.startsWith(engine) &&
+          RegExp(r'AppLogger|debugPrint\(|[^\w.]print\(').hasMatch(text)) {
+        wrong.add('$path writes to the log');
+      }
+    }
+    expect(wrong, isEmpty);
+
+    // The router keeps Scan Lab out of release code with a constant.
+    final String router = File(
+      'lib/app/app_router.dart',
+    ).readAsStringSync().replaceAll('\r\n', '\n');
+    expect('ScanLabScreen('.allMatches(router).length, 1);
+    expect(router, contains('!kReleaseMode && allowDebugStates\n            ? const ScanLabScreen()'));
   });
 }

@@ -78,6 +78,7 @@ const Map<String, String> _expected = <String, String>{
   'databaseDev': 'notAllowed',
   'libraryDev': 'notAllowed',
   'storageDev': 'notAllowed',
+  'scanLab': 'notAllowed',
   'drawerSignedIn': 'notAllowed',
   'drawerSignedOut': 'notAllowed',
   'drawerToolsOther': 'notAllowed',

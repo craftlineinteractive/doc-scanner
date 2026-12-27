@@ -93,6 +93,7 @@ class UiGalleryScreen extends ConsumerWidget {
               onOpenDatabase: () => context.push(AppRoutes.databaseDev),
               onOpenLibrary: () => context.push(AppRoutes.libraryDev),
               onOpenStorage: () => context.push(AppRoutes.storageDev),
+              onOpenScanLab: () => context.push(AppRoutes.scanLab),
             );
           }
           final GallerySection section = kGallerySections[index - 2];
@@ -260,12 +261,14 @@ class _DeveloperToolsCard extends StatelessWidget {
     required this.onOpenDatabase,
     required this.onOpenLibrary,
     required this.onOpenStorage,
+    required this.onOpenScanLab,
   });
 
   final DocColors docColors;
   final VoidCallback onOpenDatabase;
   final VoidCallback onOpenLibrary;
   final VoidCallback onOpenStorage;
+  final VoidCallback onOpenScanLab;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +384,35 @@ class _DeveloperToolsCard extends StatelessWidget {
                     color: context.mutedText,
                   ),
                   onTap: onOpenStorage,
+                ),
+                Divider(color: docColors.hairline, height: 1),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  leading: Icon(
+                    Symbols.document_scanner_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Scan Lab',
+                    style: AppTypography.labelMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Run engine stages on test pages, with times & memory',
+                    style: AppTypography.bodySm.copyWith(
+                      color: context.mutedText,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Symbols.chevron_right_rounded,
+                    size: 20,
+                    color: context.mutedText,
+                  ),
+                  onTap: onOpenScanLab,
                 ),
               ],
             ),

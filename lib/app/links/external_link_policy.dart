@@ -125,6 +125,7 @@ const Map<String, ExternalLinkPolicy> kExternalLinkPolicies =
       AppRoutes.databaseDev: _home,
       AppRoutes.libraryDev: _home,
       AppRoutes.storageDev: _home,
+      AppRoutes.scanLab: _home,
       AppRoutes.drawerSignedIn: _home,
       AppRoutes.drawerSignedOut: _home,
       AppRoutes.drawerToolsOther: _home,

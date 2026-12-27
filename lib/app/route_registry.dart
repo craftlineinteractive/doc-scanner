@@ -119,6 +119,7 @@ const List<AppRouteSpec> kAllAppRoutes = <AppRouteSpec>[
   AppRouteSpec('databaseDev', AppRoutes.databaseDev, AppRouteKind.devPreview, 'UI Gallery Developer tools card (debug/profile only)'),
   AppRouteSpec('libraryDev', AppRoutes.libraryDev, AppRouteKind.devPreview, 'UI Gallery Developer tools card (debug/profile only)'),
   AppRouteSpec('storageDev', AppRoutes.storageDev, AppRouteKind.devPreview, 'UI Gallery Developer tools card (debug/profile only)'),
+  AppRouteSpec('scanLab', AppRoutes.scanLab, AppRouteKind.devPreview, 'UI Gallery Developer tools card (debug/profile only)'),
   AppRouteSpec('drawerSignedIn', AppRoutes.drawerSignedIn, AppRouteKind.devPreview, 'Gallery drawer signed-in preview'),
   AppRouteSpec('drawerSignedOut', AppRoutes.drawerSignedOut, AppRouteKind.devPreview, 'Gallery drawer signed-out preview'),
   AppRouteSpec('drawerToolsOther', AppRoutes.drawerToolsOther, AppRouteKind.devPreview, 'Gallery drawer expanded preview'),

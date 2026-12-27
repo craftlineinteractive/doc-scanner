@@ -76,6 +76,7 @@ class AppRoutes {
   static const String databaseDev = '/dev/database';
   static const String libraryDev = '/dev/library';
   static const String storageDev = '/dev/storage';
+  static const String scanLab = '/dev/scan-lab';
   static const String drawerSignedIn = '/drawer/signed-in';
   static const String drawerSignedOut = '/drawer/signed-out';
   static const String drawerToolsOther = '/drawer/tools-other';

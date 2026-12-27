@@ -7,6 +7,7 @@ import '../dev/database/database_dev_screen.dart';
 import '../dev/fixtures/demo_lock_fixtures.dart';
 import '../dev/fixtures/demo_qr_signature_fixtures.dart';
 import '../dev/library/library_dev_screen.dart';
+import '../dev/scan_lab/scan_lab_screen.dart';
 import '../dev/storage/storage_dev_screen.dart';
 import '../dev/ui_gallery/components_page.dart';
 import '../dev/ui_gallery/ui_gallery_screen.dart';
@@ -206,6 +207,13 @@ GoRouter createRouter({
         path: AppRoutes.storageDev,
         builder: (context, state) => allowDebugStates
             ? const StorageDevScreen()
+            : const NotFoundScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanLab,
+        // The constant keeps Scan Lab and its test pages out of release code.
+        builder: (context, state) => !kReleaseMode && allowDebugStates
+            ? const ScanLabScreen()
             : const NotFoundScreen(),
       ),
 
