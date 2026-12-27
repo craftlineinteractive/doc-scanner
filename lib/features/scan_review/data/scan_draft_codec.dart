@@ -21,6 +21,8 @@ abstract final class ScanDraftCodec {
         'name': s.docName,
         'named': s.isNamed,
         'current': s.currentIndex,
+        'folder': s.folderId,
+        'savingAs': s.savingAs,
         'removed': removed.toList(),
         'pages': <Object?>[
           for (final ScanPage p in s.pages)
@@ -78,8 +80,12 @@ abstract final class ScanDraftCodec {
           ? name
           : const ScanSessionState().docName,
       isNamed: top['named'] == true,
+      folderId: _id(top['folder']),
+      savingAs: _id(top['savingAs']),
     );
   }
+
+  static String? _id(Object? v) => v is String && v.isNotEmpty ? v : null;
 
   static List<Object?> _list(Object? v) => v is List ? v : const <Object?>[];
 

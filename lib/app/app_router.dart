@@ -415,6 +415,7 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.camera,
         builder: (context, state) {
+          final folder = sanitizeIdParam(state.uri.queryParameters['folder']);
           final mode = sanitizeIdParam(state.uri.queryParameters['mode']);
           final panel = readDebugStateParam(
             state.uri,
@@ -447,6 +448,7 @@ GoRouter createRouter({
             initialDialog: dialog,
             initialFlash: flash,
             initialQrType: qr,
+            folderId: folder,
           );
           if (perm == 'denied' || perm == 'permanent') {
             return ProviderScope(

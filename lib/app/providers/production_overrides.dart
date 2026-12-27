@@ -27,6 +27,10 @@ import '../../features/tags/application/tags_store.dart';
 import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
 import '../../features/trash/data/database_trash_repository.dart';
+import '../../features/scan_review/application/scan_saver_provider.dart';
+import '../../features/scan_review/data/database_scan_saver.dart';
+import '../../features/document_viewer/application/stored_pages_provider.dart';
+import '../../features/document_viewer/data/database_stored_pages.dart';
 import '../bootstrap.dart';
 import 'scan_engine_provider.dart';
 import 'vault_providers.dart';
@@ -92,6 +96,20 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       (Ref ref) => FileScanDraftStore(
         () async => (await ref.read(appDirectoriesProvider.future)).supportDir,
         freeSpace: ref.watch(freeSpaceSourceProvider),
+      ),
+    ),
+    productionStoredPagesProvider.overrideWith(
+      (Ref ref) => DatabaseStoredPages(
+        db: ref.watch(appDatabaseProvider),
+        vault: () => ref.read(vaultProvider.future),
+        engine: ref.watch(scanEngineProvider),
+      ),
+    ),
+    productionScanSaverProvider.overrideWith(
+      (Ref ref) => DatabaseScanSaver(
+        library: ref.watch(libraryRepositoryProvider),
+        vault: () => ref.read(vaultProvider.future),
+        engine: ref.watch(scanEngineProvider),
       ),
     ),
     startupTempCleanupDelayProvider.overrideWithValue(

@@ -23,7 +23,8 @@ class DocumentDetailsSheet extends StatelessWidget {
     WidgetRef ref,
     SavedDocument document,
   ) {
-    for (final ScanDocument stored in ref.read(libraryStoreProvider).documents) {
+    for (final ScanDocument stored
+        in ref.read(libraryStoreProvider).documents) {
       if (stored.id == document.id) {
         return LibraryDocumentDetailsSheet.show(context, document: stored);
       }
@@ -57,7 +58,10 @@ class DocumentDetailsSheet extends StatelessWidget {
             ),
             _DetailTile(
               label: 'Estimated Size',
-              value: documentSizeText(document.sizeMb, measured: document.scannedAt != null),
+              value: documentSizeText(
+                document.sizeMb,
+                measured: document.scannedAt != null,
+              ),
               icon: Symbols.analytics_rounded,
             ),
             _DetailTile(

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/document_not_found_view.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
@@ -18,6 +19,7 @@ import '../../../scan_review/domain/crop_shape.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/domain/scan_filter.dart';
 import '../../../scan_review/presentation/sheets/filter_bottom_sheet.dart';
+import '../../application/stored_pages_provider.dart';
 import '../../application/viewer_providers.dart';
 import '../../domain/saved_document.dart';
 import '../../domain/viewer_page.dart';
@@ -174,10 +176,7 @@ class _SavedDocumentViewerScreenState
       return const DocumentNotFoundView();
     }
 
-    ref.watch(savedDocumentsProvider);
-    final SavedDocument doc = ref
-        .read(savedDocumentsProvider.notifier)
-        .getDocument(widget.initialDocId);
+    final SavedDocument doc = watchSavedDocument(ref, widget.initialDocId);
 
     final ViewerPage? currentPage = doc.getPage(_currentPage);
 
@@ -246,7 +245,13 @@ class _SavedDocumentViewerScreenState
           // Edit Tier
           if (_toolTier == ViewerToolTier.edit)
             PostScanEditToolbar(
-              onCropTap: () => setState(() => _toolTier = ViewerToolTier.crop),
+              onCropTap: () => currentPage?.picture != null
+                  ? showStubNotice(
+                      context,
+                      StubKind.nativeFeature,
+                      'Cropping a saved page',
+                    )
+                  : setState(() => _toolTier = ViewerToolTier.crop),
               onFilterTap: () {
                 if (currentPage == null) return;
                 FilterBottomSheet.show(

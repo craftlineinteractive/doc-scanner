@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/models/scan_document.dart';
 import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
@@ -13,11 +14,13 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/page_look_provider.dart';
 import '../../application/page_processor.dart';
 import '../../application/review_ui_provider.dart';
+import '../../application/scan_saver_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
 import '../dialogs/delete_page_dialog.dart';
 import '../dialogs/discard_scan_dialog.dart';
 import '../dialogs/doc_name_dialog.dart';
+import '../dialogs/save_scan_dialog.dart';
 import '../sheets/crop_shape_sheet.dart';
 import '../widgets/looked_page_view.dart';
 import '../widgets/review_bottom_bar.dart';
@@ -130,6 +133,19 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
         }
       },
     );
+  }
+
+  Future<void> _save() async {
+    if (ref.read(scanSaverProvider) == null) {
+      context.go(AppRoutes.postScanViewer);
+      return;
+    }
+    // The empty review would flash up while the saved scan is cleared.
+    final GoRouter router = GoRouter.of(context);
+    final ScanDocument? saved = await saveScanWithProgress(context, ref);
+    if (saved != null) {
+      router.go('${AppRoutes.postScanViewer}?id=${saved.id}');
+    }
   }
 
   void _handleBack() {
@@ -305,9 +321,7 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
                 context.push(AppRoutes.camera);
               },
               onTapDelete: _showDeleteDialog,
-              onTapSave: () {
-                context.go(AppRoutes.postScanViewer);
-              },
+              onTapSave: _save,
             ),
           ],
         ),

@@ -60,7 +60,11 @@ class PageRenderer {
             ),
           ),
         );
-        await onPage(page, result);
+        // What was found belongs to the page, or it could not be made again.
+        await onPage(
+          page.copyWith(photo: photo.withFound(corners, result.degrees)),
+          result,
+        );
       } on ScanException catch (e) {
         if (e.failure == ScanFailure.cancelled) rethrow;
         failed[page.id] = e.failure;

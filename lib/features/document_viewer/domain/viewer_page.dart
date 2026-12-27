@@ -3,6 +3,16 @@ import '../../scan_review/domain/crop_quad.dart';
 import '../../scan_review/domain/crop_shape.dart';
 import '../../scan_review/domain/scan_filter.dart';
 
+/// Real picture of a saved page; without a [path] it is still being looked up.
+class PagePicture {
+  const PagePicture({this.path, this.aspect});
+
+  final String? path;
+
+  /// Width over height.
+  final double? aspect;
+}
+
 /// Immutable model representing an individual page in a saved or active viewer session.
 class ViewerPage {
   const ViewerPage({
@@ -16,6 +26,7 @@ class ViewerPage {
     this.shape = CropShape.free,
     this.isFlipped = false,
     this.extractedText = _defaultExtractedText,
+    this.picture,
   });
 
   final String id;
@@ -28,6 +39,9 @@ class ViewerPage {
   final CropShape shape;
   final bool isFlipped;
   final String extractedText;
+
+  /// `null` for a sample page, which is drawn.
+  final PagePicture? picture;
 
   static const String _defaultExtractedText =
       'GLOBAL LOGISTICS LLC\n'
@@ -64,6 +78,7 @@ class ViewerPage {
       shape: shape ?? this.shape,
       isFlipped: isFlipped ?? this.isFlipped,
       extractedText: extractedText ?? this.extractedText,
+      picture: picture,
     );
   }
 }

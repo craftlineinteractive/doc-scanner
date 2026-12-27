@@ -9,6 +9,7 @@ import '../domain/scan_draft.dart';
 import '../domain/scan_page.dart';
 import '../domain/scan_session_state.dart';
 import 'scan_draft_provider.dart';
+import 'scan_saver_provider.dart';
 
 export '../domain/scan_session_state.dart';
 
@@ -35,7 +36,27 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
   /// The unfinished scan of an earlier run, until it is continued or thrown
   /// away. Read once.
   Future<ScanSessionState?> pendingDraft() =>
-      _pending ??= _drafts?.load() ?? Future<ScanSessionState?>.value();
+      _pending ??= _loadDraft();
+
+  Future<ScanSessionState?> _loadDraft() async {
+    final ScanDraftStore? drafts = _drafts;
+    final ScanSessionState? found = await drafts?.load();
+    final String? id = found?.savingAs;
+    if (found == null || id == null) return found;
+    // The app stopped while saving. Either the document is complete, or its
+    // photos are all still here.
+    bool isSaved = false;
+    try {
+      isSaved = await ref.read(scanSaverProvider)?.settle(id) ?? false;
+    } on Object {
+      // Not known: a scan offered twice is better than a lost one.
+    }
+    if (isSaved) {
+      await drafts!.discard();
+      return null;
+    }
+    return found.copyWith(savingAs: () => null);
+  }
 
   /// The user was asked about the unfinished scan in this run.
   bool wasOffered = false;
@@ -63,6 +84,19 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     _pending = Future<ScanSessionState?>.value();
     state = ScanSessionState(showCropAfterCapture: state.showCropAfterCapture);
     await _drafts?.discard();
+  }
+
+  /// The document will go to [folderId]. Only for a scan that has not begun.
+  void startIn(String? folderId) {
+    if (state.pages.isEmpty && state.folderId != folderId) {
+      state = state.copyWith(folderId: () => folderId);
+    }
+  }
+
+  /// Notes on disk which document the pages are being written to.
+  Future<void> markSaving(String? documentId) async {
+    state = state.copyWith(savingAs: () => documentId);
+    await _drafts?.settled();
   }
 
   void setFilter(int index, ScanFilter filter) {

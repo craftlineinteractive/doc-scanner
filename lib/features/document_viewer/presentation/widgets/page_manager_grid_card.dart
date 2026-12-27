@@ -5,6 +5,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../annotation/presentation/widgets/document_overlay.dart';
 import '../../domain/viewer_page.dart';
+import 'page_picture_view.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_radii.dart';
 
@@ -69,34 +70,40 @@ class PageManagerGridCard extends StatelessWidget {
                         width: double.infinity,
                         height: double.infinity,
                         alignment: Alignment.center,
-                        child: RotatedBox(
-                          quarterTurns: page.rotationQuarterTurns,
-                          child: ColorFiltered(
-                            colorFilter:
-                                page.filter.colorFilter ??
-                                const ColorFilter.mode(
-                                  Colors.transparent,
-                                  BlendMode.dst,
-                                ),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: <Widget>[
-                                MockDocumentPage(
-                                  variant: page.variant,
-                                  aspectRatio: 0.707,
-                                  showBorder: false,
-                                ),
-                                Positioned.fill(
-                                  child: DocumentOverlay(
-                                    documentId: documentId,
-                                    pageIndex: pageNumber - 1,
-                                    totalPages: totalPages,
+                        child: page.picture != null
+                            ? PagePictureView(
+                                picture: page.picture!,
+                                label: 'Page $pageNumber',
+                                pixelWidth: 480,
+                              )
+                            : RotatedBox(
+                                quarterTurns: page.rotationQuarterTurns,
+                                child: ColorFiltered(
+                                  colorFilter:
+                                      page.filter.colorFilter ??
+                                      const ColorFilter.mode(
+                                        Colors.transparent,
+                                        BlendMode.dst,
+                                      ),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: <Widget>[
+                                      MockDocumentPage(
+                                        variant: page.variant,
+                                        aspectRatio: 0.707,
+                                        showBorder: false,
+                                      ),
+                                      Positioned.fill(
+                                        child: DocumentOverlay(
+                                          documentId: documentId,
+                                          pageIndex: pageNumber - 1,
+                                          totalPages: totalPages,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ),
+                              ),
                       ),
                     ),
 

@@ -57,6 +57,7 @@ class CameraScreen extends ConsumerStatefulWidget {
     this.initialDialog,
     this.initialFlash,
     this.initialQrType,
+    this.folderId,
   });
 
   final String? initialMode;
@@ -64,6 +65,9 @@ class CameraScreen extends ConsumerStatefulWidget {
   final String? initialDialog;
   final String? initialFlash;
   final String? initialQrType;
+
+  /// Folder a new scan is saved to.
+  final String? folderId;
 
   @override
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
@@ -210,6 +214,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ref.read(scanCameraProvider) != null) {
+        ref.read(scanSessionProvider.notifier).startIn(widget.folderId);
+      }
       final PermissionsNotifier permissions = ref.read(
         permissionsProvider.notifier,
       );

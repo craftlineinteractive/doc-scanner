@@ -286,7 +286,9 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: Center(
                       child: DualPillFab(
-                        onCameraTap: () => context.push(AppRoutes.camera),
+                        onCameraTap: () => context.push(
+                          '${AppRoutes.camera}?folder=${widget.folderId}',
+                        ),
                         onPlusTap: () => AddDocumentSheet.show(context),
                       ),
                     ),

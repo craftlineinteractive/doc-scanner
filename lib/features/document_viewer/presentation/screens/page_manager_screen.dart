@@ -10,6 +10,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/document_not_found_view.dart';
 import '../../../home/application/library_store.dart';
 import '../../../system_states/domain/document_resolver.dart';
+import '../../application/stored_pages_provider.dart';
 import '../../application/viewer_providers.dart';
 import '../../domain/saved_document.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
@@ -97,6 +98,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
             .toggleFavorite(widget.initialDocId);
       },
       onDeleteDoc: () {
+        if (ref.read(storedPagesProvider) != null) {
+          ref.read(libraryStoreProvider.notifier).deleteDocuments(<String>{
+            widget.initialDocId,
+          });
+        }
         showAppSnackbar(context: context, message: 'Document moved to Trash');
         context.go(AppRoutes.home);
       },
@@ -156,10 +162,7 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
       return const DocumentNotFoundView();
     }
 
-    ref.watch(savedDocumentsProvider);
-    final SavedDocument doc = ref
-        .read(savedDocumentsProvider.notifier)
-        .getDocument(widget.initialDocId);
+    final SavedDocument doc = watchSavedDocument(ref, widget.initialDocId);
 
     final DocColors docColors = context.docColors;
     final Color surface =

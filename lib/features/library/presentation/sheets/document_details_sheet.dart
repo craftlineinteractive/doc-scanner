@@ -30,6 +30,7 @@ import '../../../settings/application/date_formatter_provider.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/app_settings.dart';
 import '../../application/document_files_provider.dart';
+import '../widgets/document_thumbnail.dart';
 
 /// Tall bottom sheet showing full metadata, tags, and quick actions for a [ScanDocument].
 class LibraryDocumentDetailsSheet extends ConsumerStatefulWidget {
@@ -124,9 +125,13 @@ class _LibraryDocumentDetailsSheetState
                 SizedBox(
                   width: 48,
                   height: 62,
-                  child: MockDocumentPage(
-                    variant: current.thumbnailVariant,
-                    showPdfBadge: false,
+                  child: DocumentThumbnail(
+                    documentId: current.id,
+                    modifiedAt: current.modifiedAt,
+                    placeholder: MockDocumentPage(
+                      variant: current.thumbnailVariant,
+                      showPdfBadge: false,
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),

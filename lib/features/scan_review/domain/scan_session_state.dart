@@ -9,6 +9,8 @@ class ScanSessionState {
     this.isNamed = false,
     this.showCropAfterCapture = true,
     this.retakeId,
+    this.folderId,
+    this.savingAs,
   });
 
   final List<ScanPage> pages;
@@ -22,6 +24,13 @@ class ScanSessionState {
   /// Page whose photo the next one replaces. It keeps its old photo until
   /// then.
   final String? retakeId;
+
+  /// Folder the document goes to, or `null` for none.
+  final String? folderId;
+
+  /// Id of the document these pages are being written to. Still set at the
+  /// next start when the app stopped in the middle.
+  final String? savingAs;
 
   ScanPage? get currentPage =>
       (currentIndex >= 0 && currentIndex < pages.length)
@@ -38,6 +47,8 @@ class ScanSessionState {
     bool? showCropAfterCapture,
     String? retakeId,
     bool clearRetake = false,
+    String? Function()? folderId,
+    String? Function()? savingAs,
   }) {
     return ScanSessionState(
       pages: pages ?? this.pages,
@@ -46,6 +57,8 @@ class ScanSessionState {
       isNamed: isNamed ?? this.isNamed,
       showCropAfterCapture: showCropAfterCapture ?? this.showCropAfterCapture,
       retakeId: clearRetake ? null : retakeId ?? this.retakeId,
+      folderId: folderId == null ? this.folderId : folderId(),
+      savingAs: savingAs == null ? this.savingAs : savingAs(),
     );
   }
 }

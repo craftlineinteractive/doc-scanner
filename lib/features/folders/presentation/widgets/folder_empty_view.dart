@@ -44,7 +44,8 @@ class FolderEmptyView extends StatelessWidget {
               child: PrimaryButton(
                 label: 'Scan',
                 icon: const Icon(Symbols.photo_camera_rounded, size: 18),
-                onPressed: () => context.push(AppRoutes.camera),
+                onPressed: () =>
+                    context.push('${AppRoutes.camera}?folder=${folder.id}'),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),

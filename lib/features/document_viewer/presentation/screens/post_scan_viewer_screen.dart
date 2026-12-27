@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/document_not_found_view.dart';
 import '../../../home/application/library_store.dart';
@@ -14,6 +15,7 @@ import '../../../scan_review/domain/crop_shape.dart';
 import '../../../scan_review/domain/scan_filter.dart';
 import '../../../scan_review/presentation/dialogs/doc_name_dialog.dart';
 import '../../../scan_review/presentation/sheets/filter_bottom_sheet.dart';
+import '../../application/stored_pages_provider.dart';
 import '../../application/viewer_providers.dart';
 import '../../domain/saved_document.dart';
 import '../../domain/viewer_page.dart';
@@ -140,10 +142,7 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
       return const DocumentNotFoundView();
     }
 
-    ref.watch(savedDocumentsProvider);
-    final SavedDocument doc = ref
-        .read(savedDocumentsProvider.notifier)
-        .getDocument(widget.initialDocId);
+    final SavedDocument doc = watchSavedDocument(ref, widget.initialDocId);
 
     final ViewerPage? currentPage = doc.getPage(_currentPage);
 
@@ -246,7 +245,13 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
           // 2nd-tier Edit Toolbar
           if (_toolTier == ViewerToolTier.edit)
             PostScanEditToolbar(
-              onCropTap: () => setState(() => _toolTier = ViewerToolTier.crop),
+              onCropTap: () => currentPage?.picture != null
+                  ? showStubNotice(
+                      context,
+                      StubKind.nativeFeature,
+                      'Cropping a saved page',
+                    )
+                  : setState(() => _toolTier = ViewerToolTier.crop),
               onFilterTap: () {
                 if (currentPage == null) return;
                 FilterBottomSheet.show(
@@ -309,7 +314,13 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                 context: context,
                 message: 'Connecting to printer...',
               ),
-              onCopyTextTap: () => setState(() => _isOcrActive = !_isOcrActive),
+              onCopyTextTap: () => currentPage?.picture != null
+                  ? showStubNotice(
+                      context,
+                      StubKind.nativeFeature,
+                      'Text recognition',
+                    )
+                  : setState(() => _isOcrActive = !_isOcrActive),
               onImageToTap: () => ExportSheet.openForDocument(
                 context,
                 ref,

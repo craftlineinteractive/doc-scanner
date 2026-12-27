@@ -11,6 +11,7 @@ import '../../domain/viewer_tool_tier.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/widgets/feedback/page_count_pill.dart';
+import 'page_picture_view.dart';
 
 /// Canvas viewing area with PageView, pinch-to-zoom, crop overlay, and mode banners.
 class PostScanCanvas extends StatelessWidget {
@@ -60,25 +61,31 @@ class PostScanCanvas extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: <Widget>[
-                        RotatedBox(
-                          quarterTurns: page.rotationQuarterTurns,
-                          child: ColorFiltered(
-                            colorFilter:
-                                page.filter.colorFilter ??
-                                const ColorFilter.mode(
-                                  Colors.transparent,
-                                  BlendMode.dst,
+                        if (page.picture != null)
+                          PagePictureView(
+                            picture: page.picture!,
+                            label: 'Page ${index + 1}',
+                          )
+                        else
+                          RotatedBox(
+                            quarterTurns: page.rotationQuarterTurns,
+                            child: ColorFiltered(
+                              colorFilter:
+                                  page.filter.colorFilter ??
+                                  const ColorFilter.mode(
+                                    Colors.transparent,
+                                    BlendMode.dst,
+                                  ),
+                              child: Transform.scale(
+                                scaleX: page.isFlipped ? -1 : 1,
+                                child: MockDocumentPage(
+                                  variant: page.variant,
+                                  aspectRatio: 0.707,
+                                  backgroundColor: Colors.white,
                                 ),
-                            child: Transform.scale(
-                              scaleX: page.isFlipped ? -1 : 1,
-                              child: MockDocumentPage(
-                                variant: page.variant,
-                                aspectRatio: 0.707,
-                                backgroundColor: Colors.white,
                               ),
                             ),
                           ),
-                        ),
 
                         Positioned.fill(
                           child: DocumentOverlay(

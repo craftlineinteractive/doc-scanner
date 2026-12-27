@@ -51,6 +51,7 @@ dependencies:
   # OpenCV for the scan engine. Changed copy; see DOC_SCANNER_CHANGES.md there.
   dartcv4:
     path: third_party/dartcv4
+  characters: ^1.4.1
 
 dev_dependencies:
   flutter_test:

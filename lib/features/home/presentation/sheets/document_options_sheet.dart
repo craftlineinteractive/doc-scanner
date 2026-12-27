@@ -24,6 +24,7 @@ import '../dialogs/bulk_delete_dialog.dart';
 import '../widgets/async_library_op_runner.dart';
 import '../../../library/domain/document_details.dart';
 import 'move_to_folder_sheet.dart';
+import '../../../library/presentation/widgets/document_thumbnail.dart';
 
 /// Bottom sheet presenting quick actions for a single document card.
 class DocumentOptionsSheet extends ConsumerWidget {
@@ -95,10 +96,14 @@ class DocumentOptionsSheet extends ConsumerWidget {
                 SizedBox(
                   width: 44,
                   height: 56,
-                  child: MockDocumentPage(
-                    variant: doc.thumbnailVariant,
-                    showBorder: true,
-                    showPdfBadge: true,
+                  child: DocumentThumbnail(
+                    documentId: doc.id,
+                    modifiedAt: doc.modifiedAt,
+                    placeholder: MockDocumentPage(
+                      variant: doc.thumbnailVariant,
+                      showBorder: true,
+                      showPdfBadge: true,
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
