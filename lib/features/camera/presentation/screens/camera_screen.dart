@@ -12,9 +12,20 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/camera/camera_top_bar.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/permission_denied_view.dart';
+import '../../../../core/widgets/camera/portrait_lock.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
+import '../../../../core/widgets/feedback/page_count_pill.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../scan_review/application/page_processor.dart';
+import '../../../settings/application/settings_provider.dart';
+import '../../application/live_camera_provider.dart';
+import '../../domain/outline_tracker.dart';
+import '../../domain/scan_camera.dart';
+import '../widgets/live_preview.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../scan_review/application/scan_session_provider.dart';
 import '../../application/book_scan_type_provider.dart';
 import '../../application/camera_mode.dart';
@@ -64,6 +75,135 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _showingQrModal = false;
   int _qrMockIndex = 0;
   bool _paramsPending = false;
+
+  /// The camera runs only while nothing covers this screen and access is
+  /// allowed.
+  bool _isRunning = false;
+  bool _isShooting = false;
+  Orientation? _orientation;
+  StreamSubscription<void>? _keys;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ref.read(scanCameraProvider) == null) return;
+    TickerMode.valuesOf(context);
+    final Orientation now = MediaQuery.orientationOf(context);
+    final bool turned = _orientation != null && _orientation != now;
+    _orientation = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _updateCamera();
+      if (turned && _isRunning) {
+        unawaited(ref.read(liveCameraProvider.notifier).relayout());
+      }
+    });
+  }
+
+  void _updateCamera() {
+    if (ref.read(scanCameraProvider) == null) return;
+    final LiveCameraNotifier camera = ref.read(liveCameraProvider.notifier);
+    final bool wanted =
+        TickerMode.valuesOf(context).enabled &&
+        ref.read(permissionsProvider).isCameraGranted;
+    if (wanted == _isRunning) return;
+    _isRunning = wanted;
+    if (!wanted) {
+      unawaited(camera.stop());
+      return;
+    }
+    unawaited(camera.start());
+    _keys ??= camera.volumeKeys.listen((_) => _onShutterTap());
+    camera.useVolumeKeys(ref.read(settingsProvider).volumeButtonsCapture);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_keys?.cancel());
+    super.dispose();
+  }
+
+  /// Takes a real photo and goes on as the settings say.
+  Future<void> _shoot() async {
+    // Two quick taps, or a tap during the countdown, make one photo.
+    if (_isShooting || ModalRoute.of(context)?.isCurrent == false) return;
+    _isShooting = true;
+    final CameraMode mode = ref.read(cameraModeProvider);
+    final bool isFront =
+        mode == CameraMode.idCard &&
+        ref.read(idScanSidesProvider) == IdScanSides.both &&
+        !_idCardFlipped;
+    final bool isRetake = ref.read(scanSessionProvider).retakeId != null;
+    try {
+      final String? id = await ref
+          .read(liveCameraProvider.notifier)
+          .takePhoto();
+      if (id == null || !mounted) return;
+      if (mode == CameraMode.idCard) {
+        setState(() => _idCardFlipped = isFront && !isRetake);
+        if (isFront && !isRetake) return;
+      }
+      if (ref.read(scanSessionProvider).showCropAfterCapture) {
+        unawaited(context.push(AppRoutes.adjust));
+      } else if (isRetake) {
+        context.go(AppRoutes.reviewScan);
+      }
+    } on AppException catch (e) {
+      if (mounted) _showFailure(userMessage(e.failure));
+    } finally {
+      _isShooting = false;
+    }
+  }
+
+  void _leave() {
+    final ScanSessionState session = ref.read(scanSessionProvider);
+    // Pages already taken are never left behind unseen.
+    if (ref.read(scanCameraProvider) != null && session.pages.isNotEmpty) {
+      ref.read(scanSessionProvider.notifier).cancelRetake();
+      context.go(AppRoutes.reviewScan);
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
+  Widget _problemView(CameraProblem problem) {
+    final (String title, String text) = switch (problem) {
+      CameraProblem.noCamera => (
+        'No camera found',
+        'This device has no camera. You can import images instead.',
+      ),
+      CameraProblem.inUse => (
+        'Camera is in use',
+        'Another app is using the camera. Close it, then try again.',
+      ),
+      CameraProblem.blocked => (
+        'Camera is switched off',
+        'The camera is switched off on this phone. Turn it on in the phone settings.',
+      ),
+      CameraProblem.failed => (
+        'Camera did not start',
+        'Try again. If it still does not start, restart the phone.',
+      ),
+    };
+    return ColoredBox(
+      color: Colors.black,
+      child: EmptyState(
+        primaryIcon: Symbols.no_photography_rounded,
+        title: title,
+        description: text,
+        showScanHints: false,
+        footerText: null,
+        action: PrimaryButton(
+          label: problem == CameraProblem.noCamera ? 'Import' : 'Try again',
+          onPressed: () => problem == CameraProblem.noCamera
+              ? AddDocumentSheet.show(context)
+              : unawaited(ref.read(liveCameraProvider.notifier).start()),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -251,10 +391,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       return;
     }
 
-    if (mode == CameraMode.idCard &&
+    if (ref.read(scanCameraProvider) == null &&
+        mode == CameraMode.idCard &&
         idSides == IdScanSides.both &&
         !_idCardFlipped) {
       setState(() => _idCardFlipped = true);
+      return;
+    }
+
+    if (ref.read(scanCameraProvider) != null) {
+      unawaited(_shoot());
       return;
     }
 
@@ -283,9 +429,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     final bool live = permissions.isLive;
     // Access can also be allowed in the phone settings while this is open.
     ref.listen<PermissionsState>(permissionsProvider, (_, _) {
-      if (!_paramsPending) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _applyPendingParams();
+        if (!mounted) return;
+        _applyPendingParams();
+        _updateCamera();
       });
     });
     if (perms.isCameraDenied) {
@@ -322,8 +469,70 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     final settings = ref.watch(cameraSettingsProvider);
     final bookScanType = ref.watch(bookScanTypeProvider);
     final idScanSides = ref.watch(idScanSidesProvider);
+    final bool hasCamera = ref.watch(scanCameraProvider) != null;
+    // Everything but the outline itself, which draws itself.
+    final (
+      :CameraProblem? problem,
+      :bool hasOutline,
+      :String hint,
+      :bool isAuto,
+      :bool isBusy,
+      :bool canSwitch,
+      :bool hasFlash,
+      :CameraLevelEvent level,
+    ) = !hasCamera
+        ? _noLive
+        : ref.watch(
+            liveCameraProvider.select(
+              (LiveCameraState s) => (
+                problem: s.problem,
+                hasOutline: s.outline.corners != null,
+                hint: mode == CameraMode.photo
+                    ? 'Tap to capture'
+                    : mode == CameraMode.signature
+                    ? 'Sign on white paper, then tap to capture'
+                    : liveHint(
+                        hasOutline: s.outline.corners != null,
+                        steady: s.outline.steady,
+                        seconds: settings.autoCaptureSeconds,
+                        isAuto: s.isAuto,
+                        isCapturing: s.isCapturing,
+                        isTaken: s.outline.isTaken,
+                      ),
+                isAuto: s.isAuto && settings.autoCaptureSeconds > 0,
+                isBusy: s.isCapturing,
+                canSwitch: s.layout?.canSwitch ?? false,
+                hasFlash: s.layout?.hasFlash ?? false,
+                level: s.level,
+              ),
+            ),
+          );
+    final int pageCount = hasCamera
+        ? ref.watch(
+            scanSessionProvider.select((ScanSessionState s) => s.pageCount),
+          )
+        : 0;
+    if (hasCamera) {
+      ref.watch(pageProcessorProvider);
+      ref.listen<TrackedOutline>(
+        liveCameraProvider.select((LiveCameraState s) => s.outline),
+        (_, TrackedOutline now) {
+          if (!now.isReady) return;
+          if (_isSettingsOpen || ModalRoute.of(context)?.isCurrent == false) {
+            ref.read(liveCameraProvider.notifier).postpone();
+          } else {
+            unawaited(_shoot());
+          }
+        },
+      );
+      ref.listen<bool>(
+        settingsProvider.select((s) => s.volumeButtonsCapture),
+        (_, bool on) => ref.read(liveCameraProvider.notifier).useVolumeKeys(on),
+      );
+    }
+    final EdgeInsets inset = MediaQuery.paddingOf(context);
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final Widget screen = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: Colors.black,
@@ -337,14 +546,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             fit: StackFit.expand,
             children: <Widget>[
               // 1. Viewfinder Layer
-              CameraViewfinder(
-                mode: mode,
-                gridEnabled: settings.gridEnabled,
-                spiritLevel: settings.spiritLevel,
-                bookScanType: bookScanType,
-                idScanSides: idScanSides,
-                idCardFlipped: _idCardFlipped,
+              Padding(
+                // The picture stays clear of the bars when it is real.
+                padding: hasCamera
+                    ? EdgeInsets.only(
+                        top: inset.top + 56,
+                        bottom: inset.bottom + 192,
+                      )
+                    : EdgeInsets.zero,
+                child: CameraViewfinder(
+                  isLive: hasCamera,
+                  hasOutline: hasOutline,
+                  liveHint: hint,
+                  level: level,
+                  mode: mode,
+                  gridEnabled: settings.gridEnabled,
+                  spiritLevel: settings.spiritLevel,
+                  bookScanType: bookScanType,
+                  idScanSides: idScanSides,
+                  idCardFlipped: _idCardFlipped,
+                ),
               ),
+              if (problem != null) _problemView(problem),
 
               // 2. Top Bar
               Positioned(
@@ -355,20 +578,21 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   flashMode: _mapFlashMode(flash),
                   isGridEnabled: settings.gridEnabled,
                   isSettingsOpen: _isSettingsOpen,
-                  onBack: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(AppRoutes.home);
-                    }
-                  },
-                  onFlashCycle: () {
-                    ref.read(flashModeProvider.notifier).cycle();
-                  },
+                  onBack: _leave,
+                  onFlashCycle: hasCamera && !hasFlash
+                      ? null
+                      : () => ref.read(flashModeProvider.notifier).cycle(),
                   onGridToggle: () {
                     ref.read(cameraSettingsProvider.notifier).toggleGrid();
                   },
+                  showFlip: !hasCamera || canSwitch,
                   onFlipCamera: () {
+                    if (hasCamera) {
+                      unawaited(
+                        ref.read(liveCameraProvider.notifier).switchLens(),
+                      );
+                      return;
+                    }
                     showStubNotice(
                       context,
                       StubKind.nativeFeature,
@@ -389,6 +613,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 right: 0,
                 child: CameraBottomControls(
                   selectedMode: mode,
+                  isAuto: hasCamera ? isAuto : null,
+                  onAutoTap: hasCamera
+                      ? ref.read(liveCameraProvider.notifier).toggleAuto
+                      : null,
+                  isBusy: isBusy,
                   onModeSelected: _onModeSelected,
                   onShutterTap: _onShutterTap,
                   onGalleryTap: () {
@@ -413,6 +642,34 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 ),
               ),
 
+              if (pageCount > 0)
+                Positioned(
+                  // Between the bar and the picture, clear of the hint.
+                  right: 12,
+                  top: inset.top + 56,
+                  child: Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _leave,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: 48,
+                          minWidth: 48,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: PageCountPill(
+                            text: pageCount == 1
+                                ? '1 page • Review'
+                                : '$pageCount pages • Review',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
               // 4. Settings Panel Overlay
               if (_isSettingsOpen)
                 Positioned(
@@ -429,5 +686,34 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         ),
       ),
     );
+    if (!hasCamera) return screen;
+    return PopScope(
+      canPop: pageCount == 0,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: PortraitLock(child: screen),
+    );
   }
 }
+
+const ({
+  CameraProblem? problem,
+  bool hasOutline,
+  String hint,
+  bool isAuto,
+  bool isBusy,
+  bool canSwitch,
+  bool hasFlash,
+  CameraLevelEvent level,
+})
+_noLive = (
+  problem: null,
+  hasOutline: false,
+  hint: '',
+  isAuto: true,
+  isBusy: false,
+  canSwitch: false,
+  hasFlash: true,
+  level: CameraLevelEvent(0, 0),
+);

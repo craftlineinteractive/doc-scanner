@@ -8,7 +8,9 @@ import '../../../../core/widgets/mock/mock_camera_background.dart';
 import '../../application/book_scan_type.dart';
 import '../../application/camera_mode.dart';
 import '../../application/id_scan_sides.dart';
+import '../../domain/scan_camera.dart';
 import 'camera_grid_overlay.dart';
+import 'live_preview.dart';
 import 'spirit_level_widget.dart';
 
 /// Interactive viewfinder layer combining mode mock backgrounds, overlays, and guidance pills.
@@ -21,6 +23,10 @@ class CameraViewfinder extends StatelessWidget {
     required this.bookScanType,
     required this.idScanSides,
     required this.idCardFlipped,
+    this.isLive = false,
+    this.hasOutline = false,
+    this.liveHint,
+    this.level = const CameraLevelEvent(0, 0),
   });
 
   final CameraMode mode;
@@ -30,24 +36,59 @@ class CameraViewfinder extends StatelessWidget {
   final IdScanSides idScanSides;
   final bool idCardFlipped;
 
+  /// Shows the phone's camera instead of a sample picture.
+  final bool isLive;
+
+  /// The page was found; the fixed frame would only be in its way.
+  final bool hasOutline;
+  final String? liveHint;
+  final CameraLevelEvent level;
+
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         // 1. Mock viewfinder subject
-        MockCameraBackground(mode: mode, bookScanType: bookScanType),
+        if (isLive)
+          LivePreview(overlay: gridEnabled ? const CameraGridOverlay() : null)
+        else
+          MockCameraBackground(mode: mode, bookScanType: bookScanType),
 
         // 2. Alignment grid
-        if (gridEnabled) const CameraGridOverlay(),
+        if (gridEnabled && !isLive) const CameraGridOverlay(),
 
         // 3. Spirit level
         if (spiritLevel && mode != CameraMode.qrScanner)
-          const SpiritLevelWidget(),
+          isLive ? SpiritLevelWidget(x: level.x) : const SpiritLevelWidget(),
 
         // 4. Overlays per mode
-        _buildModeOverlay(context),
+        if (isLive)
+          IgnorePointer(child: _buildLiveOverlay(context))
+        else
+          _buildModeOverlay(context),
       ],
+    );
+  }
+
+  Widget _buildLiveOverlay(BuildContext context) {
+    final bool isFixed =
+        mode == CameraMode.signature || mode == CameraMode.qrScanner;
+    if (!hasOutline &&
+        !isFixed &&
+        mode != CameraMode.document &&
+        mode != CameraMode.photo &&
+        mode != CameraMode.ocrText) {
+      return _buildModeOverlay(context);
+    }
+    if (mode == CameraMode.qrScanner) return _buildQrOverlay(context);
+    final String? hint = mode == CameraMode.idCard && idCardFlipped
+        ? 'Now flip to the BACK side'
+        : liveHint;
+    if (hint == null) return const SizedBox.shrink();
+    return Align(
+      alignment: const Alignment(0, 0.92),
+      child: _buildHintPill(context, hint),
     );
   }
 

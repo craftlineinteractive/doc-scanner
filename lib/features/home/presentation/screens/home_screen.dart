@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../scan_review/presentation/dialogs/continue_scan_dialog.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_document.dart';
@@ -79,7 +82,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _applyInitialState());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _applyInitialState();
+      if (mounted) unawaited(offerUnfinishedScan(context, ref));
+    });
   }
 
   void _applyInitialState() {

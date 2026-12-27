@@ -16,6 +16,9 @@ class CameraBottomControls extends StatefulWidget {
     required this.onShutterTap,
     required this.onGalleryTap,
     required this.onOptionsTap,
+    this.isAuto,
+    this.onAutoTap,
+    this.isBusy = false,
   });
 
   final CameraMode selectedMode;
@@ -23,6 +26,13 @@ class CameraBottomControls extends StatefulWidget {
   final VoidCallback onShutterTap;
   final VoidCallback onGalleryTap;
   final VoidCallback onOptionsTap;
+
+  /// Automatic photos, or `null` to let the chip keep its own state.
+  final bool? isAuto;
+  final VoidCallback? onAutoTap;
+
+  /// A photo is being taken.
+  final bool isBusy;
 
   @override
   State<CameraBottomControls> createState() => _CameraBottomControlsState();
@@ -84,7 +94,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
 
     // Document / ID Card / Book / Photo / OCR: AUTO / MANUAL toggle chip
     return GestureDetector(
-      onTap: () => setState(() => _isAuto = !_isAuto),
+      onTap: widget.onAutoTap ?? () => setState(() => _isAuto = !_isAuto),
       behavior: HitTestBehavior.opaque,
       child: Container(
         height: 38,
@@ -103,7 +113,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
             ),
             const SizedBox(width: 6),
             Text(
-              _isAuto ? 'AUTO' : 'MANUAL',
+              widget.isAuto ?? _isAuto ? 'AUTO' : 'MANUAL',
               style: AppTypography.labelSm.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -162,7 +172,10 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
       );
     }
 
-    return ShutterButton(size: 72, onTap: widget.onShutterTap);
+    return Opacity(
+      opacity: widget.isBusy ? 0.5 : 1,
+      child: ShutterButton(size: 72, onTap: widget.onShutterTap),
+    );
   }
 
   Widget _buildRightAction() {

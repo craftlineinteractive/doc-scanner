@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../application/page_look_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
+import '../widgets/looked_page_view.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
@@ -176,10 +178,12 @@ class _ArrangeThumbnailCard extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: AppRadii.roundedSm,
-              child: RotatedBox(
-                quarterTurns: page.rotationQuarterTurns,
-                child: document,
-              ),
+              child: page.photo != null
+                  ? LookedPageView(picture: stripPicture(page, page.filter))
+                  : RotatedBox(
+                      quarterTurns: page.rotationQuarterTurns,
+                      child: document,
+                    ),
             ),
           ),
           const SizedBox(height: 8),

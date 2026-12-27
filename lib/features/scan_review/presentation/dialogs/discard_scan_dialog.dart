@@ -35,7 +35,9 @@ class DiscardScanDialog extends StatelessWidget {
     return AppDialog(
       title: 'Discard this scan?',
       content: Text(
-        'All $pageCount pages will be lost.',
+        pageCount == 1
+            ? 'The page will be lost.'
+            : 'All $pageCount pages will be lost.',
         style: AppTypography.bodyMd.copyWith(color: context.mutedText),
       ),
       actions: <Widget>[

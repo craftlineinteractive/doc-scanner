@@ -1,51 +1,69 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
+import '../../../core/scan_engine/domain/edges/geometry.dart';
 import '../domain/crop_quad.dart';
 import '../domain/crop_shape.dart';
 import '../domain/page_photo.dart';
 import '../domain/scan_filter.dart';
+import '../domain/scan_draft.dart';
 import '../domain/scan_page.dart';
+import '../domain/scan_session_state.dart';
+import 'scan_draft_provider.dart';
 
-/// Immutable in-memory state of an active document capture session.
-class ScanSessionState {
-  const ScanSessionState({
-    this.pages = const <ScanPage>[],
-    this.currentIndex = 0,
-    this.docName = 'Scanned Document',
-    this.showCropAfterCapture = true,
-  });
-
-  final List<ScanPage> pages;
-  final int currentIndex;
-  final String docName;
-  final bool showCropAfterCapture;
-
-  ScanPage? get currentPage =>
-      (currentIndex >= 0 && currentIndex < pages.length)
-      ? pages[currentIndex]
-      : null;
-
-  int get pageCount => pages.length;
-
-  ScanSessionState copyWith({
-    List<ScanPage>? pages,
-    int? currentIndex,
-    String? docName,
-    bool? showCropAfterCapture,
-  }) {
-    return ScanSessionState(
-      pages: pages ?? this.pages,
-      currentIndex: currentIndex ?? this.currentIndex,
-      docName: docName ?? this.docName,
-      showCropAfterCapture: showCropAfterCapture ?? this.showCropAfterCapture,
-    );
-  }
-}
+export '../domain/scan_session_state.dart';
 
 /// State notifier managing active multi-page document review state.
 class ScanSessionNotifier extends Notifier<ScanSessionState> {
+  ScanDraftStore? _drafts;
+  Future<ScanSessionState?>? _pending;
+
   @override
-  ScanSessionState build() => const ScanSessionState();
+  ScanSessionState build() {
+    final ScanDraftStore? drafts = _drafts = ref.watch(scanDraftStoreProvider);
+    _pending = null;
+    if (drafts != null) {
+      listenSelf((ScanSessionState? before, ScanSessionState now) {
+        // Sample pages are never stored.
+        bool real(ScanSessionState? s) =>
+            s?.pages.any((ScanPage p) => p.photo != null) ?? false;
+        if (real(now) || real(before)) drafts.remember(now);
+      });
+    }
+    return const ScanSessionState();
+  }
+
+  /// The unfinished scan of an earlier run, until it is continued or thrown
+  /// away. Read once.
+  Future<ScanSessionState?> pendingDraft() =>
+      _pending ??= _drafts?.load() ?? Future<ScanSessionState?>.value();
+
+  /// The user was asked about the unfinished scan in this run.
+  bool wasOffered = false;
+
+  /// Brings the unfinished scan back, in front of pages made since. Safe to
+  /// call before every photo.
+  Future<void> restoreDraft() async {
+    final ScanSessionState? found = await pendingDraft();
+    _pending = Future<ScanSessionState?>.value();
+    if (found == null || !ref.mounted) return;
+    final Set<String> here = <String>{
+      for (final ScanPage p in state.pages) p.id,
+    };
+    state = found.copyWith(
+      pages: <ScanPage>[
+        ...found.pages.where((ScanPage p) => !here.contains(p.id)),
+        ...state.pages,
+      ],
+      showCropAfterCapture: state.showCropAfterCapture,
+    );
+  }
+
+  /// Throws the scan away together with its photos.
+  Future<void> discard() async {
+    _pending = Future<ScanSessionState?>.value();
+    state = ScanSessionState(showCropAfterCapture: state.showCropAfterCapture);
+    await _drafts?.discard();
+  }
 
   void setFilter(int index, ScanFilter filter) {
     if (index < 0 || index >= state.pages.length) return;
@@ -152,19 +170,79 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
 
   void addMockPage() => capturePlaceholderPage();
 
-  /// Adds a page with a real photo and shows it.
-  void addPhoto({required String id, required String path}) {
-    final List<ScanPage> next = <ScanPage>[
-      ...state.pages,
-      ScanPage(
-        id: id,
-        variant: MockDocumentVariant.invoice,
-        filter: ScanFilter.original,
-        crop: const CropQuad.standard(),
-        photo: PagePhoto(path: path),
-      ),
-    ];
-    state = state.copyWith(pages: next, currentIndex: next.length - 1);
+  /// Adds a page with a real photo and shows it, or gives the page that is
+  /// being retaken its new photo.
+  void addPhoto({
+    required String id,
+    required String path,
+    double? focal,
+    ScanFilter filter = ScanFilter.original,
+    List<PagePoint>? corners,
+  }) {
+    final int old = state.retakeId == null
+        ? -1
+        : state.pages.indexWhere((ScanPage p) => p.id == state.retakeId);
+    final ScanPage page = ScanPage(
+      id: id,
+      variant: MockDocumentVariant.invoice,
+      filter: old < 0 ? filter : state.pages[old].filter,
+      crop: const CropQuad.standard(),
+      photo: PagePhoto(path: path, focal: focal, corners: corners),
+    );
+    final List<ScanPage> next = List<ScanPage>.of(state.pages);
+    if (old < 0) {
+      next.add(page);
+    } else {
+      next[old] = page;
+    }
+    state = state.copyWith(
+      pages: next,
+      currentIndex: old < 0 ? next.length - 1 : old,
+      clearRetake: true,
+    );
+  }
+
+  /// The next photo replaces the one of page [id].
+  void startRetake(String id) => state = state.copyWith(retakeId: id);
+
+  void cancelRetake() {
+    if (state.retakeId != null) state = state.copyWith(clearRetake: true);
+  }
+
+  /// Puts a deleted page back.
+  void insertPage(int index, ScanPage page) {
+    if (state.pages.any((ScanPage p) => p.id == page.id)) return;
+    final int at = index.clamp(0, state.pages.length);
+    state = state.copyWith(
+      pages: List<ScanPage>.of(state.pages)..insert(at, page),
+      currentIndex: at,
+    );
+  }
+
+  /// Settings found in the background. Dropped when the user changed the
+  /// corners [before] meanwhile.
+  void completePhoto(
+    String id, {
+    required List<PagePoint>? before,
+    required List<PagePoint> corners,
+    required double degrees,
+    required int extraTurns,
+  }) {
+    state = state.copyWith(
+      pages: <ScanPage>[
+        for (final ScanPage p in state.pages)
+          p.id == id &&
+                  p.photo != null &&
+                  p.photo!.degrees == null &&
+                  identical(p.photo!.corners, before)
+              ? p.copyWith(
+                  photo: p.photo!.withFound(corners, degrees),
+                  rotationQuarterTurns:
+                      (p.rotationQuarterTurns + extraTurns) % 4,
+                )
+              : p,
+      ],
+    );
   }
 
   /// Removes page [id] and returns its photo settings.
@@ -189,7 +267,7 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
   }
 
   void rename(String name) {
-    state = state.copyWith(docName: name.trim());
+    state = state.copyWith(docName: name.trim(), isNamed: true);
   }
 
   void goTo(int index) {

@@ -57,6 +57,7 @@ FlattenRequest flattenRequestFor(
         ? PageShape.automatic
         : PageShape.fixed(ratio),
     degrees: photo.degrees,
+    focal: photo.focal,
     quarterTurns: page.rotationQuarterTurns,
     isFlipped: page.isFlipped,
     look: look,

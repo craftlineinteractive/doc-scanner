@@ -13,6 +13,10 @@ import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
 import '../../features/library/application/thumbnail_provider.dart';
 import '../../features/library/data/database_thumbnail_repository.dart';
+import '../../features/camera/application/live_camera_provider.dart';
+import '../../features/camera/data/native_scan_camera.dart';
+import '../../features/scan_review/application/scan_draft_provider.dart';
+import '../../features/scan_review/data/file_scan_draft_store.dart';
 import '../../features/settings/application/settings_coordinator.dart';
 import '../../features/settings/data/database_settings_store.dart';
 import '../../features/system_states/application/network_providers.dart';
@@ -83,6 +87,13 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       ref.onDispose(service.dispose);
       return service;
     }),
+    productionScanCameraProvider.overrideWith((Ref ref) => NativeScanCamera()),
+    productionScanDraftStoreProvider.overrideWith(
+      (Ref ref) => FileScanDraftStore(
+        () async => (await ref.read(appDirectoriesProvider.future)).supportDir,
+        freeSpace: ref.watch(freeSpaceSourceProvider),
+      ),
+    ),
     startupTempCleanupDelayProvider.overrideWithValue(
       const Duration(seconds: 10),
     ),

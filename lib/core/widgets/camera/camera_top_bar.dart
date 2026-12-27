@@ -20,6 +20,7 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.onFlipCamera,
     this.onSettingsTap,
     this.isSettingsOpen = false,
+    this.showFlip = true,
   });
 
   final VoidCallback? onBack;
@@ -30,6 +31,9 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onFlipCamera;
   final VoidCallback? onSettingsTap;
   final bool isSettingsOpen;
+
+  /// There is a second camera to change to.
+  final bool showFlip;
 
   @override
   Size get preferredSize => const Size.fromHeight(56.0);
@@ -103,12 +107,13 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
                     onPressed: onGridToggle,
                     tooltip: 'Grid',
                   ),
-                  IconCircleButton(
-                    icon: const Icon(Symbols.flip_camera_android_rounded),
-                    iconColor: Colors.white,
-                    onPressed: onFlipCamera,
-                    tooltip: 'Flip',
-                  ),
+                  if (showFlip)
+                    IconCircleButton(
+                      icon: const Icon(Symbols.flip_camera_android_rounded),
+                      iconColor: Colors.white,
+                      onPressed: onFlipCamera,
+                      tooltip: 'Flip',
+                    ),
                   IconCircleButton(
                     icon: const Icon(Symbols.settings_rounded),
                     iconColor: isSettingsOpen

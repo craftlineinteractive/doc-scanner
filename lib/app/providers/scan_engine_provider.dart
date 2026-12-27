@@ -9,3 +9,14 @@ final Provider<ScanEngine> scanEngineProvider = Provider<ScanEngine>((Ref ref) {
   ref.onDispose(engine.dispose);
   return engine;
 });
+
+/// Worker of its own for the live outline, so that finishing a page in the
+/// background never holds the outline up.
+final Provider<ScanEngine> outlineEngineProvider =
+    Provider.autoDispose<ScanEngine>((Ref ref) {
+      final ScanEngine main = ref.watch(scanEngineProvider);
+      if (main is! IsolateScanEngine) return main;
+      final IsolateScanEngine engine = IsolateScanEngine();
+      ref.onDispose(engine.dispose);
+      return engine;
+    });

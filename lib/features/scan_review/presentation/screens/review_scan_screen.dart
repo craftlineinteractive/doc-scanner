@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +9,9 @@ import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../application/page_look_provider.dart';
+import '../../application/page_processor.dart';
 import '../../application/review_ui_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
@@ -89,10 +93,25 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
       context,
       pageNumber: pageNum,
       onConfirmDelete: () {
-        ref.read(scanSessionProvider.notifier).deletePage(session.currentIndex);
-        if (ref.read(scanSessionProvider).pageCount == 0) {
-          context.go(AppRoutes.home);
+        final ScanSessionNotifier notifier = ref.read(
+          scanSessionProvider.notifier,
+        );
+        final int at = session.currentIndex;
+        final ScanPage page = session.pages[at];
+        notifier.deletePage(at);
+        final bool isLast = ref.read(scanSessionProvider).pageCount == 0;
+        if (page.photo != null) {
+          final GoRouter router = GoRouter.of(context);
+          showAppSnackbar(
+            context: context,
+            message: 'Page deleted',
+            onUndo: () {
+              notifier.insertPage(at, page);
+              if (isLast) router.go(AppRoutes.reviewScan);
+            },
+          );
         }
+        if (isLast) context.go(AppRoutes.home);
       },
     );
   }
@@ -103,7 +122,7 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
       context,
       pageCount: session.pageCount,
       onConfirmDiscard: () {
-        ref.read(scanSessionProvider.notifier).reset();
+        unawaited(ref.read(scanSessionProvider.notifier).discard());
         if (context.canPop()) {
           context.pop();
         } else {
@@ -132,6 +151,9 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
         ),
       );
     }
+    if (session.pages.any((ScanPage p) => p.photo != null)) {
+      ref.watch(pageProcessorProvider);
+    }
     final uiState = ref.watch(reviewUiProvider);
     final isCropOpen = uiState.mode == ReviewToolbarMode.crop;
     final isColorOpen = uiState.mode == ReviewToolbarMode.color;
@@ -146,6 +168,9 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
               docName: session.docName,
               onBack: _handleBack,
               onRename: _showRenameDialog,
+              onAdd: session.pages.first.photo == null
+                  ? null
+                  : () => context.push(AppRoutes.camera),
             ),
 
             // Canvas with PageView
@@ -273,6 +298,10 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
                 context.push(AppRoutes.arrangePagesShort);
               },
               onTapRetake: () {
+                final ScanPage? page = session.currentPage;
+                if (page?.photo != null) {
+                  ref.read(scanSessionProvider.notifier).startRetake(page!.id);
+                }
                 context.push(AppRoutes.camera);
               },
               onTapDelete: _showDeleteDialog,

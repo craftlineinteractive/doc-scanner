@@ -7,6 +7,7 @@ import '../../../../app/providers/scan_engine_provider.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
+import '../../../../core/widgets/camera/portrait_lock.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/scan_engine/domain/crop/flatten_request.dart';
@@ -15,7 +16,9 @@ import '../../../../core/scan_engine/domain/scan_engine.dart';
 import '../../../../core/scan_engine/domain/scan_failure.dart';
 import '../../../../core/scan_engine/domain/scan_failure_message.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../camera/application/camera_settings_provider.dart';
 import '../../application/page_photo_provider.dart';
+import '../../application/page_processor.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/crop_shape.dart';
 import '../../domain/page_photo.dart';
@@ -77,15 +80,34 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
     final List<PagePoint>? corners = _photo.corners;
     if (corners == null || _flattening != null) return;
     final ScanSessionNotifier session = ref.read(scanSessionProvider.notifier);
+    // Asked once per page: a page that was made or turned before stays as it is.
+    final bool isNew =
+        photo.degrees == null &&
+        photo.flat == null &&
+        page.rotationQuarterTurns == 0;
+    final String rotation = ref.read(cameraSettingsProvider).imageRotation;
     final ScanTask<FlatPage> task = ref
         .read(scanEngineProvider)
-        .flatten(
-          flattenRequestFor(page, photo, corners),
-        );
+        .flatten(flattenRequestFor(page, photo, corners));
     setState(() => _flattening = task);
     try {
       final FlatPage flat = await task.result;
       if (!mounted) return;
+      if (isNew && turnsForSetting(rotation, flat.width / flat.height) > 0) {
+        session
+          ..updatePhoto(
+            page.id,
+            (PagePhoto p) => PagePhoto(
+              path: p.path,
+              corners: corners,
+              degrees: flat.degrees,
+              focal: p.focal,
+            ),
+          )
+          ..rotate(ref.read(scanSessionProvider).currentIndex);
+        _finish();
+        return;
+      }
       session.updatePhoto(
         page.id,
         (PagePhoto p) => p.withCorners(corners).withFlat(flat),
@@ -190,137 +212,152 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Theme(
-        data: AppTheme.camera,
-        child: Scaffold(
-          backgroundColor: AppColors.cameraBackground,
-          body: SafeArea(
-            child: Column(
-              children: <Widget>[
-                BackTitleBar(
-                  title: 'Adjust',
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  onBack: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(AppRoutes.camera);
-                    }
-                  },
-                  actions: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.14),
-                        borderRadius: AppRadii.roundedPill,
-                      ),
-                      child: Text(
-                        '${session.currentIndex + 1}/${session.pageCount}',
-                        style: AppTypography.labelSm.copyWith(
-                          color: Colors.white,
+      child: PortraitLock(
+        isOn: photo != null,
+        child: Theme(
+          data: AppTheme.camera,
+          child: Scaffold(
+            backgroundColor: AppColors.cameraBackground,
+            body: SafeArea(
+              child: Column(
+                children: <Widget>[
+                  BackTitleBar(
+                    title: 'Adjust',
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    onBack: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go(AppRoutes.camera);
+                      }
+                    },
+                    actions: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: AppRadii.roundedPill,
+                        ),
+                        child: Text(
+                          '${session.currentIndex + 1}/${session.pageCount}',
+                          style: AppTypography.labelSm.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                // Document Canvas Area with interactive quad
-                Expanded(
-                  child: Center(
-                    child: photo == null
-                        ? AdjustCanvas(
-                            page: activePage,
-                            forceShowMagnifier: forceDrag,
-                            onCropChanged: (quad) {
-                              ref
-                                  .read(scanSessionProvider.notifier)
-                                  .setCrop(session.currentIndex, quad);
-                            },
-                          )
-                        : AbsorbPointer(
-                            absorbing: _flattening != null,
-                            child: PhotoAdjustView(
-                              key: ValueKey<String>(activePage.id),
+                  // Document Canvas Area with interactive quad
+                  Expanded(
+                    child: Center(
+                      child: photo == null
+                          ? AdjustCanvas(
                               page: activePage,
-                              photo: photo,
-                              controller: _photo,
-                              onCornersChanged: (List<PagePoint> corners) => ref
-                                  .read(scanSessionProvider.notifier)
-                                  .updatePhoto(
-                                    activePage.id,
-                                    (PagePhoto p) => p.withCorners(corners),
-                                  ),
+                              forceShowMagnifier: forceDrag,
+                              onCropChanged: (quad) {
+                                ref
+                                    .read(scanSessionProvider.notifier)
+                                    .setCrop(session.currentIndex, quad);
+                              },
+                            )
+                          : AbsorbPointer(
+                              absorbing: _flattening != null,
+                              child: PhotoAdjustView(
+                                key: ValueKey<String>(activePage.id),
+                                page: activePage,
+                                photo: photo,
+                                controller: _photo,
+                                onCornersChanged: (List<PagePoint> corners) =>
+                                    ref
+                                        .read(scanSessionProvider.notifier)
+                                        .updatePhoto(
+                                          activePage.id,
+                                          (PagePhoto p) =>
+                                              p.withCorners(corners),
+                                        ),
+                              ),
                             ),
-                          ),
+                    ),
                   ),
-                ),
 
-                // Helper instruction hint
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  child: ListenableBuilder(
-                    listenable: _photo,
-                    builder: (BuildContext context, _) {
-                      // Stands out while the found page should be checked.
-                      final Color tone = _photo.shouldCheck
-                          ? AppColors.cameraAccent
-                          : AppColors.darkTextMuted;
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(Symbols.info_rounded, size: 14, color: tone),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Drag the points to adjust the borders.',
-                              style: AppTypography.bodySm.copyWith(color: tone),
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
+                  // Helper instruction hint
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    child: ListenableBuilder(
+                      listenable: _photo,
+                      builder: (BuildContext context, _) {
+                        // Stands out while the found page should be checked.
+                        final Color tone = _photo.shouldCheck
+                            ? AppColors.cameraAccent
+                            : AppColors.darkTextMuted;
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(Symbols.info_rounded, size: 14, color: tone),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Drag the points to adjust the borders.',
+                                style: AppTypography.bodySm.copyWith(
+                                  color: tone,
+                                ),
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                        ],
-                      );
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+
+                  // Controls Panel
+                  AdjustControls(
+                    currentFilter: activePage.filter,
+                    showCropAfterCapture: session.showCropAfterCapture,
+                    onOpenFilters: _showFilterSheet,
+                    onRotate: () {
+                      ref
+                          .read(scanSessionProvider.notifier)
+                          .rotate(session.currentIndex);
                     },
+                    onOpenCropShape: _showCropShapeSheet,
+                    onOpenDocName: _showDocNameDialog,
+                    onToggleCropAfterCapture: (val) {
+                      ref
+                          .read(scanSessionProvider.notifier)
+                          .setShowCropAfterCapture(val);
+                    },
+                    onRetake: () {
+                      if (photo != null) {
+                        // The old photo stays until there is a new one.
+                        ref
+                            .read(scanSessionProvider.notifier)
+                            .startRetake(activePage.id);
+                        context.go(AppRoutes.camera);
+                        return;
+                      }
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go(AppRoutes.camera);
+                      }
+                    },
+                    isBusy: _flattening != null,
+                    onContinue: photo == null
+                        ? _finish
+                        : () => _flatten(activePage, photo),
                   ),
-                ),
-
-                // Controls Panel
-                AdjustControls(
-                  currentFilter: activePage.filter,
-                  showCropAfterCapture: session.showCropAfterCapture,
-                  onOpenFilters: _showFilterSheet,
-                  onRotate: () {
-                    ref
-                        .read(scanSessionProvider.notifier)
-                        .rotate(session.currentIndex);
-                  },
-                  onOpenCropShape: _showCropShapeSheet,
-                  onOpenDocName: _showDocNameDialog,
-                  onToggleCropAfterCapture: (val) {
-                    ref
-                        .read(scanSessionProvider.notifier)
-                        .setShowCropAfterCapture(val);
-                  },
-                  onRetake: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(AppRoutes.camera);
-                    }
-                  },
-                  isBusy: _flattening != null,
-                  onContinue: photo == null
-                      ? _finish
-                      : () => _flatten(activePage, photo),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

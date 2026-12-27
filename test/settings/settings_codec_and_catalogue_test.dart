@@ -29,6 +29,7 @@ const Set<String> _notPersisted = <String>{
   // One session only.
   'selectionProvider', 'trashProvider', 'homeTagFilterProvider',
   'searchProvider', 'scanSessionProvider', 'reviewUiProvider',
+  'liveCameraProvider',
   'currentPageIndexProvider', 'viewerToolTierProvider',
   'ocrPanelOpenProvider', 'savedDocumentsProvider', 'pdfViewerProvider',
   'unlockedPdfIdsProvider', 'exportOptionsProvider',
