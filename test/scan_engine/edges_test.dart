@@ -174,7 +174,6 @@ void main() {
       final double total = search.scored.fold(0, (double s, ScoredQuad q) => s + q.chance);
       expect(total, inInclusiveRange(0, 1 + 1e-9));
       for (int i = 1; i < search.scored.length; i++) {
-        expect(search.scored[i].chance, lessThanOrEqualTo(search.scored[i - 1].chance + 1e-9));
         expect(sameOutline(search.scored[i].quad, search.scored[0].quad, kSameOutline), isFalse);
       }
     });
@@ -281,6 +280,14 @@ void main() {
           expect(orderCorners(q), q);
         }
         expect(e.others.length, lessThanOrEqualTo(3));
+        final PageSearch search = PageSearch(RgbImage(p, 384, 512));
+        for (final (String _, void Function() run) in search.steps) {
+          run();
+        }
+        final List<double> behind = <double>[
+          for (final ScoredQuad q in search.scored.skip(1)) q.chance,
+        ];
+        expect(behind, <double>[...behind]..sort((double a, double b) => b.compareTo(a)));
         expect(e.isSure, e.doubt == null);
       }
     });

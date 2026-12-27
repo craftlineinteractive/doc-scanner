@@ -12,7 +12,8 @@ typedef ScoredQuad = ({List<PagePoint> quad, double chance});
 /// Outlines that go on to the comparison with each other.
 const int _kept = 14;
 
-/// Judges all outlines of one photo, best first.
+/// Judges all outlines of one photo: the winner first, then the others by
+/// their chance.
 ///
 /// Each outline first gets a score from its own measures. The best ones are
 /// then compared: an outline inside a likely larger one is probably a table or
@@ -94,7 +95,15 @@ List<ScoredQuad> scoreQuads(
     }
     out.add((quad: q[i], chance: chance));
   }
-  return out;
+  // The winner is the best single outline. Joining may have changed the order
+  // of the ones behind it.
+  final List<ScoredQuad> behind = out.sublist(1);
+  final List<int> byChance = List<int>.generate(behind.length, (int i) => i)
+    ..sort((int a, int b) {
+      final int c = behind[b].chance.compareTo(behind[a].chance);
+      return c != 0 ? c : a.compareTo(b);
+    });
+  return <ScoredQuad>[out.first, for (final int i in byChance) behind[i]];
 }
 
 /// Corners closer than this, in pixels of the small copy, are the same.
