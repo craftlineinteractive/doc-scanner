@@ -305,7 +305,9 @@ class _SavedDocumentViewerScreenState
           SavedViewerMainToolbar(
             currentTier: _toolTier,
             onEditTap: _showEditChoiceDialog,
-            onEditAllTap: () => context.push(AppRoutes.arrangePages),
+            onEditAllTap: () => context.push(
+              '${AppRoutes.arrangePages}?id=${widget.initialDocId}',
+            ),
             onOpenPdfTap: () => context.push(AppRoutes.pdfViewer),
             onShareTap: () => ExportSheet.openForDocument(
               context,
@@ -321,7 +323,13 @@ class _SavedDocumentViewerScreenState
               title: doc.title,
               pageCount: doc.pageCount,
             ),
-            onRetakeTap: () => context.push(AppRoutes.camera),
+            onRetakeTap: () => currentPage?.picture != null
+                ? showStubNotice(
+                    context,
+                    StubKind.nativeFeature,
+                    'Retaking a saved page',
+                  )
+                : context.push(AppRoutes.camera),
           ),
         ],
       ),

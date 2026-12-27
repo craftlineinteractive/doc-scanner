@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../document_viewer/application/stored_pages_provider.dart';
+import '../../../document_viewer/application/viewer_providers.dart';
+import '../../../document_viewer/domain/viewer_page.dart';
+import '../../../document_viewer/presentation/widgets/page_picture_view.dart';
 import '../../application/page_look_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
@@ -14,13 +18,32 @@ import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/theme/app_shadows.dart';
 
-/// Screen displaying a 2-column reorderable grid of scanned pages for resequencing.
+/// Two columns of pages that are put in order by dragging: those of the scan
+/// in progress, or of the saved document [documentId].
 class ArrangePagesScreen extends ConsumerWidget {
-  const ArrangePagesScreen({super.key});
+  const ArrangePagesScreen({super.key, this.documentId});
+
+  final String? documentId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(scanSessionProvider);
+    final String? saved = ref.watch(storedPagesProvider) == null
+        ? null
+        : documentId;
+    final List<Widget> previews = saved == null
+        ? <Widget>[for (final ScanPage p in session.pages) _preview(p)]
+        : <Widget>[
+            for (final (int i, ViewerPage p) in watchSavedDocument(
+              ref,
+              saved,
+            ).pages.indexed)
+              PagePictureView(
+                picture: p.picture!,
+                label: 'Page ${i + 1}',
+                pixelWidth: 480,
+              ),
+          ];
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -74,17 +97,23 @@ class ArrangePagesScreen extends ConsumerWidget {
                   mainAxisSpacing: 14,
                   childAspectRatio: 0.78,
                 ),
-                itemCount: session.pageCount,
+                itemCount: previews.length,
                 itemBuilder: (context, index) {
-                  final page = session.pages[index];
+                  final Widget page = previews[index];
 
                   return DragTarget<int>(
                     onAcceptWithDetails: (details) {
                       final fromIndex = details.data;
                       if (fromIndex != index) {
-                        ref
-                            .read(scanSessionProvider.notifier)
-                            .movePage(fromIndex, index);
+                        if (saved == null) {
+                          ref
+                              .read(scanSessionProvider.notifier)
+                              .movePage(fromIndex, index);
+                        } else {
+                          ref
+                              .read(savedDocumentsProvider.notifier)
+                              .reorderPages(saved, fromIndex, index);
+                        }
                       }
                     },
                     builder: (context, candidateData, rejectedData) {
@@ -106,7 +135,7 @@ class ArrangePagesScreen extends ConsumerWidget {
                                   boxShadow: AppShadows.floating,
                                 ),
                                 child: _ArrangeThumbnailCard(
-                                  page: page,
+                                  preview: page,
                                   pageNumber: index + 1,
                                   isActive: true,
                                 ),
@@ -117,7 +146,7 @@ class ArrangePagesScreen extends ConsumerWidget {
                         childWhenDragging: Opacity(
                           opacity: 0.3,
                           child: _ArrangeThumbnailCard(
-                            page: page,
+                            preview: page,
                             pageNumber: index + 1,
                           ),
                         ),
@@ -126,7 +155,7 @@ class ArrangePagesScreen extends ConsumerWidget {
                             borderRadius: AppRadii.roundedInput,
                           ),
                           child: _ArrangeThumbnailCard(
-                            page: page,
+                            preview: page,
                             pageNumber: index + 1,
                           ),
                         ),
@@ -141,31 +170,36 @@ class ArrangePagesScreen extends ConsumerWidget {
       ),
     );
   }
+
+  static Widget _preview(ScanPage page) {
+    if (page.photo != null) {
+      return LookedPageView(picture: stripPicture(page, page.filter));
+    }
+    Widget document = MockDocumentPage(
+      variant: page.variant,
+      showBorder: false,
+    );
+    final matrix = page.filter.colorFilter;
+    if (matrix != null) {
+      document = ColorFiltered(colorFilter: matrix, child: document);
+    }
+    return RotatedBox(quarterTurns: page.rotationQuarterTurns, child: document);
+  }
 }
 
 class _ArrangeThumbnailCard extends StatelessWidget {
   const _ArrangeThumbnailCard({
-    required this.page,
+    required this.preview,
     required this.pageNumber,
     this.isActive = false,
   });
 
-  final ScanPage page;
+  final Widget preview;
   final int pageNumber;
   final bool isActive;
 
   @override
   Widget build(BuildContext context) {
-    Widget document = MockDocumentPage(
-      variant: page.variant,
-      showBorder: false,
-    );
-
-    final matrix = page.filter.colorFilter;
-    if (matrix != null) {
-      document = ColorFiltered(colorFilter: matrix, child: document);
-    }
-
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
@@ -176,15 +210,7 @@ class _ArrangeThumbnailCard extends StatelessWidget {
         children: <Widget>[
           // Page preview
           Expanded(
-            child: ClipRRect(
-              borderRadius: AppRadii.roundedSm,
-              child: page.photo != null
-                  ? LookedPageView(picture: stripPicture(page, page.filter))
-                  : RotatedBox(
-                      quarterTurns: page.rotationQuarterTurns,
-                      child: document,
-                    ),
-            ),
+            child: ClipRRect(borderRadius: AppRadii.roundedSm, child: preview),
           ),
           const SizedBox(height: 8),
 

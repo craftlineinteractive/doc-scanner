@@ -16,6 +16,8 @@ import 'package:docscanner/core/storage/app_directories.dart';
 import 'package:docscanner/core/storage/free_space_source.dart';
 import 'package:docscanner/core/storage/vault.dart';
 import 'package:docscanner/core/utils/clock_provider.dart';
+import 'package:docscanner/features/document_viewer/data/database_stored_pages.dart';
+import 'package:docscanner/features/document_viewer/domain/stored_pages.dart';
 import 'package:docscanner/features/home/application/home_providers.dart';
 import 'package:docscanner/features/home/data/database_library_repository.dart';
 import 'package:docscanner/features/home/domain/library_types.dart';
@@ -232,6 +234,32 @@ void main() {
     expect(await session(run()).pendingDraft(), isNull);
   });
 
+  test('saved pages can be put in another order', () async {
+    final ProviderContainer c = run();
+    for (final int n in <int>[1, 2, 3]) {
+      await take(c, n);
+    }
+    final String id = (await save(c))!.id;
+    final DatabaseStoredPages pages = DatabaseStoredPages(
+      db: db,
+      vault: () async => vault,
+      engine: engine,
+    );
+    final List<String> ids = <String>[
+      for (final StoredPage p in await pages.of(id)) p.id,
+    ];
+    // Two quick moves, the second counted from the first one's result.
+    await Future.wait(<Future<void>>[
+      pages.move(id, 0, 2),
+      pages.move(id, 0, 1),
+      pages.move(id, 0, 9),
+    ]);
+    expect(
+      <String>[for (final StoredPage p in await pages.of(id)) p.id],
+      <String>[ids[2], ids[1], ids[0]],
+    );
+  });
+
   test(
     'a phone that is full at any moment leaves the scan as it was',
     () async {
@@ -293,6 +321,79 @@ void main() {
       expect(await library.listDocuments(), hasLength(1));
     },
   );
+
+  group('added to a saved document', () {
+    late ProviderContainer c;
+    late ScanDocument first;
+
+    setUp(() async {
+      c = run();
+      await take(c, 1);
+      await take(c, 2);
+      first = (await save(c))!;
+      session(c).startIn(null, addTo: first.id);
+      await take(c, 3);
+      await take(c, 4);
+    });
+    Future<List<int>> order(String id) async => <int>[
+      for (final LibraryPageRecord p in await library.listPages(id))
+        (await vault.readBytes(p.processedRelPath!)).first,
+    ];
+
+    test('the pages go behind the others', () async {
+      final ScanDocument all = (await save(c))!;
+      expect((all.id, all.title, all.pageCount), (first.id, first.title, 4));
+      expect(await order(first.id), <int>[1, 2, 3, 4]);
+      expect(all.sizeBytesExact, 4 * 14);
+      expect(stored(), hasLength(12));
+      expect(c.read(scanSessionProvider).addTo, isNull);
+      expect(await library.listDocuments(), hasLength(1));
+    });
+
+    test('a full phone leaves document and scan as they were', () async {
+      for (int at = 1; at <= 6; at++) {
+        space
+          ..calls = 0
+          ..fullAt = at;
+        await expectLater(save(c), throwsA(isA<AppException>()));
+        expect(await order(first.id), <int>[1, 2]);
+        expect(stored(), hasLength(6), reason: 'write $at');
+        expect(c.read(scanSessionProvider).pageCount, 2);
+      }
+      final ScanSessionState? later = await session(run()).pendingDraft();
+      expect(later?.addTo, first.id);
+    });
+
+    test('a document that is gone gets replaced by a new one', () async {
+      await library.softDeleteDocuments(<String>{first.id});
+      final ScanDocument other = (await save(c))!;
+      expect(other.id, isNot(first.id));
+      expect(await order(other.id), <int>[3, 4]);
+      expect(await order(first.id), <int>[1, 2]);
+    });
+
+    for (final bool isDone in <bool>[false, true]) {
+      test('stopped in the middle, all written: $isDone', () async {
+        final String id = _id(99);
+        await session(c).markSaving(id);
+        if (isDone) {
+          await c
+              .read(scanSaverProvider)!
+              .save(
+                SaveRequest(
+                  id: id,
+                  name: 'x',
+                  pages: c.read(scanSessionProvider).pages,
+                  addTo: first.id,
+                ),
+              );
+        }
+        final ScanSessionState? later = await session(run()).pendingDraft();
+        expect(later?.pageCount, isDone ? null : 2);
+        expect(await order(first.id), isDone ? <int>[1, 2, 3, 4] : <int>[1, 2]);
+      });
+    }
+  });
 
   test('stopped while saving: files go, the scan is offered again', () async {
     final ProviderContainer c = run();

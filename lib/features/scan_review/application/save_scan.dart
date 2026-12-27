@@ -52,6 +52,7 @@ class SaveScanNotifier extends Notifier<SaveProgress?> {
                 ),
           pages: scan.pages,
           folderId: scan.folderId,
+          addTo: scan.addTo,
           size: sizeForQuality(ref.read(cameraSettingsProvider).scanQuality),
         ),
         cancel: cancel,

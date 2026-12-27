@@ -22,6 +22,7 @@ abstract final class ScanDraftCodec {
         'named': s.isNamed,
         'current': s.currentIndex,
         'folder': s.folderId,
+        'addTo': s.addTo,
         'savingAs': s.savingAs,
         'removed': removed.toList(),
         'pages': <Object?>[
@@ -81,6 +82,7 @@ abstract final class ScanDraftCodec {
           : const ScanSessionState().docName,
       isNamed: top['named'] == true,
       folderId: _id(top['folder']),
+      addTo: _id(top['addTo']),
       savingAs: _id(top['savingAs']),
     );
   }

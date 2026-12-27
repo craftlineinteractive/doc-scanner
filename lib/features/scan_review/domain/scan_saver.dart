@@ -11,6 +11,7 @@ class SaveRequest {
     required this.name,
     required this.pages,
     this.folderId,
+    this.addTo,
     this.size = FullSizeCap.high,
   });
 
@@ -22,6 +23,10 @@ class SaveRequest {
   final String name;
   final List<ScanPage> pages;
   final String? folderId;
+
+  /// Saved document that gets the pages at its end. When it is gone by then,
+  /// they become a document of their own.
+  final String? addTo;
   final FullSizeCap size;
 }
 
@@ -47,7 +52,8 @@ abstract interface class ScanSaver {
     CancellationToken? cancel,
   });
 
-  /// Settles a save that was cut off: `true` when document [id] was complete,
-  /// otherwise its leftover files are removed.
-  Future<bool> settle(String id);
+  /// Settles a save that was cut off: `true` when document [id], or the pages
+  /// of save [id] in [addTo], were complete. Otherwise the leftover files are
+  /// removed.
+  Future<bool> settle(String id, {String? addTo});
 }

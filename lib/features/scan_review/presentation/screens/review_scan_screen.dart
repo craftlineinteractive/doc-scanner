@@ -60,6 +60,19 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
     });
   }
 
+  /// This screen can stay open under the camera while pages are added, so the
+  /// page it shows may no longer be the current one.
+  void _followCurrentPage() {
+    if (!mounted || !_pageController.hasClients) return;
+    // Below another screen the pages are not laid out again yet.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (_pageController.position.isScrollingNotifier.value) return;
+    final int wanted = ref.read(scanSessionProvider).currentIndex;
+    if (_pageController.page?.round() != wanted) {
+      _pageController.jumpToPage(wanted);
+    }
+  }
+
   void _applyInitialParams() {
     if (widget.initialMode == 'crop') {
       ref.read(reviewUiProvider.notifier).setMode(ReviewToolbarMode.crop);
@@ -189,6 +202,9 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
         ),
       );
     }
+    // Also built again when it comes back to the front.
+    ModalRoute.isCurrentOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _followCurrentPage());
     if (session.pages.any((ScanPage p) => p.photo != null)) {
       ref.watch(pageProcessorProvider);
     }
@@ -220,6 +236,7 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
                     controller: _pageController,
                     itemCount: session.pageCount,
                     onPageChanged: (index) {
+                      if (ModalRoute.of(context)?.isCurrent != true) return;
                       ref.read(scanSessionProvider.notifier).goTo(index);
                     },
                     itemBuilder: (context, index) {

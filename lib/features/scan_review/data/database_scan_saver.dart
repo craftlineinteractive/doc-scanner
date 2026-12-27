@@ -46,14 +46,31 @@ class DatabaseScanSaver implements ScanSaver {
     final Vault vault = await _vault();
     final PageImageStore store = PageImageStore(vault);
     final List<LibraryPageInput> rows = <LibraryPageInput>[];
+    final List<String> written = <String>[];
     final PageRenderer renderer = PageRenderer(_engine);
+    final String? wanted = request.addTo;
+    final String? addTo =
+        wanted != null && await _library.getDocument(wanted) != null
+        ? wanted
+        : null;
     try {
       cancel?.throwIfCancelled();
       final Map<String, ScanFailure> failed = await renderer.run(
         request.pages,
         request.size,
         onPage: (ScanPage page, FlatPage flat) async {
-          rows.add(await _writePage(vault, store, request.id, page, flat));
+          rows.add(
+            await _writePage(
+              vault,
+              store,
+              addTo ?? request.id,
+              // Its name tells later whether this save was finished.
+              rows.isEmpty ? request.id : _ids.nextId(),
+              page,
+              flat,
+              written,
+            ),
+          );
         },
         onProgress: (int done, int all) {
           onProgress?.call(done, all);
@@ -68,11 +85,22 @@ class DatabaseScanSaver implements ScanSaver {
       }
       cancel?.throwIfCancelled();
       if (rows.isEmpty) throw const AppException(AppFailure.invalidData());
-      return await _createRows(request, rows);
+      return addTo == null
+          ? await _createRows(request, rows)
+          : await _library.addPages(addTo, rows);
     } on Object catch (error, stack) {
-      if (await _settled(request.id)) {
-        final ScanDocument? done = await _library.getDocument(request.id);
+      if (await _settled(request.id, addTo)) {
+        final ScanDocument? done = await _library.getDocument(
+          addTo ?? request.id,
+        );
         if (done != null) return done;
+      }
+      if (addTo != null) {
+        try {
+          await vault.deleteMany(written);
+        } on Object {
+          AppLogger.instance.w('Files of an unfinished save were left behind');
+        }
       }
       if (error is PageNotSaved || error is AppException) rethrow;
       if (error is ScanException && error.failure == ScanFailure.cancelled) {
@@ -86,10 +114,11 @@ class DatabaseScanSaver implements ScanSaver {
     Vault vault,
     PageImageStore store,
     String docId,
+    String pageId,
     ScanPage page,
     FlatPage flat,
+    List<String> written,
   ) async {
-    final String pageId = _ids.nextId();
     final File photo = File(page.photo!.path);
     final String ext = p.extension(photo.path).toLowerCase();
     final String original = VaultLayout.pageOriginal(
@@ -100,11 +129,13 @@ class DatabaseScanSaver implements ScanSaver {
           : 'jpg',
     );
     final int photoBytes = await photo.length();
+    written.add(original);
     await vault.writeStream(
       original,
       photo.openRead(),
       expectedBytes: photoBytes,
     );
+    written.add(VaultLayout.pageProcessed(docId, pageId));
     final String processed = await store.saveProcessed(
       docId,
       pageId,
@@ -122,6 +153,7 @@ class DatabaseScanSaver implements ScanSaver {
                   )
                   .result)
               .jpeg;
+      written.add(VaultLayout.pageThumb(docId, pageId));
       small = await store.saveThumbnail(docId, pageId, jpeg);
     } on ScanException {
       // The library makes a missing one when it is shown.
@@ -172,8 +204,16 @@ class DatabaseScanSaver implements ScanSaver {
   }
 
   @override
-  Future<bool> settle(String id) async {
+  Future<bool> settle(String id, {String? addTo}) async {
     if (!VaultLayout.isValidHexId(id)) return false;
+    if (addTo != null) {
+      final List<LibraryPageRecord> there = await _library.listPages(addTo);
+      if (there.any((LibraryPageRecord r) => r.originalRelPath.contains(id))) {
+        return true;
+      }
+      // Files without a row go with the regular clean-up of the storage.
+      // The pages may have become a document of their own; see below.
+    }
     // Rows first, also of a document in the Trash: files are only removed when
     // it is certain that nothing points to them.
     if ((await _library.listPages(id)).isNotEmpty) return true;
@@ -182,9 +222,9 @@ class DatabaseScanSaver implements ScanSaver {
   }
 
   /// [settle] after a failure, which must not hide the failure itself.
-  Future<bool> _settled(String id) async {
+  Future<bool> _settled(String id, String? addTo) async {
     try {
-      return await settle(id);
+      return await settle(id, addTo: addTo);
     } on Object {
       return false;
     }

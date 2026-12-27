@@ -44,6 +44,15 @@ void main() {
     expect(_dark(p), 0);
   });
 
+  test('a last pixel that is only half table is covered too', () {
+    final Uint8List p = _page();
+    _box(p, _w - 1, 0, _w, 40, 185);
+    cleanBorder(p, _w, _h);
+    for (int y = 0; y < 40; y++) {
+      expect(p[((y + 1) * _w - 1) * 3], greaterThan(215));
+    }
+  });
+
   test('print is never changed', () {
     final Uint8List p = _page();
     // A table line that runs off the page, a letter at the rim, a heading

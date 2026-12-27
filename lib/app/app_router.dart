@@ -416,6 +416,7 @@ GoRouter createRouter({
         path: AppRoutes.camera,
         builder: (context, state) {
           final folder = sanitizeIdParam(state.uri.queryParameters['folder']);
+          final addTo = sanitizeIdParam(state.uri.queryParameters['add']);
           final mode = sanitizeIdParam(state.uri.queryParameters['mode']);
           final panel = readDebugStateParam(
             state.uri,
@@ -449,6 +450,7 @@ GoRouter createRouter({
             initialFlash: flash,
             initialQrType: qr,
             folderId: folder,
+            addTo: addTo,
           );
           if (perm == 'denied' || perm == 'permanent') {
             return ProviderScope(
@@ -554,11 +556,15 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: AppRoutes.arrangePages,
-        builder: (context, state) => const ArrangePagesScreen(),
+        builder: (context, state) => ArrangePagesScreen(
+          documentId: sanitizeIdParam(state.uri.queryParameters['id']),
+        ),
       ),
       GoRoute(
         path: AppRoutes.arrangePagesShort,
-        builder: (context, state) => const ArrangePagesScreen(),
+        builder: (context, state) => ArrangePagesScreen(
+          documentId: sanitizeIdParam(state.uri.queryParameters['id']),
+        ),
       ),
 
       // 05 Document Viewer

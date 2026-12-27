@@ -357,3 +357,38 @@ Future<bool> addPicturesToScan(BuildContext context, WidgetRef ref) async {
   }
   return added > 0;
 }
+
+/// Puts chosen pictures behind the pages of a saved document, after the user
+/// has seen them in the review.
+Future<void> addPicturesToDocument(
+  BuildContext context,
+  WidgetRef ref,
+  String documentId,
+) async {
+  if (ref.read(documentImporterProvider) == null) {
+    showAppSnackbar(
+      context: context,
+      message: 'Select image or document to import',
+    );
+    return;
+  }
+  final GoRouter router = GoRouter.of(context);
+  final ScanSessionNotifier session = ref.read(scanSessionProvider.notifier);
+  await session.restoreDraft();
+  if (!context.mounted) return;
+  if (ref.read(scanSessionProvider).pages.isNotEmpty) {
+    // Its pages belong to another document.
+    showAppSnackbar(
+      context: context,
+      message: 'Save or discard the scan you started first',
+    );
+    router.go(AppRoutes.reviewScan);
+    return;
+  }
+  session.startIn(null, addTo: documentId);
+  if (await addPicturesToScan(context, ref)) {
+    router.go(AppRoutes.reviewScan);
+  } else {
+    session.startIn(null);
+  }
+}

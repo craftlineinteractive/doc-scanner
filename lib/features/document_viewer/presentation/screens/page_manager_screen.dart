@@ -23,6 +23,7 @@ import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../settings/application/date_formatter_provider.dart';
 import '../../../home/application/home_providers.dart';
+import '../../../import_export/presentation/flows/import_flows.dart';
 import '../../../library/domain/document_details.dart';
 
 /// Multi-Page Manager Screen implementing frames 1 to 3 of suite 03.
@@ -333,11 +334,11 @@ class _PageManagerScreenState extends ConsumerState<PageManagerScreen> {
               right: 0,
               child: Center(
                 child: LabelledDualPillFab(
-                  onScanPageTap: () => context.push(AppRoutes.camera),
-                  onImportTap: () => showAppSnackbar(
-                    context: context,
-                    message: 'Select image or document to import',
+                  onScanPageTap: () => context.push(
+                    '${AppRoutes.camera}?add=${widget.initialDocId}',
                   ),
+                  onImportTap: () =>
+                      addPicturesToDocument(context, ref, widget.initialDocId),
                 ),
               ),
             ),

@@ -109,7 +109,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
               label: 'Manual Adjust / Reorder Pages',
               onTap: () {
                 Navigator.of(context).pop();
-                context.push(AppRoutes.arrangePages);
+                context.push('${AppRoutes.arrangePages}?id=${document.id}');
               },
             ),
             SheetOptionTile(

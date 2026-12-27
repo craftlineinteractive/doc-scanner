@@ -10,6 +10,7 @@ class ScanSessionState {
     this.showCropAfterCapture = true,
     this.retakeId,
     this.folderId,
+    this.addTo,
     this.savingAs,
   });
 
@@ -27,6 +28,9 @@ class ScanSessionState {
 
   /// Folder the document goes to, or `null` for none.
   final String? folderId;
+
+  /// Saved document that gets these pages, or `null` for a new one.
+  final String? addTo;
 
   /// Id of the document these pages are being written to. Still set at the
   /// next start when the app stopped in the middle.
@@ -48,6 +52,7 @@ class ScanSessionState {
     String? retakeId,
     bool clearRetake = false,
     String? Function()? folderId,
+    String? Function()? addTo,
     String? Function()? savingAs,
   }) {
     return ScanSessionState(
@@ -58,6 +63,7 @@ class ScanSessionState {
       showCropAfterCapture: showCropAfterCapture ?? this.showCropAfterCapture,
       retakeId: clearRetake ? null : retakeId ?? this.retakeId,
       folderId: folderId == null ? this.folderId : folderId(),
+      addTo: addTo == null ? this.addTo : addTo(),
       savingAs: savingAs == null ? this.savingAs : savingAs(),
     );
   }

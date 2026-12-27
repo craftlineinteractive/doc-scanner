@@ -225,6 +225,7 @@ class SavedDocumentsNotifier extends Notifier<Map<String, SavedDocument>> {
   }
 
   void reorderPages(String id, int oldIndex, int newIndex) {
+    if (_stored((StoredPages p) => p.move(id, oldIndex, newIndex))) return;
     final SavedDocument doc = getDocument(id);
     if (oldIndex < 0 || oldIndex >= doc.pages.length) return;
     if (newIndex < 0 || newIndex >= doc.pages.length) return;

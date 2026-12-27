@@ -31,4 +31,7 @@ abstract interface class StoredPages {
     bool flip = false,
     String? filterKey,
   });
+
+  /// Puts page number [from] at place [to]; the others move up or down.
+  Future<void> move(String documentId, int from, int to);
 }

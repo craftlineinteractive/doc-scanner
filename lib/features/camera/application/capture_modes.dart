@@ -11,7 +11,9 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/platform/device_files.dart';
 import '../../../core/scan_engine/domain/crop/crop_geometry.dart';
 import '../../../core/scan_engine/domain/crop/flatten_request.dart';
+import '../../../core/scan_engine/domain/crop/page_proportions.dart';
 import '../../../core/scan_engine/domain/edges/geometry.dart';
+import '../../../core/scan_engine/domain/edges/page_edges.dart';
 import '../../../core/scan_engine/domain/scan_engine.dart';
 import '../../../core/scan_engine/domain/scan_failure.dart';
 import '../../../core/scan_engine/domain/scan_request.dart';
@@ -48,6 +50,51 @@ class CaptureModes {
     return null;
   }
 
+  /// The outline that has the shape of a card. Bright cards with a coloured
+  /// strip are often taken for their white part only, while the whole card is
+  /// the second or third guess.
+  Future<List<PagePoint>?> _cardOutline(PagePhoto photo) async {
+    final EdgeFinding found = await _engine
+        .findEdges(EdgeRequest(source: ImageSource.file(photo.path)))
+        .result;
+    final double w = found.sourceWidth.toDouble();
+    final double h = found.sourceHeight.toDouble();
+    final PageEdges edges = found.edges;
+    for (final PageOutline o in <PageOutline>[
+      PageOutline(edges.corners, edges.confidence),
+      ...edges.others,
+    ]) {
+      if (o.confidence < 0.1) continue;
+      final double ratio = pageProportions(
+        <PagePoint>[for (final PagePoint p in o.corners) (x: p.x * w, y: p.y * h)],
+        w,
+        h,
+        snap: false,
+        focal: photo.focal,
+      ).measured;
+      final double off =
+          (ratio < 1 ? 1 / ratio : ratio) / (kCardLong / kCardShort);
+      if (off > 0.92 && off < 1.08) return o.corners;
+    }
+    return edges.isSure ? edges.corners : null;
+  }
+
+  /// Crops page [id] to the card in it, when one is found.
+  Future<void> cropToCard(String id) async {
+    final PagePhoto? photo = _page(id)?.photo;
+    if (photo == null || photo.corners != null) return;
+    try {
+      final List<PagePoint>? corners = await _cardOutline(photo);
+      if (corners == null) return;
+      _session.updatePhoto(
+        id,
+        (PagePhoto p) => p.path == photo.path ? p.withCorners(corners) : p,
+      );
+    } on ScanException {
+      // The usual search decides.
+    }
+  }
+
   /// Puts both sides of a card on one sheet, in their real size.
   ///
   /// Only when both cards are found for sure; otherwise the two photos stay
@@ -65,17 +112,14 @@ class CaptureModes {
       final List<SheetPicture> places = <SheetPicture>[];
       for (final PagePhoto photo in <PagePhoto>[front, back]) {
         final ImageSource source = ImageSource.file(photo.path);
-        final EdgeFinding found = await _engine
-            .findEdges(EdgeRequest(source: source))
-            .result;
-        if (!found.edges.isSure) return false;
+        final List<PagePoint>? corners = await _cardOutline(photo);
+        if (corners == null) return false;
         final FlatPage card = await _engine
             .flatten(
               FlattenRequest(
                 source: source,
-                corners: found.edges.corners,
+                corners: corners,
                 target: const ScanTarget(kCardLong * 2, quality: 95),
-                shape: const PageShape.fixed(kCardLong / kCardShort),
                 focal: photo.focal,
               ),
             )

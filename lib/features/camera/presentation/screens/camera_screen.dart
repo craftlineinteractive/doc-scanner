@@ -18,6 +18,7 @@ import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
 import '../../../../core/widgets/feedback/page_count_pill.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../scan_review/presentation/dialogs/continue_scan_dialog.dart';
 import '../../../scan_review/application/page_processor.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../application/live_camera_provider.dart';
@@ -27,6 +28,7 @@ import '../widgets/live_preview.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../scan_review/application/scan_session_provider.dart';
+import '../../../scan_review/application/scan_draft_provider.dart';
 import '../../application/book_scan_type_provider.dart';
 import '../../application/camera_mode.dart';
 import '../../application/camera_mode_provider.dart';
@@ -67,6 +69,7 @@ class CameraScreen extends ConsumerStatefulWidget {
     this.initialFlash,
     this.initialQrType,
     this.folderId,
+    this.addTo,
   });
 
   final String? initialMode;
@@ -77,6 +80,9 @@ class CameraScreen extends ConsumerStatefulWidget {
 
   /// Folder a new scan is saved to.
   final String? folderId;
+
+  /// Saved document that gets the pages.
+  final String? addTo;
 
   @override
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
@@ -162,6 +168,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         await _shootSignature();
         return;
       }
+      // Again, because an older scan may have been thrown away in between.
+      ref
+          .read(scanSessionProvider.notifier)
+          .startIn(widget.folderId, addTo: widget.addTo);
       final String? id = await ref
           .read(liveCameraProvider.notifier)
           .takePhoto();
@@ -178,6 +188,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           await _joinCard(front, id);
           return;
         }
+      }
+      if (mode == CameraMode.idCard) {
+        await ref.read(captureModesProvider).cropToCard(id);
+        if (!mounted) return;
       }
       if (mode == CameraMode.book && !isRetake) {
         await _splitBook(id);
@@ -213,14 +227,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   Future<void> _splitBook(String id) async {
     switch (ref.read(bookScanTypeProvider)) {
-      case BookScanType.singlePage:
-        return;
-      case BookScanType.flattenCurved:
-        showStubNotice(
-          context,
-          StubKind.nativeFeature,
-          'Flattening curved pages',
-        );
+      case BookScanType.singlePage || BookScanType.flattenCurved:
         return;
       case BookScanType.twoPages:
         await _busy(
@@ -316,6 +323,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   Future<void> _usePhoneCamera() async {
     _wasPhoneCameraUsed = true;
     final bool isRetake = ref.read(scanSessionProvider).retakeId != null;
+    if (!isRetake) {
+      await offerUnfinishedScan(context, ref);
+      // The next screen needs a moment to come up.
+      await WidgetsBinding.instance.endOfFrame;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent != true) {
+        // The question or the older scan is in front. Asked again after it.
+        _wasPhoneCameraUsed = false;
+        return;
+      }
+    }
     String? problem;
     bool taken = false;
     try {
@@ -393,7 +412,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(scanCameraProvider) != null) {
-        ref.read(scanSessionProvider.notifier).startIn(widget.folderId);
+        ref
+            .read(scanSessionProvider.notifier)
+            .startIn(widget.folderId, addTo: widget.addTo);
       }
       final PermissionsNotifier permissions = ref.read(
         permissionsProvider.notifier,
@@ -532,7 +553,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         BookModeDialog.show(
           context,
           currentType: ref.read(bookScanTypeProvider),
-          onSelected: ref.read(bookScanTypeProvider.notifier).setType,
+          onSelected: (BookScanType type) {
+            if (type == BookScanType.flattenCurved &&
+                ref.read(scanDraftStoreProvider) != null) {
+              showStubNotice(
+                context,
+                StubKind.nativeFeature,
+                'Flattening curved pages',
+              );
+              return;
+            }
+            ref.read(bookScanTypeProvider.notifier).setType(type);
+          },
         );
         break;
       case CameraMode.photo:

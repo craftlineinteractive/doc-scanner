@@ -99,6 +99,13 @@ abstract class LibraryRepository {
     bool isLocked = false,
   });
 
+  /// Puts [pages] behind the last page of a document, all or none of them.
+  /// Throws `notFound` when it is gone or in the Trash.
+  Future<ScanDocument> addPages(
+    String documentId,
+    List<LibraryPageInput> pages,
+  );
+
   Future<void> addImportedDocuments(List<AcceptedImport> items);
 
   // ---------------------------------------------------------------------------

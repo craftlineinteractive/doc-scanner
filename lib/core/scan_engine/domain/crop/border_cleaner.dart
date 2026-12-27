@@ -50,6 +50,12 @@ int _side(
     while (d <= depth && _light(px, rim + d * inward) * 100 < light * 78) {
       d++;
     }
+    // Half a pixel of table only makes the last pixel grey.
+    if (d == 0 &&
+        _light(px, rim) * 100 < light * 92 &&
+        _light(px, rim + inward) * 100 >= light * 92) {
+      d = 1;
+    }
     // Deeper than a strip can be: this belongs to the page.
     dark[i] = d > depth ? 0 : d;
   }

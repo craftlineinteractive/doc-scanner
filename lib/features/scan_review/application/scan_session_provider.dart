@@ -47,7 +47,8 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     // photos are all still here.
     bool isSaved = false;
     try {
-      isSaved = await ref.read(scanSaverProvider)?.settle(id) ?? false;
+      isSaved = await ref.read(scanSaverProvider)?.settle(id, addTo: found.addTo) ??
+          false;
     } on Object {
       // Not known: a scan offered twice is better than a lost one.
     }
@@ -60,6 +61,9 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
 
   /// The user was asked about the unfinished scan in this run.
   bool wasOffered = false;
+
+  /// Completes when that question is answered and acted on.
+  Future<void>? offer;
 
   /// Brings the unfinished scan back, in front of pages made since. Safe to
   /// call before every photo.
@@ -86,10 +90,12 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     await _drafts?.discard();
   }
 
-  /// The document will go to [folderId]. Only for a scan that has not begun.
-  void startIn(String? folderId) {
-    if (state.pages.isEmpty && state.folderId != folderId) {
-      state = state.copyWith(folderId: () => folderId);
+  /// The document will go to [folderId], or the pages to the document [addTo].
+  /// Only for a scan that has not begun.
+  void startIn(String? folderId, {String? addTo}) {
+    if (state.pages.isEmpty &&
+        (state.folderId != folderId || state.addTo != addTo)) {
+      state = state.copyWith(folderId: () => folderId, addTo: () => addTo);
     }
   }
 

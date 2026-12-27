@@ -761,6 +761,12 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
   }
 
   @override
+  Future<ScanDocument> addPages(
+    String documentId,
+    List<LibraryPageInput> pages,
+  ) => throw UnsupportedError('Sample documents get no real pages');
+
+  @override
   Future<void> addImportedDocuments(List<AcceptedImport> items) async =>
       addImportedDocumentsSync(items);
 

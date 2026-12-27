@@ -320,7 +320,13 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                 title: doc.title,
                 pageCount: doc.pageCount,
               ),
-              onRetakeTap: () => context.push(AppRoutes.camera),
+              onRetakeTap: () => currentPage?.picture != null
+                  ? showStubNotice(
+                      context,
+                      StubKind.nativeFeature,
+                      'Retaking a saved page',
+                    )
+                  : context.push(AppRoutes.camera),
               onPrintTap: () => currentPage?.picture != null
                   ? _tell(
                       ref
@@ -328,9 +334,9 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
                           .printDocument(doc.id, doc.title),
                     )
                   : showAppSnackbar(
-                context: context,
-                message: 'Connecting to printer...',
-              ),
+                      context: context,
+                      message: 'Connecting to printer...',
+                    ),
               onCopyTextTap: () => currentPage?.picture != null
                   ? showStubNotice(
                       context,

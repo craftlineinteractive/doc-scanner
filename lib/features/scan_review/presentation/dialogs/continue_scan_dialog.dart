@@ -20,9 +20,18 @@ Future<void> offerUnfinishedScan(BuildContext context, WidgetRef ref) async {
   final ScanSessionNotifier session = ref.read(scanSessionProvider.notifier);
   if (ref.read(scanSessionProvider).pages.isNotEmpty) return;
   final ScanSessionState? found = await session.pendingDraft();
-  if (found == null || !context.mounted || session.wasOffered) return;
+  if (session.wasOffered) return session.offer;
+  if (found == null || !context.mounted) return;
   if (ref.read(scanSessionProvider).pages.isNotEmpty) return;
   session.wasOffered = true;
+  return session.offer = _ask(context, session, found);
+}
+
+Future<void> _ask(
+  BuildContext context,
+  ScanSessionNotifier session,
+  ScanSessionState found,
+) async {
   while (true) {
     final bool? goOn = await showDialog<bool>(
       context: context,

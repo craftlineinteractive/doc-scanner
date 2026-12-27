@@ -26,6 +26,8 @@ class _Pages implements StoredPages {
   @override
   Future<List<StoredPage>> of(String documentId) async => docs[documentId]!;
   @override
+  Future<void> move(String documentId, int from, int to) async {}
+  @override
   Future<void> change(
     String documentId,
     String pageId, {

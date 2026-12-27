@@ -770,6 +770,54 @@ class DatabaseLibraryRepository implements LibraryRepository {
       throw AppException(AppFailure.validation(validation.errorMessage!));
     }
 
+    final List<NewPageInput> verifiedPages = await _verified(pages);
+
+    final String docId = id ?? _ids.nextId();
+    final DbWriteResult<DocumentRow> res = await _db.documentsDao
+        .createWithPages(
+          id: docId,
+          title: validation.trimmed,
+          folderId: folderId,
+          pages: verifiedPages,
+          isFavorite: isFavorite,
+          isLocked: isLocked,
+          nowMs: _nowMs(),
+        );
+    switch (res) {
+      case DbWriteOk<DocumentRow>(:final DocumentRow value):
+        AppLogger.instance.i('Document created', <String, Object?>{
+          'pageCount': value.pageCount,
+        });
+        return _mapDocument(value);
+      default:
+        _throwWriteFailure(
+          res,
+          duplicateMessage:
+              'A document with this name already exists in this folder',
+        );
+    }
+  });
+
+  @override
+  Future<ScanDocument> addPages(
+    String documentId,
+    List<LibraryPageInput> pages,
+  ) => _runWrite('library.addPages', () async {
+    final List<NewPageInput> verified = await _verified(pages);
+    return _mapDocument(
+      await _db.transaction<DocumentRow>(() async {
+        final DocumentRow? row = await _db.documentsDao.getById(documentId);
+        if (row == null || row.deletedAtMs != null) {
+          throw const AppException(AppFailure.notFound());
+        }
+        await _db.pagesDao.insertAll(documentId, verified, nowMs: _nowMs());
+        return (await _db.documentsDao.getById(documentId))!;
+      }),
+    );
+  });
+
+  /// Pages whose files are really there.
+  Future<List<NewPageInput>> _verified(List<LibraryPageInput> pages) async {
     final Vault vault = await _resolveVault();
     final List<NewPageInput> verifiedPages = <NewPageInput>[];
     for (final LibraryPageInput page in pages) {
@@ -803,32 +851,8 @@ class DatabaseLibraryRepository implements LibraryRepository {
         ),
       );
     }
-
-    final String docId = id ?? _ids.nextId();
-    final DbWriteResult<DocumentRow> res = await _db.documentsDao
-        .createWithPages(
-          id: docId,
-          title: validation.trimmed,
-          folderId: folderId,
-          pages: verifiedPages,
-          isFavorite: isFavorite,
-          isLocked: isLocked,
-          nowMs: _nowMs(),
-        );
-    switch (res) {
-      case DbWriteOk<DocumentRow>(:final DocumentRow value):
-        AppLogger.instance.i('Document created', <String, Object?>{
-          'pageCount': value.pageCount,
-        });
-        return _mapDocument(value);
-      default:
-        _throwWriteFailure(
-          res,
-          duplicateMessage:
-              'A document with this name already exists in this folder',
-        );
-    }
-  });
+    return verifiedPages;
+  }
 
   @override
   Future<List<ScanDocument>> duplicateDocuments(

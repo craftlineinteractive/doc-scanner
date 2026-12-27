@@ -121,7 +121,7 @@ class _Saver implements ScanSaver {
   }
 
   @override
-  Future<bool> settle(String id) async => false;
+  Future<bool> settle(String id, {String? addTo}) async => false;
 }
 
 void main() {

@@ -163,7 +163,8 @@ class DeviceFiles(private val activity: Activity, messenger: BinaryMessenger) {
     private fun inBackground(result: MethodChannel.Result, job: () -> Any?) {
         work.execute {
             try {
-                val value = job()
+                // The channel cannot send "nothing" as Kotlin has it.
+                val value = job().takeIf { it != Unit }
                 main.post { result.success(value) }
             } catch (e: Throwable) {
                 // Also running out of memory with a huge picture.

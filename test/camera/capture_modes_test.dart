@@ -33,6 +33,9 @@ class _Task<T> implements ScanTask<T> {
 
 class _Engine implements ScanEngine {
   bool isSure = true;
+  double confidence = 1;
+  List<PageOutline> others = <PageOutline>[];
+  final List<List<PagePoint>> cut = <List<PagePoint>>[];
 
   /// The second card stands upright.
   final List<(int, int)> cards = <(int, int)>[(2022, 1276), (1276, 2022)];
@@ -43,13 +46,13 @@ class _Engine implements ScanEngine {
       EdgeFinding(
         edges: PageEdges(
           corners: wholePhoto,
-          confidence: 1,
+          confidence: confidence,
           isSure: isSure,
           doubt: null,
-          others: const <PageOutline>[],
+          others: others,
         ),
         sourceWidth: 3000,
-        sourceHeight: 2000,
+        sourceHeight: 2400,
         timings: const <StageTiming>[],
       ),
     ),
@@ -57,6 +60,7 @@ class _Engine implements ScanEngine {
 
   @override
   ScanTask<FlatPage> flatten(FlattenRequest request) {
+    cut.add(request.corners);
     final (int w, int h) = cards.removeAt(0);
     return _Task<FlatPage>(
       Future<FlatPage>.value(
@@ -202,8 +206,34 @@ void main() {
       );
     });
 
+    test('the outline with the shape of a card is taken', () async {
+      // 1500 by 946 of 3000 by 2400 pixels.
+      const List<PagePoint> card = <PagePoint>[
+        (x: 0.2, y: 0.2), (x: 0.7, y: 0.2), //
+        (x: 0.7, y: 0.594), (x: 0.2, y: 0.594),
+      ];
+      engine
+        ..confidence = 0.7
+        ..isSure = false
+        ..others = const <PageOutline>[
+          PageOutline(<PagePoint>[
+            (x: 0.2, y: 0.3), (x: 0.7, y: 0.3), //
+            (x: 0.7, y: 0.594), (x: 0.2, y: 0.594),
+          ], 0.4),
+          PageOutline(card, 0.3),
+        ];
+      final List<ScanPage> before = pages();
+      final CaptureModes modes = c.read(captureModesProvider);
+      await modes.cropToCard(before.first.id);
+      expect(pages().first.photo!.corners, card);
+      expect(await modes.joinCard(before[1].id, before[2].id), isTrue);
+      expect(engine.cut, <List<PagePoint>>[card, card]);
+    });
+
     test('a card that is not clear stays two pages', () async {
-      engine.isSure = false;
+      engine
+        ..isSure = false
+        ..confidence = 0.2;
       final List<ScanPage> before = pages();
       expect(
         await c

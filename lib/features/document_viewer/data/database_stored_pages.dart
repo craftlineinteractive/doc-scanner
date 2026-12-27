@@ -66,6 +66,21 @@ class DatabaseStoredPages implements StoredPages {
     return work;
   }
 
+  @override
+  Future<void> move(String documentId, int from, int to) {
+    final Future<void> work = _last.then((_) async {
+      final List<String> ids = <String>[
+        for (final PageRow r in await _db.pagesDao.listForDocument(documentId))
+          r.id,
+      ];
+      if (from < 0 || from >= ids.length || to < 0 || to >= ids.length) return;
+      ids.insert(to, ids.removeAt(from));
+      await _db.pagesDao.reorder(documentId, ids);
+    });
+    _last = work.catchError((Object _) {});
+    return work;
+  }
+
   Future<void> _change(
     String documentId,
     String pageId,
