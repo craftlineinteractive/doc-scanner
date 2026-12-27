@@ -202,3 +202,12 @@ Design: [L_W2A_scan_engine_plan.md](design_specs/L_W2A_scan_engine_plan.md).
 - **Order of a photo:** file in the draft, flushed and renamed, then the page in `scanSessionProvider`. Never show a page before its file is safe.
 - **Two workers:** `outlineEngineProvider` for the live outline, `scanEngineProvider` for everything else.
 - **Draft:** `ScanDraftStore` is the only code that touches `draft/`. It lies outside the vault, so vault clean-up never sees it.
+
+## 16. Saving, import and export
+- **Saving a scan** (`DatabaseScanSaver`): the document id is stored in the draft first. Then files, then all rows in one transaction, then the draft goes. The next start calls `settle`: rows there means finished, no rows means the files are removed and the scan is offered again.
+- **Adding pages:** `/camera?add=<id>` or `addPicturesToDocument`. The first new page file carries the request id and marks the work as finished. If the document is gone, a new one is made.
+- **Saved pages** (`StoredPages`): `change` makes the page again from its untouched original, with new file names; `move` changes the order. Changes run one after the other.
+- **Phone files** (`DeviceFiles`, `DeviceFiles.kt`): the only door to pickers, share sheet, print, Downloads, gallery and the phone's camera app. No permission besides CAMERA. A Kotlin function without a result must send null, never `Unit`.
+- **PDF:** reading and drawing with `pdfrx` (PDFium, permissive licences), one page at a time. It is loaded from GitHub during the build without a checksum. On Windows it reports a damaged file as password-protected.
+- **Export** (`FileDocumentExporter`): one page in memory at a time; files lie in `cache/share` and are cleared at the next start. Pictures carry no camera data.
+- **Capture modes** (`CaptureModes`): each one turns plain photos into pages or a file; the card outline is chosen by its known shape.

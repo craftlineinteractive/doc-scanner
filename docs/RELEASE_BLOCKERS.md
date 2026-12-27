@@ -32,6 +32,9 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Configure `android:allowBackup` / `dataExtractionRules` to prevent silent cloud backup of local SQLite DB & vault files | `android/app/src/main/AndroidManifest.xml`, `res/xml/data_extraction_rules.xml` | CLOSED (`allowBackup=false` + `data_extraction_rules.xml`) |
 | Android launch window before Flutter starts is white when the phone is in light mode, even if the app theme is saved as Dark (needs a native change) | `android/app/src/main/res/values/styles.xml`, `drawable*/launch_background.xml` | OPEN |
 | Try the camera on a real phone: focus, tap to focus, flash, shutter sound, volume keys, front camera, sideways photos, speed of the outline, a call, split screen, another app holding the camera, a full phone | `android/.../ScanCamera.kt`, `docs/design_specs/L_W2B_camera_and_drafts.md` | OPEN |
+| Try on a real phone: the maker's own camera app ("System Camera"), HEIC photos, a real printer, sharing to WhatsApp and Gmail, a real ID card and an open book, a signature in real light | `lib/features/camera/application/capture_modes.dart`, `android/.../DeviceFiles.kt` | OPEN |
+| PDFium is downloaded from GitHub while building, without a checksum | `pubspec.lock` (`pdfrx`) | OPEN |
+| The licences page must also name OpenCV and PDFium (package licences are collected by Flutter, the native libraries' own texts were not checked) | `lib/app/bootstrap.dart` (`LicenseRegistry`) | OPEN |
 | Owner confirmation: `camera.flash_mode` (including always-on) is remembered between launches | `lib/features/camera/application/flash_provider.dart` | OPEN |
 | Database recovery UX decision (restore from backup vs start fresh with explicit user confirmation) | `lib/core/database/database_opener.dart` | OPEN |
 | Database & vault encryption / locked-document storage decision (`F-046`, `F-090`, `F-098`; v1 is plaintext) | `lib/core/database/`, `lib/core/storage/` | OPEN |

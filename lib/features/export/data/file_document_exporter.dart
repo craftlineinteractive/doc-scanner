@@ -55,7 +55,7 @@ class FileDocumentExporter implements DocumentExporter {
     if (options.format == ExportFormat.pdf && options.passwordEnabled) {
       // Never hand out an open file the user believes to be protected.
       throw const ExportNotPossible(
-        'Password protection is coming later. Turn it off to export now.',
+        'Password protection does not work yet. Turn it off to export now.',
       );
     }
     await clearOld();

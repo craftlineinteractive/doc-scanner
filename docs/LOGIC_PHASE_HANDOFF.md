@@ -101,6 +101,14 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - **Trim:** the cut lies 0.3 percent (two photo pixels at least) inside the corners, so no table shows at the border.
 - **Small additions to the screens:** an "Add page" button on Review and a page counter on the camera, both only for real photos. The design had no way to add a page after Review.
 
+## Wave 2B, saving, import, export and modes (batch 4)
+- **PDF renderer:** `pdfrx` with PDFium, because the viewer, merge, split and passwords of batch 7 need it too.
+- **Own Kotlin instead of five packages** for pickers, sharing, printing and saving: fewer dependencies, no new permission.
+- **Imports are pictures:** a PDF becomes one page picture per page. Keeping the original PDF and its text belongs to batch 7.
+- **Left out on purpose:** curved book pages (says "coming later"), a question for duplicates (not in the design), ZIP of all documents, Google Drive.
+- **Full disk, tried for real (2026-12-27):** the emulator's disk was filled to the last block. Saving gave "Not enough storage", nothing was half saved, and both pages were still there after the app was stopped, Android had restarted and space was free again.
+- **Open for the owner:** the switch "Enable System Gallery" has no effect, because Android's photo picker is always used.
+
 ## Owner decisions
 - **Look for new installs (2026-12-26):** follow the phone's light or dark setting.
 - **Android backup & device transfer (`allowBackup=false` + `dataExtractionRules`):** Implemented (`android/app/src/main/AndroidManifest.xml` & `res/xml/data_extraction_rules.xml`). App data, vault files, and SQLite databases are excluded from both Android cloud backup and direct device-to-device transfer (`targetSdk 36`). Moving to a new phone requires restoring from **Google Drive** backup.

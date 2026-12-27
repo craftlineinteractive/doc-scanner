@@ -12,18 +12,18 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Runtime OS Permissions | Permissions (`/permissions`), Camera | Real in production (`PermissionHandlerService`). Demo mode and the UI Gallery still simulate the answers | Done (`F-005`) |
 | Cloud Sync & Google Drive Backup | Backup (`/backup`), Settings (`/settings`), Drawer | Simulated `BackupController` state machine (signed-out, ready, running 78%, paused, complete, 4 error states), `RestoreSheet`, `RestoreProgressDialog`, `AutoBackupFrequencySheet` (`MockBackupRepository`); `"Switching Google accounts is coming later"`, `"Managing Drive storage is coming later"` | Google Drive REST API (`drive.appdata` hidden app data folder) |
 | Auto Local Backup and Restore | Settings (`/settings`), Storage (`/storage`), `/backup/local` | Full in-memory `LocalBackupScreen` with `MockLocalBackupRepository`, keep-count pruning (3/5/10), `canRestoreBackup` low-storage guard & simulated `JobProgressDialog`; `"Share file is coming later"` | Local encrypted `.dsbak` (final format) archive engine & scheduled background WorkManager job |
-| Document Import and Export | Settings (`/settings`), `/import-export`, `AddDocumentSheet` | Full in-memory `DocumentImportExportScreen`, `ImportPickerSheet`, `validateImportBatch` (200 MB / 100 files / allowed types), `ImagePickerSheet`, `ZipExportSheet` adding to `libraryStoreProvider` | Native `file_picker` / `image_picker` & real file ingestion |
+| Document Import and Export | Settings (`/settings`), `/import-export`, `AddDocumentSheet` | Real in production; demo mode still simulates | Done |
 
 ---
 
 ## 2. Hardware & Camera Pipeline
 | Feature | Location | Current Simulation | Planned Real Integration |
 |---|---|---|---|
-| Camera Viewfinder | Camera (`/camera`) | Synthetic document canvas with textured desktop and lighting gradient | `camera` or `camerawesome` native platform view |
-| Flashlight / Torch | Camera Top Bar | State toggle (`off`, `on`, `auto`, `torch`) updating icon | Native camera lens torch API |
-| Live Edge Detection | Camera Viewfinder | Math-interpolated SVG/Path corner brackets | OpenCV / ML Kit Document Scanner API |
-| System Camera Handoff | Settings (`/settings`) | Settings switch toggle | Android `MediaStore.ACTION_IMAGE_CAPTURE` intent |
-| Shutter Sound & Haptics | Camera Settings | Toggle switch | `audioplayers` or system shutter tone |
+| Camera Viewfinder | Camera (`/camera`) | Real in production; demo mode still simulates | Done |
+| Flashlight / Torch | Camera Top Bar | Real in production; demo mode still simulates | Done |
+| Live Edge Detection | Camera Viewfinder | Real in production; demo mode still simulates | Done |
+| System Camera Handoff | Settings (`/settings`) | Real in production; demo mode still simulates | Done |
+| Shutter Sound & Haptics | Camera Settings | Real in production; demo mode still simulates | Done |
 
 ---
 
@@ -34,8 +34,8 @@ This document tracks all features, capabilities, and behaviors in **Doc Scanner*
 | Merge / Split / Compress / Page Size / Rotate-Del | PDF Tools Hub (`/pdf-tools`), `/pdf-tools/merge`, `/split`, `/compress`, `/page-size`, `/pages` | Full in-memory UI screens with pure Dart validation, estimators, 30-step page edit history, and simulated `ToolJobController` + `ToolResultScreen`; `"Browse files is coming later"` / `"Importing files is coming later"` | `pdf` / `syncfusion_flutter_pdf` package manipulation & native file pickers |
 | PDF Password Protection & Unlock | PDF Toolkit & Hub (`Add Pass`, `Unlock`) | Pro-gated `SetPasswordDialog` (`Add Pass`), `MockPdfPasswordChecker` (`demo1234` in `UnlockDialog`), and simulated job results | PDF AES-256 encryption & decryption via native PDF library |
 | Convert to Image / Text / ZIP & Drive Link | PDF Toolkit & Hub (`To Image`, `To Text`, `To ZIP`, `Share via Google Drive link`) | `To Text` opens OCR Result; `To Image` opens `ExportSheet` (JPG); `To ZIP` opens `ZipExportSheet`; `GoogleDriveLinkSheet` shows `"Drive sharing is coming later"` when signed in | Background isolate export pipeline & Drive sharing API |
-| Export Flow & Success Actions | Export (`/export`, `/export/success`) | Full `ExportSheet` (PDF/JPG/PNG/Word/TXT), `SetPasswordDialog` (Pro-gated), `ExportProgressDialog`, `ExportSuccessScreen`; buttons trigger `"Opening files is coming later"`, `"Share is coming later"`, `"Upload is coming later"` and simulated `"Path copied"` | Native `pdf` / image / DOCX generators, OS file opener & Drive queue uploader |
-| Share Document | PDF Bottom Dock, Viewer, Home Selection Bar, OCR | Most viewer/PDF/Home entry points open `ExportSheet`; direct Share CTAs show `"Share is coming later"` | `share_plus` native OS share sheet |
+| Export Flow & Success Actions | Export (`/export`, `/export/success`) | PDF, JPG and PNG are real. Word, TXT and password show a message | Text recognition and batch 7 |
+| Share Document | PDF Bottom Dock, Viewer, Home Selection Bar, OCR | Real through the export sheet | Done |
 | Print Document | PDF Bottom Dock | Snackbar: `"Print is coming later"` | Android Print Spooler (`printing` package) |
 
 ---
