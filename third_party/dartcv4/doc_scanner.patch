@@ -1,0 +1,62 @@
+--- a/lib/src/hook_helpers/run_build.dart
++++ b/lib/src/hook_helpers/run_build.dart
+@@ -22,6 +22,9 @@
+   }
+ 
+   final OS targetOS = input.config.code.targetOS;
++  // Doc Scanner change: host tests on Windows have no C++ compiler and never call
++  // OpenCV, so nothing is built for Windows.
++  if (targetOS == OS.windows) return;
+   final args = UserDefineArgsParser(
+     input.userDefines,
+     targetOS: targetOS,
+--- a/src/cmake/opencv_options.cmake
++++ b/src/cmake/opencv_options.cmake
+@@ -1,34 +1,35 @@
++# Doc Scanner change: codecs and features the app never uses are off.
+ # OpenCV build options based on options.txt
+ # This file contains all the OpenCV build options and configurations
+ 
+ set(BUILD_ZLIB ON CACHE BOOL "Build ZLIB" FORCE)
+-set(BUILD_TIFF ON CACHE BOOL "Build TIFF")
+-set(BUILD_OPENJPEG ON CACHE BOOL "Build OpenJPEG")
++set(BUILD_TIFF OFF CACHE BOOL "Build TIFF" FORCE)
++set(BUILD_OPENJPEG OFF CACHE BOOL "Build OpenJPEG" FORCE)
+ set(BUILD_JASPER OFF CACHE BOOL "Build JASPER" FORCE)
+ set(BUILD_JPEG ON CACHE BOOL "Build JPEG" FORCE)
+ set(BUILD_PNG ON CACHE BOOL "Build PNG" FORCE)
+ set(BUILD_WEBP ON CACHE BOOL "Build WebP" FORCE)
+-set(WITH_VULKAN ON CACHE BOOL "Use Vulkan")
+-set(WITH_OPENJPEG ON CACHE BOOL "Use OpenJPEG")
++set(WITH_VULKAN OFF CACHE BOOL "Use Vulkan" FORCE)
++set(WITH_OPENJPEG OFF CACHE BOOL "Use OpenJPEG" FORCE)
+ set(WITH_JPEG ON CACHE BOOL "Use JPEG" FORCE)
+ set(WITH_WEBP ON CACHE BOOL "Use WebP" FORCE)
+ # Image codec support
+ set(WITH_OPENEXR OFF CACHE BOOL "Use OpenEXR" FORCE)
+ set(WITH_PNG ON CACHE BOOL "Use PNG" FORCE)
+-set(WITH_TIFF ON CACHE BOOL "Use TIFF")
++set(WITH_TIFF OFF CACHE BOOL "Use TIFF" FORCE)
+ set(WITH_AVIF OFF CACHE BOOL "Use AVIF" FORCE)
+-set(WITH_IMGCODEC_HDR ON CACHE BOOL "Use HDR image codec" FORCE)
+-set(WITH_IMGCODEC_SUNRASTER ON CACHE BOOL "Use Sun Raster image codec" FORCE)
+-set(WITH_IMGCODEC_PXM ON CACHE BOOL "Use PXM image codec" FORCE)
+-set(WITH_IMGCODEC_PFM ON CACHE BOOL "Use PFM image codec" FORCE)
++set(WITH_IMGCODEC_HDR OFF CACHE BOOL "Use HDR image codec" FORCE)
++set(WITH_IMGCODEC_SUNRASTER OFF CACHE BOOL "Use Sun Raster image codec" FORCE)
++set(WITH_IMGCODEC_PXM OFF CACHE BOOL "Use PXM image codec" FORCE)
++set(WITH_IMGCODEC_PFM OFF CACHE BOOL "Use PFM image codec" FORCE)
+ # Additional features
+-set(WITH_PROTOBUF ON CACHE BOOL "Use Protobuf" FORCE)
+-set(WITH_QUIRC ON CACHE BOOL "Use QUIRC" FORCE)
++set(WITH_PROTOBUF OFF CACHE BOOL "Use Protobuf" FORCE)
++set(WITH_QUIRC OFF CACHE BOOL "Use QUIRC" FORCE)
+ 
+ # Hardware acceleration and parallel processing
+ # Note: Don't use FORCE for OpenCL options - run_build.dart passes -DWITH_OPENCL=OFF
+ # for iOS (no OpenCL headers on iOS device SDK). Without FORCE, -D flags take precedence.
+-set(WITH_OPENCL ON CACHE BOOL "Use OpenCL")
++set(WITH_OPENCL OFF CACHE BOOL "Use OpenCL" FORCE)
+ set(WITH_OPENCL_SVM OFF CACHE BOOL "Use OpenCL SVM")
+ set(WITH_OPENCLAMDBLAS OFF CACHE BOOL "Use OpenCL AMD BLAS")
+ set(WITH_OPENCLAMDFFT OFF CACHE BOOL "Use OpenCL AMD FFT")

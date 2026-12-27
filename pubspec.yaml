@@ -48,9 +48,14 @@ dependencies:
   path: ^1.9.1
   permission_handler: ^12.0.3
   connectivity_plus: ^7.3.2
+  # OpenCV for the scan engine. Changed copy; see DOC_SCANNER_CHANGES.md there.
+  dartcv4:
+    path: third_party/dartcv4
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -61,6 +66,19 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.15.1
+
+# dartcv4 needs meta 1.19; this Flutter pins 1.18. The package only holds
+# annotations. Remove this when Flutter is upgraded.
+dependency_overrides:
+  meta: ^1.19.0
+
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc
+        - imgcodecs
+      parallel_jobs: 14
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
