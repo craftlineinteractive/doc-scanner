@@ -187,6 +187,7 @@ Design: [L_W2A_scan_engine_plan.md](design_specs/L_W2A_scan_engine_plan.md).
 
 - **Border:** only `scan_engine/data/` may import OpenCV (`package:dartcv4`). `domain/` is plain Dart. The engine takes files and bytes; it knows no camera, no feature and no database. `architecture_test.dart` checks this.
 - **Worker:** `scanEngineProvider` starts one long-lived isolate with the first job. Visible work goes first, `latestKey` drops outdated jobs, and a job that crashes or takes too long gets a new worker. Every failure is a `ScanFailure`.
+- **Page edges** (`domain/edges/`, spec [L_W2A_02_edges.md](design_specs/L_W2A_02_edges.md)): `ScanEngine.findEdges` always returns four corners as fractions of the upright photo. Use them without asking only when `isSure`; otherwise show them, or the default frame, for the user to adjust. The search is plain Dart and runs on the PC. `quad_weights.dart` is written by `tool/fit_edge_weights.py`, never by hand. After a change run `flutter test test/scan_engine/edge_benchmark_test.dart --run-skipped`; it fails when a group gets worse than `tool/edge_baseline.json`.
 - **Native memory:** create every `Mat` through `NativeScope.keep`; the scope frees it on every path. `LiveImagesJob` must report 0 when idle.
 - **Files:** write pages only through `PageImageStore`. An original is written once and never replaced.
 - **Card pictures:** use `DocumentThumbnail` with the drawn page as placeholder. Check for a locked document before using it.

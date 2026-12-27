@@ -111,6 +111,10 @@ Sources: zenodo.org/records/1230218, github.com/jchazalon/smartdoc15-ch1-dataset
 github.com/DocsaidLab/DocAligner, arxiv.org/abs/2106.09987,
 dropbox.tech/machine-learning/fast-and-accurate-document-detection-for-scanning.
 
+> **Outcome of W2A-2:** the classic way was built, in plain Dart instead of OpenCV. Targets,
+> method and results are in [L_W2A_02_edges.md](L_W2A_02_edges.md) and replace the "Edges"
+> row of section 4.
+
 ## 7. What W2A-1 decided
 
 **Library.** OpenCV 4.13.0 through `dartcv4` 2.3.3, as a trimmed copy in

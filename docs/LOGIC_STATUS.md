@@ -5,6 +5,8 @@
 
 > **UI v3 (2026-12-26):** every screen, sheet and dialog now follows `docs/design_specs/UI_V3_ios_redesign.md`. It changed presentation only, apart from the default accent (`graphite`, shown as Black).
 
+> **Wave 2A, step 2 (2026-12-27):** the engine finds the page edges (`ScanEngine.findEdges`). It meets its targets on generated photos; real photos are not measured yet. No screen uses it, so `F-017` keeps its status. Results: `docs/design_specs/L_W2A_02_edges.md`.
+>
 > **Wave 2A, step 1 (2026-12-27):** the image pipeline and Scan Lab exist (`lib/core/scan_engine/`). They close no feature alone: `F-017`, `F-018` and `F-019` keep their status until steps 2 to 5 meet their measured targets.
 
 ---
