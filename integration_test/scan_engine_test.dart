@@ -330,22 +330,56 @@ void main() {
     expect(engine.workersStarted, 1);
   }, timeout: const Timeout(Duration(minutes: 8)));
 
-  testWidgets('the UI isolate is never held up', (_) async {
-    final Uint8List photo = _bigJpeg(4000, 3000);
-    await load(photo);
-    int longest = 0;
-    final Stopwatch gap = Stopwatch()..start();
-    final Timer timer = Timer.periodic(const Duration(milliseconds: 4), (_) {
-      longest = math.max(longest, gap.elapsedMilliseconds);
-      gap.reset();
-    });
-    final Stopwatch all = Stopwatch()..start();
-    for (int i = 0; i < 6; i++) {
-      await load(photo, ScanTarget.full(FullSizeCap.high));
+  testWidgets('the UI isolate is not held up, on a quiet and a busy device', (_) async {
+    final File photo = File('${Directory.systemTemp.path}/ui.jpg');
+    photo.writeAsBytesSync(_bigJpeg(4000, 3000));
+    final ImageSource source = ImageSource.file(photo.path);
+    final ScanTarget target = ScanTarget.full(FullSizeCap.high);
+
+    /// Share of the time spent in waits longer than two frames. One long wait
+    /// proves nothing: the emulator itself pauses now and then, also when the
+    /// engine does nothing.
+    Future<double> blocked(String name, Future<void> Function() once) async {
+      final List<int> gaps = <int>[];
+      final Stopwatch gap = Stopwatch()..start();
+      void read() {
+        gaps.add(gap.elapsedMilliseconds);
+        gap.reset();
+      }
+
+      final Timer timer = Timer.periodic(const Duration(milliseconds: 4), (_) => read());
+      final Stopwatch all = Stopwatch()..start();
+      while (all.elapsedMilliseconds < 4000) {
+        await once();
+      }
+      timer.cancel();
+      read();
+      gaps.sort();
+      final int long = gaps.where((int g) => g > 32).fold(0, (int a, int b) => a + b);
+      debugPrint('ENGINE waits $name: 99% under ${gaps[(gaps.length * 0.99).floor()]} ms, longest ${gaps.last} ms, $long ms in long waits');
+      return long / all.elapsedMilliseconds;
     }
-    timer.cancel();
-    debugPrint('ENGINE 6 loads of 12 MP took ${all.elapsedMilliseconds} ms, longest wait on the UI isolate $longest ms');
-    expect(longest, lessThan(100), reason: 'debug build on an emulator');
+
+    Future<void> onWorker() => engine.load(LoadRequest(source: source, target: target)).result;
+    await onWorker();
+    expect(await blocked('quiet', onWorker), lessThan(0.1));
+    final List<Process> hogs = <Process>[
+      for (int i = 0; i < 8; i++)
+        await Process.start('/system/bin/sh', <String>['-c', 'while :; do :; done']),
+    ];
+    try {
+      expect(await blocked('busy', onWorker), lessThan(0.1));
+    } finally {
+      for (final Process p in hogs) {
+        p.kill(ProcessSignal.sigkill);
+      }
+    }
+    // The same work on this isolate must be caught.
+    expect(
+      await blocked('blocking on purpose', () => loadImage(source, target, () async {})),
+      greaterThan(0.5),
+    );
+    photo.deleteSync();
   });
 
   testWidgets('a stored page gets a real thumbnail; its original stays', (_) async {

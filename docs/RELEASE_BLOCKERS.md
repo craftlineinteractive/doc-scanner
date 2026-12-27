@@ -18,6 +18,7 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
 | Google Play Store listing text, screenshots & feature graphic | Store console / release assets | OPEN |
 | Production adaptive app icon & splash assets | `assets/doc_scanner.png`, built by `tool/generate_app_icons.py` into `android/app/src/main/res/` and `assets/images/` | DONE for Android; iOS still has the Flutter icon |
+| Try the app on one 32-bit (armeabi-v7a) phone: open a photo and a document. The library is built for it but was never run there | `third_party/dartcv4/`, `lib/core/scan_engine/data/` | OPEN |
 | Final package ID & release signing keystore | `android/app/build.gradle.kts`, `AppConfig.packageId` | OPEN |
 | Google Play Data Safety form & external web account-deletion link | Google Play Console | OPEN |
 | Analytics opt-in SDK & privacy disclosure decision | Architecture / `legal_content.dart` | OPEN |
