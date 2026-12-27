@@ -11,7 +11,7 @@ Every task must tick:
 - [x] Committed with a Conventional Commit message (hash recorded)
 
 ## Session Status
-- **Current Milestone**: Logic Wave 1 closed with Prompt 9. Next: Wave 2A (scan engine on image files), not started
+- **Current Milestone**: Wave 2A done (image pipeline, page edges, crop, filters, edit settings). Next: live camera, multi-page scanning and crash recovery
 - **W1-6 Rollback Start Commit (`logic-w1-05`):** `a6c3aa7f3ac708aa850200b921e9b0c6dc81cd8f` on `main` (Baseline: `dart analyze lib test` 0 issues; `flutter test -j 2` `798 passed, 5 skipped` in `2m23s`; Release APK `70,472,486` bytes; 3-run cold starts: Release median `965 ms` (`1323`, `965`, `829`), Debug median `3412 ms` (`4683`, `3412`, `2815`)).
 - **Status**: `logic-w1-05` tagged on `a6c3aa7`; Step 0 W1-5 gap fixes (`b59f921` orphan warnings vs violations, `c237756` `dart_test.yaml` perf tag exclusion, [W1_05_verification.md](file:///e:/Craftline%20Interactive/doc-scanner/docs/reports/W1_05_verification.md)) complete; plain `flutter test` passed 3x consecutively (`84.1s`, `80.2s`, `86.5s`).
 
@@ -318,3 +318,8 @@ Every task must tick:
 | UI v3 | `flutter analyze` | 0 issues found | Whole project after the redesign |
 | UI v3 | `flutter test` | 807 passed, 10 skipped | Plus 48 golden images, refreshed and reviewed |
 | UI v3 | Android Emulator verification | Passed (`emulator-5554`) | All 317 gallery entries in light, in dark, and at font scale 1.3 with width 360; release build in light, AMOLED, Ocean and Teal; DB, library and settings self-tests pass |
+| W2A | `dart analyze` | 0 issues found | Whole project |
+| W2A | `flutter test` | 1,458 passed, 13 skipped | Three parts; one part was started twice because the parts clashed in the build folder at the start |
+| W2A | Engine tests on the emulator | 17 of 17 passed | 12 MP photo to finished page 0.39 to 0.46 s, 100 pages in a row +9 MB |
+| W2A | Touch check on the emulator | Passed (`emulator-5554`) | Adjust: drag with loupe, undo, rotate, filters, Continue, leaving at once, 45 MP photo. Review with a real photo was not checked by hand |
+| W2A | Release build | 100,593,509 bytes | Starts; first screen shown |
