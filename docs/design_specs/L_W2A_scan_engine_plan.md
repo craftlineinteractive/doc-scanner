@@ -1,6 +1,6 @@
 # Logic Wave 2A: Scan engine plan
 
-Status: W2A-1 in progress. The engine works on **image files only**. It never
+Status: W2A-1 built (2026-12-27), waiting for review. The engine works on **image files only**. It never
 imports a camera package; the camera (Wave 2B) will hand it a file.
 
 An earlier attempt at this part of the app failed, so every claim about quality
@@ -30,7 +30,7 @@ file -> header check -> decode (reduced, upright, sRGB, on white)
 ```
 
 - **Domain** (`lib/core/scan_engine/domain/`): pure Dart. `ScanEngine` with typed
-  requests (`ImageSource`, `ScanTarget`, `PageEdits`), results (`EngineImage`
+  requests (`ImageSource`, `ScanTarget`; page edits come with W2A-3), results (`EngineImage`
   with size, bytes, time per stage) and `ScanFailure`. No Flutter, no OpenCV.
 - **Data** (`lib/core/scan_engine/data/`): the only place that may import OpenCV,
   checked by the architecture test. A long-lived worker isolate owns all native
@@ -110,3 +110,73 @@ the repository. MIDV-500 (ID cards) mixes source licences and is not proposed.
 Sources: zenodo.org/records/1230218, github.com/jchazalon/smartdoc15-ch1-dataset,
 github.com/DocsaidLab/DocAligner, arxiv.org/abs/2106.09987,
 dropbox.tech/machine-learning/fast-and-accurate-document-detection-for-scanning.
+
+## 7. What W2A-1 decided
+
+**Library.** OpenCV 4.13.0 through `dartcv4` 2.3.3, as a trimmed copy in
+`third_party/dartcv4/` (reasons, changes, checksum and how to update:
+`DOC_SCANNER_CHANGES.md` there). Only `imgproc` and `imgcodecs` are built.
+`opencv_dart` 2.2.2 and `opencv_core` 1.4.5 were rejected: they free memory that is
+still in use. The first build on a computer needs the network (GitHub for OpenCV,
+GitLab for KleidiCV) and several minutes; later builds reuse it.
+
+**Windows tests.** The library is not built for Windows, so `flutter test` needs no
+C++ compiler. There the engine reports `engineUnavailable`, which is also what a
+phone without the library would show: a message, not a crash.
+
+**Sizes.** Detection 512, preview 1600, thumbnail 320, full page 2400 (Standard),
+3508 (High) or 5000 (Max) pixels on the long side. A JPEG is reduced while it is
+decoded. If a step would pass the 200 MB budget it is reduced more instead of
+refused, so a 50 MP photo at Max gives 4080 pixels. Refused: over 250 MP, over
+30,000 pixels on a side, over 64 MiB, CMYK.
+
+**HEIC.** Not decoded by the engine; it answers `needsPlatformDecoder` from the
+header alone. Android can decode HEIC from version 9 (API 28). The import step will
+have the system turn it into a JPEG and pass that on. Android 7 and 8 get a clear
+message. Not built or tested yet.
+
+**Thumbnails.** Made when a card first asks for one, 320 pixels, kept in the vault
+and in memory (6 MB at most). One is remade when its page file is newer. Cards in
+demo mode, documents without a page file and locked documents look as before.
+Trash keeps drawn pages, because its cards do not hide locked documents yet.
+
+**Tests with real OpenCV.** One command, before each commit that touches the engine:
+
+    tool/engine_tests.sh [device id]
+
+It needs an Android device or emulator, and it **removes the app with its data**
+from that device when it ends.
+
+**App size.** The release file for all processors grew from 71.8 MB to 100.0 MB. One
+phone needs only one of the libraries, so a per-processor download (Play Store
+bundle) grows by:
+
+| Processor | OpenCV library |
+|---|---|
+| arm64-v8a (almost all phones) | 8.8 MB |
+| armeabi-v7a (old 32-bit phones) | 5.9 MB |
+| x86_64 (emulators) | 13.1 MB |
+
+**32-bit phones.** The library builds for them and is in the release file, so the app
+does not lack it there. It has **not been run** on one: the emulator has no 32-bit
+mode. A library that cannot load gives `engineUnavailable`, not a crash. Recommended:
+keep 32-bit, and try it on one such phone before release.
+
+**Build time.** The first release build on this PC took 14 minutes for the three
+processors; later ones take under a minute. After running the emulator tests, build
+the release without `--no-pub`, or the test plugin stays registered and it fails.
+
+**Measured on the emulator** (compare versions only; memory is read every millisecond):
+
+| Photo | Result | Extra memory at peak |
+|---|---|---|
+| 50 MP, High | 3508 x 2631 | 61 MB |
+| 50 MP, Max | 4080 x 3060 | 40 MB |
+| 108 MP, High | 3508 x 2631 | 102 MB |
+| 108 MP, Max | 5000 x 3750 | 129 MB |
+
+400 loads with damaged files and cancels in between left memory unchanged and no
+image alive. The longest wait on the interface side during six 12 MP loads was 12 ms.
+With the full test suite running on the same PC it was 119 ms and that test failed, so
+run the engine tests with nothing else busy.
+Scan Lab ran the 70 tuning pages at preview size: middle 10 ms, no failure.

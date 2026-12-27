@@ -180,3 +180,15 @@ Design: [L_W1_09_home_settings_effects.md](design_specs/L_W1_09_home_settings_ef
 - **Page files:** `probePageFiles` reads size and image dimensions in an isolate without decoding the image. It reports missing and damaged files by count and never logs a path.
 - **Sizes:** show `formatFileSize` or `documentSizeText`; an unknown value is left out.
 - **Theme:** the default follows the phone, so any screen can change while open. Read colours in `build`; `theme_live_switch_test.dart` covers every gallery entry.
+
+## 14. Scan engine (`lib/core/scan_engine/`)
+
+Design: [L_W2A_scan_engine_plan.md](design_specs/L_W2A_scan_engine_plan.md).
+
+- **Border:** only `scan_engine/data/` may import OpenCV (`package:dartcv4`). `domain/` is plain Dart. The engine takes files and bytes; it knows no camera, no feature and no database. `architecture_test.dart` checks this.
+- **Worker:** `scanEngineProvider` starts one long-lived isolate with the first job. Visible work goes first, `latestKey` drops outdated jobs, and a job that crashes or takes too long gets a new worker. Every failure is a `ScanFailure`.
+- **Native memory:** create every `Mat` through `NativeScope.keep`; the scope frees it on every path. `LiveImagesJob` must report 0 when idle.
+- **Files:** write pages only through `PageImageStore`. An original is written once and never replaced.
+- **Card pictures:** use `DocumentThumbnail` with the drawn page as placeholder. Check for a locked document before using it.
+- **Tests:** plain `flutter test` has no OpenCV. Run `tool/engine_tests.sh` on an emulator before committing engine changes.
+- **Scan Lab** (`/dev/scan-lab`, from the gallery's Developer tools) is for debug and profile builds. Test pages are generated, so the app ships no sample photos.
