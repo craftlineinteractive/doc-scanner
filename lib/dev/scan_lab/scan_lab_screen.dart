@@ -189,7 +189,11 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
             child: input == null
                 ? const SizedBox.shrink()
                 : result == null
-                ? const Center(child: CircularProgressIndicator())
+                ? Center(
+                    child: _busy
+                        ? const CircularProgressIndicator()
+                        : const Text('No result, see below'),
+                  )
                 : LabImageView(
                     bytes: after ? result.image.jpeg : input.bytes,
                     aspectRatio: result.image.width / result.image.height,
