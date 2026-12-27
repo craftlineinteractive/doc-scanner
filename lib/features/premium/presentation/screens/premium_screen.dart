@@ -86,6 +86,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               // Balances the close button so the title stays centred.
               actions: const <Widget>[SizedBox(width: 48)],
             ),
+      // Always in view, also where the plans have to be scrolled.
+      bottomNavigationBar: widget.isStart
+          ? const SafeArea(top: false, child: _StartTerms())
+          : null,
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -156,9 +160,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               ),
 
               // Terms & Privacy Links
-              if (widget.isStart)
-                const _StartTerms()
-              else
+              if (!widget.isStart)
                 Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -234,7 +236,9 @@ class _StartTerms extends StatelessWidget {
       ),
     );
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'This payment is managed by Google',
           style: small,

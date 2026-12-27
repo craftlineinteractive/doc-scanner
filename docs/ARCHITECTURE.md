@@ -63,7 +63,7 @@ Follow this 4-step workflow in every later Wave 1–6 feature prompt:
 
 ## 6. Database (`lib/core/database/`)
 
-Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v3**): `folders`, `documents`, `pages`, `tags`, `document_tags`, and the key-value table `app_settings` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
+Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v4**; since v4 folders lie in folders, `parent_id`): `folders`, `documents`, `pages`, `tags`, `document_tags`, and the key-value table `app_settings` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
 
 - **Private Location:** Opened via `DatabaseOpener.openProduction()` inside app-private storage (`getApplicationSupportDirectory()/db/doc_scanner.sqlite`). Never placed in external or user-visible directories.
 - **Pragmas (`beforeOpen`):** `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL`, `busy_timeout = 5000`. In debug/profile builds only, `PRAGMA integrity_check` and `PRAGMA foreign_key_check` run and log summary status/counts via `AppLogger` (never row data or paths).

@@ -44,7 +44,7 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - [ ] **Mock Document Page Previews (`INV-C02`)**: Replace `MockDocumentPage` vector artwork (`lib/core/widgets/mock/mock_document_page.dart`) with real rendered page bitmaps / PDF thumbnails once scan/import files exist on disk.
 - [ ] **Edge Detection & Filters**: Replace mock corner adjustment and filter previews (`lib/features/scan_review/`) with real quadrilateral edge detection, perspective warp, and image filter pipeline.
 - [ ] **Live QR Scanning & Encoding (`INV-B01`..`B16`)**: Connect `QrScanner` mode to live barcode stream (`lib/features/camera/`), replace QR empty-mode `StubKind.nativeFeature` notice, wire OS Wi-Fi/Contact/Dialer/URL intents (`lib/features/qr/`), and encode real QR matrices/PNGs (replacing `QrPlaceholderPainter`).
-- [ ] **Timed Simulations to Wire (`Class B` — `INV-B01`..`INV-B16`)**: Replace all simulated timers/controllers in `ExportController`, `ToolJobController`, `BackupController`, `RestoreController`, `LocalBackupListNotifier`, `ImportController`, `OcrLanguagesNotifier` (keep Class D catalog `mock_language_catalog.dart` reset to English-only until ML Kit downloads run), `SignInNotifier`, `MockBiometricAuthenticator`, `DeleteAccountController`, and `SplashScreen` timing hooks (`docs/DUMMY_DATA_INVENTORY.md` + `docs/LOGIC_STATUS.md`).
+- [ ] **Timed Simulations to Wire (`Class B` — `INV-B01`..`INV-B16`)**: Replace all simulated timers/controllers in `ExportController`, `ToolJobController`, `BackupController`, `RestoreController`, `LocalBackupListNotifier`, `ImportController`, `OcrLanguagesNotifier` (keep Class D catalog `mock_language_catalog.dart` reset to English-only until ML Kit downloads run), `SignInNotifier`, `MockBiometricAuthenticator`, and `SplashScreen` timing hooks (`docs/DUMMY_DATA_INVENTORY.md` + `docs/LOGIC_STATUS.md`).
 
 ## 4. OCR & Language Packs
 - [ ] **On-Device OCR Engine**: Replace `mock_ocr_result.dart` (`lib/features/ocr/`) with `google_mlkit_text_recognition`.
@@ -56,7 +56,7 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 ## 6. Backup, Account & Support
 - [ ] **Google Sign-In & Supabase**: Replace `SignInNotifier` (`lib/features/auth/application/sign_in_provider.dart`) and `drawerUserProvider` (`lib/features/drawer/application/drawer_providers.dart`) with real Google Sign-In OAuth2 + Supabase auth.
 - [ ] **Google Drive Backup & Restore**: Replace `BackupController` & `RestoreController` (`lib/features/backup/application/`) with Google Drive REST API (`drive.appdata` folder).
-- [ ] **Account Deletion Flow**: Replace `MockAccountRepository` (`lib/features/account/domain/account_rules.dart`) and `DeleteAccountController` (`lib/features/account/application/account_providers.dart`) with fresh OAuth re-authentication, server-side Supabase user/subscription deletion, optional Drive `appdata` purge, and publish external web deletion URL for Play Data safety.
+- [x] **Account deletion**: removed by the owner (2026-12-27). There is no server; the user signs out or switches the account.
 - [ ] **`FeedbackSender` & `DeviceInfoSource`**: Replace `MockFeedbackSender` and `MockDeviceInfoSource` (`lib/features/support/application/support_providers.dart`) with `url_launcher` (`mailto:`) and `device_info_plus`.
 
 ## 7. Billing
@@ -108,6 +108,14 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - **Left out on purpose:** curved book pages (says "coming later"), a question for duplicates (not in the design), ZIP of all documents, Google Drive.
 - **Full disk, tried for real (2026-12-27):** the emulator's disk was filled to the last block. Saving gave "Not enough storage", nothing was half saved, and both pages were still there after the app was stopped, Android had restarted and space was free again.
 - **Open for the owner:** the switch "Enable System Gallery" has no effect, because Android's photo picker is always used.
+
+## The owner's 12 changes (2026-12-27)
+- **Folders in folders (schema 4):** `folders.parent_id` and `folders.deleted_with_folder_id`. A name must be free only among the folders beside it. A folder counts the documents and folders directly in it. A folder cannot go into itself or below itself.
+- **Trash:** a folder takes everything inside along and brings back exactly that. A document deleted on its own before stays in the Trash on its own, also when its folder is deleted forever.
+- **Personal and its sample page:** added once by `addSampleLibraryOnce`, first in the write queue, one transaction with its marker. Deleting is final; Reset Settings keeps the marker. Libraries from before schema 4 get the marker from the migration and no folder.
+- **Guide (card and popup):** rules in `lib/features/guide`. The card shows one feature not used yet and ends with the user's familiarity. The popup comes from the fourth opening on, at least three days apart, by chance, never over other work.
+- **After a save or a discard,** `openOnFolderPath` puts Home and the folders beneath, so Back walks up.
+- **Own colours** are stored as `own_rrggbb`. `FolderStyleTokens.readablePair` darkens or lightens them until the icon has contrast 4.5.
 
 ## Owner decisions
 - **Look for new installs (2026-12-26):** follow the phone's light or dark setting.

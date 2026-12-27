@@ -66,7 +66,6 @@ App Start (Release /Splash) ──(1.8s Timer)──▶ /onboarding (Pages 1-3 o
 | `/legal/terms` | `terms` | Settings, SignIn, Premium, About -> Terms of Use | 2 |
 | `/storage` | `storage` | Settings -> Storage, LowStorageDialog `Manage storage` (wired in M20) | 2 |
 | `/account` | `account` | Drawer Account header, Settings `Account`, BackupSync | 1–2 |
-| `/account/delete` | `deleteAccount` | Account -> Danger zone -> Delete account | 2–3 |
 
 ## 3. Aliases, Flow-Only, and Dev Routes
 - **Links from other apps:** every route has a decision in `kExternalLinkPolicies` (`lib/app/links/external_link_policy.dart`). See `design_specs/L_W1_08_deep_links.md`.
@@ -92,7 +91,7 @@ Every query parameter is classified as either **`DATA`** (live navigation/filter
 | `/pdf/viewer` | `title`, `page` (`DATA`); `state`, `q` (`STATE`) | Mixed | `title` clamped `<=80` chars, `page` clamped `0..500`; `state/q` debug-gated |
 | `/pdf-tools` | `q` (`DATA`), `gallery` (`STATE`) | Mixed | `q` clamped `<=80` chars; `gallery` debug-gated |
 | `/pdf-tools/*`, `/images-to-pdf`, `/text-to-pdf` | `source` (`DATA`); `state`, `level` (`STATE`) | Mixed | `source` sanitized (`<=64`); `state/level` debug-gated |
-| `/ocr/result`, `/trash`, `/settings`, `/permissions`, `/sign-in`, `/backup`, `/backup/local`, `/import-export`, `/storage`, `/account`, `/account/delete`, `/qr/history`, `/qr/generator`, `/signatures`, `/tags`, `/favourites`, `/settings/pdf`, `/settings/emails` | `state`, `dialog`, `scroll`, `hint`, `type`, `prefill` | `STATE` | All debug-gated (Note: `/feedback?type=` is `DATA`) |
+| `/ocr/result`, `/trash`, `/settings`, `/permissions`, `/sign-in`, `/backup`, `/backup/local`, `/import-export`, `/storage`, `/account`, `/qr/history`, `/qr/generator`, `/signatures`, `/tags`, `/favourites`, `/settings/pdf`, `/settings/emails` | `state`, `dialog`, `scroll`, `hint`, `type`, `prefill` | `STATE` | All debug-gated (Note: `/feedback?type=` is `DATA`) |
 | `/feedback` | `type` (`DATA`), `state` (`STATE`) | Mixed | `type` sanitized; `state` debug-gated |
 | `/help` | `q`, `category`, `open` | `DATA` | `q` clamped `<=80`, IDs sanitized |
 | `/search` | `q`, `ocr`, `folder` (`DATA`); `state` (`STATE`) | Mixed | `q` clamped `<=80`, `folder` sanitized; `state` debug-gated |

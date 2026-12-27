@@ -26,6 +26,7 @@ import '../../../home/presentation/widgets/library_selection_bar.dart';
 import '../dialogs/delete_folder_dialog.dart';
 import '../dialogs/rename_folder_dialog.dart';
 import '../sheets/folder_options_sheet.dart';
+import '../folder_path_navigation.dart';
 import '../widgets/folder_documents_slivers.dart';
 import '../widgets/folder_empty_view.dart';
 import '../../../../core/widgets/navigation/folder_path_bar.dart';
@@ -108,13 +109,11 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
   /// Opens a folder on the path above this one, so that Back walks up.
   void _openAbove(ScanFolder target) {
     ref.read(selectionProvider.notifier).clear();
-    final List<ScanFolder> path = ref
-        .read(libraryStoreProvider)
-        .folderPath(target.id);
-    final GoRouter router = GoRouter.of(context)..go(AppRoutes.home);
-    for (final ScanFolder f in path) {
-      router.push(AppRoutes.folderDetailPath(f.id));
-    }
+    openOnFolderPath(
+      GoRouter.of(context),
+      ref.read(libraryStoreProvider),
+      folderId: target.id,
+    );
   }
 
   ScanFolder? _resolveFolder(LibraryState library) {

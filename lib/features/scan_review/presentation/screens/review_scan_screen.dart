@@ -30,6 +30,8 @@ import '../widgets/review_top_bar.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/widgets/feedback/page_count_pill.dart';
 import '../../../export/application/export_controller.dart';
+import '../../../folders/presentation/folder_path_navigation.dart';
+import '../../../home/application/library_store.dart';
 import '../../../settings/application/settings_provider.dart';
 
 /// Fullscreen multi-page review screen for inspecting, reordering, filtering, and cropping scans.
@@ -140,11 +142,16 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
       context,
       pageCount: session.pageCount,
       onConfirmDiscard: () {
+        final String? folderId = session.folderId;
         unawaited(ref.read(scanSessionProvider.notifier).discard());
         if (context.canPop()) {
           context.pop();
         } else {
-          context.go(AppRoutes.home);
+          openOnFolderPath(
+            GoRouter.of(context),
+            ref.read(libraryStoreProvider),
+            folderId: folderId,
+          );
         }
       },
     );
@@ -179,7 +186,12 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
               }),
         );
       }
-      router.go('${AppRoutes.postScanViewer}?id=${saved.id}');
+      openOnFolderPath(
+        router,
+        container.read(libraryStoreProvider),
+        folderId: saved.folderId,
+        location: '${AppRoutes.postScanViewer}?id=${saved.id}',
+      );
     }
   }
 

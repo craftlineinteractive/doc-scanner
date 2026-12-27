@@ -10,17 +10,17 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Item | File or Place | Status |
 |---|---|---|
 | Production support email (`support@example.com`) | `lib/core/constants/app_config.dart` | OPEN |
-| Website, Privacy Policy & Terms URLs (`example.com`) | `lib/core/constants/app_config.dart` | OPEN |
+| Website, Privacy Policy & Terms addresses (`example.com`). The owner sends the real ones when everything is done; until then the links open the texts inside the app | `lib/core/constants/app_config.dart` | OPEN |
 | Developer / company legal name (`developerNameIsPlaceholder`) | `lib/core/constants/app_config.dart` | OPEN |
 | Legal effective date (`[Effective date]`) & jurisdiction (`[Jurisdiction]`) | `lib/core/constants/app_config.dart`, `lib/features/legal/data/legal_content.dart` | OPEN |
 | Qualified lawyer review of Privacy Policy & Terms drafts (`kLegalTextIsFinal`) | `lib/features/legal/domain/legal_document.dart`, `lib/features/legal/data/legal_content.dart` | OPEN |
 | Owner review of all 18 FAQ answers | `lib/features/help/data/faq_content.dart` | OPEN |
-| Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
+| "Start like a Pro", the Pro popup and the paywall say "This payment is managed by Google", but buying is still simulated. Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
 | Google Play Store listing text, screenshots & feature graphic | Store console / release assets | OPEN |
 | Production adaptive app icon & splash assets | `assets/doc_scanner.png`, built by `tool/generate_app_icons.py` into `android/app/src/main/res/` and `assets/images/` | DONE for Android; iOS still has the Flutter icon |
 | Try the app on one 32-bit (armeabi-v7a) phone: open a photo and a document. The library is built for it but was never run there | `third_party/dartcv4/`, `lib/core/scan_engine/data/` | OPEN |
 | Final package ID & release signing keystore | `android/app/build.gradle.kts`, `AppConfig.packageId` | OPEN |
-| Google Play Data Safety form & external web account-deletion link | Google Play Console | OPEN |
+| Google Play Data Safety form; check whether Google's account deletion rule applies to an app that only signs in to Drive | Google Play Console | OPEN |
 | Analytics opt-in SDK & privacy disclosure decision | Architecture / `legal_content.dart` | OPEN |
 | Crash reporting SDK & PII scrubbing decision | Architecture / `legal_content.dart` | OPEN |
 | Replace all `InMemory*` stores & Class B simulations with real persistence & SDKs | `lib/features/*/application/`, `lib/dev/fixtures/` (see `docs/LOGIC_STATUS.md` & `docs/LOGIC_PHASE_HANDOFF.md`) | OPEN |

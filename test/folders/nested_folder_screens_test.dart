@@ -6,6 +6,7 @@ import 'package:docscanner/core/theme/doc_colors.dart';
 import 'package:docscanner/core/theme/folder_style_tokens.dart';
 import 'package:docscanner/core/widgets/navigation/folder_path_bar.dart';
 import 'package:docscanner/features/folders/presentation/dialogs/own_color_dialog.dart';
+import 'package:docscanner/features/folders/presentation/folder_path_navigation.dart';
 import 'package:docscanner/features/folders/presentation/screens/folder_detail_screen.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
 import 'package:docscanner/features/home/presentation/screens/home_screen.dart';
@@ -122,6 +123,30 @@ void main() {
     // Only the one at the top is on Home.
     expect(find.text('Work'), findsOneWidget);
     expect(find.text('Bills'), findsNothing);
+  });
+
+  testWidgets('a scan saved in a folder: Back walks up from it', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester);
+    final String work = _make('Work');
+    final String bills = _make('Bills', work);
+    _router.go(AppRoutes.reviewScan);
+    await tester.pumpAndSettle();
+    openOnFolderPath(
+      _router,
+      _library,
+      folderId: bills,
+      location: AppRoutes.favourites,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FolderDetailScreen), findsNothing);
+    await _back(tester);
+    expect(_title(tester), 'Bills');
+    await _back(tester);
+    expect(_title(tester), 'Work');
+    await _back(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('move: not into itself, a taken name is told', (

@@ -107,7 +107,7 @@ class PremiumPlanCard extends StatelessWidget {
                       Text(
                         plan.description,
                         style: AppTypography.bodySm.copyWith(color: quiet),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
