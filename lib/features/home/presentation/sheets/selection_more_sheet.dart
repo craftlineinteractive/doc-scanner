@@ -275,6 +275,7 @@ class SelectionMoreSheet extends ConsumerWidget {
               ExportSheet.openForDocument(
                 host,
                 ref,
+                ids: <String>[for (final ScanDocument d in selectedDocs) d.id],
                 title: title,
                 pageCount: totalPages > 0 ? totalPages : 1,
               );

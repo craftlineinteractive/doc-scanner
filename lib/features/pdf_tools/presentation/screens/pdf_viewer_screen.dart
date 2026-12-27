@@ -267,6 +267,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                             ExportSheet.openForDocument(
                               context,
                               ref,
+                              ids: <String>[docData.docId],
                               title: docData.baseName,
                               pageCount: pages.length,
                             );

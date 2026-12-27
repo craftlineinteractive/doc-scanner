@@ -52,6 +52,7 @@ dependencies:
   dartcv4:
     path: third_party/dartcv4
   characters: ^1.4.1
+  pdfrx: ^2.4.8
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.15.1
+  image: ^4.15.1
 
 # dartcv4 needs meta 1.19; this Flutter pins 1.18. The package only holds
 # annotations. Remove this when Flutter is upgraded.

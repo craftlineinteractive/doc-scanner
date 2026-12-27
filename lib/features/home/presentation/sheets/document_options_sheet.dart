@@ -333,6 +333,7 @@ class DocumentOptionsSheet extends ConsumerWidget {
                   ExportSheet.openForDocument(
                     host,
                     ref,
+                    ids: <String>[doc.id],
                     title: doc.title,
                     pageCount: doc.pageCount,
                   );

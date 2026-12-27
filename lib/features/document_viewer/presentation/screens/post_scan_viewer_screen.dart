@@ -8,6 +8,7 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/document_not_found_view.dart';
 import '../../../home/application/library_store.dart';
 import '../../../system_states/domain/document_resolver.dart';
+import '../../../export/application/export_controller.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
 import '../../../scan_review/domain/crop_quad.dart';
@@ -123,6 +124,14 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
         }
       },
     );
+  }
+
+  /// Shows what went wrong, if anything did.
+  Future<void> _tell(Future<String?> work) async {
+    final String? problem = await work;
+    if (problem != null && mounted) {
+      showAppSnackbar(context: context, message: problem);
+    }
   }
 
   @override
@@ -299,6 +308,7 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
               onOpenPdfTap: () => ExportSheet.openForDocument(
                 context,
                 ref,
+                ids: <String>[doc.id],
                 title: doc.title,
                 pageCount: doc.pageCount,
                 format: ExportFormat.pdf,
@@ -306,11 +316,18 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
               onShareTap: () => ExportSheet.openForDocument(
                 context,
                 ref,
+                ids: <String>[doc.id],
                 title: doc.title,
                 pageCount: doc.pageCount,
               ),
               onRetakeTap: () => context.push(AppRoutes.camera),
-              onPrintTap: () => showAppSnackbar(
+              onPrintTap: () => currentPage?.picture != null
+                  ? _tell(
+                      ref
+                          .read(exportControllerProvider.notifier)
+                          .printDocument(doc.id, doc.title),
+                    )
+                  : showAppSnackbar(
                 context: context,
                 message: 'Connecting to printer...',
               ),
@@ -324,6 +341,7 @@ class _PostScanViewerScreenState extends ConsumerState<PostScanViewerScreen> {
               onImageToTap: () => ExportSheet.openForDocument(
                 context,
                 ref,
+                ids: <String>[doc.id],
                 title: doc.title,
                 pageCount: doc.pageCount,
                 format: ExportFormat.jpg,

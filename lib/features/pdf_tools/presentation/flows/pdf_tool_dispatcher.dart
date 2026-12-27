@@ -71,6 +71,7 @@ Future<void> dispatchPdfTool(
         ref
             .read(exportOptionsProvider.notifier)
             .configure(
+              ids: <String>[currentSource.id],
               title: currentSource.baseName,
               pageCount: currentSource.pageCount,
               format: ExportFormat.jpg,
@@ -99,6 +100,7 @@ Future<void> dispatchPdfTool(
         ref
             .read(exportOptionsProvider.notifier)
             .configure(
+              ids: <String>[currentSource.id],
               title: currentSource.baseName,
               pageCount: currentSource.pageCount,
               format: ExportFormat.jpg,

@@ -41,21 +41,29 @@ class ExportProgressDialog extends ConsumerWidget {
     }
   }
 
+  void _showResult(BuildContext context) {
+    if (!navigateOnSuccess || !context.mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final NavigatorState nav = Navigator.of(context);
+    nav.pop();
+    nav.context.push(AppRoutes.exportSuccess);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen<ExportJobState>(exportControllerProvider, (
       _,
       ExportJobState next,
     ) {
-      if (next is ExportSuccess && navigateOnSuccess && context.mounted) {
-        final NavigatorState nav = Navigator.of(context);
-        nav.pop();
-        nav.context.push(AppRoutes.exportSuccess);
-      }
+      if (next is ExportSuccess) _showResult(context);
     });
 
     final ExportJobState job = ref.watch(exportControllerProvider);
 
+    if (job is ExportSuccess) {
+      // A short export can be finished before this dialog is first drawn.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showResult(context));
+    }
     if (job is ExportFailed) {
       return JobFailedDialog(
         title: 'Export failed',

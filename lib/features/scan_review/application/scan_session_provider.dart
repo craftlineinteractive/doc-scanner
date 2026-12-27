@@ -253,6 +253,20 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     );
   }
 
+  /// Puts [pages] where the first of the pages [ids] is and removes those.
+  void replacePages(Set<String> ids, List<ScanPage> pages) {
+    final int at = state.pages.indexWhere((ScanPage p) => ids.contains(p.id));
+    if (at < 0) return;
+    state = state.copyWith(
+      pages: <ScanPage>[
+        ...state.pages.take(at),
+        ...pages,
+        ...state.pages.skip(at).where((ScanPage p) => !ids.contains(p.id)),
+      ],
+      currentIndex: at + pages.length - 1,
+    );
+  }
+
   /// Settings found in the background. Dropped when the user changed the
   /// corners [before] meanwhile.
   void completePhoto(

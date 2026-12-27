@@ -310,12 +310,14 @@ class _SavedDocumentViewerScreenState
             onShareTap: () => ExportSheet.openForDocument(
               context,
               ref,
+              ids: <String>[doc.id],
               title: doc.title,
               pageCount: doc.pageCount,
             ),
             onSaveTap: () => ExportSheet.openForDocument(
               context,
               ref,
+              ids: <String>[doc.id],
               title: doc.title,
               pageCount: doc.pageCount,
             ),

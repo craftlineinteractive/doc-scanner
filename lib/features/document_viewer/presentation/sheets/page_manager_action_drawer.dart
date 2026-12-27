@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../export/application/export_controller.dart';
 import '../../../export/domain/export_format.dart';
 import '../../../export/domain/export_options.dart';
 import '../../../export/presentation/sheets/export_sheet.dart';
@@ -147,6 +148,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                             ExportSheet.openForDocument(
                               nav.context,
                               ref,
+                              ids: <String>[document.id],
                               title: document.title,
                               pageCount: document.pageCount,
                               format: ExportFormat.pdf,
@@ -162,6 +164,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                             ExportSheet.openForDocument(
                               nav.context,
                               ref,
+                              ids: <String>[document.id],
                               title: document.title,
                               pageCount: document.pageCount,
                             );
@@ -189,6 +192,7 @@ class PageManagerActionDrawer extends ConsumerWidget {
                             ExportSheet.openForDocument(
                               nav.context,
                               ref,
+                              ids: <String>[document.id],
                               title: document.title,
                               pageCount: document.pageCount,
                               format: ExportFormat.pdf,
@@ -199,11 +203,18 @@ class PageManagerActionDrawer extends ConsumerWidget {
                         _ActionTile(
                           icon: Symbols.download_rounded,
                           label: 'Save Gallery',
-                          onTap: () {
-                            Navigator.of(context).pop();
+                          onTap: () async {
+                            final NavigatorState nav = Navigator.of(context);
+                            final Future<String?> work = ref
+                                .read(exportControllerProvider.notifier)
+                                .addToGallery(document.id, document.title);
+                            nav.pop();
+                            final String? problem = await work;
+                            if (!nav.mounted) return;
                             showAppSnackbar(
-                              context: context,
-                              message: 'Saved pages to photo gallery',
+                              context: nav.context,
+                              message:
+                                  problem ?? 'Saved pages to photo gallery',
                             );
                           },
                         ),

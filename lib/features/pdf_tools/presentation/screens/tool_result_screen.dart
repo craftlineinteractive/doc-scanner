@@ -13,10 +13,14 @@ class ToolResultScreen extends ConsumerWidget {
     super.key,
     required this.result,
     this.screenTitle = 'PDF Tools',
+    this.onOpen,
+    this.onShare,
   });
 
   final ToolResult result;
   final String screenTitle;
+  final VoidCallback? onOpen;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +46,8 @@ class ToolResultScreen extends ConsumerWidget {
         pageCount: result.pageCount,
         locationLabel: result.locationLabel,
         extraLine: result.extraLine,
+        onOpen: onOpen,
+        onShare: onShare,
         onBackToHome: () {
           ref.read(toolJobControllerProvider.notifier).reset();
           context.go(AppRoutes.home);

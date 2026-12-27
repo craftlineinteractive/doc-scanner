@@ -13,6 +13,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
 import '../../application/first_run_provider.dart';
 import '../../../settings/application/settings_coordinator.dart';
+import '../../../settings/application/settings_provider.dart';
 
 /// Launch splash screen featuring the AppLogo, tagline, animated progress bar,
 /// and automatic 1.8s handoff into onboarding or home.
@@ -39,11 +40,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   void _navigateNext() {
     if (!mounted) return;
+    final GoRouter router = GoRouter.of(context);
     final bool onboardingDone = ref.read(firstRunProvider).onboardingDone;
     final bool readFailed = ref.read(firstRunReadFailedProvider);
     context.go(
       (onboardingDone || readFailed) ? AppRoutes.home : AppRoutes.onboarding,
     );
+    // Above Home, so Back leads there.
+    if (onboardingDone && ref.read(settingsProvider).cameraAsHome) {
+      unawaited(router.push(AppRoutes.camera));
+    }
   }
 
   @override

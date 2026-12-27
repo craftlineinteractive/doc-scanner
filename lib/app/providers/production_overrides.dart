@@ -31,6 +31,13 @@ import '../../features/scan_review/application/scan_saver_provider.dart';
 import '../../features/scan_review/data/database_scan_saver.dart';
 import '../../features/document_viewer/application/stored_pages_provider.dart';
 import '../../features/document_viewer/data/database_stored_pages.dart';
+import '../../core/platform/native_device_files.dart';
+import '../../features/export/application/export_controller.dart';
+import '../../features/export/data/file_document_exporter.dart';
+import '../../features/import_export/application/import_providers.dart';
+import '../../features/import_export/data/device_document_importer.dart';
+import '../../features/import_export/data/pdfium_reader.dart';
+import '../../features/system_states/application/device_files_provider.dart';
 import '../bootstrap.dart';
 import 'scan_engine_provider.dart';
 import 'vault_providers.dart';
@@ -103,6 +110,26 @@ List<Override> productionOverrides(AppBootstrapResult result) {
         db: ref.watch(appDatabaseProvider),
         vault: () => ref.read(vaultProvider.future),
         engine: ref.watch(scanEngineProvider),
+      ),
+    ),
+    productionDeviceFilesProvider.overrideWithValue(const NativeDeviceFiles()),
+    productionDocumentExporterProvider.overrideWith(
+      (Ref ref) => FileDocumentExporter(
+        pages: ref.watch(productionStoredPagesProvider)!,
+        engine: ref.watch(scanEngineProvider),
+        device: const NativeDeviceFiles(),
+        cacheDir: () async =>
+            (await ref.read(appDirectoriesProvider.future)).cacheDir,
+      ),
+    ),
+    productionDocumentImporterProvider.overrideWith(
+      (Ref ref) => DeviceDocumentImporter(
+        device: const NativeDeviceFiles(),
+        engine: ref.watch(scanEngineProvider),
+        pdf: const PdfiumReader(),
+        saver: ref.watch(productionScanSaverProvider)!,
+        cacheDir: () async =>
+            (await ref.read(appDirectoriesProvider.future)).cacheDir,
       ),
     ),
     productionScanSaverProvider.overrideWith(

@@ -28,6 +28,7 @@ import 'links/external_link_controller.dart';
 import 'providers/vault_providers.dart';
 import '../core/utils/clock_provider.dart';
 import '../features/settings/application/date_formatter_provider.dart';
+import '../features/export/application/export_controller.dart';
 
 /// State notifier managing the application's active ThemeMode.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -136,6 +137,7 @@ class _DocScannerAppState extends ConsumerState<DocScannerApp> {
 
   Future<void> _runStartupTempCleanup() async {
     if (!mounted) return;
+    unawaited(ref.read(documentExporterProvider)?.clearOld());
     try {
       final VaultMaintenance maintenance = await ref.read(
         vaultMaintenanceProvider.future,

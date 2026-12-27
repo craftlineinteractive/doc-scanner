@@ -24,6 +24,8 @@ import 'camera_settings.dart';
 import 'camera_settings_provider.dart';
 import 'flash_mode.dart';
 import 'flash_provider.dart';
+import '../../../core/platform/device_files.dart';
+import '../../system_states/application/device_files_provider.dart';
 
 /// Real [ScanCamera], overridden only in `productionOverrides`.
 final Provider<ScanCamera?> productionScanCameraProvider =
@@ -337,6 +339,63 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
 
   void useVolumeKeys(bool on) =>
       unawaited(_quietly(() => _camera!.useVolumeKeys(on)));
+
+  /// Takes a photo that is not a page. The caller removes it again with
+  /// [dropLoosePhoto].
+  Future<String?> takeLoosePhoto() async {
+    final ScanCamera? camera = _camera;
+    final ScanDraftStore? drafts = ref.read(scanDraftStoreProvider);
+    if (camera == null || drafts == null || state.isCapturing) return null;
+    if (state.layout == null || state.problem != null) return null;
+    final String id = IdGenerator().nextId();
+    state = state.copyWith(isCapturing: true);
+    try {
+      final String path = await drafts.newPhotoPath(id);
+      await camera.capture(
+        path,
+        withSound: ref.read(cameraSettingsProvider).captureSound,
+      );
+      return path;
+    } on ScanCameraException catch (e) {
+      await drafts.dropUnfinished(id);
+      throw AppException(
+        e.isFileProblem
+            ? const AppFailure.storageFull()
+            : const AppFailure.unknown(),
+      );
+    } finally {
+      if (ref.mounted) state = state.copyWith(isCapturing: false);
+    }
+  }
+
+  Future<void> dropLoosePhoto(String path) async => ref
+      .read(scanDraftStoreProvider)
+      ?.dropUnfinished(RegExp('[0-9a-f]{32}').allMatches(path).last[0]!);
+
+  /// Adds a page taken with the phone's camera app; `false` when the user went
+  /// back without a photo.
+  Future<bool> takeWithPhoneCamera() async {
+    final DeviceFiles? device = ref.read(deviceFilesProvider);
+    final ScanDraftStore? drafts = ref.read(scanDraftStoreProvider);
+    if (device == null || drafts == null) return false;
+    final ScanSessionNotifier session = ref.read(scanSessionProvider.notifier);
+    final CameraSettings settings = ref.read(cameraSettingsProvider);
+    final String id = IdGenerator().nextId();
+    await session.restoreDraft();
+    try {
+      final String path = await drafts.newPhotoPath(id);
+      if (!await device.takePhoto(path)) return false;
+      session.addPhoto(
+        id: id,
+        path: await drafts.keep(id),
+        filter: captureFilter(CameraMode.document, settings),
+        corners: settings.autoCrop ? null : wholePhoto,
+      );
+      return true;
+    } finally {
+      await drafts.dropUnfinished(id);
+    }
+  }
 
   /// Takes one photo and stores it. It is added to the scan only when it is
   /// safely on disk. Returns `null` when one is being taken already.

@@ -25,6 +25,8 @@ class ToolResultView extends StatefulWidget {
     required this.onBackToHome,
     this.extraLine,
     this.footer,
+    this.onOpen,
+    this.onShare,
   });
 
   final String heading;
@@ -35,6 +37,10 @@ class ToolResultView extends StatefulWidget {
   final VoidCallback onBackToHome;
   final String? extraLine;
   final Widget? footer;
+
+  /// What the buttons do with a real result.
+  final VoidCallback? onOpen;
+  final VoidCallback? onShare;
 
   @override
   State<ToolResultView> createState() => _ToolResultViewState();
@@ -163,19 +169,26 @@ class _ToolResultViewState extends State<ToolResultView>
                     Expanded(
                       child: PrimaryButton(
                         label: 'Open',
-                        onPressed: () => showStubNotice(
-                          context,
-                          StubKind.filePicker,
-                          'Opening files',
-                        ),
+                        onPressed:
+                            widget.onOpen ??
+                            () => showStubNotice(
+                              context,
+                              StubKind.filePicker,
+                              'Opening files',
+                            ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: SecondaryButton(
                         label: 'Share',
-                        onPressed: () =>
-                            showStubNotice(context, StubKind.share, 'Share'),
+                        onPressed:
+                            widget.onShare ??
+                            () => showStubNotice(
+                              context,
+                              StubKind.share,
+                              'Share',
+                            ),
                       ),
                     ),
                   ],

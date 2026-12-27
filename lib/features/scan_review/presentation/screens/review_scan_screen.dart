@@ -29,6 +29,8 @@ import '../widgets/review_crop_bar.dart';
 import '../widgets/review_top_bar.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/widgets/feedback/page_count_pill.dart';
+import '../../../export/application/export_controller.dart';
+import '../../../settings/application/settings_provider.dart';
 
 /// Fullscreen multi-page review screen for inspecting, reordering, filtering, and cropping scans.
 class ReviewScanScreen extends ConsumerStatefulWidget {
@@ -142,8 +144,28 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
     }
     // The empty review would flash up while the saved scan is cleared.
     final GoRouter router = GoRouter.of(context);
+    // The document is made even when this screen is gone by then.
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final NavigatorState messenger = Navigator.of(context, rootNavigator: true);
     final ScanDocument? saved = await saveScanWithProgress(context, ref);
     if (saved != null) {
+      if (container.read(settingsProvider).autoSaveToGallery) {
+        unawaited(
+          container
+              .read(exportControllerProvider.notifier)
+              .addToGallery(saved.id, saved.title)
+              .then((String? problem) {
+                if (problem == null || !messenger.mounted) return;
+                showAppSnackbar(
+                  context: messenger.context,
+                  message: 'Not saved to the gallery: $problem',
+                );
+              }),
+        );
+      }
       router.go('${AppRoutes.postScanViewer}?id=${saved.id}');
     }
   }

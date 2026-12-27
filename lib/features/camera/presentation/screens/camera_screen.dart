@@ -47,6 +47,15 @@ import '../sheets/scan_quality_sheet.dart';
 import '../widgets/camera_bottom_controls.dart';
 import '../widgets/camera_settings_panel.dart';
 import '../widgets/camera_viewfinder.dart';
+import '../../../../core/platform/device_files.dart';
+import '../../../../core/scan_engine/domain/scan_failure.dart';
+import '../../../../core/widgets/dialogs/app_dialog.dart';
+import '../../../export/application/export_controller.dart';
+import '../../../export/domain/export_job.dart';
+import '../../../import_export/presentation/flows/import_flows.dart';
+import '../../../system_states/application/device_files_provider.dart';
+import '../../application/book_scan_type.dart';
+import '../../application/capture_modes.dart';
 
 /// Fullscreen dark camera screen supporting multiple scan modes, live overlays, and settings.
 class CameraScreen extends ConsumerStatefulWidget {
@@ -84,6 +93,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   /// allowed.
   bool _isRunning = false;
   bool _isShooting = false;
+
+  /// First side of the card that is being taken.
+  String? _frontId;
+  bool _wasPhoneCameraUsed = false;
   Orientation? _orientation;
   StreamSubscription<void>? _keys;
 
@@ -111,6 +124,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         TickerMode.valuesOf(context).enabled &&
         ref.read(permissionsProvider).isCameraGranted;
     if (wanted == _isRunning) return;
+    if (wanted &&
+        ref.read(settingsProvider).systemCamera &&
+        ref.read(deviceFilesProvider) != null) {
+      if (!_wasPhoneCameraUsed) unawaited(_usePhoneCamera());
+      return;
+    }
     _isRunning = wanted;
     if (!wanted) {
       unawaited(camera.stop());
@@ -139,13 +158,30 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         !_idCardFlipped;
     final bool isRetake = ref.read(scanSessionProvider).retakeId != null;
     try {
+      if (mode == CameraMode.signature && !isRetake) {
+        await _shootSignature();
+        return;
+      }
       final String? id = await ref
           .read(liveCameraProvider.notifier)
           .takePhoto();
       if (id == null || !mounted) return;
       if (mode == CameraMode.idCard) {
         setState(() => _idCardFlipped = isFront && !isRetake);
-        if (isFront && !isRetake) return;
+        if (isFront && !isRetake) {
+          _frontId = id;
+          return;
+        }
+        final String? front = _frontId;
+        _frontId = null;
+        if (front != null && !isRetake) {
+          await _joinCard(front, id);
+          return;
+        }
+      }
+      if (mode == CameraMode.book && !isRetake) {
+        await _splitBook(id);
+        if (!mounted) return;
       }
       if (ref.read(scanSessionProvider).showCropAfterCapture) {
         unawaited(context.push(AppRoutes.adjust));
@@ -156,6 +192,148 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (mounted) _showFailure(userMessage(e.failure));
     } finally {
       _isShooting = false;
+    }
+  }
+
+  Future<void> _joinCard(String front, String back) async {
+    final bool joined = await _busy(
+      'Putting both sides on one page...',
+      ref.read(captureModesProvider).joinCard(front, back),
+    );
+    if (!mounted) return;
+    if (!joined) {
+      showAppSnackbar(
+        context: context,
+        message:
+            'The card was not found clearly. Both sides are kept as two pages',
+      );
+    }
+    context.go(AppRoutes.reviewScan);
+  }
+
+  Future<void> _splitBook(String id) async {
+    switch (ref.read(bookScanTypeProvider)) {
+      case BookScanType.singlePage:
+        return;
+      case BookScanType.flattenCurved:
+        showStubNotice(
+          context,
+          StubKind.nativeFeature,
+          'Flattening curved pages',
+        );
+        return;
+      case BookScanType.twoPages:
+        await _busy(
+          'Separating the pages...',
+          ref.read(captureModesProvider).splitBook(id),
+        );
+    }
+  }
+
+  /// Runs [work] behind a dialog that cannot be closed.
+  Future<T> _busy<T>(String label, Future<T> work) async {
+    final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+    final DialogRoute<void> dialog = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AppDialog(
+          title: label,
+          content: const LinearProgressIndicator(),
+        ),
+      ),
+    );
+    navigator.push(dialog).ignore();
+    try {
+      return await work;
+    } finally {
+      if (dialog.isActive) navigator.removeRoute(dialog);
+    }
+  }
+
+  /// The ink goes to Downloads as a picture without background; the photo is
+  /// not kept.
+  Future<void> _shootSignature() async {
+    final String? path = await ref
+        .read(liveCameraProvider.notifier)
+        .takeLoosePhoto();
+    if (path == null || !mounted) return;
+    final ExportResult? saved = await _busy(
+      'Cutting out the signature...',
+      _saveSignature(path),
+    );
+    if (!mounted) return;
+    if (saved == null) {
+      showAppSnackbar(
+        context: context,
+        message:
+            'No signature found. Write with a dark pen on white paper and try '
+            'again',
+      );
+      return;
+    }
+    ref
+        .read(exportControllerProvider.notifier)
+        .freezeState(ExportSuccess(saved));
+    unawaited(context.push(AppRoutes.exportSuccess));
+  }
+
+  Future<ExportResult?> _saveSignature(String photo) async {
+    try {
+      final Uint8List? png = await ref
+          .read(captureModesProvider)
+          .signature(photo);
+      if (png == null) return null;
+      return await ref
+          .read(exportControllerProvider.notifier)
+          .saveSignature(png);
+    } on ScanException {
+      return null;
+    } finally {
+      await ref.read(liveCameraProvider.notifier).dropLoosePhoto(photo);
+    }
+  }
+
+  /// Adds pictures from the phone's gallery to this scan.
+  Future<void> _addFromGallery() async {
+    final DeviceFiles? device = ref.read(deviceFilesProvider);
+    if (device == null) {
+      showStubNotice(context, StubKind.galleryPicker, 'Gallery import');
+      return;
+    }
+    if (_isShooting) return;
+    _isShooting = true;
+    try {
+      final bool added = await addPicturesToScan(context, ref);
+      if (added && mounted) context.go(AppRoutes.reviewScan);
+    } finally {
+      _isShooting = false;
+    }
+  }
+
+  /// Lets the phone's own camera app take the page.
+  Future<void> _usePhoneCamera() async {
+    _wasPhoneCameraUsed = true;
+    final bool isRetake = ref.read(scanSessionProvider).retakeId != null;
+    String? problem;
+    bool taken = false;
+    try {
+      taken = await ref.read(liveCameraProvider.notifier).takeWithPhoneCamera();
+    } on DeviceFilesException catch (e) {
+      problem = deviceFilesMessage(e.problem);
+    } on AppException catch (e) {
+      problem = userMessage(e.failure).title;
+    }
+    if (!mounted) return;
+    if (problem != null) showAppSnackbar(context: context, message: problem);
+    if (!taken) {
+      _leave();
+    } else if (!isRetake &&
+        ref.read(scanSessionProvider).showCropAfterCapture) {
+      unawaited(context.push(AppRoutes.adjust));
+    } else {
+      context.go(AppRoutes.reviewScan);
     }
   }
 
@@ -377,6 +555,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   void _onModeSelected(CameraMode mode) {
     ref.read(cameraModeProvider.notifier).setMode(mode);
+    _frontId = null;
     setState(() => _idCardFlipped = false);
     _openDialogForMode(mode);
   }
@@ -627,13 +806,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   isBusy: isBusy,
                   onModeSelected: _onModeSelected,
                   onShutterTap: _onShutterTap,
-                  onGalleryTap: () {
-                    showStubNotice(
-                      context,
-                      StubKind.galleryPicker,
-                      'Gallery import',
-                    );
-                  },
+                  onGalleryTap: _addFromGallery,
                   onOptionsTap: () {
                     if (mode == CameraMode.qrScanner) {
                       context.push(AppRoutes.qrHistory);

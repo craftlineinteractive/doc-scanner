@@ -1,3 +1,4 @@
+import 'document_exporter.dart';
 import 'export_format.dart';
 import 'export_options.dart';
 
@@ -10,7 +11,11 @@ class ExportResult {
     required this.format,
     required this.destination,
     this.locationLabel = 'Downloads / Doc Scanner',
+    this.files,
   });
+
+  /// The real files, or `null` for a sample.
+  final ExportedFiles? files;
 
   final String fileName;
   final String sizeLabel;

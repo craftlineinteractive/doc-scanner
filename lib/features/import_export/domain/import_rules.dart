@@ -8,6 +8,9 @@ const Set<String> kAllowedImportExtensions = <String>{
   'jpeg',
   'png',
   'webp',
+  'heic',
+  'heif',
+  'avif',
 };
 
 /// File candidate selected for import.
@@ -16,11 +19,15 @@ class ImportCandidate {
     required this.id,
     required this.name,
     required this.sizeMb,
+    this.mime,
   });
 
   final String id;
   final String name;
   final double sizeMb;
+
+  /// Type told by the other app; it counts more than the name.
+  final String? mime;
 }
 
 /// Validated candidate ready to add to the library.
@@ -30,7 +37,11 @@ class AcceptedImport {
     required this.sourceName,
     required this.sizeMb,
     required this.isImage,
+    this.id = '',
   });
+
+  /// [ImportCandidate.id] it came from.
+  final String id;
 
   final String finalTitle;
   final String sourceName;
@@ -87,7 +98,10 @@ ImportBatchPlan validateImportBatch(List<ImportCandidate> candidates) {
         dotIdx > 0 && dotIdx < item.name.length - 1
             ? item.name.substring(dotIdx + 1).toLowerCase()
             : '';
-    if (!kAllowedImportExtensions.contains(ext)) {
+    final String mime = item.mime ?? '';
+    if (!kAllowedImportExtensions.contains(ext) &&
+        mime != 'application/pdf' &&
+        !mime.startsWith('image/')) {
       rejected.add(
         RejectedImport(name: item.name, reason: 'Unsupported file type'),
       );
@@ -103,7 +117,8 @@ ImportBatchPlan validateImportBatch(List<ImportCandidate> candidates) {
         finalTitle: finalTitle,
         sourceName: item.name,
         sizeMb: item.sizeMb,
-        isImage: ext != 'pdf',
+        isImage: ext != 'pdf' && mime != 'application/pdf',
+        id: item.id,
       ),
     );
   }

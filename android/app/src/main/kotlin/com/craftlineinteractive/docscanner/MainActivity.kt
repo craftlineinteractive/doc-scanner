@@ -9,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var camera: ScanCamera? = null
+    private var files: DeviceFiles? = null
 
     /** Volume keys take a photo while the scan camera asks for them. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -24,7 +25,16 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         camera?.close()
         camera = null
+        files?.close()
+        files = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("The embedding's activity still answers this way")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (files?.onActivityResult(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -35,6 +45,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         camera = ScanCamera(this, this, flutterEngine)
+        files = DeviceFiles(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             STORAGE_CHANNEL,

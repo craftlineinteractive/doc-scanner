@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
+import '../../../../core/stubs/stub_action.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/name_validator.dart';
@@ -62,6 +63,7 @@ class ExportSheet extends ConsumerStatefulWidget {
   static Future<void> openForDocument(
     BuildContext context,
     WidgetRef ref, {
+    List<String> ids = const <String>[],
     String title = 'Rent Agreement 2026',
     int pageCount = 12,
     ExportFormat? format,
@@ -70,6 +72,7 @@ class ExportSheet extends ConsumerStatefulWidget {
     ref
         .read(exportOptionsProvider.notifier)
         .configure(
+          ids: ids,
           title: title,
           pageCount: pageCount,
           format: format,
@@ -145,6 +148,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   ) {
     if (opts.format.isPremium && !isPremium) {
       context.push(AppRoutes.premium);
+      return;
+    }
+    if (dest == ExportDestination.drive &&
+        ref.read(documentExporterProvider) != null) {
+      showStubNotice(context, StubKind.nativeFeature, 'Upload to Drive');
       return;
     }
     final ExportDraftState draft = ref.read(exportOptionsProvider);

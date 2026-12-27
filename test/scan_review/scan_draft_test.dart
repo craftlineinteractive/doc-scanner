@@ -68,6 +68,27 @@ void main() {
     for (final ScanPage page in s?.pages ?? <ScanPage>[]) page.id,
   ];
 
+  test('a whole photo without its name yet is kept, half a photo is not', () async {
+    final ProviderContainer c = run();
+    await take(c, 1);
+    await c.read(scanDraftStoreProvider)!.settled();
+    final String dir = p.dirname(
+      c.read(scanSessionProvider).pages.single.photo!.path,
+    );
+    final List<int> whole = <int>[
+      0xFF, 0xD8, ...List<int>.filled(3000, 7), 0xFF, 0xD9, //
+    ];
+    File(p.join(dir, '${_id(2)}.part')).writeAsBytesSync(whole);
+    File(
+      p.join(dir, '${_id(3)}.part'),
+    ).writeAsBytesSync(whole.sublist(0, 2000));
+    final ScanSessionState? later = await run()
+        .read(scanDraftStoreProvider)!
+        .load();
+    expect(ids(later), <String>[_id(1), _id(2)]);
+    expect(File(later!.pages.last.photo!.path).readAsBytesSync(), whole);
+  });
+
   test('order, settings and name come back; the photo is untouched', () async {
     final ProviderContainer c = run();
     for (int i = 1; i <= 3; i++) {

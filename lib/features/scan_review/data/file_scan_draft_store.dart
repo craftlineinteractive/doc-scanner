@@ -156,7 +156,13 @@ class FileScanDraftStore implements ScanDraftStore {
         final String name = p.basename(e.path);
         final RegExpMatch? m = _photoName.firstMatch(name);
         try {
-          if (m != null) {
+          if (name.endsWith('.part') && await _isWholeJpeg(e)) {
+            // The app was stopped while another camera app was open, or just
+            // before the photo got its name.
+            final String id = name.substring(0, name.length - 5);
+            final File whole = await e.rename(p.join(dir.path, '$id.jpg'));
+            photos.add(((await whole.stat()).modified, id, whole.path));
+          } else if (m != null) {
             final FileStat stat = await e.stat();
             if (stat.size > 0) photos.add((stat.modified, m[1]!, e.path));
           } else if (name.endsWith('.part') || name.endsWith('.new')) {
@@ -213,6 +219,24 @@ class FileScanDraftStore implements ScanDraftStore {
       await old.delete(recursive: true);
     } on FileSystemException {
       AppLogger.instance.w('Scan draft could not be cleared at once');
+    }
+  }
+
+  static final RegExp _partName = RegExp(r'^[0-9a-f]{32}\.part$');
+
+  static Future<bool> _isWholeJpeg(File file) async {
+    if (!_partName.hasMatch(p.basename(file.path))) return false;
+    final int size = await file.length();
+    if (size < 1000) return false;
+    final RandomAccessFile raf = await file.open();
+    try {
+      final List<int> start = await raf.read(2);
+      await raf.setPosition(size - 2);
+      final List<int> end = await raf.read(2);
+      return start[0] == 0xFF && start[1] == 0xD8 &&
+          end[0] == 0xFF && end[1] == 0xD9;
+    } finally {
+      await raf.close();
     }
   }
 

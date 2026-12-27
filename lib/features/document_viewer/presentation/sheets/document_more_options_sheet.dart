@@ -121,6 +121,7 @@ class DocumentMoreOptionsSheet extends ConsumerWidget {
                 ExportSheet.openForDocument(
                   nav.context,
                   ref,
+                  ids: <String>[document.id],
                   title: document.title,
                   pageCount: document.pageCount,
                   format: ExportFormat.jpg,

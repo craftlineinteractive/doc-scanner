@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders other apps can be given single files from. -->
+<paths>
+    <cache-path name="share" path="share/" />
+    <!-- Only written by the phone's camera app. -->
+    <files-path name="draft" path="draft/" />
+</paths>

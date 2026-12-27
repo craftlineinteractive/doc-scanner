@@ -9,9 +9,33 @@ import '../../../../core/widgets/dialogs/app_dialog.dart';
 import '../../domain/import_rules.dart';
 
 class ImportSummaryDialog extends StatelessWidget {
-  const ImportSummaryDialog({super.key, required this.plan});
+  const ImportSummaryDialog({
+    super.key,
+    required this.plan,
+    this.isReport = false,
+  });
 
   final ImportBatchPlan plan;
+
+  /// Shown after the import: only what did not work, and nothing to decide.
+  final bool isReport;
+
+  /// Tells which files could not be imported, and why.
+  static Future<void> showFailed(
+    BuildContext context,
+    List<RejectedImport> failed,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (_) => ImportSummaryDialog(
+        plan: ImportBatchPlan(
+          accepted: const <AcceptedImport>[],
+          rejected: failed,
+        ),
+        isReport: true,
+      ),
+    );
+  }
 
   static Future<bool?> show(BuildContext context, ImportBatchPlan plan) {
     return showDialog<bool>(
@@ -35,7 +59,11 @@ class ImportSummaryDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                summaryText(plan),
+                isReport
+                    ? plan.rejected.length == 1
+                          ? '1 file could not be imported'
+                          : '${plan.rejected.length} files could not be imported'
+                    : summaryText(plan),
                 style: AppTypography.headlineSm.copyWith(
                   color: colors.onSurface,
                 ),
@@ -91,6 +119,12 @@ class ImportSummaryDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
+        if (isReport)
+          PrimaryButton(
+            label: 'OK',
+            onPressed: () => Navigator.of(context).pop(),
+          )
+        else ...<Widget>[
         TextActionButton(
           label: 'Cancel',
           onPressed: () => Navigator.of(context).pop(false),
@@ -101,6 +135,7 @@ class ImportSummaryDialog extends StatelessWidget {
               ? null
               : () => Navigator.of(context).pop(true),
         ),
+        ],
       ],
     );
   }

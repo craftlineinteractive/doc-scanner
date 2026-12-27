@@ -51,7 +51,11 @@ class ExportDocumentContext {
   const ExportDocumentContext({
     this.title = 'Document',
     this.pageCount = 1,
+    this.ids = const <String>[],
   });
+
+  /// Documents whose pages are exported, in this order.
+  final List<String> ids;
 
   final String title;
   final int pageCount;
@@ -171,7 +175,17 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
     }
   }
 
+  /// The saved PDF settings with full picture quality, for printing and the
+  /// gallery.
+  ExportOptions defaultsFor(ExportFormat format, String title) =>
+      _optionsFromDefaults(
+        ref.read(pdfDefaultsProvider),
+        format: format,
+        fileName: FileNameValidator.sanitizeInitial(title),
+      ).copyWith(imageQuality: 95);
+
   void configure({
+    List<String> ids = const <String>[],
     String? title,
     int? pageCount,
     ExportFormat? format,
@@ -184,6 +198,7 @@ class ExportOptionsNotifier extends Notifier<ExportDraftState> {
       exportDefaultContextProvider,
     );
     final ExportDocumentContext nextDoc = ExportDocumentContext(
+      ids: ids,
       title: title ?? fallbackDoc.title,
       pageCount: pageCount ?? fallbackDoc.pageCount,
     );
