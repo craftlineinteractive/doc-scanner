@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../core/scan_engine/domain/crop/flatten_request.dart';
 import '../../core/scan_engine/domain/edges/page_edges.dart';
+import '../../core/scan_engine/domain/image_header.dart';
 import '../../core/scan_engine/domain/scan_failure.dart';
 import '../../core/scan_engine/domain/scan_request.dart';
 import '../../core/theme/app_spacing.dart';
@@ -13,6 +16,8 @@ import '../../core/widgets/buttons/icon_circle_button.dart';
 import '../../core/widgets/buttons/primary_button.dart';
 import '../../core/widgets/buttons/secondary_button.dart';
 import '../../core/widgets/navigation/back_title_bar.dart';
+import '../../features/scan_review/application/scan_session_provider.dart';
+import '../../features/scan_review/presentation/screens/adjust_screen.dart';
 import 'edge_report.dart';
 import 'generator/benchmark_list.dart';
 import 'generator/scene_spec.dart';
@@ -166,6 +171,50 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
           '${f.timings.map((StageTiming t) => '${t.stage} ${(t.micros / 1000).toStringAsFixed(1)}').join(' | ')} ms',
     ].join('\n');
   }
+
+  /// Shows the photo on the real Adjust screen, then the flat page here.
+  Future<void> _openInAdjust() => _work(() async {
+    const String id = 'scan_lab';
+    final File file = await _runner.fileFor(_input!);
+    if (!mounted) return;
+    final ScanSessionNotifier session = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(scanSessionProvider.notifier);
+    session.addPhoto(id: id, path: file.path);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            AdjustScreen(onFinished: () => Navigator.of(context).pop()),
+      ),
+    );
+    final FlatPage? flat = session.takePhoto(id)?.flat;
+    if (flat == null) {
+      _note = 'Adjust was left without a result.';
+      return;
+    }
+    _finding = null;
+    _showAfter = true;
+    _result = LabResult(
+      image: EngineImage(
+        jpeg: flat.jpeg,
+        width: flat.width,
+        height: flat.height,
+        sourceFormat: ScanImageFormat.jpeg,
+        sourceWidth: flat.width,
+        sourceHeight: flat.height,
+        timings: flat.timings,
+      ),
+      totalMs: 0,
+      peakBytes: 0,
+    );
+    _note =
+        'Flat page ${flat.width} x ${flat.height}, '
+        '${flat.proportions.standard?.name ?? 'free shape'} '
+        '(measured ${flat.proportions.measured.toStringAsFixed(3)}), '
+        'turned ${flat.degrees.toStringAsFixed(2)} degrees\n'
+        '${flat.timings.map((StageTiming t) => '${t.stage} ${(t.micros / 1000).toStringAsFixed(1)}').join(' | ')} ms';
+  });
 
   Future<void> _benchmark() => _work(() async {
     _benchmarking = true;
@@ -344,6 +393,12 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Text(_note, style: AppTypography.bodySm),
           ),
+          if (kDebugMode || kProfileMode)
+            SecondaryButton(
+              label: 'Open in Adjust',
+              onPressed: _busy || input == null ? null : _openInAdjust,
+            ),
+          const SizedBox(height: AppSpacing.sm),
           if (_benchmarking)
             SecondaryButton(
               label: 'Stop benchmark',

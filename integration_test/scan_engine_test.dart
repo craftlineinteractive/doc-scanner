@@ -10,10 +10,14 @@ import 'package:docscanner/core/database/natural_order.dart';
 import 'package:docscanner/core/scan_engine/data/image_loader.dart';
 import 'package:docscanner/core/scan_engine/data/isolate_scan_engine.dart';
 import 'package:docscanner/core/scan_engine/data/scan_worker.dart';
+import 'package:docscanner/core/scan_engine/domain/crop/crop_geometry.dart';
+import 'package:docscanner/core/scan_engine/domain/crop/flatten_request.dart';
+import 'package:docscanner/core/scan_engine/domain/crop/page_proportions.dart';
 import 'package:docscanner/core/scan_engine/domain/edges/geometry.dart';
 import 'package:docscanner/core/scan_engine/domain/edges/page_edge_finder.dart';
 import 'package:docscanner/core/scan_engine/domain/icc_to_srgb.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_engine.dart';
+import 'package:docscanner/core/scan_engine/domain/look/page_look.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_failure.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_request.dart';
 import 'package:docscanner/core/storage/app_directories.dart';
@@ -433,6 +437,237 @@ void main() {
     expect(growth, lessThan(40 * 1048576));
     expect(engine.workersStarted, 1);
   });
+
+  // A page of 210 by 297 seen at an angle by a real camera, in a 12 MP photo.
+  final List<PagePoint> seen = <PagePoint>[
+    for (final (double x, double y) in const <(double, double)>[(-105, -148.5), (105, -148.5), (105, 148.5), (-105, 148.5)])
+      () {
+        const double down = 15 * math.pi / 180, side = -7 * math.pi / 180, focus = 3120;
+        final double x1 = x * math.cos(side), z1 = -x * math.sin(side);
+        final double y1 = y * math.cos(down) - z1 * math.sin(down);
+        final double z2 = y * math.sin(down) + z1 * math.cos(down) + 330;
+        return (x: 1500 + focus * x1 / z2, y: 2000 + focus * y1 / z2);
+      }(),
+  ];
+  final PlaneMap toPage = PlaneMap.between(seen, const <PagePoint>[
+    (x: 0, y: 0), (x: 1, y: 0), (x: 1, y: 1), (x: 0, y: 1), //
+  ])!;
+  const List<double> dots = <double>[0.12, 0.5, 0.88];
+
+  /// Nine round marks, fine stripes in one patch and rows of dashes turned by
+  /// [degrees].
+  Uint8List photo(double degrees) {
+    final double cs = math.cos(degrees * math.pi / 180), sn = math.sin(degrees * math.pi / 180);
+    return _encode('.jpg', 3000, 4000, (int x, int y) {
+      final PagePoint p = toPage.apply((x: x + 0.5, y: y + 0.5));
+      if (p.x < 0 || p.y < 0 || p.x > 1 || p.y > 1) return (70, 60, 50);
+      final double mx = p.x * 210, my = p.y * 297;
+      for (final double dx in dots) {
+        for (final double dy in dots) {
+          final double a = mx - dx * 210, b = my - dy * 297;
+          if (a * a + b * b < 9) return (20, 20, 20);
+        }
+      }
+      if (p.x > 0.2 && p.x < 0.42 && p.y > 0.2 && p.y < 0.42) {
+        // Two lines for each millimetre, about 5 pixels of the photo each.
+        final int v = (140 + 90 * math.sin(mx * 2 * math.pi * 2)).round();
+        return (v, v, v);
+      }
+      if (p.y > 0.55 && p.y < 0.83) {
+        final double tx = (mx - 105) * cs + (my - 148.5) * sn;
+        final double ty = -(mx - 105) * sn + (my - 148.5) * cs;
+        if (ty % 7 < 2.4 && (tx * 0.7).floor() % 6 != 0) return (60, 60, 60);
+      }
+      return (236, 234, 228);
+    });
+  }
+
+  FlattenRequest flatten(Uint8List bytes, {ScanTarget? target, double? degrees, int turns = 0, PageLook look = PageLook.original}) => FlattenRequest(
+    source: ImageSource.bytes(bytes),
+    corners: <PagePoint>[for (final PagePoint p in seen) (x: p.x / 3000, y: p.y / 4000)],
+    target: target ?? ScanTarget.full(FullSizeCap.high),
+    degrees: degrees,
+    quarterTurns: turns,
+    look: look,
+  );
+
+  testWidgets('a 12 MP page is cut out flat, in shape, sharp and in time', (_) async {
+    final Uint8List bytes = photo(0);
+    for (int warm = 0; warm < 2; warm++) {
+      await engine.flatten(flatten(bytes)).result;
+    }
+    for (final (String name, ScanTarget target, double sharp) in <(String, ScanTarget, double)>[
+      ('high', ScanTarget.full(FullSizeCap.high), 0.9),
+      ('standard', ScanTarget.full(FullSizeCap.standard), 0.55),
+    ]) {
+      final Stopwatch watch = Stopwatch()..start();
+      late FlatPage flat;
+      final int used = await _peakDuring(() async {
+        flat = await engine.flatten(flatten(bytes, target: target)).result;
+      });
+      final int ms = watch.elapsedMilliseconds;
+      final ({int w, int h, Uint8List rgba}) got = await _decode(flat.jpeg);
+      expect((got.w, got.h), (flat.width, flat.height));
+      double off = 0;
+      for (final double dx in dots) {
+        for (final double dy in dots) {
+          double sx = 0, sy = 0;
+          int n = 0;
+          final int r = got.w ~/ 40;
+          for (int y = (dy * got.h).round() - r; y < dy * got.h + r; y++) {
+            for (int x = (dx * got.w).round() - r; x < dx * got.w + r; x++) {
+              if (got.rgba[(y * got.w + x) * 4] < 45) {
+                sx += x + 0.5;
+                sy += y + 0.5;
+                n++;
+              }
+            }
+          }
+          expect(n, greaterThan(50), reason: 'mark $dx $dy');
+          off += math.sqrt(math.pow(sx / n / got.w - dx, 2) + math.pow(sy / n / got.h - dy, 2)) / 9;
+        }
+      }
+      // Contrast of the fine stripes, as a share of what the photo has.
+      int low = 255, high = 0;
+      final int row = (0.31 * got.h).round();
+      for (int x = (0.24 * got.w).round(); x < 0.38 * got.w; x++) {
+        final int v = got.rgba[(row * got.w + x) * 4];
+        low = math.min(low, v);
+        high = math.max(high, v);
+      }
+      final double kept = (high - low) / 180;
+      debugPrint(
+        'ENGINE flatten $name ${flat.width}x${flat.height} $ms ms peak +${used ~/ 1048576} MB, marks off '
+        '${(off * 100).toStringAsFixed(3)}%, stripes ${(kept * 100).round()}%, measured '
+        '${flat.proportions.measured.toStringAsFixed(4)}, turned ${flat.degrees.toStringAsFixed(2)} '
+        '[${flat.timings.map((StageTiming s) => '${s.stage} ${s.micros ~/ 1000}').join(', ')}]',
+      );
+      expect(off, lessThan(0.01));
+      expect(flat.proportions.standard, StandardPage.a4);
+      expect(flat.width / flat.height, closeTo(210 / 297, 210 / 297 * 0.015));
+      expect(flat.degrees, 0, reason: 'a straight page stays as it is');
+      expect(kept, greaterThan(sharp));
+      expect(used, lessThan(200 * 1048576));
+      if (!kDebugMode) expect(ms, lessThan(1500));
+    }
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('12 MP photo to finished page with every filter; preview matches', (_) async {
+    final Uint8List bytes = photo(0);
+    await engine.flatten(flatten(bytes, look: const PageLook(PageFilter.enhance))).result;
+    final FlatPage small = await engine.flatten(flatten(bytes, target: ScanTarget.preview)).result;
+    for (final PageFilter f in PageFilter.values) {
+      final PageLook look = PageLook(f);
+      final Stopwatch watch = Stopwatch()..start();
+      late FlatPage page;
+      final int used = await _peakDuring(() async {
+        page = await engine.flatten(flatten(bytes, look: look, degrees: small.degrees)).result;
+      });
+      final int ms = watch.elapsedMilliseconds;
+      watch.reset();
+      final EngineImage preview = await engine
+          .load(LoadRequest(source: ImageSource.bytes(small.jpeg), target: ScanTarget.preview, look: look))
+          .result;
+      final int previewMs = watch.elapsedMilliseconds;
+      final ({int w, int h, Uint8List rgba}) a = await _decode(page.jpeg), b = await _decode(preview.jpeg);
+      // Mean of areas of 1/60 of the page, as the eye sees it from afar.
+      double sum = 0;
+      List<double> area(({int w, int h, Uint8List rgba}) p, int cx, int cy) {
+        final List<double> c = <double>[0, 0, 0];
+        int n = 0;
+        for (int y = cy * p.h ~/ 60; y < (cy + 1) * p.h ~/ 60; y++) {
+          for (int x = cx * p.w ~/ 60; x < (cx + 1) * p.w ~/ 60; x++, n++) {
+            for (int k = 0; k < 3; k++) {
+              c[k] += p.rgba[(y * p.w + x) * 4 + k];
+            }
+          }
+        }
+        return <double>[for (final double v in c) v / n];
+      }
+
+      for (int y = 0; y < 60; y++) {
+        for (int x = 0; x < 60; x++) {
+          final List<double> p = area(a, x, y), q = area(b, x, y);
+          for (int k = 0; k < 3; k++) {
+            sum += (p[k] - q[k]).abs() / 10800;
+          }
+        }
+      }
+      debugPrint(
+        'ENGINE chain ${f.name} ${page.width}x${page.height} $ms ms peak +${used ~/ 1048576} MB, preview $previewMs ms, '
+        'preview differs by ${sum.toStringAsFixed(1)} of 255 '
+        '[${page.timings.map((StageTiming s) => '${s.stage} ${s.micros ~/ 1000}').join(', ')}]',
+      );
+      expect(sum, lessThan(6), reason: f.name);
+      expect(used, lessThan(200 * 1048576));
+      if (!kDebugMode) expect(ms, lessThan(2500));
+    }
+    final ScanTask<FlatPage> gone = engine.flatten(flatten(bytes, look: const PageLook(PageFilter.vivid)));
+    Future<void>.delayed(const Duration(milliseconds: 250), gone.cancel);
+    await expectLater(gone.result, _fails(ScanFailure.cancelled));
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('100 full pages in a row keep memory flat', (_) async {
+    final Uint8List bytes = photo(0);
+    int before = 0, highest = 0;
+    final Stopwatch watch = Stopwatch()..start();
+    for (int i = 0; i < 100; i++) {
+      if (i == 50) {
+        await expectLater(
+          engine.flatten(flatten(Uint8List.sublistView(bytes, 0, 5000), look: const PageLook(PageFilter.enhance))).result,
+          throwsA(isA<ScanException>()),
+        );
+      }
+      await engine.flatten(flatten(bytes, look: PageLook(PageFilter.values[1 + i % 4]))).result;
+      if (i == 15) before = ProcessInfo.currentRss;
+      highest = math.max(highest, ProcessInfo.currentRss);
+    }
+    final int growth = ProcessInfo.currentRss - before;
+    final int live = await engine.submit<int>(const LiveImagesJob(), read: (Object? v) => v! as int).result;
+    debugPrint(
+      'ENGINE 100 pages in ${watch.elapsed.inSeconds} s, memory ${growth ~/ 1048576} MB more than after 15, '
+      'highest ${highest ~/ 1048576} MB, images left $live',
+    );
+    expect(live, 0);
+    expect(growth, lessThan(60 * 1048576));
+    expect(engine.workersStarted, 1);
+  }, timeout: const Timeout(Duration(minutes: 8)));
+
+  testWidgets('crooked print is turned back; quarter turns and cancel work', (_) async {
+    final Uint8List bytes = photo(2);
+    final FlatPage flat = await engine.flatten(flatten(bytes, target: const ScanTarget(1600))).result;
+    debugPrint('ENGINE tilt of 2: turned ${flat.degrees.toStringAsFixed(2)}, sure ${flat.tiltConfidence.toStringAsFixed(2)}');
+    expect(flat.degrees, closeTo(-2, 0.3));
+    final FlatPage again = await engine.flatten(flatten(flat.jpeg, target: const ScanTarget(1600), degrees: 0)).result;
+    expect(again.degrees, 0);
+    final FlatPage turned = await engine.flatten(flatten(bytes, target: const ScanTarget(800), degrees: 0, turns: 1)).result;
+    expect(turned.width, greaterThan(turned.height));
+    final ScanTask<FlatPage> gone = engine.flatten(flatten(bytes));
+    Future<void>.delayed(const Duration(milliseconds: 60), gone.cancel);
+    await expectLater(gone.result, _fails(ScanFailure.cancelled));
+    await expectLater(
+      engine.flatten(FlattenRequest(source: ImageSource.bytes(bytes), corners: seen.reversed.map((PagePoint p) => (x: p.x / 3000, y: p.y / 4000)).toList(), target: ScanTarget.preview)).result,
+      _fails(ScanFailure.internal),
+    );
+    expect(await engine.submit<int>(const LiveImagesJob(), read: (Object? v) => v! as int).result, 0);
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('50 and 108 MP photos are cut out inside the memory budget', (_) async {
+    for (final (int w, int h) in <(int, int)>[(8160, 6120), (12000, 9000)]) {
+      final Uint8List bytes = _bigJpeg(w, h);
+      late FlatPage flat;
+      final Stopwatch watch = Stopwatch()..start();
+      final int used = await _peakDuring(() async {
+        flat = await engine.flatten(FlattenRequest(
+          source: ImageSource.bytes(bytes),
+          corners: const <PagePoint>[(x: 0.05, y: 0.06), (x: 0.94, y: 0.03), (x: 0.96, y: 0.95), (x: 0.03, y: 0.92)],
+          target: ScanTarget.full(FullSizeCap.max), timeout: const Duration(minutes: 1), //
+        )).result;
+      });
+      debugPrint('ENGINE flatten big ${w}x$h -> ${flat.width}x${flat.height} ${watch.elapsedMilliseconds} ms peak +${used ~/ 1048576} MB');
+      expect(used, lessThan(200 * 1048576));
+    }
+  }, timeout: const Timeout(Duration(minutes: 4)));
 
   testWidgets('the UI isolate is not held up, on a quiet and a busy device', (_) async {
     final File photo = File('${Directory.systemTemp.path}/ui.jpg');

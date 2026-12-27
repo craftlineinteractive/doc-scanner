@@ -29,7 +29,7 @@ class PageOutline {
 }
 
 /// Where the page is in a photo. There is always an answer: when nothing looks
-/// like a page, [corners] is a frame a little inside the photo.
+/// like a page, [corners] is the whole photo.
 class PageEdges {
   const PageEdges({
     required this.corners,
@@ -39,10 +39,10 @@ class PageEdges {
     required this.others,
   });
 
-  /// The frame shown when there is no page to show.
+  /// The frame shown when there is no page to show: the whole photo, so that
+  /// nothing is lost when the page fills it.
   static const List<PagePoint> defaultFrame = <PagePoint>[
-    (x: 0.06, y: 0.06), (x: 0.94, y: 0.06), //
-    (x: 0.94, y: 0.94), (x: 0.06, y: 0.94),
+    (x: 0, y: 0), (x: 1, y: 0), (x: 1, y: 1), (x: 0, y: 1), //
   ];
 
   /// From this confidence on, the outline may be used without asking. Chosen

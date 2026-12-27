@@ -5,6 +5,7 @@ import 'edges/page_edge_finder.dart';
 import 'edges/page_edges.dart';
 import 'edges/quad_scorer.dart';
 import 'image_header.dart';
+import 'look/page_look.dart';
 
 /// Where the pixels come from. Files are read inside the worker.
 sealed class ImageSource {
@@ -70,6 +71,7 @@ class LoadRequest {
   const LoadRequest({
     required this.source,
     required this.target,
+    this.look = PageLook.original,
     this.priority = ScanPriority.normal,
     this.replaceKey,
     this.timeout = const Duration(seconds: 20),
@@ -77,6 +79,9 @@ class LoadRequest {
 
   final ImageSource source;
   final ScanTarget target;
+
+  /// Filter for a page that is already flat.
+  final PageLook look;
   final ScanPriority priority;
 
   /// A newer request with the same key cancels the older one, so a slider

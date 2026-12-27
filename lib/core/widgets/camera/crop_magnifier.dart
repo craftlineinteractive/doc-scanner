@@ -10,12 +10,16 @@ class CropMagnifier extends StatelessWidget {
     this.strokeColor = AppColors.cameraAccent,
     this.borderColor = Colors.white,
     this.zoomText = '2.5×',
+    this.child,
   });
 
   final double size;
   final Color strokeColor;
   final Color borderColor;
   final String zoomText;
+
+  /// What the loupe shows. The sample document when there is no real photo.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +36,15 @@ class CropMagnifier extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           // Scaled document corner simulation
-          Transform.scale(
-            scale: 2.5,
-            alignment: Alignment.topRight,
-            child: const MockDocumentPage(
-              variant: MockDocumentVariant.invoice,
-              showBorder: false,
-            ),
-          ),
+          child ??
+              Transform.scale(
+                scale: 2.5,
+                alignment: Alignment.topRight,
+                child: const MockDocumentPage(
+                  variant: MockDocumentVariant.invoice,
+                  showBorder: false,
+                ),
+              ),
 
           // Hairline crosshairs with center ring
           CustomPaint(painter: _CrosshairsPainter(color: strokeColor)),

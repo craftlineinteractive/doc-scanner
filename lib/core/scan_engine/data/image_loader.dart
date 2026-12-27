@@ -4,15 +4,26 @@ import 'dart:typed_data';
 
 import 'package:dartcv4/dartcv.dart' as cv;
 
+import '../domain/crop/corner_editor.dart';
+import '../domain/crop/crop_geometry.dart';
+import '../domain/crop/flatten_request.dart';
+import '../domain/crop/page_proportions.dart';
+import '../domain/crop/tilt_finder.dart';
 import '../domain/decode_plan.dart';
+import '../domain/edges/geometry.dart';
 import '../domain/edges/page_edge_finder.dart';
 import '../domain/edges/page_edges.dart';
 import '../domain/icc_to_srgb.dart';
 import '../domain/image_header.dart';
 import '../domain/image_header_reader.dart';
+import '../domain/look/look_painter.dart';
+import '../domain/look/page_look.dart';
+import '../domain/look/paper_map.dart';
 import '../domain/scan_failure.dart';
 import '../domain/scan_request.dart';
 import 'native_scope.dart';
+
+part 'page_flattener.dart';
 
 /// Called between stages; throws when the work was cancelled.
 typedef Checkpoint = Future<void> Function();
@@ -74,8 +85,9 @@ ImageHeader requireHeader(Uint8List bytes) {
 Future<EngineImage> loadImage(
   ImageSource source,
   ScanTarget target,
-  Checkpoint checkpoint,
-) async {
+  Checkpoint checkpoint, {
+  PageLook look = PageLook.original,
+}) async {
   final _Laps laps = _Laps();
   final NativeScope scope = NativeScope();
   try {
@@ -86,6 +98,8 @@ Future<EngineImage> loadImage(
       laps,
       scope,
     );
+    await _applyLook(image, look, checkpoint, scope);
+    laps.add('look');
     final Uint8List jpeg = encodeJpeg(image, target.quality);
     laps.add('encode');
     return EngineImage(
@@ -181,14 +195,16 @@ class _Laps {
 }
 
 /// Opens [source] as blue, green, red pixels: upright, in sRGB, on white and
-/// no longer than [longSide].
+/// no longer than [longSide]. With [asDecoded] the size the decoder gives is
+/// kept, a little larger than asked, so that pixels are not resampled here.
 Future<(cv.Mat, ImageHeader)> _open(
   ImageSource source,
   int longSide,
   Checkpoint checkpoint,
   _Laps laps,
-  NativeScope scope,
-) async {
+  NativeScope scope, {
+  bool asDecoded = false,
+}) async {
   final Uint8List bytes = readSource(source);
   final ImageHeader header = requireHeader(bytes);
   final DecodePlan plan = DecodePlan.of(header, longSide);
@@ -201,7 +217,8 @@ Future<(cv.Mat, ImageHeader)> _open(
   await checkpoint();
 
   image = _to8BitOnWhite(image, scope);
-  if (image.cols != plan.outWidth || image.rows != plan.outHeight) {
+  if (!asDecoded &&
+      (image.cols != plan.outWidth || image.rows != plan.outHeight)) {
     image = _replace(
       scope,
       image,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/mock/mock_document_page.dart';
 import '../domain/crop_quad.dart';
 import '../domain/crop_shape.dart';
+import '../domain/page_photo.dart';
 import '../domain/scan_filter.dart';
 import '../domain/scan_page.dart';
 
@@ -67,7 +68,10 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     final nextTurns = clockwise
         ? (currentTurns + 1) % 4
         : (currentTurns + 3) % 4;
-    updated[index] = updated[index].copyWith(rotationQuarterTurns: nextTurns);
+    updated[index] = updated[index].copyWith(
+      rotationQuarterTurns: nextTurns,
+      photo: updated[index].photo?.withoutFlat(),
+    );
     state = state.copyWith(pages: updated);
   }
 
@@ -85,7 +89,11 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     final newCrop = (ratio != null)
         ? CropQuad.fromAspectRatio(ratio)
         : CropQuad.mockAdjust();
-    updated[index] = updated[index].copyWith(shape: shape, crop: newCrop);
+    updated[index] = updated[index].copyWith(
+      shape: shape,
+      crop: newCrop,
+      photo: updated[index].photo?.withoutFlat(),
+    );
     state = state.copyWith(pages: updated);
   }
 
@@ -101,6 +109,7 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
     final updated = List<ScanPage>.from(state.pages);
     updated[index] = updated[index].copyWith(
       isFlipped: !updated[index].isFlipped,
+      photo: updated[index].photo?.withoutFlat(),
     );
     state = state.copyWith(pages: updated);
   }
@@ -142,6 +151,42 @@ class ScanSessionNotifier extends Notifier<ScanSessionState> {
   }
 
   void addMockPage() => capturePlaceholderPage();
+
+  /// Adds a page with a real photo and shows it.
+  void addPhoto({required String id, required String path}) {
+    final List<ScanPage> next = <ScanPage>[
+      ...state.pages,
+      ScanPage(
+        id: id,
+        variant: MockDocumentVariant.invoice,
+        filter: ScanFilter.original,
+        crop: const CropQuad.standard(),
+        photo: PagePhoto(path: path),
+      ),
+    ];
+    state = state.copyWith(pages: next, currentIndex: next.length - 1);
+  }
+
+  /// Removes page [id] and returns its photo settings.
+  PagePhoto? takePhoto(String id) {
+    final int at = state.pages.indexWhere((ScanPage p) => p.id == id);
+    if (at < 0) return null;
+    final PagePhoto? photo = state.pages[at].photo;
+    deletePage(at);
+    return photo;
+  }
+
+  /// Changes the photo settings of page [id], if it is still there.
+  void updatePhoto(String id, PagePhoto Function(PagePhoto photo) change) {
+    state = state.copyWith(
+      pages: <ScanPage>[
+        for (final ScanPage p in state.pages)
+          p.id == id && p.photo != null
+              ? p.copyWith(photo: change(p.photo!))
+              : p,
+      ],
+    );
+  }
 
   void rename(String name) {
     state = state.copyWith(docName: name.trim());

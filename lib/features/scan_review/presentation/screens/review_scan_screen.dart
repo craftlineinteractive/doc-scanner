@@ -7,6 +7,7 @@ import '../../../../core/widgets/camera/crop_overlay.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../application/page_look_provider.dart';
 import '../../application/review_ui_provider.dart';
 import '../../application/scan_session_provider.dart';
 import '../../domain/scan_page.dart';
@@ -14,6 +15,7 @@ import '../dialogs/delete_page_dialog.dart';
 import '../dialogs/discard_scan_dialog.dart';
 import '../dialogs/doc_name_dialog.dart';
 import '../sheets/crop_shape_sheet.dart';
+import '../widgets/looked_page_view.dart';
 import '../widgets/review_bottom_bar.dart';
 import '../widgets/review_color_bar.dart';
 import '../widgets/review_crop_bar.dart';
@@ -226,6 +228,7 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
                 selectedFilter:
                     (session.currentPage ?? session.pages.first).filter,
                 applyToAll: uiState.applyToAll,
+                page: session.currentPage,
                 onSelectFilter: (filter) {
                   if (uiState.applyToAll) {
                     ref
@@ -246,6 +249,10 @@ class _ReviewScanScreenState extends ConsumerState<ReviewScanScreen> {
             ReviewBottomBar(
               activeMode: uiState.mode,
               onTapCrop: () {
+                if (session.currentPage?.photo != null) {
+                  context.push(AppRoutes.adjust);
+                  return;
+                }
                 final newMode = isCropOpen
                     ? ReviewToolbarMode.none
                     : ReviewToolbarMode.crop;
@@ -293,6 +300,11 @@ class _ReviewPageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (page.photo != null) {
+      return LookedPageView(
+        picture: (cut: PageCut(page), look: page.look, isSmall: false),
+      );
+    }
     Widget document = MockDocumentPage(
       variant: page.variant,
       showBorder: false,

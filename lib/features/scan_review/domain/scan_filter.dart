@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/scan_engine/domain/look/page_look.dart';
+
 /// Preset scanning filter with display labels and simulated ColorFilter matrices.
 enum ScanFilter {
   original,
@@ -23,6 +25,24 @@ enum ScanFilter {
     }
   }
 
+  /// The filter of the image engine, for pages with a real photo.
+  PageFilter get pageFilter => switch (this) {
+    ScanFilter.original => PageFilter.original,
+    ScanFilter.autoEnhance => PageFilter.enhance,
+    ScanFilter.vividLight => PageFilter.vivid,
+    ScanFilter.grayscale => PageFilter.grey,
+    ScanFilter.blackAndWhite => PageFilter.blackWhite,
+  };
+
+  /// Name in the database and in the settings.
+  String get key => switch (this) {
+    ScanFilter.original => 'original',
+    ScanFilter.autoEnhance => 'auto',
+    ScanFilter.vividLight => 'vivid_light',
+    ScanFilter.grayscale => 'grayscale',
+    ScanFilter.blackAndWhite => 'bw',
+  };
+
   String get fullLabel {
     switch (this) {
       case ScanFilter.blackAndWhite:
@@ -32,7 +52,7 @@ enum ScanFilter {
     }
   }
 
-  /// ColorFilter matrix simulating paper enhancement without raster assets.
+  /// Rough stand-in for sample pages, which have no real picture.
   ColorFilter? get colorFilter {
     switch (this) {
       case ScanFilter.original:

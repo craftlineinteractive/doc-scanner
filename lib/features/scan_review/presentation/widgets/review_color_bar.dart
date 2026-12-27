@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/widgets/chips/filter_preset_thumb.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../application/page_look_provider.dart';
 import '../../domain/scan_filter.dart';
+import '../../domain/scan_page.dart';
+import 'looked_page_view.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/doc_colors.dart';
@@ -16,6 +19,7 @@ class ReviewColorBar extends StatelessWidget {
     required this.applyToAll,
     required this.onSelectFilter,
     required this.onToggleApplyToAll,
+    this.page,
   });
 
   final ScanFilter selectedFilter;
@@ -23,8 +27,12 @@ class ReviewColorBar extends StatelessWidget {
   final ValueChanged<ScanFilter> onSelectFilter;
   final VoidCallback onToggleApplyToAll;
 
+  /// Shown in the strip when it has a real photo.
+  final ScanPage? page;
+
   @override
   Widget build(BuildContext context) {
+    final ScanPage? page = this.page;
     return ToolDock(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Column(
@@ -40,7 +48,9 @@ class ReviewColorBar extends StatelessWidget {
                 Widget? previewWidget;
 
                 final matrix = filter.colorFilter;
-                if (matrix != null) {
+                if (page?.photo != null) {
+                  previewWidget = LookedPageView(picture: stripPicture(page!, filter));
+                } else if (matrix != null) {
                   previewWidget = ColorFiltered(
                     colorFilter: matrix,
                     child: const MockDocumentPage(

@@ -7,6 +7,7 @@ import 'package:docscanner/core/database/app_database.dart';
 import 'package:docscanner/core/database/database_models.dart';
 import 'package:docscanner/core/database/natural_order.dart';
 import 'package:docscanner/core/errors/app_failure.dart';
+import 'package:docscanner/core/scan_engine/domain/crop/flatten_request.dart';
 import 'package:docscanner/core/scan_engine/domain/image_header.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_engine.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_failure.dart';
@@ -57,6 +58,8 @@ class _FakeEngine implements ScanEngine {
 
   @override
   Future<ImageHeader> inspect(ImageSource source) => throw UnimplementedError();
+  @override
+  ScanTask<FlatPage> flatten(FlattenRequest request) => throw UnimplementedError();
   @override
   ScanTask<EdgeFinding> findEdges(EdgeRequest request) => throw UnimplementedError();
   @override

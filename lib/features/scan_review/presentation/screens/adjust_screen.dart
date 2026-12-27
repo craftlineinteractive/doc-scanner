@@ -3,16 +3,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../../app/providers/scan_engine_provider.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/scan_engine/domain/crop/flatten_request.dart';
+import '../../../../core/scan_engine/domain/edges/geometry.dart';
+import '../../../../core/scan_engine/domain/scan_engine.dart';
+import '../../../../core/scan_engine/domain/scan_failure.dart';
+import '../../../../core/scan_engine/domain/scan_failure_message.dart';
+import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../application/page_photo_provider.dart';
 import '../../application/scan_session_provider.dart';
+import '../../domain/crop_shape.dart';
+import '../../domain/page_photo.dart';
+import '../../domain/scan_page.dart';
 import '../dialogs/doc_name_dialog.dart';
 import '../sheets/crop_shape_sheet.dart';
 import '../sheets/filter_bottom_sheet.dart';
 import '../widgets/adjust_canvas.dart';
 import '../widgets/adjust_controls.dart';
+import '../widgets/photo_adjust_view.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -24,17 +37,72 @@ class AdjustScreen extends ConsumerStatefulWidget {
     this.initialSheet,
     this.initialDialog,
     this.initialDrag,
+    this.onFinished,
   });
 
   final String? initialSheet;
   final String? initialDialog;
   final String? initialDrag;
 
+  /// Called instead of opening the review screen.
+  final VoidCallback? onFinished;
+
   @override
   ConsumerState<AdjustScreen> createState() => _AdjustScreenState();
 }
 
 class _AdjustScreenState extends ConsumerState<AdjustScreen> {
+  final PhotoAdjustController _photo = PhotoAdjustController();
+  ScanTask<FlatPage>? _flattening;
+
+  @override
+  void dispose() {
+    // Leaving mid-way stops the work; nothing was changed yet.
+    _flattening?.cancel();
+    _photo.dispose();
+    super.dispose();
+  }
+
+  void _finish() {
+    final VoidCallback? finished = widget.onFinished;
+    if (finished != null) {
+      finished();
+    } else {
+      context.go(AppRoutes.reviewScan);
+    }
+  }
+
+  /// Makes the flat page from the real photo, then goes on.
+  Future<void> _flatten(ScanPage page, PagePhoto photo) async {
+    final List<PagePoint>? corners = _photo.corners;
+    if (corners == null || _flattening != null) return;
+    final ScanSessionNotifier session = ref.read(scanSessionProvider.notifier);
+    final ScanTask<FlatPage> task = ref
+        .read(scanEngineProvider)
+        .flatten(
+          flattenRequestFor(page, photo, corners),
+        );
+    setState(() => _flattening = task);
+    try {
+      final FlatPage flat = await task.result;
+      if (!mounted) return;
+      session.updatePhoto(
+        page.id,
+        (PagePhoto p) => p.withCorners(corners).withFlat(flat),
+      );
+      _finish();
+    } on ScanException catch (e) {
+      if (!mounted || e.failure == ScanFailure.cancelled) return;
+      showAppSnackbar(
+        context: context,
+        message: userMessage(appFailureFor(e.failure)).body,
+      );
+    } finally {
+      _flattening = null;
+      if (mounted) setState(() {});
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -58,8 +126,13 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
   void _showFilterSheet() {
     final session = ref.read(scanSessionProvider);
     final activePage = session.currentPage ?? session.pages.first;
+    final List<PagePoint>? corners = _photo.corners;
     FilterBottomSheet.show(
       context,
+      // Shows the page inside the corners that are on screen now.
+      page: corners == null
+          ? null
+          : activePage.copyWith(photo: activePage.photo!.withCorners(corners)),
       currentFilter: activePage.filter,
       onFilterChanged: (filter) {
         ref
@@ -79,6 +152,9 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
         ref
             .read(scanSessionProvider.notifier)
             .setShape(session.currentIndex, shape);
+        if (activePage.photo != null && shape == CropShape.original) {
+          _photo.showFull();
+        }
       },
     );
   }
@@ -110,6 +186,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
     }
     final activePage = session.currentPage ?? session.pages.first;
     final bool forceDrag = widget.initialDrag == 'true';
+    final PagePhoto? photo = activePage.photo;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -154,15 +231,31 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
                 // Document Canvas Area with interactive quad
                 Expanded(
                   child: Center(
-                    child: AdjustCanvas(
-                      page: activePage,
-                      forceShowMagnifier: forceDrag,
-                      onCropChanged: (quad) {
-                        ref
-                            .read(scanSessionProvider.notifier)
-                            .setCrop(session.currentIndex, quad);
-                      },
-                    ),
+                    child: photo == null
+                        ? AdjustCanvas(
+                            page: activePage,
+                            forceShowMagnifier: forceDrag,
+                            onCropChanged: (quad) {
+                              ref
+                                  .read(scanSessionProvider.notifier)
+                                  .setCrop(session.currentIndex, quad);
+                            },
+                          )
+                        : AbsorbPointer(
+                            absorbing: _flattening != null,
+                            child: PhotoAdjustView(
+                              key: ValueKey<String>(activePage.id),
+                              page: activePage,
+                              photo: photo,
+                              controller: _photo,
+                              onCornersChanged: (List<PagePoint> corners) => ref
+                                  .read(scanSessionProvider.notifier)
+                                  .updatePhoto(
+                                    activePage.id,
+                                    (PagePhoto p) => p.withCorners(corners),
+                                  ),
+                            ),
+                          ),
                   ),
                 ),
 
@@ -172,26 +265,29 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
                     horizontal: 20,
                     vertical: 8,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Symbols.info_rounded,
-                        size: 14,
-                        color: AppColors.darkTextMuted,
-                      ),
-                      SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Drag the points to adjust the borders.',
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColors.darkTextMuted,
+                  child: ListenableBuilder(
+                    listenable: _photo,
+                    builder: (BuildContext context, _) {
+                      // Stands out while the found page should be checked.
+                      final Color tone = _photo.shouldCheck
+                          ? AppColors.cameraAccent
+                          : AppColors.darkTextMuted;
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Icon(Symbols.info_rounded, size: 14, color: tone),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Drag the points to adjust the borders.',
+                              style: AppTypography.bodySm.copyWith(color: tone),
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ),
 
@@ -219,9 +315,10 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
                       context.go(AppRoutes.camera);
                     }
                   },
-                  onContinue: () {
-                    context.go(AppRoutes.reviewScan);
-                  },
+                  isBusy: _flattening != null,
+                  onContinue: photo == null
+                      ? _finish
+                      : () => _flatten(activePage, photo),
                 ),
               ],
             ),

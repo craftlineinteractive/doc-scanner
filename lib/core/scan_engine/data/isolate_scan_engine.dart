@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import '../domain/crop/flatten_request.dart';
 import '../domain/image_header.dart';
 import '../domain/scan_engine.dart';
 import '../domain/scan_failure.dart';
@@ -38,7 +39,7 @@ class IsolateScanEngine implements ScanEngine {
 
   @override
   ScanTask<EngineImage> load(LoadRequest request) => submit<EngineImage>(
-    LoadJob(request.source, request.target),
+    LoadJob(request.source, request.target, request.look),
     priority: request.priority,
     replaceKey: request.replaceKey,
     timeout: request.timeout,
@@ -69,6 +70,19 @@ class IsolateScanEngine implements ScanEngine {
     replaceKey: request.replaceKey,
     timeout: request.timeout,
     read: (Object? value) => value! as EdgeFinding,
+  );
+
+  @override
+  ScanTask<FlatPage> flatten(FlattenRequest request) => submit<FlatPage>(
+    FlattenJob(request),
+    priority: request.priority,
+    replaceKey: request.replaceKey,
+    timeout: request.timeout,
+    read: (Object? value) {
+      final (:TransferableTypedData bytes, :FlatPage page) =
+          value! as ({TransferableTypedData bytes, FlatPage page});
+      return page.withJpeg(bytes.materialize().asUint8List());
+    },
   );
 
   /// Queues any worker job. The public methods and the tests use this.

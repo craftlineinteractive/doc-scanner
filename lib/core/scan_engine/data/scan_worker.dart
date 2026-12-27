@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import '../domain/crop/flatten_request.dart';
 import '../domain/edges/page_edge_finder.dart';
 import '../domain/image_header.dart';
+import '../domain/look/page_look.dart';
 import '../domain/scan_failure.dart';
 import '../domain/scan_request.dart';
 import 'image_loader.dart';
@@ -15,9 +17,10 @@ sealed class WorkerJob {
 }
 
 final class LoadJob extends WorkerJob {
-  const LoadJob(this.source, this.target);
+  const LoadJob(this.source, this.target, [this.look = PageLook.original]);
   final ImageSource source;
   final ScanTarget target;
+  final PageLook look;
 }
 
 final class FindEdgesJob extends WorkerJob {
@@ -31,6 +34,11 @@ final class FindEdgesJob extends WorkerJob {
   final EdgeEffort effort;
   final bool refine;
   final bool withDetail;
+}
+
+final class FlattenJob extends WorkerJob {
+  const FlattenJob(this.request);
+  final FlattenRequest request;
 }
 
 final class InspectJob extends WorkerJob {
@@ -114,8 +122,17 @@ class _Crash implements Exception {
 
 Future<Object?> _run(WorkerJob job, Future<void> Function() checkpoint) async {
   switch (job) {
-    case LoadJob(:final ImageSource source, :final ScanTarget target):
-      final EngineImage image = await loadImage(source, target, checkpoint);
+    case LoadJob(
+      :final ImageSource source,
+      :final ScanTarget target,
+      :final PageLook look,
+    ):
+      final EngineImage image = await loadImage(
+        source,
+        target,
+        checkpoint,
+        look: look,
+      );
       return (
         bytes: TransferableTypedData.fromList(<Uint8List>[image.jpeg]),
         image: EngineImage(
@@ -135,6 +152,12 @@ Future<Object?> _run(WorkerJob job, Future<void> Function() checkpoint) async {
         checkpoint,
         refine: job.refine,
         withDetail: job.withDetail,
+      );
+    case FlattenJob(:final FlattenRequest request):
+      final FlatPage page = await flattenPage(request, checkpoint);
+      return (
+        bytes: TransferableTypedData.fromList(<Uint8List>[page.jpeg]),
+        page: page.withJpeg(Uint8List(0)),
       );
     case PixelsToJpegJob():
       requireNativeLibrary();

@@ -22,6 +22,7 @@ class AdjustControls extends StatelessWidget {
     required this.onToggleCropAfterCapture,
     required this.onRetake,
     required this.onContinue,
+    this.isBusy = false,
   });
 
   final ScanFilter currentFilter;
@@ -32,7 +33,10 @@ class AdjustControls extends StatelessWidget {
   final VoidCallback onOpenDocName;
   final ValueChanged<bool> onToggleCropAfterCapture;
   final VoidCallback onRetake;
-  final VoidCallback onContinue;
+  final VoidCallback? onContinue;
+
+  /// The flat page is being made.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +173,11 @@ class AdjustControls extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: PrimaryButton(label: 'Continue', onPressed: onContinue),
+                child: PrimaryButton(
+                  label: 'Continue',
+                  isLoading: isBusy,
+                  onPressed: onContinue,
+                ),
               ),
             ],
           ),

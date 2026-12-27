@@ -87,6 +87,13 @@ class ScanLabRunner {
       ..sort((File a, File b) => a.path.compareTo(b.path));
   }
 
+  /// [input] as a file in the cache, as the camera will hand it over.
+  Future<File> fileFor(LabInput input) async {
+    final AppDirectories dirs = await AppDirectories.resolveProduction();
+    final File file = File('${dirs.cacheDir.path}/scan_lab_photo');
+    return file.writeAsBytes(input.bytes, flush: true);
+  }
+
   Future<LabInput> scene(SceneSpec spec) async {
     final Uint8List page = await paintFlatPage(spec.page, spec.seed);
     final ScenePhoto photo = await Isolate.run(() => photograph(spec, page));
