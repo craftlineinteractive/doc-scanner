@@ -94,6 +94,13 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - **Database:** pass `ScanPage.edits`, `filter.key` and `rotationQuarterTurns` to `NewPageInput` / `LibraryPageInput`; change them later with `PagesDao.setEdits`. Duplicate and merge copy them.
 - **Decided on the way:** the Adjust screen shows the photo without the filter and the real result in the filter strip and on Review. The Crop button on Review opens Adjust for real photos. Filter strength is stored but has no control, because the app's screens have none.
 
+## Wave 2B, camera (batch 3)
+- **Spec:** `design_specs/L_W2B_camera_and_drafts.md`. Take a photo with `LiveCameraNotifier.takePhoto()`; it is on disk before it is in the session.
+- **After saving:** call `ScanSessionNotifier.discard()` only when files and rows are complete. Until then the draft is the only copy.
+- **Paper tint:** Vivid now keeps the tint of pale paper; Enhance still whitens it. Original changes nothing.
+- **Trim:** the cut lies 0.3 percent (two photo pixels at least) inside the corners, so no table shows at the border.
+- **Small additions to the screens:** an "Add page" button on Review and a page counter on the camera, both only for real photos. The design had no way to add a page after Review.
+
 ## Owner decisions
 - **Look for new installs (2026-12-26):** follow the phone's light or dark setting.
 - **Android backup & device transfer (`allowBackup=false` + `dataExtractionRules`):** Implemented (`android/app/src/main/AndroidManifest.xml` & `res/xml/data_extraction_rules.xml`). App data, vault files, and SQLite databases are excluded from both Android cloud backup and direct device-to-device transfer (`targetSdk 36`). Moving to a new phone requires restoring from **Google Drive** backup.

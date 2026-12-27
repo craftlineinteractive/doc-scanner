@@ -5,6 +5,8 @@
 
 > **UI v3 (2026-12-26):** every screen, sheet and dialog now follows `docs/design_specs/UI_V3_ios_redesign.md`. It changed presentation only, apart from the default accent (`graphite`, shown as Black).
 
+> **Wave 2B, camera (2026-12-27):** the real camera, live outline, automatic photo, many pages and the recovery of an unfinished scan work on the emulator. Saving is the next step. Spec: `L_W2B_camera_and_drafts.md`.
+>
 > **Wave 2A, steps 3 and 4 (2026-12-27):** crop, straighten, auto adjust and filters work on real photos in the Adjust and Review screens. Only Scan Lab feeds photos into them until the camera (`F-022`) and saving (`F-020`, `F-021`) exist, so nothing reaches the library yet. Specs: `L_W2A_03_crop.md`, `L_W2A_04_look.md`.
 >
 > **Wave 2A, step 2 (2026-12-27):** the engine finds the page edges (`ScanEngine.findEdges`). On 750 real photos 76.4% are right and sure and 0.4% wrong but sure; white pages on other white sheets are not solved. Results: `docs/design_specs/L_W2A_02_edges.md`.

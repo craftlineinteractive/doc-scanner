@@ -196,3 +196,9 @@ Design: [L_W2A_scan_engine_plan.md](design_specs/L_W2A_scan_engine_plan.md).
 - **Card pictures:** use `DocumentThumbnail` with the drawn page as placeholder. Check for a locked document before using it.
 - **Tests:** plain `flutter test` has no OpenCV. Run `tool/engine_tests.sh` on an emulator before committing engine changes.
 - **Scan Lab** (`/dev/scan-lab`, from the gallery's Developer tools) is for debug and profile builds. Test pages are generated, so the app ships no sample photos.
+
+## 15. Camera and unfinished scans
+- **Camera:** `ScanCamera` (domain) is the only door; `NativeScanCamera` talks to `ScanCamera.kt` (CameraX). `LiveCameraNotifier` holds the state; `OutlineTracker` is plain Dart with the rules for showing the outline and taking a photo by itself.
+- **Order of a photo:** file in the draft, flushed and renamed, then the page in `scanSessionProvider`. Never show a page before its file is safe.
+- **Two workers:** `outlineEngineProvider` for the live outline, `scanEngineProvider` for everything else.
+- **Draft:** `ScanDraftStore` is the only code that touches `draft/`. It lies outside the vault, so vault clean-up never sees it.

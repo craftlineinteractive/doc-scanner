@@ -323,3 +323,6 @@ Every task must tick:
 | W2A | Engine tests on the emulator | 17 of 17 passed | 12 MP photo to finished page 0.39 to 0.46 s, 100 pages in a row +9 MB |
 | W2A | Touch check on the emulator | Passed (`emulator-5554`) | Adjust: drag with loupe, undo, rotate, filters, Continue, leaving at once, 45 MP photo. Review with a real photo was not checked by hand |
 | W2A | Release build | 100,593,509 bytes | Starts; first screen shown |
+| W2B camera | `flutter test` | 1,489 checks: 1,483 passed at first, 13 skipped, 6 failed; the 6 were fixed and passed when run again | A background task watched for sample pages too; a missing entry in the settings catalogue |
+| W2B camera | Engine tests on the emulator | 17 of 17 passed | With the lens value and the border trim |
+| W2B camera | Touch check on the emulator | Passed (`emulator-5554`) | Permission refused and allowed, outline, automatic photo, many pages, retake, arrange, delete with undo, discard, turned phone, Home and back, forced stops during a photo and in Review. Zoom, front camera and a full phone were not tried |
