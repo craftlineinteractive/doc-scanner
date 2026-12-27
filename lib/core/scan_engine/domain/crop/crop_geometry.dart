@@ -107,3 +107,28 @@ List<PagePoint> turnedFrame(int width, int height, double degrees) {
       ),
   ];
 }
+
+/// [corners] a hair further in (0.3 percent of the page on each
+/// side, two pixels of the photo at least), so that
+/// no sliver of the table shows at the border. Sides on the border of the
+/// photo stay where they are.
+List<PagePoint> trimmedCorners(
+  List<PagePoint> corners,
+  double width,
+  double height,
+) {
+  const double part = 0.006;
+  double x = 0, y = 0;
+  for (final PagePoint p in corners) {
+    x += p.x / 4;
+    y += p.y / 4;
+  }
+  double inward(double v, double middle, double size) =>
+      v < size * 0.005 || v > size * 0.995
+      ? v
+      : v + (middle - v).sign * math.max((middle - v).abs() * part, 2);
+  return <PagePoint>[
+    for (final PagePoint p in corners)
+      (x: inward(p.x, x, width), y: inward(p.y, y, height)),
+  ];
+}

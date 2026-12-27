@@ -34,6 +34,7 @@ class FlattenRequest {
     required this.target,
     this.shape = PageShape.automatic,
     this.degrees,
+    this.focal,
     this.quarterTurns = 0,
     this.isFlipped = false,
     this.look = PageLook.original,
@@ -53,6 +54,10 @@ class FlattenRequest {
   /// Turns the content clockwise by this angle. `null` straightens the print
   /// when it is clearly crooked, 0 leaves it alone.
   final double? degrees;
+
+  /// Distance from lens to sensor in long sides of the photo, when the camera
+  /// told it. Otherwise the file is asked.
+  final double? focal;
 
   /// Clockwise quarter turns after flattening.
   final int quarterTurns;

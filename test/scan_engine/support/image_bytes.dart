@@ -17,6 +17,29 @@ Uint8List tiff({required int orientation, bool big = false, bool long = false}) 
   return d.buffer.asUint8List();
 }
 
+/// A TIFF block as cameras write it: orientation, then a list for the photo
+/// with the focal length as on a 35 mm camera.
+Uint8List tiffWithFocal(int millimetres, {int orientation = 1}) {
+  final ByteData d = ByteData(56);
+  const Endian e = Endian.little;
+  void entry(int at, int tag, int type, int value) {
+    d.setUint16(at, tag, e);
+    d.setUint16(at + 2, type, e);
+    d.setUint32(at + 4, 1, e);
+    d.setUint32(at + 8, value, e);
+  }
+
+  d.setUint16(0, 0x4949);
+  d.setUint16(2, 42, e);
+  d.setUint32(4, 8, e);
+  d.setUint16(8, 2, e);
+  entry(10, 0x0112, 3, orientation);
+  entry(22, 0x8769, 4, 38);
+  d.setUint16(38, 1, e);
+  entry(40, 0xA405, 3, millimetres);
+  return d.buffer.asUint8List();
+}
+
 List<int> _segment(int marker, List<int> body) => <int>[
   0xFF, marker, (body.length + 2) >> 8, (body.length + 2) & 255, ...body, //
 ];

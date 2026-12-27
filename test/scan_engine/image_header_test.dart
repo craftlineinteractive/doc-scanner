@@ -167,4 +167,18 @@ void main() {
       expect(IccToSrgb.parse(Uint8List.sublistView(cut, 0, 210)), isNull);
     });
   });
+
+  test('the lens distance comes from the photo part of EXIF', () {
+    // 27 mm on a 4:3 photo: 27 * 5 / 4 / 43.27 long sides.
+    final ImageHeader h = readImageHeader(
+      jpeg(exif: tiffWithFocal(27, orientation: 6)),
+    )!;
+    expect(h.orientation, 6);
+    expect(h.focal, closeTo(0.78, 0.001));
+    expect(readImageHeader(jpeg(exif: tiff(orientation: 1)))!.focal, isNull);
+    expect(readImageHeader(jpeg(exif: tiffWithFocal(0)))!.focal, isNull);
+    // The list for the photo lies outside a block that was cut off.
+    final Uint8List cut = tiffWithFocal(27).sublist(0, 36);
+    expect(readImageHeader(jpeg(exif: cut))!.focal, isNull);
+  });
 }

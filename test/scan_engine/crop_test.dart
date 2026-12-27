@@ -89,6 +89,32 @@ void main() {
     });
   });
 
+  test('a known lens measures a page that a guessed lens gets wrong', () {
+    // A wide lens and a strong tilt, where the usual lens is far off.
+    final List<PagePoint> c = _seen(1 / StandardPage.a4.ratio, 38, 14, 4, focus: 0.6);
+    final PageProportions known = pageProportions(c, 3000, 4000, focal: 0.6);
+    expect(known.standard, StandardPage.a4);
+    final double truth = 1 / StandardPage.a4.ratio;
+    final double guessed = pageProportions(c, 3000, 4000).measured;
+    expect((known.measured / truth - 1).abs(), lessThan((guessed / truth - 1).abs()));
+    // Nonsense in the file counts as unknown.
+    expect(pageProportions(c, 3000, 4000, focal: 0).measured, guessed);
+  });
+
+  test('the cut lies just inside the corners, but not at the photo border', () {
+    final List<PagePoint> t = trimmedCorners(const <PagePoint>[
+      (x: 0, y: 100), (x: 900, y: 100), (x: 900, y: 1100), (x: 0, y: 1100), //
+    ], 1000, 1200);
+    expect(t[0].x, 0, reason: 'the page runs out of the photo here');
+    expect(t[0].y, closeTo(103, 0.01));
+    expect(t[1].x, closeTo(897.3, 0.01));
+    expect(t[2].y, closeTo(1097, 0.01));
+    final List<PagePoint> small = trimmedCorners(const <PagePoint>[
+      (x: 100, y: 100), (x: 200, y: 100), (x: 200, y: 240), (x: 100, y: 240), //
+    ], 1000, 1200);
+    expect(small[0], (x: 102, y: 102), reason: 'two pixels at least');
+  });
+
   group('geometry', () {
     test('a plane map hits all four corners', () {
       final List<PagePoint> to = _seen(0.7, 25, 10, 8);

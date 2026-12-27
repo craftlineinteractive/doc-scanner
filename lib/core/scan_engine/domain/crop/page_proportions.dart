@@ -43,6 +43,9 @@ const double kStandardMarginAtAngle = 0.045;
 /// main camera of a phone.
 const double _usualFocus = 0.78;
 
+/// How far a known lens may be off, as a logarithm.
+const double _knownDoubt = 0.05;
+
 /// Real width over height of the page with [corners] in pixels (top left, top
 /// right, bottom right, bottom left) in a photo of [width] by [height].
 ///
@@ -50,13 +53,16 @@ const double _usualFocus = 0.78;
 /// as long as the photo is not cropped (Zhang and He, "Whiteboard scanning and
 /// image enhancement", 2006). When the page is seen nearly head-on the lens
 /// cannot be told, so the usual phone lens counts as a weak first guess.
+/// [focal] is the real distance from lens to sensor in long sides of the photo,
+/// when the camera or the file tells it.
 PageProportions pageProportions(
   List<PagePoint> corners,
   double width,
   double height, {
   bool snap = true,
+  double? focal,
 }) {
-  final double measured = _ratio(corners, width, height);
+  final double measured = _ratio(corners, width, height, focal);
   if (!snap) return PageProportions(measured, measured: measured);
   final double long = measured >= 1 ? measured : 1 / measured;
   StandardPage? best;
@@ -84,7 +90,12 @@ PageProportions pageProportions(
   );
 }
 
-double _ratio(List<PagePoint> q, double width, double height) {
+double _ratio(
+  List<PagePoint> q,
+  double width,
+  double height,
+  double? focal,
+) {
   final double unit = math.max(width, height);
   // Around the middle of the photo, in long sides.
   List<double> at(PagePoint p) => <double>[
@@ -110,13 +121,17 @@ double _ratio(List<PagePoint> q, double width, double height) {
       math.sqrt((v[0] * v[0] + v[1] * v[1]) / (f * f) + v[2] * v[2]);
 
   // The right lens makes the two sides stand at a right angle.
-  double best = _usualFocus, least = double.infinity;
+  final bool known = focal != null && focal > 0.2 && focal < 10;
+  final double first = known ? focal : _usualFocus;
+  // A known lens is a few percent off when the photo was focused close up.
+  final double doubt = known ? _knownDoubt : 0.35;
+  double best = first, least = double.infinity;
   for (int i = -60; i <= 60; i++) {
-    final double f = _usualFocus * math.exp(i * 0.025);
+    final double f = first * math.exp(i * doubt * 0.07);
     final double angle =
         ((a[0] * b[0] + a[1] * b[1]) / (f * f) + a[2] * b[2]) /
         math.max(1e-12, size(a, f) * size(b, f));
-    final double off = angle / 0.006, unusual = i * 0.025 / 0.35;
+    final double off = angle / 0.006, unusual = i * 0.07;
     final double cost = off * off + unusual * unusual;
     if (cost < least) {
       least = cost;

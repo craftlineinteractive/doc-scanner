@@ -9,6 +9,7 @@ class ImageHeader {
     required this.height,
     required this.byteLength,
     this.orientation = 1,
+    this.focal,
     this.channels = 3,
     this.bitDepth = 8,
     this.isProgressive = false,
@@ -26,6 +27,10 @@ class ImageHeader {
 
   /// EXIF orientation, 1 to 8. Unknown values count as 1.
   final int orientation;
+
+  /// Distance from lens to sensor in long sides of the photo, or `null` when
+  /// the file does not tell.
+  final double? focal;
 
   /// Colour channels as stored; 4 means transparency, or CMYK for a JPEG.
   final int channels;

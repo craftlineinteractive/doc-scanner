@@ -45,7 +45,13 @@ class _Page {
 
   _Page looked(PageLook look) {
     final _Page s = smaller(kPaperMapSide), out = copy();
-    paintLook(out.rgb, w, h, PaperMap.of(s.rgb, s.w, s.h), look);
+    final PaperMap map = PaperMap.of(
+      s.rgb,
+      s.w,
+      s.h,
+      keepsTint: look.filter == PageFilter.vivid,
+    );
+    paintLook(out.rgb, w, h, map, look);
     return out;
   }
 
@@ -207,6 +213,38 @@ void main() {
         reason: '$paper became ${out.at(0.5, 0.48)}',
       );
     }
+  });
+
+  test('pale paper: Vivid and Original keep its tint, Enhance whitens it', () {
+    double tint(List<double> c) =>
+        1 - c.reduce(math.min) / c.reduce(math.max);
+    for (final List<int> paper in const <List<int>>[
+      <int>[250, 240, 218],
+      <int>[222, 236, 250],
+      <int>[250, 226, 230],
+    ]) {
+      final _Page page = _photo(
+        _sheet(paper: paper),
+        light: const <double>[1, 1, 1],
+      );
+      List<double> under(PageFilter f) =>
+          page.looked(PageLook(f)).at(0.5, 0.48);
+      final double real = tint(page.at(0.5, 0.48));
+      expect(tint(under(PageFilter.original)), closeTo(real, 0.001));
+      expect(tint(under(PageFilter.vivid)), closeTo(real, 0.02));
+      expect(tint(under(PageFilter.enhance)), lessThan(0.02));
+      final List<double> v = under(PageFilter.vivid);
+      expect(v.indexOf(v.reduce(math.max)), paper.indexOf(250));
+    }
+    // White paper has no tint to keep.
+    final _Page white = _photo(
+      _sheet(paper: const <int>[250, 249, 247]),
+      light: const <double>[1, 1, 1],
+    );
+    expect(
+      tint(white.looked(const PageLook(PageFilter.vivid)).at(0.5, 0.48)),
+      lessThan(0.01),
+    );
   });
 
   test('black and white: no specks, thin and faint lines stay', () {

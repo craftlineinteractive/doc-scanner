@@ -12,6 +12,11 @@ sealed class ImageSource {
   const ImageSource();
   const factory ImageSource.file(String path) = FileImageSource;
   const factory ImageSource.bytes(Uint8List bytes) = BytesImageSource;
+
+  /// A small upright camera frame: red, green, blue, 512 pixels at most. Only
+  /// for finding edges.
+  const factory ImageSource.pixels(Uint8List rgb, int width, int height) =
+      PixelsImageSource;
 }
 
 final class FileImageSource extends ImageSource {
@@ -24,6 +29,13 @@ final class FileImageSource extends ImageSource {
 final class BytesImageSource extends ImageSource {
   const BytesImageSource(this.bytes);
   final Uint8List bytes;
+}
+
+final class PixelsImageSource extends ImageSource {
+  const PixelsImageSource(this.rgb, this.width, this.height);
+  final Uint8List rgb;
+  final int width;
+  final int height;
 }
 
 /// Longest side of the full-size output for each scan quality setting.

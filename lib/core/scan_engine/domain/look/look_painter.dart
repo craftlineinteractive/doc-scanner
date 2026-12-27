@@ -158,6 +158,7 @@ class LookPainter {
         calm = _calm[slot],
         deep = _deep[slot];
     final (double tr, double tg, double tb) = map.tint;
+    final double tl = 0.299 * tr + 0.587 * tg + 0.114 * tb;
     const double white = PaperMap.white;
     final double wr = white * tr, wg = white * tg, wb = white * tb;
     final int red = _red, blue = 2 - _red;
@@ -213,9 +214,11 @@ class LookPainter {
       if (vivid) {
         final double l = 0.299 * r + 0.587 * g + 0.114 * b;
         final double s = 1 + 0.3 * (1 - 0.5 * m);
-        r = l + (r - l) * s;
-        g = l + (g - l) * s;
-        b = l + (b - l) * s;
+        // Stronger colours, but the paper itself does not get more coloured.
+        final double pr = l * tr / tl, pg = l * tg / tl, pb = l * tb / tl;
+        r = pr + (r - pr) * s;
+        g = pg + (g - pg) * s;
+        b = pb + (b - pb) * s;
       }
       out[o] = r;
       out[o + 1] = g;

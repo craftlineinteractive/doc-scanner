@@ -46,6 +46,9 @@ Uint8List readSource(ImageSource source) {
   switch (source) {
     case BytesImageSource(bytes: final Uint8List b):
       bytes = b;
+    case PixelsImageSource():
+      // A bare frame has no file to read.
+      throw const ScanException(ScanFailure.unsupportedFormat);
     case FileImageSource(:final String path):
       try {
         final File file = File(path);
@@ -128,37 +131,48 @@ Future<EdgeFinding> findEdges(
   bool withDetail = false,
 }) async {
   final _Laps laps = _Laps();
-  final NativeScope scope = NativeScope();
   final RgbImage small;
   final RgbImage? large;
-  final ImageHeader header;
-  try {
-    final (cv.Mat image, ImageHeader h) = await _open(
-      source,
-      refine ? kEdgeRefineSide : ScanTarget.detection.longSide,
-      checkpoint,
-      laps,
-      scope,
-    );
-    header = h;
-    large = refine ? _pixels(image) : null;
-    final double scale =
-        ScanTarget.detection.longSide / math.max(image.cols, image.rows);
-    small = scale >= 1
-        ? _pixels(image)
-        : _pixels(
-            scope.keep(
-              cv.resize(image, (
-                math.max(1, (image.cols * scale).round()),
-                math.max(1, (image.rows * scale).round()),
-              ), interpolation: cv.INTER_AREA),
-            ),
-          );
-  } on cv.CvException {
-    throw const ScanException(ScanFailure.damaged);
-  } finally {
-    // The search is plain Dart, so nothing native is held during it.
-    scope.close();
+  final int fullWidth, fullHeight;
+  if (source is PixelsImageSource) {
+    if (source.width < 32 ||
+        source.height < 32 ||
+        source.rgb.length != source.width * source.height * 3) {
+      throw const ScanException(ScanFailure.internal);
+    }
+    small = RgbImage(source.rgb, source.width, source.height);
+    large = null;
+    (fullWidth, fullHeight) = (source.width, source.height);
+  } else {
+    final NativeScope scope = NativeScope();
+    try {
+      final (cv.Mat image, ImageHeader h) = await _open(
+        source,
+        refine ? kEdgeRefineSide : ScanTarget.detection.longSide,
+        checkpoint,
+        laps,
+        scope,
+      );
+      (fullWidth, fullHeight) = (h.uprightWidth, h.uprightHeight);
+      large = refine ? _pixels(image) : null;
+      final double scale =
+          ScanTarget.detection.longSide / math.max(image.cols, image.rows);
+      small = scale >= 1
+          ? _pixels(image)
+          : _pixels(
+              scope.keep(
+                cv.resize(image, (
+                  math.max(1, (image.cols * scale).round()),
+                  math.max(1, (image.rows * scale).round()),
+                ), interpolation: cv.INTER_AREA),
+              ),
+            );
+    } on cv.CvException {
+      throw const ScanException(ScanFailure.damaged);
+    } finally {
+      // The search is plain Dart, so nothing native is held during it.
+      scope.close();
+    }
   }
   laps.add('copies');
 
@@ -173,8 +187,8 @@ Future<EdgeFinding> findEdges(
   laps.add('refine');
   return EdgeFinding(
     edges: edges,
-    sourceWidth: header.uprightWidth,
-    sourceHeight: header.uprightHeight,
+    sourceWidth: fullWidth,
+    sourceHeight: fullHeight,
     timings: laps.all,
     detail: withDetail ? EdgeDetail.of(search) : null,
   );

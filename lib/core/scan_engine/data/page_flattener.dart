@@ -32,7 +32,13 @@ Future<FlatPage> flattenPage(
     final List<PagePoint> corners = <PagePoint>[
       for (final PagePoint p in request.corners) (x: p.x * w, y: p.y * h),
     ];
-    final PageProportions shape = _shapeOf(request.shape, corners, w, h);
+    final PageProportions shape = _shapeOf(
+      request.shape,
+      corners,
+      w,
+      h,
+      request.focal ?? header.focal,
+    );
     FlatSize size = FlatSize.of(corners, shape.ratio, request.target.longSide);
 
     // Half, a quarter or an eighth, as long as it is not smaller than needed.
@@ -46,7 +52,8 @@ Future<FlatPage> flattenPage(
     )).$1;
     final double scale = math.max(image.cols, image.rows) / math.max(w, h);
     final List<PagePoint> from = <PagePoint>[
-      for (final PagePoint p in corners) (x: p.x * scale, y: p.y * scale),
+      for (final PagePoint p in trimmedCorners(corners, w, h))
+        (x: p.x * scale, y: p.y * scale),
     ];
     if (scale < 1) {
       // Memory may have forced a smaller copy; do not enlarge it again.
@@ -115,6 +122,7 @@ PageProportions _shapeOf(
   List<PagePoint> corners,
   double width,
   double height,
+  double? focal,
 ) {
   // The whole photo is not a page of a standard size.
   final bool whole = List<bool>.generate(4, (int i) {
@@ -124,7 +132,7 @@ PageProportions _shapeOf(
   }).every((bool near) => near);
   final PageProportions found = whole
       ? PageProportions(width / height, measured: width / height)
-      : pageProportions(corners, width, height);
+      : pageProportions(corners, width, height, focal: focal);
   return switch (shape) {
     AutomaticShape() => found,
     FixedShape(:final double ratio) => PageProportions(
@@ -242,7 +250,12 @@ Future<void> _applyLook(
   );
   final RgbImage copy = _pixels(small);
   scope.free(small);
-  final PaperMap map = PaperMap.of(copy.rgb, copy.width, copy.height);
+  final PaperMap map = PaperMap.of(
+    copy.rgb,
+    copy.width,
+    copy.height,
+    keepsTint: look.filter == PageFilter.vivid,
+  );
   await checkpoint();
   // A view of the native pixels, so no second full-size copy is needed.
   final LookPainter painter = LookPainter(

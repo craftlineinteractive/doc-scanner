@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'image_header.dart';
@@ -42,28 +43,55 @@ String _tag(Uint8List b, int at) => String.fromCharCodes(b, at, at + 4);
 /// Orientation from a TIFF block, or 1 when it is missing or nonsense.
 int readExifOrientation(Uint8List tiff) {
   try {
-    final ByteData d = ByteData.sublistView(tiff);
-    final Endian e = switch (d.getUint16(0)) {
-      0x4949 => Endian.little,
-      0x4D4D => Endian.big,
-      _ => throw RangeError('not TIFF'),
-    };
-    if (d.getUint16(2, e) != 42) return 1;
-    final int ifd = d.getUint32(4, e);
-    final int count = d.getUint16(ifd, e);
-    for (int i = 0; i < count; i++) {
-      final int at = ifd + 2 + i * 12;
-      if (d.getUint16(at, e) != 0x0112) continue;
-      // Written as SHORT; a few apps use LONG.
-      final int value = d.getUint16(at + 2, e) == 4
-          ? d.getUint32(at + 8, e)
-          : d.getUint16(at + 8, e);
-      return value >= 1 && value <= 8 ? value : 1;
-    }
-    return 1;
+    final int? value = _exifNumber(tiff, 0x0112, inPhotoPart: false);
+    return value != null && value >= 1 && value <= 8 ? value : 1;
   } on RangeError {
     return 1;
   }
+}
+
+/// Focal length in millimetres as on a 35 mm film camera, or `null`.
+int? readExifFocal35(Uint8List tiff) {
+  try {
+    final int? value = _exifNumber(tiff, 0xA405, inPhotoPart: true);
+    return value != null && value >= 8 && value <= 600 ? value : null;
+  } on RangeError {
+    return null;
+  }
+}
+
+/// A film frame is 43.27 mm from corner to corner.
+double? _focalOf(int? film, int width, int height) {
+  if (film == null || width <= 0 || height <= 0) return null;
+  final double long = math.max(width, height).toDouble();
+  return film * math.sqrt(width * width + height * height * 1.0) / long / 43.27;
+}
+
+int? _exifNumber(Uint8List tiff, int tag, {required bool inPhotoPart}) {
+  final ByteData d = ByteData.sublistView(tiff);
+  final Endian e = switch (d.getUint16(0)) {
+    0x4949 => Endian.little,
+    0x4D4D => Endian.big,
+    _ => throw RangeError('not TIFF'),
+  };
+  if (d.getUint16(2, e) != 42) return null;
+  int? find(int list, int wanted) {
+    final int count = d.getUint16(list, e);
+    for (int i = 0; i < count; i++) {
+      final int at = list + 2 + i * 12;
+      if (d.getUint16(at, e) != wanted) continue;
+      // Written as SHORT; a few apps use LONG.
+      return d.getUint16(at + 2, e) == 4
+          ? d.getUint32(at + 8, e)
+          : d.getUint16(at + 8, e);
+    }
+    return null;
+  }
+
+  final int first = d.getUint32(4, e);
+  if (!inPhotoPart) return find(first, tag);
+  final int? part = find(first, 0x8769);
+  return part == null ? null : find(part, tag);
 }
 
 class _Jpeg {
@@ -74,6 +102,7 @@ class _Jpeg {
 
   ImageHeader? read() {
     int orientation = 1;
+    int? film;
     bool sawExif = false;
     final Map<int, Uint8List> icc = <int, Uint8List>{};
     int? frameAt;
@@ -94,7 +123,9 @@ class _Jpeg {
       if (m == 0xE1 && !sawExif && length >= 16 && _is(body, 'Exif')) {
         // The first EXIF block wins, as in other apps.
         sawExif = true;
-        orientation = readExifOrientation(Uint8List.sublistView(b, body + 6, end));
+        final Uint8List tiff = Uint8List.sublistView(b, body + 6, end);
+        orientation = readExifOrientation(tiff);
+        film = readExifFocal35(tiff);
       } else if (m == 0xE2 && length > 16 && _is(body, 'ICC_PROFILE')) {
         icc[b[body + 12]] = Uint8List.sublistView(b, body + 14, end);
       } else if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) {
@@ -117,6 +148,7 @@ class _Jpeg {
       height: height,
       byteLength: b.length,
       orientation: orientation,
+      focal: _focalOf(film, width, height),
       channels: components,
       bitDepth: b[frameAt],
       isProgressive: progressive,

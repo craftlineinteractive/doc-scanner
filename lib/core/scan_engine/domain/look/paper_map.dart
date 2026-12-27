@@ -53,7 +53,15 @@ class PaperMap {
   final double noise;
 
   /// Works out the map from [width] by [height] pixels of red, green, blue.
-  factory PaperMap.of(Uint8List rgb, int width, int height) {
+  ///
+  /// With [keepsTint] pale coloured paper keeps its colour too. Without it only
+  /// clearly coloured paper does, because pale colour is mostly the light.
+  factory PaperMap.of(
+    Uint8List rgb,
+    int width,
+    int height, {
+    bool keepsTint = false,
+  }) {
     final int nx = math.max(1, width ~/ _cell),
         ny = math.max(1, height ~/ _cell);
     final int n = nx * ny;
@@ -111,7 +119,12 @@ class PaperMap {
     }
     _soften(picture, nx, ny, 1);
 
-    final (double, double, double) tint = _tint(paper, isPaper, n);
+    final (double, double, double) tint = _tint(
+      paper,
+      isPaper,
+      n,
+      keepsTint ? (0.03, 0.07) : (0.22, 0.32),
+    );
     final (double ink, double noise) = _levels(
       rgb,
       width,
@@ -542,6 +555,7 @@ class PaperMap {
     Float32List paper,
     Uint8List known,
     int n,
+    (double, double) from,
   ) {
     double r = 0, g = 0, b = 0;
     for (int i = 0; i < n; i++) {
@@ -553,7 +567,7 @@ class PaperMap {
     final double top = math.max(r, math.max(g, b));
     if (top <= 0) return (1, 1, 1);
     final double colour = 1 - math.min(r, math.min(g, b)) / top;
-    final double keep = smooth(0.22, 0.32, colour);
+    final double keep = smooth(from.$1, from.$2, colour);
     return (
       1 + (r / top - 1) * keep,
       1 + (g / top - 1) * keep,
