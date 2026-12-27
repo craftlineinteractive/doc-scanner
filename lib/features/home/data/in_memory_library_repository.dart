@@ -585,6 +585,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
                   sizeBytes: p.sizeBytes,
                   rotationQuarterTurns: p.rotationQuarterTurns,
                   filterKey: p.filterKey,
+                  edits: p.edits,
                   createdAtMs: now.millisecondsSinceEpoch,
                 ),
               )
@@ -668,6 +669,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
               sizeBytes: p.sizeBytes,
               rotationQuarterTurns: p.rotationQuarterTurns,
               filterKey: p.filterKey,
+              edits: p.edits,
               createdAtMs: _nowTimestamp().millisecondsSinceEpoch,
             ),
           );
@@ -746,6 +748,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
           sizeBytes: pages[i].sizeBytes,
           rotationQuarterTurns: pages[i].rotationQuarterTurns,
           filterKey: pages[i].filterKey,
+          edits: pages[i].edits,
           createdAtMs: now.millisecondsSinceEpoch,
         ),
     ];

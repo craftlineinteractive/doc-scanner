@@ -1,4 +1,5 @@
 import '../../../core/errors/app_failure.dart';
+import '../../../core/models/page_edits.dart';
 import '../../../core/models/scan_document.dart';
 import '../../../core/models/scan_folder.dart';
 import '../../tags/domain/tag_rules.dart';
@@ -34,6 +35,7 @@ class LibraryPageInput {
     this.sizeBytes = 0,
     this.rotationQuarterTurns = 0,
     this.filterKey = 'original',
+    this.edits = PageEdits.none,
   });
 
   final String originalRelPath;
@@ -44,6 +46,7 @@ class LibraryPageInput {
   final int sizeBytes;
   final int rotationQuarterTurns;
   final String filterKey;
+  final PageEdits edits;
 }
 
 /// Stored page metadata returned from [LibraryRepository.listPages].
@@ -60,6 +63,7 @@ class LibraryPageRecord {
     required this.sizeBytes,
     required this.rotationQuarterTurns,
     required this.filterKey,
+    this.edits = PageEdits.none,
     required this.createdAtMs,
   });
 
@@ -74,6 +78,7 @@ class LibraryPageRecord {
   final int sizeBytes;
   final int rotationQuarterTurns;
   final String filterKey;
+  final PageEdits edits;
   final int createdAtMs;
 }
 

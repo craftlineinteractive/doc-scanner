@@ -31,31 +31,29 @@ void main() {
     await tempDir.dispose();
   });
 
-  test('(a)-(b) schema v2 snapshot parity & Drift v1 -> v2 SchemaVerifier upgrade', () async {
+  test('(a)-(b) schema v2 snapshot parity & Drift v1 -> v3 SchemaVerifier upgrade', () async {
     final AppDatabase current = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     addTearDown(current.close);
     await current.validateDatabaseSchema();
 
     final connection = await verifier.startAt(1);
     final AppDatabase upgraded = AppDatabase(connection);
-    await verifier.migrateAndValidate(upgraded, 2);
+    await verifier.migrateAndValidate(upgraded, 3);
     await upgraded.close();
   });
 
-  test('(c)-(d) real v1 SQLite file upgrades cleanly to v2 preserving all data and idempotently reopens', () async {
+  test('(c)-(d) real v1 SQLite file upgrades cleanly to v3 preserving all data and idempotently reopens', () async {
     final File dbFile = tempDir.file('real_v1.sqlite');
 
     // Create a genuine schema v1 SQLite file using the v1 snapshot schema DDL.
     final v1Schema = await verifier.schemaAt(1);
-    final AppDatabase seedV1 = AppDatabase(v1Schema.newConnection());
-    await seedV1.customSelect('SELECT 1').get();
-    final List<String> v1TablesSql = await seedV1
-        .customSelect(
+    final List<String> v1TablesSql = v1Schema.rawDatabase
+        .select(
           "SELECT sql FROM sqlite_master WHERE type IN ('table','index') AND sql IS NOT NULL",
         )
-        .map((r) => r.read<String>('sql'))
-        .get();
-    await seedV1.close();
+        .map((Row r) => r['sql'] as String)
+        .toList();
+    v1Schema.close();
 
     final Database raw = sqlite3.open(dbFile.path);
     raw.execute('PRAGMA foreign_keys = ON;');
@@ -110,7 +108,7 @@ void main() {
       upgraded,
       dbFile: dbFile,
     );
-    expect(snap.schemaVersion, 2);
+    expect(snap.schemaVersion, 3);
     expect(snap.integrityCheck.toLowerCase(), 'ok');
     expect(snap.rowCounts['folders'], 1);
     expect(snap.rowCounts['documents'], 2);
@@ -137,11 +135,11 @@ void main() {
       reopened,
       dbFile: dbFile,
     );
-    expect(snap2.schemaVersion, 2);
+    expect(snap2.schemaVersion, 3);
     expect(snap2.rowCounts, snap.rowCounts);
     final DbSelfTestReport st = await runDatabaseSelfTest(reopened);
     expect(st.passed, isTrue, reason: st.failedStep);
-    expect(st.schemaVersion, 2);
+    expect(st.schemaVersion, 3);
     reopenedClosed = true;
     await reopened.close();
   });

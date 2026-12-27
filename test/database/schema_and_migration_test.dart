@@ -106,14 +106,14 @@ void main() {
     expect(busy, 5000);
   });
 
-  test('generated v2 schema snapshot matches AppDatabase and passes v2->v2 harness', () async {
+  test('generated v3 schema snapshot matches AppDatabase and passes v3->v3 harness', () async {
     final db = AppDatabase(NativeDatabase.memory(setup: registerNaturalOrder));
     await db.validateDatabaseSchema();
     await db.close();
 
-    final schema = await verifier.schemaAt(2);
+    final schema = await verifier.schemaAt(3);
     final migratedDb = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(migratedDb, 2);
+    await verifier.migrateAndValidate(migratedDb, 3);
     await migratedDb.close();
   });
 

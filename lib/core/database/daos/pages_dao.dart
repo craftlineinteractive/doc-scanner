@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../errors/app_failure.dart';
+import '../../models/page_edits.dart';
 import '../../utils/id_generator.dart';
 import '../app_database.dart';
 import '../database_models.dart';
@@ -65,6 +66,11 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
               sizeBytes: item.sizeBytes,
               rotationQuarterTurns: Value<int>(item.rotationQuarterTurns),
               filterKey: Value<String>(item.filterKey),
+              cropCorners: Value<String?>(item.edits.cornersText),
+              cropShapeKey: Value<String?>(item.edits.shapeKey),
+              contentDegrees: Value<double?>(item.edits.degrees),
+              isFlipped: Value<bool>(item.edits.isFlipped),
+              filterStrength: Value<double>(item.edits.filterStrength),
               createdAtMs: ts,
             ),
           );
@@ -246,6 +252,38 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
       if (page == null) return;
       await (update(pages)..where(($PagesTable t) => t.id.equals(pageId))).write(
         PagesCompanion(rotationQuarterTurns: Value<int>(quarterTurns)),
+      );
+      await (update(documents)
+            ..where(($DocumentsTable t) => t.id.equals(page.documentId)))
+          .write(DocumentsCompanion(modifiedAtMs: Value<int>(ts)));
+    });
+  }
+
+  /// Stores everything needed to make [pageId] again from its original, in one
+  /// step.
+  Future<void> setEdits(
+    String pageId, {
+    required int quarterTurns,
+    required String filterKey,
+    required PageEdits edits,
+    int? nowMs,
+  }) async {
+    final int ts = nowMs ?? _clockMs();
+    await transaction<void>(() async {
+      final PageRow? page = await (select(
+        pages,
+      )..where(($PagesTable t) => t.id.equals(pageId))).getSingleOrNull();
+      if (page == null) return;
+      await (update(pages)..where(($PagesTable t) => t.id.equals(pageId))).write(
+        PagesCompanion(
+          rotationQuarterTurns: Value<int>(quarterTurns),
+          filterKey: Value<String>(filterKey),
+          cropCorners: Value<String?>(edits.cornersText),
+          cropShapeKey: Value<String?>(edits.shapeKey),
+          contentDegrees: Value<double?>(edits.degrees),
+          isFlipped: Value<bool>(edits.isFlipped),
+          filterStrength: Value<double>(edits.filterStrength),
+        ),
       );
       await (update(documents)
             ..where(($DocumentsTable t) => t.id.equals(page.documentId)))

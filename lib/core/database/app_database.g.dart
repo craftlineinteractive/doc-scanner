@@ -1532,6 +1532,67 @@ class $PagesTable extends Pages with TableInfo<$PagesTable, PageRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cropCornersMeta = const VerificationMeta(
+    'cropCorners',
+  );
+  @override
+  late final GeneratedColumn<String> cropCorners = GeneratedColumn<String>(
+    'crop_corners',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cropShapeKeyMeta = const VerificationMeta(
+    'cropShapeKey',
+  );
+  @override
+  late final GeneratedColumn<String> cropShapeKey = GeneratedColumn<String>(
+    'crop_shape_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentDegreesMeta = const VerificationMeta(
+    'contentDegrees',
+  );
+  @override
+  late final GeneratedColumn<double> contentDegrees = GeneratedColumn<double>(
+    'content_degrees',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isFlippedMeta = const VerificationMeta(
+    'isFlipped',
+  );
+  @override
+  late final GeneratedColumn<bool> isFlipped = GeneratedColumn<bool>(
+    'is_flipped',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_flipped" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _filterStrengthMeta = const VerificationMeta(
+    'filterStrength',
+  );
+  @override
+  late final GeneratedColumn<double> filterStrength = GeneratedColumn<double>(
+    'filter_strength',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(filterStrength).isBetweenValues(0, 1),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(1),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1546,6 +1607,11 @@ class $PagesTable extends Pages with TableInfo<$PagesTable, PageRow> {
     rotationQuarterTurns,
     filterKey,
     createdAtMs,
+    cropCorners,
+    cropShapeKey,
+    contentDegrees,
+    isFlipped,
+    filterStrength,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1659,6 +1725,48 @@ class $PagesTable extends Pages with TableInfo<$PagesTable, PageRow> {
     } else if (isInserting) {
       context.missing(_createdAtMsMeta);
     }
+    if (data.containsKey('crop_corners')) {
+      context.handle(
+        _cropCornersMeta,
+        cropCorners.isAcceptableOrUnknown(
+          data['crop_corners']!,
+          _cropCornersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('crop_shape_key')) {
+      context.handle(
+        _cropShapeKeyMeta,
+        cropShapeKey.isAcceptableOrUnknown(
+          data['crop_shape_key']!,
+          _cropShapeKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content_degrees')) {
+      context.handle(
+        _contentDegreesMeta,
+        contentDegrees.isAcceptableOrUnknown(
+          data['content_degrees']!,
+          _contentDegreesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_flipped')) {
+      context.handle(
+        _isFlippedMeta,
+        isFlipped.isAcceptableOrUnknown(data['is_flipped']!, _isFlippedMeta),
+      );
+    }
+    if (data.containsKey('filter_strength')) {
+      context.handle(
+        _filterStrengthMeta,
+        filterStrength.isAcceptableOrUnknown(
+          data['filter_strength']!,
+          _filterStrengthMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1720,6 +1828,26 @@ class $PagesTable extends Pages with TableInfo<$PagesTable, PageRow> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at_ms'],
       )!,
+      cropCorners: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_corners'],
+      ),
+      cropShapeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_shape_key'],
+      ),
+      contentDegrees: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}content_degrees'],
+      ),
+      isFlipped: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_flipped'],
+      )!,
+      filterStrength: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}filter_strength'],
+      )!,
     );
   }
 
@@ -1742,6 +1870,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
   final int rotationQuarterTurns;
   final String filterKey;
   final int createdAtMs;
+  final String? cropCorners;
+  final String? cropShapeKey;
+  final double? contentDegrees;
+  final bool isFlipped;
+  final double filterStrength;
   const PageRow({
     required this.id,
     required this.documentId,
@@ -1755,6 +1888,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
     required this.rotationQuarterTurns,
     required this.filterKey,
     required this.createdAtMs,
+    this.cropCorners,
+    this.cropShapeKey,
+    this.contentDegrees,
+    required this.isFlipped,
+    required this.filterStrength,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1775,6 +1913,17 @@ class PageRow extends DataClass implements Insertable<PageRow> {
     map['rotation_quarter_turns'] = Variable<int>(rotationQuarterTurns);
     map['filter_key'] = Variable<String>(filterKey);
     map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || cropCorners != null) {
+      map['crop_corners'] = Variable<String>(cropCorners);
+    }
+    if (!nullToAbsent || cropShapeKey != null) {
+      map['crop_shape_key'] = Variable<String>(cropShapeKey);
+    }
+    if (!nullToAbsent || contentDegrees != null) {
+      map['content_degrees'] = Variable<double>(contentDegrees);
+    }
+    map['is_flipped'] = Variable<bool>(isFlipped);
+    map['filter_strength'] = Variable<double>(filterStrength);
     return map;
   }
 
@@ -1796,6 +1945,17 @@ class PageRow extends DataClass implements Insertable<PageRow> {
       rotationQuarterTurns: Value(rotationQuarterTurns),
       filterKey: Value(filterKey),
       createdAtMs: Value(createdAtMs),
+      cropCorners: cropCorners == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cropCorners),
+      cropShapeKey: cropShapeKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cropShapeKey),
+      contentDegrees: contentDegrees == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentDegrees),
+      isFlipped: Value(isFlipped),
+      filterStrength: Value(filterStrength),
     );
   }
 
@@ -1819,6 +1979,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
       ),
       filterKey: serializer.fromJson<String>(json['filterKey']),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      cropCorners: serializer.fromJson<String?>(json['cropCorners']),
+      cropShapeKey: serializer.fromJson<String?>(json['cropShapeKey']),
+      contentDegrees: serializer.fromJson<double?>(json['contentDegrees']),
+      isFlipped: serializer.fromJson<bool>(json['isFlipped']),
+      filterStrength: serializer.fromJson<double>(json['filterStrength']),
     );
   }
   @override
@@ -1837,6 +2002,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
       'rotationQuarterTurns': serializer.toJson<int>(rotationQuarterTurns),
       'filterKey': serializer.toJson<String>(filterKey),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'cropCorners': serializer.toJson<String?>(cropCorners),
+      'cropShapeKey': serializer.toJson<String?>(cropShapeKey),
+      'contentDegrees': serializer.toJson<double?>(contentDegrees),
+      'isFlipped': serializer.toJson<bool>(isFlipped),
+      'filterStrength': serializer.toJson<double>(filterStrength),
     };
   }
 
@@ -1853,6 +2023,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
     int? rotationQuarterTurns,
     String? filterKey,
     int? createdAtMs,
+    Value<String?> cropCorners = const Value.absent(),
+    Value<String?> cropShapeKey = const Value.absent(),
+    Value<double?> contentDegrees = const Value.absent(),
+    bool? isFlipped,
+    double? filterStrength,
   }) => PageRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -1868,6 +2043,13 @@ class PageRow extends DataClass implements Insertable<PageRow> {
     rotationQuarterTurns: rotationQuarterTurns ?? this.rotationQuarterTurns,
     filterKey: filterKey ?? this.filterKey,
     createdAtMs: createdAtMs ?? this.createdAtMs,
+    cropCorners: cropCorners.present ? cropCorners.value : this.cropCorners,
+    cropShapeKey: cropShapeKey.present ? cropShapeKey.value : this.cropShapeKey,
+    contentDegrees: contentDegrees.present
+        ? contentDegrees.value
+        : this.contentDegrees,
+    isFlipped: isFlipped ?? this.isFlipped,
+    filterStrength: filterStrength ?? this.filterStrength,
   );
   PageRow copyWithCompanion(PagesCompanion data) {
     return PageRow(
@@ -1895,6 +2077,19 @@ class PageRow extends DataClass implements Insertable<PageRow> {
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
           : this.createdAtMs,
+      cropCorners: data.cropCorners.present
+          ? data.cropCorners.value
+          : this.cropCorners,
+      cropShapeKey: data.cropShapeKey.present
+          ? data.cropShapeKey.value
+          : this.cropShapeKey,
+      contentDegrees: data.contentDegrees.present
+          ? data.contentDegrees.value
+          : this.contentDegrees,
+      isFlipped: data.isFlipped.present ? data.isFlipped.value : this.isFlipped,
+      filterStrength: data.filterStrength.present
+          ? data.filterStrength.value
+          : this.filterStrength,
     );
   }
 
@@ -1912,7 +2107,12 @@ class PageRow extends DataClass implements Insertable<PageRow> {
           ..write('sizeBytes: $sizeBytes, ')
           ..write('rotationQuarterTurns: $rotationQuarterTurns, ')
           ..write('filterKey: $filterKey, ')
-          ..write('createdAtMs: $createdAtMs')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('cropCorners: $cropCorners, ')
+          ..write('cropShapeKey: $cropShapeKey, ')
+          ..write('contentDegrees: $contentDegrees, ')
+          ..write('isFlipped: $isFlipped, ')
+          ..write('filterStrength: $filterStrength')
           ..write(')'))
         .toString();
   }
@@ -1931,6 +2131,11 @@ class PageRow extends DataClass implements Insertable<PageRow> {
     rotationQuarterTurns,
     filterKey,
     createdAtMs,
+    cropCorners,
+    cropShapeKey,
+    contentDegrees,
+    isFlipped,
+    filterStrength,
   );
   @override
   bool operator ==(Object other) =>
@@ -1947,7 +2152,12 @@ class PageRow extends DataClass implements Insertable<PageRow> {
           other.sizeBytes == this.sizeBytes &&
           other.rotationQuarterTurns == this.rotationQuarterTurns &&
           other.filterKey == this.filterKey &&
-          other.createdAtMs == this.createdAtMs);
+          other.createdAtMs == this.createdAtMs &&
+          other.cropCorners == this.cropCorners &&
+          other.cropShapeKey == this.cropShapeKey &&
+          other.contentDegrees == this.contentDegrees &&
+          other.isFlipped == this.isFlipped &&
+          other.filterStrength == this.filterStrength);
 }
 
 class PagesCompanion extends UpdateCompanion<PageRow> {
@@ -1963,6 +2173,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
   final Value<int> rotationQuarterTurns;
   final Value<String> filterKey;
   final Value<int> createdAtMs;
+  final Value<String?> cropCorners;
+  final Value<String?> cropShapeKey;
+  final Value<double?> contentDegrees;
+  final Value<bool> isFlipped;
+  final Value<double> filterStrength;
   final Value<int> rowid;
   const PagesCompanion({
     this.id = const Value.absent(),
@@ -1977,6 +2192,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
     this.rotationQuarterTurns = const Value.absent(),
     this.filterKey = const Value.absent(),
     this.createdAtMs = const Value.absent(),
+    this.cropCorners = const Value.absent(),
+    this.cropShapeKey = const Value.absent(),
+    this.contentDegrees = const Value.absent(),
+    this.isFlipped = const Value.absent(),
+    this.filterStrength = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PagesCompanion.insert({
@@ -1992,6 +2212,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
     this.rotationQuarterTurns = const Value.absent(),
     this.filterKey = const Value.absent(),
     required int createdAtMs,
+    this.cropCorners = const Value.absent(),
+    this.cropShapeKey = const Value.absent(),
+    this.contentDegrees = const Value.absent(),
+    this.isFlipped = const Value.absent(),
+    this.filterStrength = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        documentId = Value(documentId),
@@ -2014,6 +2239,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
     Expression<int>? rotationQuarterTurns,
     Expression<String>? filterKey,
     Expression<int>? createdAtMs,
+    Expression<String>? cropCorners,
+    Expression<String>? cropShapeKey,
+    Expression<double>? contentDegrees,
+    Expression<bool>? isFlipped,
+    Expression<double>? filterStrength,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2030,6 +2260,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
         'rotation_quarter_turns': rotationQuarterTurns,
       if (filterKey != null) 'filter_key': filterKey,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (cropCorners != null) 'crop_corners': cropCorners,
+      if (cropShapeKey != null) 'crop_shape_key': cropShapeKey,
+      if (contentDegrees != null) 'content_degrees': contentDegrees,
+      if (isFlipped != null) 'is_flipped': isFlipped,
+      if (filterStrength != null) 'filter_strength': filterStrength,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2047,6 +2282,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
     Value<int>? rotationQuarterTurns,
     Value<String>? filterKey,
     Value<int>? createdAtMs,
+    Value<String?>? cropCorners,
+    Value<String?>? cropShapeKey,
+    Value<double?>? contentDegrees,
+    Value<bool>? isFlipped,
+    Value<double>? filterStrength,
     Value<int>? rowid,
   }) {
     return PagesCompanion(
@@ -2062,6 +2302,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
       rotationQuarterTurns: rotationQuarterTurns ?? this.rotationQuarterTurns,
       filterKey: filterKey ?? this.filterKey,
       createdAtMs: createdAtMs ?? this.createdAtMs,
+      cropCorners: cropCorners ?? this.cropCorners,
+      cropShapeKey: cropShapeKey ?? this.cropShapeKey,
+      contentDegrees: contentDegrees ?? this.contentDegrees,
+      isFlipped: isFlipped ?? this.isFlipped,
+      filterStrength: filterStrength ?? this.filterStrength,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2105,6 +2350,21 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
     if (createdAtMs.present) {
       map['created_at_ms'] = Variable<int>(createdAtMs.value);
     }
+    if (cropCorners.present) {
+      map['crop_corners'] = Variable<String>(cropCorners.value);
+    }
+    if (cropShapeKey.present) {
+      map['crop_shape_key'] = Variable<String>(cropShapeKey.value);
+    }
+    if (contentDegrees.present) {
+      map['content_degrees'] = Variable<double>(contentDegrees.value);
+    }
+    if (isFlipped.present) {
+      map['is_flipped'] = Variable<bool>(isFlipped.value);
+    }
+    if (filterStrength.present) {
+      map['filter_strength'] = Variable<double>(filterStrength.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2126,6 +2386,11 @@ class PagesCompanion extends UpdateCompanion<PageRow> {
           ..write('rotationQuarterTurns: $rotationQuarterTurns, ')
           ..write('filterKey: $filterKey, ')
           ..write('createdAtMs: $createdAtMs, ')
+          ..write('cropCorners: $cropCorners, ')
+          ..write('cropShapeKey: $cropShapeKey, ')
+          ..write('contentDegrees: $contentDegrees, ')
+          ..write('isFlipped: $isFlipped, ')
+          ..write('filterStrength: $filterStrength, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4169,6 +4434,11 @@ typedef $$PagesTableCreateCompanionBuilder =
       Value<int> rotationQuarterTurns,
       Value<String> filterKey,
       required int createdAtMs,
+      Value<String?> cropCorners,
+      Value<String?> cropShapeKey,
+      Value<double?> contentDegrees,
+      Value<bool> isFlipped,
+      Value<double> filterStrength,
       Value<int> rowid,
     });
 typedef $$PagesTableUpdateCompanionBuilder =
@@ -4185,6 +4455,11 @@ typedef $$PagesTableUpdateCompanionBuilder =
       Value<int> rotationQuarterTurns,
       Value<String> filterKey,
       Value<int> createdAtMs,
+      Value<String?> cropCorners,
+      Value<String?> cropShapeKey,
+      Value<double?> contentDegrees,
+      Value<bool> isFlipped,
+      Value<double> filterStrength,
       Value<int> rowid,
     });
 
@@ -4270,6 +4545,31 @@ class $$PagesTableFilterComposer extends Composer<_$AppDatabase, $PagesTable> {
 
   ColumnFilters<int> get createdAtMs => $composableBuilder(
     column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cropCorners => $composableBuilder(
+    column: $table.cropCorners,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cropShapeKey => $composableBuilder(
+    column: $table.cropShapeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get contentDegrees => $composableBuilder(
+    column: $table.contentDegrees,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFlipped => $composableBuilder(
+    column: $table.isFlipped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get filterStrength => $composableBuilder(
+    column: $table.filterStrength,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4361,6 +4661,31 @@ class $$PagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cropCorners => $composableBuilder(
+    column: $table.cropCorners,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cropShapeKey => $composableBuilder(
+    column: $table.cropShapeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get contentDegrees => $composableBuilder(
+    column: $table.contentDegrees,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFlipped => $composableBuilder(
+    column: $table.isFlipped,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get filterStrength => $composableBuilder(
+    column: $table.filterStrength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4437,6 +4762,29 @@ class $$PagesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get cropCorners => $composableBuilder(
+    column: $table.cropCorners,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cropShapeKey => $composableBuilder(
+    column: $table.cropShapeKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get contentDegrees => $composableBuilder(
+    column: $table.contentDegrees,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isFlipped =>
+      $composableBuilder(column: $table.isFlipped, builder: (column) => column);
+
+  GeneratedColumn<double> get filterStrength => $composableBuilder(
+    column: $table.filterStrength,
+    builder: (column) => column,
+  );
+
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -4501,6 +4849,11 @@ class $$PagesTableTableManager
                 Value<int> rotationQuarterTurns = const Value.absent(),
                 Value<String> filterKey = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
+                Value<String?> cropCorners = const Value.absent(),
+                Value<String?> cropShapeKey = const Value.absent(),
+                Value<double?> contentDegrees = const Value.absent(),
+                Value<bool> isFlipped = const Value.absent(),
+                Value<double> filterStrength = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PagesCompanion(
                 id: id,
@@ -4515,6 +4868,11 @@ class $$PagesTableTableManager
                 rotationQuarterTurns: rotationQuarterTurns,
                 filterKey: filterKey,
                 createdAtMs: createdAtMs,
+                cropCorners: cropCorners,
+                cropShapeKey: cropShapeKey,
+                contentDegrees: contentDegrees,
+                isFlipped: isFlipped,
+                filterStrength: filterStrength,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4531,6 +4889,11 @@ class $$PagesTableTableManager
                 Value<int> rotationQuarterTurns = const Value.absent(),
                 Value<String> filterKey = const Value.absent(),
                 required int createdAtMs,
+                Value<String?> cropCorners = const Value.absent(),
+                Value<String?> cropShapeKey = const Value.absent(),
+                Value<double?> contentDegrees = const Value.absent(),
+                Value<bool> isFlipped = const Value.absent(),
+                Value<double> filterStrength = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PagesCompanion.insert(
                 id: id,
@@ -4545,6 +4908,11 @@ class $$PagesTableTableManager
                 rotationQuarterTurns: rotationQuarterTurns,
                 filterKey: filterKey,
                 createdAtMs: createdAtMs,
+                cropCorners: cropCorners,
+                cropShapeKey: cropShapeKey,
+                contentDegrees: contentDegrees,
+                isFlipped: isFlipped,
+                filterStrength: filterStrength,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

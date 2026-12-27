@@ -30,6 +30,16 @@ class Pages extends Table {
       text().withDefault(const Constant<String>('original'))();
   IntColumn get createdAtMs => integer()();
 
+  // Since schema 3: how the page is made again from its original.
+  TextColumn get cropCorners => text().nullable()();
+  TextColumn get cropShapeKey => text().nullable()();
+  RealColumn get contentDegrees => real().nullable()();
+  BoolColumn get isFlipped =>
+      boolean().withDefault(const Constant<bool>(false))();
+  RealColumn get filterStrength => real()
+      .withDefault(const Constant<double>(1))
+      .check(filterStrength.isBetweenValues(0, 1))();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 

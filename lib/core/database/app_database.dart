@@ -20,7 +20,7 @@ import 'tables/tags_table.dart';
 part 'app_database.g.dart';
 
 /// Current relational schema version.
-const int kAppSchemaVersion = 2;
+const int kAppSchemaVersion = 3;
 
 /// Central Drift database for Doc Scanner metadata and relational integrity.
 ///
@@ -70,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   bool _openedSuccessfully = false;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   Future<void> close() async {
@@ -98,6 +98,13 @@ class AppDatabase extends _$AppDatabase {
       await stepByStep(
         from1To2: (Migrator migrator, Schema2 schema) async {
           await migrator.createTable(schema.appSettings);
+        },
+        from2To3: (Migrator migrator, Schema3 schema) async {
+          await migrator.addColumn(schema.pages, schema.pages.cropCorners);
+          await migrator.addColumn(schema.pages, schema.pages.cropShapeKey);
+          await migrator.addColumn(schema.pages, schema.pages.contentDegrees);
+          await migrator.addColumn(schema.pages, schema.pages.isFlipped);
+          await migrator.addColumn(schema.pages, schema.pages.filterStrength);
         },
       )(m, from, to);
     },

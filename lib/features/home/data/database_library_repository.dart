@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/tags_dao_helper.dart';
 import '../../../core/database/database_models.dart';
+import '../../../core/database/page_row_edits.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/models/scan_document.dart';
@@ -126,6 +127,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
       sizeBytes: row.sizeBytes,
       rotationQuarterTurns: row.rotationQuarterTurns,
       filterKey: row.filterKey,
+      edits: pageEditsOf(row),
       createdAtMs: row.createdAtMs,
     );
   }
@@ -797,6 +799,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
           sizeBytes: origBytes + procBytes,
           rotationQuarterTurns: page.rotationQuarterTurns,
           filterKey: page.filterKey,
+          edits: page.edits,
         ),
       );
     }

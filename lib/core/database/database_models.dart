@@ -1,3 +1,5 @@
+import '../models/page_edits.dart';
+
 /// Core database clock callback returning UTC milliseconds since epoch.
 typedef ClockMs = int Function();
 
@@ -72,6 +74,7 @@ class NewPageInput {
     this.sizeBytes = 0,
     this.rotationQuarterTurns = 0,
     this.filterKey = 'original',
+    this.edits = PageEdits.none,
   });
 
   final String originalRelPath;
@@ -82,6 +85,7 @@ class NewPageInput {
   final int sizeBytes;
   final int rotationQuarterTurns;
   final String filterKey;
+  final PageEdits edits;
 }
 
 /// Typed outcome for create/rename writes that check active-scope uniqueness.

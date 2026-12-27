@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_models.dart';
+import '../../../core/database/page_row_edits.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/storage/vault.dart';
@@ -123,6 +124,7 @@ class DatabaseLibraryOps {
         sizeBytes: pageBytes,
         rotationQuarterTurns: srcPage.rotationQuarterTurns,
         filterKey: srcPage.filterKey,
+        edits: pageEditsOf(srcPage),
       ),
       dupCopy: DuplicatePageCopy(
         sourcePageId: srcPage.id,

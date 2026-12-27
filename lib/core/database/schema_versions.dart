@@ -552,8 +552,255 @@ i1.GeneratedColumn<int> _column_32(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    folders,
+    documents,
+    pages,
+    tags,
+    documentTags,
+    appSettings,
+    idxFoldersActiveName,
+    idxDocsActiveFolderMod,
+    idxDocsActiveFavMod,
+    idxDocsActiveTitle,
+    idxDocsActiveOpened,
+    idxDocsActiveSize,
+    idxDocsActivePages,
+    idxDocTagsTagDoc,
+  ];
+  late final Shape0 folders = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'folders',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 documents = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'documents',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_5,
+        _column_6,
+        _column_16,
+        _column_7,
+        _column_17,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 pages = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'pages',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'UNIQUE (document_id, page_index)',
+      ],
+      columns: [
+        _column_0,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_5,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 tags = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_0, _column_1, _column_28, _column_3, _column_5],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 documentTags = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'document_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (document_id, tag_id)'],
+      columns: [_column_18, _column_29],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 appSettings = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY ("key")'],
+      columns: [_column_30, _column_31, _column_32],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index idxFoldersActiveName = i1.Index(
+    'idx_folders_active_name',
+    'CREATE INDEX idx_folders_active_name ON folders (deleted_at_ms, name_key)',
+  );
+  final i1.Index idxDocsActiveFolderMod = i1.Index(
+    'idx_docs_active_folder_mod',
+    'CREATE INDEX idx_docs_active_folder_mod ON documents (deleted_at_ms, folder_id, modified_at_ms)',
+  );
+  final i1.Index idxDocsActiveFavMod = i1.Index(
+    'idx_docs_active_fav_mod',
+    'CREATE INDEX idx_docs_active_fav_mod ON documents (deleted_at_ms, is_favorite, modified_at_ms)',
+  );
+  final i1.Index idxDocsActiveTitle = i1.Index(
+    'idx_docs_active_title',
+    'CREATE INDEX idx_docs_active_title ON documents (deleted_at_ms, title_key)',
+  );
+  final i1.Index idxDocsActiveOpened = i1.Index(
+    'idx_docs_active_opened',
+    'CREATE INDEX idx_docs_active_opened ON documents (deleted_at_ms, last_opened_at_ms)',
+  );
+  final i1.Index idxDocsActiveSize = i1.Index(
+    'idx_docs_active_size',
+    'CREATE INDEX idx_docs_active_size ON documents (deleted_at_ms, size_bytes)',
+  );
+  final i1.Index idxDocsActivePages = i1.Index(
+    'idx_docs_active_pages',
+    'CREATE INDEX idx_docs_active_pages ON documents (deleted_at_ms, page_count)',
+  );
+  final i1.Index idxDocTagsTagDoc = i1.Index(
+    'idx_doc_tags_tag_doc',
+    'CREATE INDEX idx_doc_tags_tag_doc ON document_tags (tag_id, document_id)',
+  );
+}
+
+class Shape6 extends i0.VersionedTable {
+  Shape6({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get documentId =>
+      columnsByName['document_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get pageIndex =>
+      columnsByName['page_index']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get originalRelPath =>
+      columnsByName['original_rel_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get processedRelPath =>
+      columnsByName['processed_rel_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get thumbRelPath =>
+      columnsByName['thumb_rel_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get widthPx =>
+      columnsByName['width_px']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get heightPx =>
+      columnsByName['height_px']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get sizeBytes =>
+      columnsByName['size_bytes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rotationQuarterTurns =>
+      columnsByName['rotation_quarter_turns']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get filterKey =>
+      columnsByName['filter_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAtMs =>
+      columnsByName['created_at_ms']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get cropCorners =>
+      columnsByName['crop_corners']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cropShapeKey =>
+      columnsByName['crop_shape_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get contentDegrees =>
+      columnsByName['content_degrees']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get isFlipped =>
+      columnsByName['is_flipped']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get filterStrength =>
+      columnsByName['filter_strength']! as i1.GeneratedColumn<double>;
+}
+
+i1.GeneratedColumn<String> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'crop_corners',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_34(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'crop_shape_key',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<double> _column_35(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'content_degrees',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_36(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'is_flipped',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_flipped IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<double> _column_37(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'filter_strength',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints:
+          'NOT NULL DEFAULT 1.0 CHECK (filter_strength BETWEEN 0.0 AND 1.0)',
+      defaultValue: const i1.CustomExpression('1.0'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -562,6 +809,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -570,6 +822,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );
