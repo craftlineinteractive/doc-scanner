@@ -91,6 +91,26 @@ class PagesDao extends DatabaseAccessor<AppDatabase> with _$PagesDaoMixin {
         .get();
   }
 
+  /// First page of [documentId], or `null` when it has none.
+  Future<PageRow?> firstPage(String documentId) {
+    return (select(pages)
+          ..where(($PagesTable t) => t.documentId.equals(documentId))
+          ..orderBy(<OrderingTerm Function($PagesTable)>[
+            ($PagesTable t) => OrderingTerm.asc(t.pageIndex),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Records the thumbnail of [pageId]. The document does not count as
+  /// changed by this.
+  Future<void> setThumbnail(String pageId, String thumbRelPath) async {
+    assertValidPageRelPaths(thumbRelPath: thumbRelPath);
+    await (update(pages)..where(($PagesTable t) => t.id.equals(pageId))).write(
+      PagesCompanion(thumbRelPath: Value<String?>(thumbRelPath)),
+    );
+  }
+
   /// Reorders all pages of [documentId] using a positive two-pass offset
   /// (`+ 1000000`) inside a single transaction to satisfy both
   /// `CHECK (page_index >= 0)` and `UNIQUE (document_id, page_index)`.

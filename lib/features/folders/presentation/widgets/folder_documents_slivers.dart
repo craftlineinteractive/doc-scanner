@@ -16,6 +16,7 @@ import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/cards/document_grid_card.dart';
 import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../library/presentation/widgets/document_thumbnail.dart';
 import '../../../home/application/home_providers.dart';
 import '../../../home/domain/sort_option.dart';
 import '../../../settings/application/date_formatter_provider.dart';
@@ -162,9 +163,13 @@ class FolderDocumentsSliver extends ConsumerWidget {
               onFavoriteTap: onFavoriteTap == null
                   ? null
                   : () => onFavoriteTap!(doc),
-              thumbnail: MockDocumentPage(
-                variant: doc.thumbnailVariant,
-                showPdfBadge: true,
+              thumbnail: DocumentThumbnail(
+                documentId: doc.id,
+                modifiedAt: doc.modifiedAt,
+                placeholder: MockDocumentPage(
+                  variant: doc.thumbnailVariant,
+                  showPdfBadge: true,
+                ),
               ),
               onTap: () async {
                 if (isSelecting) {
@@ -223,9 +228,13 @@ class FolderDocumentsSliver extends ConsumerWidget {
             hideThumbnail: hideThumb,
             variant: doc.thumbnailVariant,
             tags: docTags,
-            thumbnail: MockDocumentPage(
-              variant: doc.thumbnailVariant,
-              showPdfBadge: true,
+            thumbnail: DocumentThumbnail(
+              documentId: doc.id,
+              modifiedAt: doc.modifiedAt,
+              placeholder: MockDocumentPage(
+                variant: doc.thumbnailVariant,
+                showPdfBadge: true,
+              ),
             ),
             onTap: () async {
               if (isSelecting) {

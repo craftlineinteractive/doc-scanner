@@ -10,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/text_action_button.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../library/presentation/widgets/document_thumbnail.dart';
 import '../../../app_lock/application/app_lock_providers.dart';
 import '../../../app_lock/domain/document_lock_rules.dart';
 import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
@@ -98,9 +99,13 @@ class HomeFavouritesRow extends ConsumerWidget {
                                         iconSize: 22,
                                       ),
                                     )
-                                  : MockDocumentPage(
-                                      variant: doc.thumbnailVariant,
-                                      showBorder: true,
+                                  : DocumentThumbnail(
+                                      documentId: doc.id,
+                                      modifiedAt: doc.modifiedAt,
+                                      placeholder: MockDocumentPage(
+                                        variant: doc.thumbnailVariant,
+                                        showBorder: true,
+                                      ),
                                     ),
                             ),
                             Positioned(

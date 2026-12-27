@@ -16,6 +16,7 @@ import '../../../../core/widgets/cards/document_list_card.dart';
 import '../../../../core/widgets/chips/count_badge.dart';
 import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../library/presentation/widgets/document_thumbnail.dart';
 import '../../../app_lock/application/app_lock_providers.dart';
 import '../../../app_lock/domain/document_lock_rules.dart';
 import '../../../app_lock/presentation/utils/document_unlock_gate.dart';
@@ -236,9 +237,13 @@ class HomeDocumentsSection extends ConsumerWidget {
                 isSelected: isSelected,
                 hideThumbnail: hideThumb,
                 tags: _docTags(doc),
-                thumbnail: MockDocumentPage(
-                  variant: doc.thumbnailVariant,
-                  showPdfBadge: true,
+                thumbnail: DocumentThumbnail(
+                  documentId: doc.id,
+                  modifiedAt: doc.modifiedAt,
+                  placeholder: MockDocumentPage(
+                    variant: doc.thumbnailVariant,
+                    showPdfBadge: true,
+                  ),
                 ),
                 onTap: () async {
                   if (isSelecting) {
@@ -297,9 +302,13 @@ class HomeDocumentsSection extends ConsumerWidget {
                 hideThumbnail: hideThumb,
                 variant: doc.thumbnailVariant,
                 tags: _docTags(doc),
-                thumbnail: MockDocumentPage(
-                  variant: doc.thumbnailVariant,
-                  showPdfBadge: true,
+                thumbnail: DocumentThumbnail(
+                  documentId: doc.id,
+                  modifiedAt: doc.modifiedAt,
+                  placeholder: MockDocumentPage(
+                    variant: doc.thumbnailVariant,
+                    showPdfBadge: true,
+                  ),
                 ),
                 onTap: () async {
                   if (isSelecting) {

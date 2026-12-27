@@ -11,6 +11,8 @@ import '../../core/utils/clock_provider.dart';
 import '../../core/utils/serial_write_queue.dart';
 import '../../features/home/application/home_providers.dart';
 import '../../features/home/data/database_library_repository.dart';
+import '../../features/library/application/thumbnail_provider.dart';
+import '../../features/library/data/database_thumbnail_repository.dart';
 import '../../features/settings/application/settings_coordinator.dart';
 import '../../features/settings/data/database_settings_store.dart';
 import '../../features/system_states/application/network_providers.dart';
@@ -22,6 +24,7 @@ import '../../features/tags/data/database_tags_repository.dart';
 import '../../features/trash/application/trash_providers.dart';
 import '../../features/trash/data/database_trash_repository.dart';
 import '../bootstrap.dart';
+import 'scan_engine_provider.dart';
 import 'vault_providers.dart';
 
 /// Single composition-root registry mapping domain interfaces to real
@@ -95,6 +98,13 @@ List<Override> productionOverrides(AppBootstrapResult result) {
       ref.onDispose(repo.dispose);
       return repo;
     }),
+    thumbnailRepositoryProvider.overrideWith(
+      (Ref ref) => DatabaseThumbnailRepository(
+        db: ref.watch(appDatabaseProvider),
+        vault: () => ref.read(vaultProvider.future),
+        engine: ref.watch(scanEngineProvider),
+      ),
+    ),
     productionTagsRepositoryProvider.overrideWith((Ref ref) {
       final DatabaseTagsRepository repo = DatabaseTagsRepository(
         db: ref.watch(appDatabaseProvider),

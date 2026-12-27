@@ -7,6 +7,7 @@ import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/utils/text_highlight.dart';
 import '../../../../core/widgets/chips/status_chip.dart';
 import '../../../../core/widgets/mock/mock_document_page.dart';
+import '../../../library/presentation/widgets/document_thumbnail.dart';
 import '../../../app_lock/presentation/widgets/locked_document_placeholder.dart';
 import '../../domain/search_result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,9 +81,13 @@ class SearchResultCard extends ConsumerWidget {
                         height: 54,
                         child: hideThumbnail
                             ? const LockedDocumentPlaceholder(iconSize: 20)
-                            : MockDocumentPage(
-                                variant: result.variant,
-                                showPdfBadge: true,
+                            : DocumentThumbnail(
+                                documentId: result.id,
+                                modifiedAt: result.modifiedAt,
+                                placeholder: MockDocumentPage(
+                                  variant: result.variant,
+                                  showPdfBadge: true,
+                                ),
                               ),
                       ),
                     const SizedBox(width: AppSpacing.md),
