@@ -97,6 +97,8 @@ Future<FlatPage> flattenPage(
       ),
       _ => flat,
     };
+    // A whole photo has no page border to clean.
+    if (!_isWhole(corners, w, h)) cleanBorder(flat.data, flat.cols, flat.rows);
     await _applyLook(flat, request.look, checkpoint, scope);
     laps.add('look');
     final Uint8List jpeg = encodeJpeg(flat, request.target.quality);
@@ -125,12 +127,7 @@ PageProportions _shapeOf(
   double? focal,
 ) {
   // The whole photo is not a page of a standard size.
-  final bool whole = List<bool>.generate(4, (int i) {
-    final double x = i == 1 || i == 2 ? width : 0, y = i > 1 ? height : 0;
-    return (corners[i].x - x).abs() < width * 0.005 &&
-        (corners[i].y - y).abs() < height * 0.005;
-  }).every((bool near) => near);
-  final PageProportions found = whole
+  final PageProportions found = _isWhole(corners, width, height)
       ? PageProportions(width / height, measured: width / height)
       : pageProportions(corners, width, height, focal: focal);
   return switch (shape) {
@@ -141,6 +138,14 @@ PageProportions _shapeOf(
     ),
   };
 }
+
+/// The corners are those of the photo itself.
+bool _isWhole(List<PagePoint> corners, double width, double height) =>
+    List<bool>.generate(4, (int i) {
+      final double x = i == 1 || i == 2 ? width : 0, y = i > 1 ? height : 0;
+      return (corners[i].x - x).abs() < width * 0.005 &&
+          (corners[i].y - y).abs() < height * 0.005;
+    }).every((bool near) => near);
 
 /// Fine print would flicker when pixels are skipped, so it is softened by as
 /// much as the page shrinks.

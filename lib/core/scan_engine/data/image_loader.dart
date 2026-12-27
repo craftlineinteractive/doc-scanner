@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dartcv4/dartcv.dart' as cv;
 
+import '../domain/crop/border_cleaner.dart';
 import '../domain/crop/corner_editor.dart';
 import '../domain/crop/crop_geometry.dart';
 import '../domain/crop/flatten_request.dart';
