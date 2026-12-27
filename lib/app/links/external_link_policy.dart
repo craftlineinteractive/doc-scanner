@@ -101,6 +101,7 @@ const Map<String, ExternalLinkPolicy> kExternalLinkPolicies =
       AppRoutes.onboarding: _home,
       AppRoutes.permissions: _home,
       AppRoutes.signIn: _home,
+      AppRoutes.proStart: _home,
       AppRoutes.camera: _home,
       AppRoutes.adjust: _home,
       AppRoutes.adjustShort: _home,
@@ -136,6 +137,7 @@ const Set<String> kLinkFirstRunRoutes = <String>{
   AppRoutes.onboarding,
   AppRoutes.permissions,
   AppRoutes.signIn,
+  AppRoutes.proStart,
 };
 
 /// Screens that can hold unsaved work. A link waits until they are closed.

@@ -7,6 +7,7 @@ class HomeSectionConfig {
     required this.favouriteDocuments,
     required this.recentDocuments,
     required this.recentOnHomeCount,
+    this.hasCard = false,
   });
 
   final bool toolsShortcut;
@@ -14,6 +15,9 @@ class HomeSectionConfig {
   final bool favouriteDocuments;
   final bool recentDocuments;
   final int recentOnHomeCount;
+
+  /// A card about a feature stands on top.
+  final bool hasCard;
 }
 
 /// Pure function returning ordered Home sections driven by Settings toggles.
@@ -22,7 +26,7 @@ List<HomeSectionType> buildHomeSections({
   required int favouriteCount,
 }) {
   final List<HomeSectionType> sections = <HomeSectionType>[
-    HomeSectionType.banner,
+    if (config.hasCard) HomeSectionType.banner,
   ];
   if (config.toolsShortcut) {
     sections.add(HomeSectionType.tools);

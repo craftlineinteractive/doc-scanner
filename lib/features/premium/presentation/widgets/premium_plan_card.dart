@@ -115,32 +115,42 @@ class PremiumPlanCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
 
-                // Pricing column
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Row(
+                // Pricing column; very large text must not push the title out.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 92),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
                       children: <Widget>[
-                        Text(
-                          plan.price,
-                          style: AppTypography.headlineSm.copyWith(color: fg),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: <Widget>[
+                            Text(
+                              plan.price,
+                              style: AppTypography.headlineSm.copyWith(
+                                color: fg,
+                              ),
+                            ),
+                            if (plan.periodLabel.isNotEmpty)
+                              Text(
+                                plan.periodLabel,
+                                style: AppTypography.bodySm.copyWith(
+                                  color: quiet,
+                                ),
+                              ),
+                          ],
                         ),
-                        if (plan.periodLabel.isNotEmpty)
-                          Text(
-                            plan.periodLabel,
-                            style: AppTypography.bodySm.copyWith(color: quiet),
-                          ),
+                        Text(
+                          plan.subtext,
+                          style: AppTypography.bodySm.copyWith(color: quiet),
+                        ),
                       ],
                     ),
-                    Text(
-                      plan.subtext,
-                      style: AppTypography.bodySm.copyWith(color: quiet),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

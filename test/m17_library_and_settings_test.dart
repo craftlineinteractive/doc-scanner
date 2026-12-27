@@ -129,7 +129,6 @@ void main() {
         favouriteCount: 2,
       );
       expect(defaultSections, <HomeSectionType>[
-        HomeSectionType.banner,
         HomeSectionType.tools,
         HomeSectionType.folders,
         HomeSectionType.documents,
@@ -142,6 +141,7 @@ void main() {
           favouriteDocuments: true,
           recentDocuments: true,
           recentOnHomeCount: 50,
+          hasCard: true,
         ),
         favouriteCount: 2,
       );

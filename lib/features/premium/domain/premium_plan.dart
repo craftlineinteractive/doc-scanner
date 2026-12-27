@@ -1,3 +1,15 @@
+/// 8 Premium features highlighted in the paywall 2-column checklist.
+const List<String> proFeatures = <String>[
+  'No ads',
+  'Unlimited OCR',
+  'All OCR languages',
+  'Cloud backup',
+  'Advanced filters',
+  'Batch export',
+  'Password PDF',
+  'Premium themes',
+];
+
 /// The three subscription plans available in Doc Scanner Pro.
 enum PremiumPlan {
   yearly,

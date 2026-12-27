@@ -95,6 +95,7 @@ const List<AppRouteSpec> kAllAppRoutes = <AppRouteSpec>[
   AppRouteSpec('settings', AppRoutes.settings, AppRouteKind.screen, 'Drawer Settings, Camera settings panel'),
   AppRouteSpec('themes', AppRoutes.themes, AppRouteKind.screen, 'Settings -> Accent Theme'),
   AppRouteSpec('premium', AppRoutes.premium, AppRouteKind.screen, 'Home PRO pill, Drawer Upgrade, Export/Theme/PDF gate'),
+  AppRouteSpec('proStart', AppRoutes.proStart, AppRouteKind.screen, 'After the first steps, once'),
   AppRouteSpec('pdfSettings', AppRoutes.pdfSettings, AppRouteKind.screen, 'Settings -> PDF Settings'),
   AppRouteSpec('savedEmails', AppRoutes.savedEmails, AppRouteKind.screen, 'Settings Saved Emails, ToEmailSheet'),
   AppRouteSpec('appLanguage', AppRoutes.appLanguage, AppRouteKind.screen, 'Settings -> App Language'),

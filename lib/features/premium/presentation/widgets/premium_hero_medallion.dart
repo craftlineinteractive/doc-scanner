@@ -7,7 +7,9 @@ import '../../../../core/theme/app_typography.dart';
 
 /// Glowing Crown Hero Medallion header for Doc Scanner Pro paywall.
 class PremiumHeroMedallion extends StatelessWidget {
-  const PremiumHeroMedallion({super.key});
+  const PremiumHeroMedallion({super.key, this.title = 'Doc Scanner Pro'});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class PremiumHeroMedallion extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Doc Scanner Pro',
+          title,
           style: AppTypography.headlineXl.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),

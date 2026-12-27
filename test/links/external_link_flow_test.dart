@@ -100,6 +100,7 @@ List<Override> _flags({bool done = false, bool readFailed = false}) =>
     <Override>[
       initialFirstFrameSettingsProvider.overrideWithValue(<String, String>{
         if (done) SettingKeys.firstRunOnboardingDone: 'true',
+        if (done) SettingKeys.firstRunProStartShown: 'true',
       }),
       initialFirstRunReadFailedProvider.overrideWithValue(readFailed),
     ];
@@ -163,6 +164,10 @@ void main() {
       expect(_stack(tester).last, AppRoutes.signIn);
       expect(find.byType(TrashScreen), findsNothing);
       await tester.tap(find.text('Skip for now'));
+      await _settle(tester);
+      expect(_stack(tester), <String>[AppRoutes.proStart]);
+      expect(find.byType(TrashScreen), findsNothing);
+      await tester.tap(find.text('Skip'));
       await _settle(tester);
       expect(_stack(tester), <String>[AppRoutes.home, AppRoutes.trash]);
 

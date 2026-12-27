@@ -14,6 +14,8 @@ import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/permission_denied_view.dart';
 import '../../../../core/widgets/camera/portrait_lock.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
+import '../../../guide/application/guide_provider.dart';
+import '../../../guide/domain/guide_rules.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
 import '../../../../core/widgets/buttons/icon_circle_button.dart';
@@ -238,6 +240,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       ref.read(captureModesProvider).joinCard(front, back),
     );
     if (!mounted) return;
+    ref.read(guideProvider.notifier).markDone(HomeCard.idCard);
     if (!joined) {
       showAppSnackbar(
         context: context,
@@ -257,6 +260,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           'Separating the pages...',
           ref.read(captureModesProvider).splitBook(id),
         );
+        if (mounted) {
+          ref.read(guideProvider.notifier).markDone(HomeCard.book);
+        }
     }
   }
 
@@ -303,6 +309,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       );
       return;
     }
+    ref.read(guideProvider.notifier).markDone(HomeCard.signature);
     ref
         .read(exportControllerProvider.notifier)
         .freezeState(ExportSuccess(saved));

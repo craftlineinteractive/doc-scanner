@@ -14,6 +14,7 @@ const Map<String, String> _expected = <String, String>{
   'onboarding': 'notAllowed',
   'permissions': 'notAllowed',
   'signIn': 'notAllowed',
+  'proStart': 'notAllowed',
   'search': AppRoutes.search,
   'home': 'home',
   'homeEmpty': 'notAllowed',

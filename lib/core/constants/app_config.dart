@@ -23,7 +23,8 @@ abstract final class AppConfig {
   /// PLACEHOLDER support address. Replace before release.
   static const String supportEmail = 'support@example.com';
 
-  /// PLACEHOLDER URLs. Replace with production domain before release.
+  /// PLACEHOLDER URLs. Replace with production domain before release. Until
+  /// then every link to them opens the legal pages inside the app.
   static const String websiteUrl = 'https://example.com/docscanner';
   static const String privacyPolicyUrl = 'https://example.com/docscanner/privacy';
   static const String termsUrl = 'https://example.com/docscanner/terms';

@@ -8,6 +8,8 @@ import '../../../core/models/scan_folder.dart';
 import '../../../core/theme/folder_style_tokens.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/name_validator.dart';
+import '../../guide/application/guide_provider.dart';
+import '../../guide/domain/guide_rules.dart';
 import '../../import_export/domain/import_rules.dart';
 import '../../tags/domain/tag_rules.dart';
 import '../../trash/domain/trash_item.dart';
@@ -196,6 +198,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
     required String categoryColorKey,
     required IconData icon,
   }) {
+    ref.read(guideProvider.notifier).markDone(HomeCard.folders);
     final String iconKey = FolderStyleTokens.keyForIcon(icon);
     final SyncLibraryRepository? sync = _sync;
     if (sync != null) {

@@ -7,6 +7,8 @@ import 'package:docscanner/features/camera/application/camera_settings_provider.
 import 'package:docscanner/features/camera/application/flash_mode.dart';
 import 'package:docscanner/features/camera/application/flash_provider.dart';
 import 'package:docscanner/features/export/application/export_options_provider.dart';
+import 'package:docscanner/features/guide/application/guide_provider.dart';
+import 'package:docscanner/features/guide/domain/guide_rules.dart';
 import 'package:docscanner/features/home/application/home_providers.dart';
 import 'package:docscanner/features/home/application/sort_providers.dart';
 import 'package:docscanner/features/home/domain/sort_option.dart';
@@ -423,6 +425,39 @@ final Map<String, _Case> _cases = <String, _Case>{
     fallback: false,
     changed: true,
     stored: 'true',
+  ),
+  SettingKeys.firstRunProStartShown: (
+    edit: (ProviderContainer c) =>
+        c.read(guideProvider.notifier).markProStartShown(),
+    read: (ProviderContainer c) => c.read(guideProvider).isProStartShown,
+    fallback: false,
+    changed: true,
+    stored: 'true',
+  ),
+  SettingKeys.guideOpenings: (
+    edit: (ProviderContainer c) => c.read(guideProvider.notifier).noteOpening(),
+    read: (ProviderContainer c) => c.read(guideProvider).openings,
+    fallback: 0,
+    changed: 1,
+    stored: '1',
+  ),
+  SettingKeys.guideCardsDone: (
+    edit: (ProviderContainer c) =>
+        c.read(guideProvider.notifier).markDone(HomeCard.book),
+    read: (ProviderContainer c) => c.read(guideProvider).done,
+    fallback: <HomeCard>{},
+    changed: <HomeCard>{HomeCard.book},
+    stored: '["book"]',
+  ),
+  SettingKeys.guidePopupAtMs: (
+    edit: (ProviderContainer c) => c
+        .read(guideProvider.notifier)
+        .notePopup(DateTime.fromMillisecondsSinceEpoch(1000000)),
+    read: (ProviderContainer c) =>
+        c.read(guideProvider).popupAt?.millisecondsSinceEpoch ?? 0,
+    fallback: 0,
+    changed: 1000000,
+    stored: '1000000',
   ),
   SettingKeys.firstRunSignInHandled: (
     edit: (ProviderContainer c) =>

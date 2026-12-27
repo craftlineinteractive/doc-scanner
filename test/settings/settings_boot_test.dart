@@ -85,9 +85,24 @@ void main() {
       expect(
         await landing(
           tester,
-          boot: <String, String>{SettingKeys.firstRunOnboardingDone: 'true'},
+          boot: <String, String>{
+            SettingKeys.firstRunOnboardingDone: 'true',
+            SettingKeys.firstRunProStartShown: 'true',
+          },
         ),
         AppRoutes.home,
+      );
+    });
+
+    testWidgets('closed before the Pro screen: it comes once more', (
+      WidgetTester tester,
+    ) async {
+      expect(
+        await landing(
+          tester,
+          boot: <String, String>{SettingKeys.firstRunOnboardingDone: 'true'},
+        ),
+        AppRoutes.proStart,
       );
     });
 

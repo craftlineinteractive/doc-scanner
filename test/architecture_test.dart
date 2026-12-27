@@ -16,7 +16,6 @@ const Set<String> _allowedPresentationDataImports = <String>{
   'lib/features/pdf_tools/presentation/screens/pdf_tools_hub_screen.dart', // remove as logic is built
   'lib/features/pdf_tools/presentation/sheets/pdf_toolkit_drawer.dart', // remove as logic is built
   'lib/features/premium/presentation/screens/premium_screen.dart', // remove as logic is built
-  'lib/features/premium/presentation/widgets/premium_features_card.dart', // remove as logic is built
 };
 
 /// Explicit application files temporarily importing concrete `data/` classes.

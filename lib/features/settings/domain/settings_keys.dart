@@ -77,8 +77,13 @@ abstract final class SettingKeys {
   static const String firstRunOnboardingDone = 'first_run.onboarding_done';
   static const String firstRunPermissionsHandled = 'first_run.permissions_handled';
   static const String firstRunSignInHandled = 'first_run.sign_in_handled';
+  static const String firstRunProStartShown = 'first_run.pro_start_shown';
 
-  /// Eight keys read synchronously-bounded before the first frame.
+  static const String guideOpenings = 'guide.openings';
+  static const String guideCardsDone = 'guide.cards_done';
+  static const String guidePopupAtMs = 'guide.popup_at_ms';
+
+  /// Keys read synchronously-bounded before the first frame.
   static const Set<String> firstFrameKeys = <String>{
     appThemeChoice,
     appAccentPreset,
@@ -88,17 +93,25 @@ abstract final class SettingKeys {
     firstRunOnboardingDone,
     firstRunPermissionsHandled,
     firstRunSignInHandled,
+    firstRunProStartShown,
+    guideOpenings,
+    guideCardsDone,
+    guidePopupAtMs,
   };
 
-  /// Preserved across atomic Reset Settings.
+  /// What the user has seen already; kept by Reset Settings.
   static const Set<String> preservedFirstRunKeys = <String>{
     firstRunOnboardingDone,
     firstRunPermissionsHandled,
     firstRunSignInHandled,
+    firstRunProStartShown,
+    guideOpenings,
+    guideCardsDone,
+    guidePopupAtMs,
   };
 }
 
-/// Complete specification catalogue (43 SETTING + 3 FIRST_RUN keys).
+/// Complete specification catalogue (44 SETTING + 7 FIRST_RUN keys).
 const List<SettingSpec> kSettingsCatalogue = <SettingSpec>[
   SettingSpec(key: SettingKeys.appThemeChoice, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'light', ownerProviderName: 'settingsProvider,themeModeProvider', validValues: <String>['system', 'light', 'dark']),
   SettingSpec(key: SettingKeys.appAccentPreset, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'graphite', ownerProviderName: 'accentPresetProvider', validValues: <String>['ocean', 'emerald', 'sunset', 'violet', 'rose', 'graphite']),
@@ -147,4 +160,8 @@ const List<SettingSpec> kSettingsCatalogue = <SettingSpec>[
   SettingSpec(key: SettingKeys.firstRunOnboardingDone, scope: SettingScope.firstRun, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'firstRunProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.firstRunPermissionsHandled, scope: SettingScope.firstRun, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'firstRunProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.firstRunSignInHandled, scope: SettingScope.firstRun, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'firstRunProvider', validValues: <String>['true', 'false']),
+  SettingSpec(key: SettingKeys.firstRunProStartShown, scope: SettingScope.firstRun, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'guideProvider', validValues: <String>['true', 'false']),
+  SettingSpec(key: SettingKeys.guideOpenings, scope: SettingScope.firstRun, typeName: 'int', defaultRaw: '0', ownerProviderName: 'guideProvider'),
+  SettingSpec(key: SettingKeys.guideCardsDone, scope: SettingScope.firstRun, typeName: 'stringList', defaultRaw: '[]', ownerProviderName: 'guideProvider'),
+  SettingSpec(key: SettingKeys.guidePopupAtMs, scope: SettingScope.firstRun, typeName: 'int', defaultRaw: '0', ownerProviderName: 'guideProvider'),
 ];

@@ -28,9 +28,8 @@ class SignInNotifier extends Notifier<SignInUiState> {
     return true;
   }
 
-  /// Marks sign-in handled while leaving the user signed out.
+  /// Goes on without signing in. Who is signed in already stays so.
   void skip() {
-    ref.read(drawerUserProvider.notifier).signOut();
     ref.read(firstRunProvider.notifier).markSignInHandled();
     state = SignInUiState.idle;
   }

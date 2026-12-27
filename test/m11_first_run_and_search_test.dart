@@ -275,6 +275,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(drawerUserProvider), isNotNull);
         expect(container.read(firstRunProvider).signInHandled, isTrue);
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
 
         // Skip for now -> signed out at Home
@@ -287,6 +289,8 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Skip for now'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Skip'));
         await tester.pumpAndSettle();
         expect(c2.read(drawerUserProvider), isNull);
         expect(find.byType(HomeScreen), findsOneWidget);

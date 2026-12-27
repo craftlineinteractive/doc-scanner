@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../guide/application/guide_provider.dart';
+import '../../../guide/domain/guide_rules.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/platform/device_files.dart';
@@ -192,6 +194,9 @@ Future<void> _importReal(
     report = await work;
   } finally {
     if (dialog.isActive) navigator.removeRoute(dialog);
+  }
+  if (report.saved.isNotEmpty) {
+    container.read(guideProvider.notifier).markDone(HomeCard.importFiles);
   }
   if (!context.mounted) return;
   if (report.isCancelled) {

@@ -3,18 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import '../../../scan_review/application/scan_session_provider.dart';
 import '../../../scan_review/presentation/dialogs/continue_scan_dialog.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/models/scan_folder.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/buttons/dual_pill_fab.dart';
-import '../../../../core/widgets/cards/info_banner.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/connectivity_banner.dart';
 import '../../../../core/widgets/feedback/skeletons.dart';
@@ -22,6 +18,11 @@ import '../../../../core/widgets/navigation/app_top_bar.dart';
 import '../../../../core/widgets/selection/selection_top_bar.dart';
 import '../../../drawer/presentation/widgets/app_drawer.dart';
 import '../../../folders/presentation/sheets/new_folder_sheet.dart';
+import '../../../app_lock/application/app_lock_providers.dart';
+import '../../../guide/application/guide_provider.dart';
+import '../../../guide/domain/guide_rules.dart';
+import '../../../guide/presentation/dialogs/pro_popup.dart';
+import '../../../guide/presentation/widgets/home_feature_card.dart';
 import '../../../library/domain/favourites_rules.dart';
 import '../../../library/domain/home_sections.dart';
 import '../../../library/presentation/sheets/document_details_sheet.dart';
@@ -53,7 +54,7 @@ import '../widgets/library_selection_bar.dart';
 import '../../application/sort_providers.dart';
 
 /// Primary landing screen featuring folder categories, document collection,
-/// edge OCR status, multi-selection actions, and floating dual action pill.
+/// a card about one feature, multi-selection actions, and floating dual action pill.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     super.key,
@@ -75,6 +76,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _isDrawerOpen = false;
+  Timer? _popupTimer;
 
   /// Last result, shown while a changed sort, filter or count is being read.
   HomeDocumentsPage? _lastPage;
@@ -84,7 +86,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _applyInitialState();
-      if (mounted) unawaited(offerUnfinishedScan(context, ref));
+      if (!mounted) return;
+      ref.read(guideProvider.notifier).noteOpening();
+      unawaited(_offer());
+    });
+  }
+
+  @override
+  void dispose() {
+    _popupTimer?.cancel();
+    super.dispose();
+  }
+
+  /// First the scan that was not finished. Only when there was nothing to ask,
+  /// and Home then stays in front for a moment, the popup about Pro may come.
+  Future<void> _offer() async {
+    await offerUnfinishedScan(context, ref);
+    if (!mounted || ref.read(scanSessionProvider.notifier).wasOffered) return;
+    if (!ref.read(guideProvider.notifier).popupMayCome) return;
+    _popupTimer = Timer(GuideRules.popupAfter, () {
+      if (!mounted ||
+          _isDrawerOpen ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          ref.read(selectionProvider).isSelecting ||
+          (ref.read(appLockSettingsProvider).enabled &&
+              ref.read(lockStateProvider).locked)) {
+        return;
+      }
+      if (ref.read(guideProvider.notifier).takePopup()) {
+        unawaited(ProPopup.show(context));
+      }
     });
   }
 
@@ -232,11 +264,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final HomeViewMode viewMode = ref.watch(homeViewModeProvider);
     final SelectionState selection = ref.watch(selectionProvider);
     final AppSettings settings = ref.watch(settingsProvider);
+    final HomeCard? card = ref.watch(
+      guideProvider.select((GuideState g) => g.card),
+    );
     final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
     final String? activeTagId = settings.tags
         ? ref.watch(homeTagFilterProvider)
         : null;
-    final DocColors docColors = context.docColors;
     final List<ScanFolder> folders = library.foldersWithDerivedCounts;
     final Map<String, Tag> tagsById = <String, Tag>{
       for (final Tag t in allTags) t.id: t,
@@ -253,6 +287,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       favouriteDocuments: settings.favouriteDocuments,
       recentDocuments: settings.recentDocuments,
       recentOnHomeCount: settings.recentOnHomeCount,
+      hasCard: card != null,
     );
     final List<ScanDocument> favs = favouriteDocuments(
       library.documents,
@@ -328,30 +363,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     in sections) ...<Widget>[
                                   if (sec ==
                                       HomeSectionType.banner) ...<Widget>[
-                                    InfoBanner(
-                                      title: AppStrings.edgeOcrActive,
-                                      subtitle: AppStrings.edgeOcrSubtitle,
-                                      subtitleMaxLines: 2,
-                                      icon: const Icon(
-                                        Symbols.auto_read_play_rounded,
-                                      ),
-                                      trailingChip: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: docColors.successTint,
-                                          borderRadius: AppRadii.roundedPill,
-                                        ),
-                                        child: Text(
-                                          AppStrings.onDeviceBadge,
-                                          style: AppTypography.labelSm.copyWith(
-                                            color: docColors.successText,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+                                    HomeFeatureCard(card: card!),
                                     const SizedBox(height: AppSpacing.lg),
                                   ] else if (sec ==
                                       HomeSectionType.tools) ...<Widget>[

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
+import '../../guide/application/guide_provider.dart';
+import '../../guide/domain/guide_rules.dart';
 import '../../home/application/home_providers.dart';
 import '../../home/application/library_store.dart';
 import '../domain/persistent_tags_repository.dart';
@@ -168,6 +170,7 @@ class TagsStoreNotifier extends Notifier<TagsState> {
 
   Tag createTag({required String name, required String colorKey}) {
     final String trimmed = name.trim();
+    ref.read(guideProvider.notifier).markDone(HomeCard.tags);
     if (!_repo.isPersistent) {
       final Tag created = Tag(
         id: 'tag_custom_${state.nextId}',

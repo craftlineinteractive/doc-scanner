@@ -24,19 +24,12 @@ class AppStrings {
 
   // Home Screen
   static const String searchHint = 'Search scanned docs, text, or tags...';
-  static const String edgeOcrActive = 'Edge OCR Active';
-  static const String onDeviceBadge = '100% On-Device';
-  static const String edgeOcrSubtitle =
-      'Auto edge detect & text extraction enabled';
   static const String folders = 'Folders';
   static const String documents = 'Documents';
   static const String dateSort = 'Date';
   static const String pro = 'PRO';
 
   // Empty state
-  static const String scanFirstDoc = 'Scan your first document';
-  static const String scanFirstDocDesc =
-      'Digitize receipts, IDs, notes, and book pages with AI edge detection.';
   static const String hintCamera = 'Tap camera to scan';
   static const String hintPlus = 'Tap + to import files';
   static const String onDeviceProcessing = 'On-device edge processing';

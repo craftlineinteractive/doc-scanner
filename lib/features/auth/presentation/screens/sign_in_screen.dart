@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../guide/application/guide_provider.dart';
+import '../../../onboarding/application/first_run_provider.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -71,15 +73,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
+  /// The last of the first steps leads to the Pro screen, once.
+  String get _next =>
+      ref.read(firstRunProvider).signInHandled ||
+          ref.read(guideProvider).isProStartShown
+      ? AppRoutes.home
+      : AppRoutes.proStart;
+
   Future<void> _handleGoogleSignIn() async {
+    final String next = _next;
     final bool signedIn = await ref.read(signInProvider.notifier).signIn();
     if (!mounted || !signedIn) return;
-    context.go(AppRoutes.home);
+    context.go(next);
   }
 
   void _handleSkip() {
+    final String next = _next;
     ref.read(signInProvider.notifier).skip();
-    context.go(AppRoutes.home);
+    context.go(next);
   }
 
   @override

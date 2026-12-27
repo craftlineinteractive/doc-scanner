@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/theme/doc_colors.dart';
-import '../../data/mock_plans.dart';
+import '../../domain/premium_plan.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_radii.dart';
 
@@ -19,16 +19,14 @@ class PremiumFeaturesCard extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          for (int i = 0; i < mockPremiumFeatures.length; i += 2) ...<Widget>[
+          for (int i = 0; i < proFeatures.length; i += 2) ...<Widget>[
             if (i > 0) const SizedBox(height: 10),
             Row(
               children: <Widget>[
-                Expanded(child: _FeatureItem(label: mockPremiumFeatures[i])),
+                Expanded(child: _FeatureItem(label: proFeatures[i])),
                 const SizedBox(width: 12),
-                if (i + 1 < mockPremiumFeatures.length)
-                  Expanded(
-                    child: _FeatureItem(label: mockPremiumFeatures[i + 1]),
-                  )
+                if (i + 1 < proFeatures.length)
+                  Expanded(child: _FeatureItem(label: proFeatures[i + 1]))
                 else
                   const Spacer(),
               ],

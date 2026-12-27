@@ -13,7 +13,7 @@ import 'package:docscanner/features/drawer/application/drawer_providers.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
 import 'package:docscanner/features/home/presentation/screens/home_screen.dart';
-import 'package:docscanner/features/home/presentation/widgets/home_empty_hint.dart';
+import 'package:docscanner/features/guide/presentation/widgets/home_feature_card.dart';
 import 'package:docscanner/features/home/presentation/widgets/home_folders_section.dart';
 import 'package:docscanner/features/home/presentation/widgets/home_tools_row.dart';
 import 'package:docscanner/features/search/presentation/screens/search_screen.dart';
@@ -180,7 +180,7 @@ void main() {
   });
 
   testWidgets(
-    'Empty Home always renders normal sections: Folders (0), New folder, Documents (0), HomeEmptyHint',
+    'Empty Home always renders normal sections: Folders (0), New folder, Documents (0), nothing else',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         emptyTestScope(
@@ -197,10 +197,8 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
       expect(find.byTooltip('New folder'), findsOneWidget);
       expect(find.text('Documents'), findsOneWidget);
-      expect(find.byType(HomeEmptyHint), findsOneWidget);
-      expect(find.text(AppStrings.scanFirstDoc), findsOneWidget);
-      expect(find.text('Tap camera to scan'), findsOneWidget);
-      expect(find.text('Tap + to import files'), findsOneWidget);
+      expect(find.text('Scan your first document'), findsNothing);
+      expect(find.text('Tap camera to scan'), findsNothing);
       expect(find.byType(EmptyState), findsNothing);
       expect(find.text('On-device edge processing'), findsNothing);
       expect(find.byType(DocumentListCard), findsNothing);
@@ -297,29 +295,49 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Tapping Tap + to import files in HomeEmptyHint opens AddDocumentSheet',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(
-        emptyTestScope(
-          child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+  testWidgets('one feature card; closed it leaves no gap and stays away', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      demoTestScope(
+        child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeFeatureCard), findsOneWidget);
+    final double before = tester.getTopLeft(find.byType(HomeToolsRow)).dy;
+    final double card = tester.getTopLeft(find.byType(HomeFeatureCard)).dy;
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HomeFeatureCard),
+        matching: find.byTooltip('Close'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeFeatureCard), findsNothing);
+    expect(tester.getTopLeft(find.byType(HomeToolsRow)).dy, card);
+    expect(before, greaterThan(card));
+  });
+
+  testWidgets('the import sheet has no footer and closes from the top', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      demoTestScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const HomeScreen(initialShowAddSheet: true),
         ),
-      );
-      await tester.pump();
-
-      await tester.scrollUntilVisible(
-        find.text('Tap + to import files'),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Tap + to import files'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Tap + to import files'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Add Document'), findsOneWidget);
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add Document'), findsOneWidget);
+    expect(find.textContaining('auto-cropping'), findsNothing);
+    expect(find.text('Cancel'), findsNothing);
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Add Document'), findsNothing);
+  });
 
   testWidgets('Home Tools Shortcut setting controls HomeToolsRow visibility', (
     WidgetTester tester,
@@ -367,7 +385,7 @@ void main() {
   testWidgets(
     'Home renders 0 folders with documents and >0 folders with 0 documents cleanly',
     (WidgetTester tester) async {
-      // >0 folders with 0 documents: empty library + create folder -> HomeEmptyHint stays.
+      // >0 folders with 0 documents: empty library + create folder.
       await tester.pumpWidget(
         emptyTestScope(
           child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
@@ -386,13 +404,10 @@ void main() {
       await tester.pump();
 
       expect(find.byType(FolderTile), findsOneWidget);
-      expect(find.byType(HomeEmptyHint), findsOneWidget);
 
-      // Recent documents hidden keeps precedence over HomeEmptyHint when 0 docs.
       container.read(settingsProvider.notifier).setRecentDocuments(false);
       await tester.pump();
       expect(find.text('Recent documents are hidden'), findsOneWidget);
-      expect(find.byType(HomeEmptyHint), findsNothing);
     },
   );
 
@@ -423,6 +438,5 @@ void main() {
     expect(find.byTooltip('New folder'), findsOneWidget);
     expect(find.byType(FolderTile), findsNothing);
     expect(find.byType(DocumentListCard), findsNWidgets(7));
-    expect(find.byType(HomeEmptyHint), findsNothing);
   });
 }

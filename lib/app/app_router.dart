@@ -878,6 +878,11 @@ GoRouter createRouter({
         },
       ),
 
+      GoRoute(
+        path: AppRoutes.proStart,
+        builder: (_, _) => const PremiumScreen(isStart: true),
+      ),
+
       // 11 First Run (Splash, Onboarding, Permissions, Sign-In)
       GoRoute(
         path: AppRoutes.splash,
@@ -1713,6 +1718,7 @@ bool _isKnownUserSubRoute(String path) {
       path == AppRoutes.onboarding ||
       path == AppRoutes.permissions ||
       path == AppRoutes.signIn ||
+      path == AppRoutes.proStart ||
       path == AppRoutes.lock ||
       path.startsWith('/dev/')) {
     return false;

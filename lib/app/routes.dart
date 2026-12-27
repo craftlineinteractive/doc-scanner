@@ -32,6 +32,7 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String themes = '/themes';
   static const String premium = '/premium';
+  static const String proStart = '/premium/start';
   static const String export = '/export';
   static const String exportSuccess = '/export/success';
   static const String backup = '/backup';

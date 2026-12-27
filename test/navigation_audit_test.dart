@@ -118,7 +118,10 @@ void main() {
       expect(find.byType(SignInScreen), findsOneWidget);
 
       await tester.tap(find.text('Skip for now'));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Start like a Pro'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(router.canPop(), isFalse);
     });

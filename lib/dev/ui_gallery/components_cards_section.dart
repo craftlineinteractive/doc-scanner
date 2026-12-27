@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -121,10 +120,10 @@ class _ComponentsCardsSectionState extends State<ComponentsCardsSection> {
         Text('Info Banner & Option Cards', style: AppTypography.labelMd),
         const SizedBox(height: AppSpacing.sm),
         const InfoBanner(
-          title: AppStrings.edgeOcrActive,
-          subtitle: AppStrings.edgeOcrSubtitle,
+          title: 'Scan an ID card',
+          subtitle: 'Front and back together on one page',
           icon: Icon(Symbols.auto_read_play_rounded),
-          trailingChip: StatusChip(label: AppStrings.onDeviceBadge),
+          trailingChip: StatusChip(label: 'New'),
         ),
         const SizedBox(height: AppSpacing.sm),
         OptionCard(

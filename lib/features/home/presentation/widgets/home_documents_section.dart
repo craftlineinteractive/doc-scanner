@@ -26,7 +26,6 @@ import '../../application/sort_providers.dart';
 import '../../domain/sort_option.dart';
 import '../sheets/document_options_sheet.dart';
 import '../sheets/sort_sheet.dart';
-import 'home_empty_hint.dart';
 import '../../../settings/application/date_formatter_provider.dart';
 import '../../../settings/domain/app_date_formatter.dart';
 
@@ -211,7 +210,7 @@ class HomeDocumentsSection extends ConsumerWidget {
             ),
           )
         else if (documents.isEmpty)
-          const HomeEmptyHint()
+          const SizedBox.shrink()
         else if (viewMode == HomeViewMode.list)
           ListView.separated(
             shrinkWrap: true,

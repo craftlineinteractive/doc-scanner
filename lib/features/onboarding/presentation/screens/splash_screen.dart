@@ -12,6 +12,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/doc_colors.dart';
 import '../../../../core/widgets/brand/app_logo.dart';
 import '../../application/first_run_provider.dart';
+import '../../../guide/application/guide_provider.dart';
 import '../../../settings/application/settings_coordinator.dart';
 import '../../../settings/application/settings_provider.dart';
 
@@ -43,11 +44,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final GoRouter router = GoRouter.of(context);
     final bool onboardingDone = ref.read(firstRunProvider).onboardingDone;
     final bool readFailed = ref.read(firstRunReadFailedProvider);
+    // The app was closed during the first steps, before the Pro screen.
+    final bool wantsPro =
+        onboardingDone && !readFailed && !ref.read(guideProvider).isProStartShown;
     context.go(
-      (onboardingDone || readFailed) ? AppRoutes.home : AppRoutes.onboarding,
+      wantsPro
+          ? AppRoutes.proStart
+          : (onboardingDone || readFailed)
+          ? AppRoutes.home
+          : AppRoutes.onboarding,
     );
     // Above Home, so Back leads there.
-    if (onboardingDone && ref.read(settingsProvider).cameraAsHome) {
+    if (onboardingDone && !wantsPro && ref.read(settingsProvider).cameraAsHome) {
       unawaited(router.push(AppRoutes.camera));
     }
   }

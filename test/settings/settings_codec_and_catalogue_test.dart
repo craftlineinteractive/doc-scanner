@@ -220,7 +220,7 @@ void main() {
     },
   );
 
-  test('catalogue lists every declared key once: 44 settings, 3 flags', () {
+  test('catalogue lists every declared key once: 44 settings, 7 flags', () {
     final Iterable<String> declared =
         RegExp(r"static const String \w+ =\s*'([^']+)'")
             .allMatches(
