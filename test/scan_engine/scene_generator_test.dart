@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:docscanner/dev/scan_lab/generator/benchmark_list.dart';
 import 'package:docscanner/dev/scan_lab/generator/flat_page_painter.dart';
-import 'package:docscanner/dev/scan_lab/generator/quad_score.dart';
 import 'package:docscanner/dev/scan_lab/generator/scene_photographer.dart';
 import 'package:docscanner/dev/scan_lab/generator/scene_spec.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,18 +39,27 @@ void main() {
     final String all = <SceneSpec>[
       ...kTuningScenes, ...kHeldOutScenes, //
     ].map((SceneSpec s) => s.describe()).join('\n');
-    expect((kBenchmarkVersion, _hash(all.codeUnits)), (1, 2898331699));
+    expect((kBenchmarkVersion, _hash(all.codeUnits)), (2, 2404841875));
     for (final List<SceneSpec> set in <List<SceneSpec>>[kTuningScenes, kHeldOutScenes]) {
       expect(
-        set.map((SceneSpec s) => (s.page, s.background)).toSet(),
-        hasLength(PageKind.values.length * SceneBackground.values.length),
+        <SceneGroup>{for (final SceneSpec s in set) s.group},
+        SceneGroup.values.toSet(),
       );
+      expect(set.map((SceneSpec s) => s.page).toSet(), PageKind.values.toSet());
+      expect(
+        set.map((SceneSpec s) => s.background).toSet(),
+        SceneBackground.values.toSet(),
+      );
+      expect(set.map((SceneSpec s) => s.id).toSet(), hasLength(set.length));
     }
     expect(
-      kTuningScenes.map((SceneSpec s) => s.seed).toSet().intersection(
-        kHeldOutScenes.map((SceneSpec s) => s.seed).toSet(),
-      ),
-      isEmpty,
+      <int>{
+        for (final SceneSpec s in <SceneSpec>[
+          ...kTuningScenes, ...kHeldOutScenes, ...trainingScenes(), //
+        ])
+          s.seed,
+      },
+      hasLength(kTuningScenes.length * 3),
     );
   });
 
@@ -110,18 +118,6 @@ void main() {
     expect(p.light.reduce(math.max), 255);
   });
 
-  test('scores: same, moved and separate shapes', () {
-    List<Corner> box(double x, double y, double size) => <Corner>[
-      (x: x, y: y), (x: x + size, y: y),
-      (x: x + size, y: y + size), (x: x, y: y + size), //
-    ];
-    expect(QuadScore.of(box(0, 0, 100), box(0, 0, 100), longSide: 200).overlap, closeTo(1, 1e-9));
-    final QuadScore half = QuadScore.of(box(0, 0, 100), box(50, 0, 100), longSide: 200);
-    expect(half.overlap, closeTo(1 / 3, 1e-9));
-    expect(half.worstCorner, closeTo(0.25, 1e-9));
-    expect(QuadScore.of(box(0, 0, 100), box(300, 0, 100), longSide: 200).overlap, 0);
-  });
-
   testWidgets('every page kind can be drawn', (WidgetTester tester) async {
     await tester.runAsync(() async {
       const String out = String.fromEnvironment('SCENE_SHEET');
@@ -137,7 +133,7 @@ void main() {
         expect(share, inExclusiveRange(0, 0.6), reason: kind.name);
         if (out.isEmpty) continue;
         for (int k = 0; k < 2; k++) {
-          final SceneSpec s = kTuningScenes[kind.index + k * 14 + kind.index * 7];
+          final SceneSpec s = kTuningScenes.where((SceneSpec s) => s.page == kind).elementAt(k);
           final ScenePhoto photo = photograph(s, await paintFlatPage(s.page, s.seed));
           final Uint8List rgba = Uint8List(photo.width * photo.height * 4);
           for (int i = 0; i < photo.width * photo.height; i++) {

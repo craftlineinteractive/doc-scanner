@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'quad_score.dart';
 import 'scene_spec.dart';
 import 'seeded_random.dart';
 
@@ -13,6 +12,7 @@ class ScenePhoto {
     required this.height,
     required this.corners,
     required this.light,
+    this.otherPage,
   });
 
   /// Three bytes a pixel.
@@ -22,7 +22,12 @@ class ScenePhoto {
 
   /// True page corners in pixels: top left, top right, bottom right, bottom
   /// left of the *page*. A cut-off corner lies outside the picture.
+  ///
+  /// Empty when there is no page.
   final List<Corner> corners;
+
+  /// The second sheet, when there is one.
+  final List<Corner>? otherPage;
 
   /// Light at each pixel, 255 is full: uneven light and cast shadow together.
   final Uint8List light;
@@ -49,14 +54,21 @@ class _Photographer {
   ]);
 
   ScenePhoto shoot() {
-    final List<Corner> corners = _corners();
-    final Float64List toPage = _homography(corners, <Corner>[
-      (x: 0, y: 0), (x: 1, y: 0), (x: 1, y: 1), (x: 0, y: 1), //
-    ]);
     final Uint8List rgb = _background();
     final Uint8List light = _light();
-    _placePage(rgb, toPage, corners);
-    if (s.corner == CornerProblem.covered) _finger(rgb, corners[2]);
+    List<Corner> corners = const <Corner>[];
+    List<Corner>? other;
+    if (s.hasPage) {
+      if (s.secondPage) {
+        other = _beside(_corners(turn: 3), first: false);
+        _placePage(rgb, _toPage(other), other);
+        corners = _beside(_corners(), first: true);
+      } else {
+        corners = _corners();
+      }
+      _placePage(rgb, _toPage(corners), corners);
+      if (s.corner == CornerProblem.covered) _finger(rgb, corners);
+    }
     _applyLight(rgb, light);
     for (int i = 0; i < 2 && s.blur > 0; i++) {
       _boxBlur(rgb, s.blur);
@@ -67,16 +79,37 @@ class _Photographer {
       width: w,
       height: h,
       corners: corners,
+      otherPage: other,
       light: light,
     );
   }
 
+  static Float64List _toPage(List<Corner> corners) => _homography(
+    corners,
+    const <Corner>[(x: 0, y: 0), (x: 1, y: 0), (x: 1, y: 1), (x: 0, y: 1)],
+  );
+
+  /// Moves one of two sheets to its half of the picture.
+  List<Corner> _beside(List<Corner> c, {required bool first}) {
+    double cx = 0, cy = 0;
+    for (final Corner p in c) {
+      cx += p.x / 4;
+      cy += p.y / 4;
+    }
+    final double along = first ? 0.27 : 0.73;
+    final double tx = w >= h ? w * along : w * 0.5;
+    final double ty = w >= h ? h * 0.5 : h * along;
+    return <Corner>[
+      for (final Corner p in c) (x: p.x - cx + tx, y: p.y - cy + ty),
+    ];
+  }
+
   /// Leans and turns the page in space and looks at it through a lens.
-  List<Corner> _corners() {
+  List<Corner> _corners({double turn = 0}) {
     final double ratio = s.page.width / s.page.height;
     final double ax = s.tiltX * math.pi / 180;
     final double ay = s.tiltY * math.pi / 180;
-    final double az = s.roll * math.pi / 180;
+    final double az = (s.roll + turn) * math.pi / 180;
     final List<Corner> raw = <Corner>[];
     for (final (double, double) p in const <(double, double)>[
       (-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5), //
@@ -165,6 +198,9 @@ class _Photographer {
       }
     }
     if (s.background == SceneBackground.clutter) _clutter(out, r);
+    for (int i = 0; i < s.props; i++) {
+      _prop(out, r);
+    }
     return out;
   }
 
@@ -178,6 +214,8 @@ class _Photographer {
       final List<int> colour = r.nextInt(4) == 0
           ? <int>[238, 236, 230]
           : <int>[r.nextInt(256), r.nextInt(256), r.nextInt(256)];
+      // A light box alone would be a page.
+      if (!s.hasPage && colour[0] + colour[1] + colour[2] > 600) colour[2] = 40;
       final int reach = (hw + hh).ceil();
       for (int y = math.max(0, cy.toInt() - reach); y < math.min(h, cy.toInt() + reach); y++) {
         for (int x = math.max(0, cx.toInt() - reach); x < math.min(w, cx.toInt() + reach); x++) {
@@ -187,6 +225,33 @@ class _Photographer {
           for (int k = 0; k < 3; k++) {
             out[at + k] = colour[k];
           }
+        }
+      }
+    }
+  }
+
+  /// A laptop, book or tray: a large box with a smaller one inside.
+  void _prop(Uint8List out, SeededRandom r) {
+    final int kind = r.nextInt(3);
+    final List<List<int>> colours = <List<List<int>>>[
+      <List<int>>[<int>[176, 178, 182], <int>[34, 35, 38]], // laptop
+      <List<int>>[<int>[138, 40, 46], <int>[214, 176, 92]], // book
+      <List<int>>[<int>[52, 70, 58], <int>[70, 92, 78]], // tray
+    ][kind];
+    final double hw = w * r.range(0.16, 0.3), hh = hw * r.range(0.6, 0.75);
+    final double cx = r.range(0, w.toDouble()), cy = r.range(0, h.toDouble());
+    final double a = r.range(-0.5, 0.5);
+    final double cs = math.cos(a), sn = math.sin(a);
+    final int reach = (hw + hh).ceil();
+    for (int y = math.max(0, cy.toInt() - reach); y < math.min(h, cy.toInt() + reach); y++) {
+      for (int x = math.max(0, cx.toInt() - reach); x < math.min(w, cx.toInt() + reach); x++) {
+        final double dx = x - cx, dy = y - cy;
+        final double u = (dx * cs + dy * sn).abs() / hw, v = (dy * cs - dx * sn).abs() / hh;
+        if (u > 1 || v > 1) continue;
+        final List<int> colour = colours[u < 0.86 && v < 0.8 ? 1 : 0];
+        final int at = (y * w + x) * 3;
+        for (int k = 0; k < 3; k++) {
+          out[at + k] = colour[k];
         }
       }
     }
@@ -207,8 +272,16 @@ class _Photographer {
     // Width of one picture pixel on the page, for a soft edge.
     final double edge = 1 / math.max(80, math.min(maxX - minX, maxY - minY));
 
+    // The folded corner, counted from the top right.
+    final double ratio = ph / pw;
+    double foldLine(double u, double v) =>
+        s.fold <= 0 ? 1 : ((1 - u) + v * ratio - s.fold) / 1.42;
+
     double cover(double u, double v) {
-      final double d = math.min(math.min(u, 1 - u), math.min(v, 1 - v));
+      final double d = math.min(
+        math.min(math.min(u, 1 - u), math.min(v, 1 - v)),
+        foldLine(u, v),
+      );
       return (d / edge + 0.5).clamp(0.0, 1.0);
     }
 
@@ -242,20 +315,31 @@ class _Photographer {
           final double low = page[below + k] * (1 - tx) + page[below + 4 + k] * tx;
           double value = top * (1 - ty) + low * ty;
           if (s.contrast < 1) value = 205 + (value - 205) * s.contrast;
+          // The flap that was folded over shows the back of the sheet.
+          if (s.fold > 0 && u > 1 - s.fold && v * ratio < s.fold) value = 214;
+          value *= s.paperTone;
           out[at + k] = (out[at + k] * (1 - c) + value * c).round();
         }
       }
     }
   }
 
-  void _finger(Uint8List out, Corner tip) {
+  /// A finger that comes from outside and ends on one corner.
+  void _finger(Uint8List out, List<Corner> corners) {
+    final Corner tip = corners[s.seed % 4];
+    double cx = 0, cy = 0;
+    for (final Corner p in corners) {
+      cx += p.x / 4;
+      cy += p.y / 4;
+    }
+    final double away = math.sqrt(math.pow(tip.x - cx, 2) + math.pow(tip.y - cy, 2));
+    final double ux = (tip.x - cx) / away, uy = (tip.y - cy) / away;
     final double radius = math.min(w, h) * 0.055;
+    final double sx = tip.x - ux * radius * 0.4, sy = tip.y - uy * radius * 0.4;
     for (int y = 0; y < h; y++) {
       for (int x = 0; x < w; x++) {
-        // A rounded bar from the corner to the lower right.
-        final double t = math.max(0, ((x - tip.x) + (y - tip.y)) / 2 + radius * 0.4);
-        final double dx = x - tip.x - t + radius * 0.4;
-        final double dy = y - tip.y - t + radius * 0.4;
+        final double t = math.max(0, (x - sx) * ux + (y - sy) * uy);
+        final double dx = x - sx - t * ux, dy = y - sy - t * uy;
         final double d = math.sqrt(dx * dx + dy * dy) / radius;
         if (d > 1) continue;
         final double shade = 1 - 0.35 * d * d;

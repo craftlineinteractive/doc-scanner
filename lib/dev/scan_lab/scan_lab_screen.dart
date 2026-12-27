@@ -4,13 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../core/scan_engine/domain/edges/page_edges.dart';
 import '../../core/scan_engine/domain/scan_failure.dart';
+import '../../core/scan_engine/domain/scan_request.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/buttons/icon_circle_button.dart';
 import '../../core/widgets/buttons/primary_button.dart';
 import '../../core/widgets/buttons/secondary_button.dart';
 import '../../core/widgets/navigation/back_title_bar.dart';
+import 'edge_report.dart';
 import 'generator/benchmark_list.dart';
 import 'generator/scene_spec.dart';
 import 'lab_image_view.dart';
@@ -37,19 +40,34 @@ class ScanLabScreen extends StatefulWidget {
 class _ScanLabScreenState extends State<ScanLabScreen> {
   final ScanLabRunner _runner = ScanLabRunner();
   _Source _source = _Source.tuning;
-  LabStage _stage = LabStage.preview;
+  LabStage _stage = LabStage.edges;
+
+  /// `null` means all groups.
+  SceneGroup? _group;
   int _index = 0;
   List<File> _files = <File>[];
   LabInput? _input;
   LabResult? _result;
+  EdgeFinding? _finding;
+  Uint8List? _cues;
+  List<EdgeOutcome> _worst = <EdgeOutcome>[];
+  bool _showCues = false;
+  bool _showOthers = false;
   bool _showAfter = true;
   bool _outline = true;
   bool _busy = false;
   bool _benchmarking = false;
   String _note = '';
 
-  List<SceneSpec> get _scenes =>
-      _source == _Source.heldOut ? kHeldOutScenes : kTuningScenes;
+  List<SceneSpec> get _scenes {
+    final List<SceneSpec> all = _source == _Source.heldOut
+        ? kHeldOutScenes
+        : kTuningScenes;
+    return _group == null
+        ? all
+        : all.where((SceneSpec s) => s.group == _group).toList();
+  }
+
   int get _count => _source == _Source.files ? _files.length : _scenes.length;
 
   @override
@@ -80,6 +98,7 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
 
   Future<void> _open(int index) => _work(() async {
     _result = null;
+    _finding = null;
     if (_source == _Source.files) _files = await _runner.files();
     if (_count == 0) {
       _input = null;
@@ -102,7 +121,17 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
     final LabInput? input = _input;
     if (input == null) return;
     _result = null;
+    _finding = null;
+    _cues = null;
     final LabResult r = await _runner.run(input, _stage);
+    if (_stage == LabStage.edges) {
+      final EdgeFinding f = await _runner.findEdges(input);
+      _cues = await _runner.cueImage(f.detail!);
+      _finding = f;
+      _result = r;
+      _note = _describe(input, f);
+      return;
+    }
     _result = r;
     _note =
         '${input.name}\n'
@@ -110,12 +139,55 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
         '${r.image.width} x ${r.image.height}, '
         '${r.image.jpeg.length ~/ 1024} KB, ${r.totalMs} ms\n'
         '${r.image.timings.map((t) => '${t.stage} ${(t.micros / 1000).toStringAsFixed(1)}').join(' | ')} ms\n'
-        'Peak memory: +${r.peakBytes ~/ 1048576} MB\n'
-        'Corners found: not built yet (W2A-2)';
+        'Peak memory: +${r.peakBytes ~/ 1048576} MB';
+  }
+
+  String _describe(LabInput input, EdgeFinding f) {
+    String percent(double v) => '${(v * 100).toStringAsFixed(1)}%';
+    final PageEdges e = f.edges;
+    final EdgeOutcome? o = ScanLabRunner.judge('', input, f);
+    return <String>[
+      input.name,
+      if (input.group != null) 'Group: ${input.group!.label}',
+      '${e.isSure ? 'Sure' : 'Not sure (${e.doubt!.name})'}, '
+          'confidence ${percent(e.confidence)}',
+      if (o != null)
+        !o.hasPage
+            ? (o.isSure ? 'WRONG: there is no page' : 'Right: there is no page')
+            : '${o.isCorrect
+                  ? 'Right'
+                  : o.isSure
+                  ? 'WRONG BUT SURE'
+                  : 'Wrong, and it says so'}, overlap ${percent(o.overlap)}, '
+                  'corners off by ${o.meanError.toStringAsFixed(2)}% '
+                  '(worst ${o.worstError.toStringAsFixed(2)}%)',
+      'Outlines compared: ${f.detail!.candidates.take(6).map((PageOutline c) => percent(c.confidence)).join(', ')}',
+      'Search ${(f.searchMicros / 1000).toStringAsFixed(1)} ms; '
+          '${f.timings.map((StageTiming t) => '${t.stage} ${(t.micros / 1000).toStringAsFixed(1)}').join(' | ')} ms',
+    ].join('\n');
   }
 
   Future<void> _benchmark() => _work(() async {
     _benchmarking = true;
+    if (_stage == LabStage.edges) {
+      final String list = <String>[
+        _source.name, ?_group?.name, //
+      ].join('_');
+      final EdgeBenchmark b = await _runner.edgeBenchmark(_scenes, list, (
+        int done,
+        int total,
+      ) {
+        if (mounted) setState(() => _note = 'Page edges: $done of $total');
+        return _benchmarking;
+      });
+      _benchmarking = false;
+      _worst = b.report.worst();
+      _note = b.toString();
+      for (final String line in _note.split('\n')) {
+        debugPrint('SCANLAB $line');
+      }
+      return;
+    }
     final BenchmarkSummary summary = await _runner.benchmark(
       _scenes,
       _stage,
@@ -139,6 +211,8 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
     final LabInput? input = _input;
     final LabResult? result = _result;
     final bool after = _showAfter && result != null;
+    final EdgeFinding? finding = _finding;
+    final Uint8List? cues = _showCues ? _cues : null;
     return Scaffold(
       appBar: const BackTitleBar(title: 'Scan Lab'),
       body: ListView(
@@ -183,6 +257,22 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
                 ),
             ],
           ),
+          if (_source != _Source.files)
+            DropdownButton<SceneGroup?>(
+              isExpanded: true,
+              value: _group,
+              items: <DropdownMenuItem<SceneGroup?>>[
+                const DropdownMenuItem<SceneGroup?>(child: Text('All groups')),
+                for (final SceneGroup g in SceneGroup.values)
+                  DropdownMenuItem<SceneGroup?>(value: g, child: Text(g.label)),
+              ],
+              onChanged: _busy
+                  ? null
+                  : (SceneGroup? g) {
+                      _group = g;
+                      _open(0);
+                    },
+            ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: 400,
@@ -195,9 +285,15 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
                         : const Text('No result, see below'),
                   )
                 : LabImageView(
-                    bytes: after ? result.image.jpeg : input.bytes,
+                    bytes: cues ?? (after ? result.image.jpeg : input.bytes),
                     aspectRatio: result.image.width / result.image.height,
-                    truth: _outline ? input.corners : null,
+                    truths: _outline ? input.truths ?? const <List<Corner>>[] : const <List<Corner>>[],
+                    found: finding?.edges.corners,
+                    others: <List<Corner>>[
+                      if (_showOthers && finding != null)
+                        for (final PageOutline c in finding.detail!.candidates.skip(1))
+                          c.corners,
+                    ],
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -228,10 +324,22 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
             onChanged: (bool v) => setState(() => _showAfter = v),
           ),
           SwitchListTile(
-            title: const Text('True corners'),
+            title: const Text('True corners (wide green)'),
             value: _outline,
             onChanged: (bool v) => setState(() => _outline = v),
           ),
+          if (finding != null) ...<Widget>[
+            SwitchListTile(
+              title: const Text('All outlines compared (thin)'),
+              value: _showOthers,
+              onChanged: (bool v) => setState(() => _showOthers = v),
+            ),
+            SwitchListTile(
+              title: const Text('Edge strength'),
+              value: _showCues,
+              onChanged: (bool v) => setState(() => _showCues = v),
+            ),
+          ],
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Text(_note, style: AppTypography.bodySm),
@@ -245,6 +353,23 @@ class _ScanLabScreenState extends State<ScanLabScreen> {
             PrimaryButton(
               label: 'Run benchmark',
               onPressed: _busy || _source == _Source.files ? null : _benchmark,
+            ),
+          for (final EdgeOutcome o in _worst)
+            ListTile(
+              title: Text(o.id),
+              subtitle: Text(
+                '${o.isWrongButSure ? 'WRONG BUT SURE, ' : ''}'
+                'overlap ${(o.overlap * 100).toStringAsFixed(1)}%, '
+                'confidence ${(o.confidence * 100).toStringAsFixed(0)}%',
+              ),
+              onTap: _busy
+                  ? null
+                  : () {
+                      final int at = _scenes.indexWhere(
+                        (SceneSpec s) => s.id == o.id,
+                      );
+                      if (at >= 0) _open(at);
+                    },
             ),
           const SizedBox(height: AppSpacing.xl),
         ],

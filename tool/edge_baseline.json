@@ -1,0 +1,186 @@
+{
+  "benchmark": 2,
+  "list": "tuning",
+  "groups": {
+    "normal": {
+      "count": 80,
+      "correct": 80,
+      "correctAndSure": 80,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9999,
+      "meanError": 0.003,
+      "worstError": 0.013
+    },
+    "whiteOnWhite": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.999,
+      "meanError": 0.024,
+      "worstError": 0.057
+    },
+    "shadow": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9996,
+      "meanError": 0.009,
+      "worstError": 0.044
+    },
+    "darkOnDark": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9998,
+      "meanError": 0.006,
+      "worstError": 0.02
+    },
+    "pattern": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9998,
+      "meanError": 0.005,
+      "worstError": 0.013
+    },
+    "clutter": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 19,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.99,
+      "meanError": 0.009,
+      "worstError": 0.079
+    },
+    "innerFrame": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9997,
+      "meanError": 0.008,
+      "worstError": 0.037
+    },
+    "twoPages": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 5,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9994,
+      "meanError": 0.015,
+      "worstError": 0.067
+    },
+    "cornerHidden": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 19,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9989,
+      "meanError": 0.052,
+      "worstError": 2.541
+    },
+    "curled": {
+      "count": 20,
+      "correct": 15,
+      "correctAndSure": 12,
+      "honest": 4,
+      "wrongButSure": 1,
+      "meanOverlap": 0.9515,
+      "meanError": 0.046,
+      "worstError": 1.005
+    },
+    "strongAngle": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9994,
+      "meanError": 0.014,
+      "worstError": 0.071
+    },
+    "fillsPhoto": {
+      "count": 20,
+      "correct": 17,
+      "correctAndSure": 13,
+      "honest": 3,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9384,
+      "meanError": 0.146,
+      "worstError": 2.289
+    },
+    "tiny": {
+      "count": 20,
+      "correct": 18,
+      "correctAndSure": 18,
+      "honest": 2,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9027,
+      "meanError": 0.019,
+      "worstError": 0.074
+    },
+    "receipt": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9995,
+      "meanError": 0.009,
+      "worstError": 0.037
+    },
+    "idCard": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9994,
+      "meanError": 0.015,
+      "worstError": 0.079
+    },
+    "blurNoise": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9984,
+      "meanError": 0.044,
+      "worstError": 0.261
+    },
+    "noPage": {
+      "count": 60,
+      "correct": 0,
+      "correctAndSure": 0,
+      "honest": 60,
+      "wrongButSure": 0,
+      "meanOverlap": 0.0,
+      "meanError": 0.0,
+      "worstError": 0.0
+    },
+    "all": {
+      "count": 440,
+      "correct": 369,
+      "correctAndSure": 346,
+      "honest": 70,
+      "wrongButSure": 1,
+      "meanOverlap": 0.8534,
+      "meanError": 0.022,
+      "worstError": 2.541
+    }
+  }
+}

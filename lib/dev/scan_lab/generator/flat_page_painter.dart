@@ -67,6 +67,8 @@ class _PagePainter {
         _text('Page ${2 + r.nextInt(40)}', s.width / 2 - 40, s.height - 130, 26,
             color: _greyInk);
         _text(_sentence(5), 120, 150, 28);
+      case PageKind.framed:
+        _framed();
     }
   }
 
@@ -261,6 +263,34 @@ class _PagePainter {
     c.drawCircle(Offset.zero, 118, stamp..strokeWidth = 4);
     _text('APPROVED', -100, -28, 38, bold: true, color: _redInk);
     c.restore();
+  }
+
+  void _framed() {
+    final double inset = r.range(60, 190);
+    final Rect frame = Rect.fromLTRB(
+      inset, inset, s.width - inset, s.height - inset * r.range(0.8, 1.6), //
+    );
+    if (r.nextInt(3) == 0) {
+      // A dark cover block with light text.
+      c.drawRect(frame, Paint()..color = const Color(0xFF2B4A63));
+      _text(_sentence(3), frame.left + 60, frame.top + 160, 60,
+          color: _paper, bold: true, width: frame.width - 120);
+      return;
+    }
+    c.drawRect(
+      frame,
+      Paint()
+        ..color = _ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r.range(6, 22),
+    );
+    _text(_sentence(3), frame.left + 60, frame.top + 80, 46, bold: true, width: frame.width - 120);
+    double y = frame.top + 320;
+    while (y < frame.bottom - 120) {
+      _line(frame.left + 60, y, frame.right - 60, y, 3);
+      _text(_sentence(5), frame.left + 70, y + 14, 26, width: frame.width - 140);
+      y += 110;
+    }
   }
 
   void _photoPage() {

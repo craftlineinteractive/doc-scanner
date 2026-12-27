@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
@@ -6,17 +7,19 @@ import 'dart:typed_data';
 
 import '../../core/scan_engine/data/isolate_scan_engine.dart';
 import '../../core/scan_engine/data/scan_worker.dart';
+import '../../core/scan_engine/domain/edges/geometry.dart';
 import '../../core/scan_engine/domain/scan_failure.dart';
 import '../../core/scan_engine/domain/scan_request.dart';
 import '../../core/storage/app_directories.dart';
+import 'edge_report.dart';
 import 'generator/benchmark_list.dart';
 import 'generator/flat_page_painter.dart';
-import 'generator/quad_score.dart';
 import 'generator/scene_photographer.dart';
 import 'generator/scene_spec.dart';
 
-/// Stages Scan Lab can run. Later steps add edges, straighten and filters.
+/// Stages Scan Lab can run. Later steps add straighten and filters.
 enum LabStage {
+  edges('Page edges'),
   detection('Detection copy'),
   preview('Preview'),
   standard('Full, Standard'),
@@ -29,7 +32,8 @@ enum LabStage {
 
   ScanTarget get target => switch (this) {
     LabStage.detection => ScanTarget.detection,
-    LabStage.preview => ScanTarget.preview,
+    // The photo is shown at preview size, with the outlines on top.
+    LabStage.edges || LabStage.preview => ScanTarget.preview,
     LabStage.standard => ScanTarget.full(FullSizeCap.standard),
     LabStage.high => ScanTarget.full(FullSizeCap.high),
     LabStage.max => ScanTarget.full(FullSizeCap.max),
@@ -39,12 +43,20 @@ enum LabStage {
 
 /// A picture to work on, with its true corners when they are known.
 class LabInput {
-  const LabInput({required this.name, required this.bytes, this.corners});
+  const LabInput({
+    required this.name,
+    required this.bytes,
+    this.group,
+    this.truths,
+  });
   final String name;
   final Uint8List bytes;
 
-  /// As fractions of the picture's width and height.
-  final List<Corner>? corners;
+  final SceneGroup? group;
+
+  /// The true pages as fractions of the picture: none, one or two. `null` when
+  /// nobody knows, as for own files.
+  final List<List<PagePoint>>? truths;
 }
 
 class LabResult {
@@ -88,9 +100,13 @@ class ScanLabRunner {
     return LabInput(
       name: '${spec.id}  ${spec.page.name} on ${spec.background.name}',
       bytes: jpeg,
-      corners: <Corner>[
-        for (final Corner c in photo.corners)
-          (x: c.x / photo.width, y: c.y / photo.height),
+      group: spec.group,
+      truths: <List<PagePoint>>[
+        for (final List<Corner>? page in <List<Corner>?>[
+          photo.corners, photo.otherPage, //
+        ])
+          if (page != null && page.isNotEmpty)
+            toFractions(page, photo.width, photo.height),
       ],
     );
   }
@@ -122,6 +138,106 @@ class ScanLabRunner {
     } finally {
       timer.cancel();
     }
+  }
+
+  /// Finds the page, with everything Scan Lab shows about the search.
+  Future<EdgeFinding> findEdges(LabInput input, {bool withDetail = true}) =>
+      engine
+          .findEdges(
+            EdgeRequest(
+              source: ImageSource.bytes(input.bytes),
+              withDetail: withDetail,
+              priority: ScanPriority.visible,
+              timeout: const Duration(minutes: 1),
+            ),
+          )
+          .result;
+
+  /// The edge strength of the small copy as a picture; light means strong.
+  Future<Uint8List> cueImage(EdgeDetail d) {
+    final Uint8List rgb = Uint8List(d.strength.length * 3);
+    for (int i = 0; i < d.strength.length; i++) {
+      rgb.fillRange(i * 3, i * 3 + 3, d.strength[i]);
+    }
+    return engine
+        .submit<Uint8List>(
+          PixelsToJpegJob(rgb, d.width, d.height, 90),
+          read: (Object? v) =>
+              (v! as TransferableTypedData).materialize().asUint8List(),
+        )
+        .result;
+  }
+
+  /// Compares what was found with the true pages; `null` when unknown.
+  static EdgeOutcome? judge(String id, LabInput input, EdgeFinding f) {
+    final List<List<PagePoint>>? truths = input.truths;
+    if (truths == null) return null;
+    return EdgeOutcome.of(
+      id: id,
+      group: input.group!.name,
+      truths: truths,
+      found: f.edges,
+      width: f.sourceWidth,
+      height: f.sourceHeight,
+      micros: f.searchMicros,
+    );
+  }
+
+  /// Finds the page in every scene and saves the figures as a file.
+  Future<EdgeBenchmark> edgeBenchmark(
+    List<SceneSpec> scenes,
+    String list,
+    bool Function(int done, int total) onProgress,
+  ) async {
+    final List<EdgeOutcome> outcomes = <EdgeOutcome>[];
+    final Map<String, List<int>> stages = <String, List<int>>{};
+    final int before = ProcessInfo.currentRss;
+    int failed = 0;
+    for (int i = 0; i < scenes.length; i++) {
+      if (!onProgress(i, scenes.length)) break;
+      try {
+        final LabInput input = await scene(scenes[i]);
+        final EdgeFinding f = await findEdges(input, withDetail: false);
+        outcomes.add(judge(scenes[i].id, input, f)!);
+        for (final StageTiming t in f.timings) {
+          (stages[t.stage] ??= <int>[]).add(t.micros);
+        }
+      } on ScanException {
+        failed++;
+      }
+    }
+    final EdgeReport report = EdgeReport(
+      outcomes,
+      version: kBenchmarkVersion,
+      list: list,
+    );
+    final AppDirectories dirs = await AppDirectories.resolveProduction();
+    final Directory folder = Directory('${dirs.cacheDir.path}/scan_lab_results')
+      ..createSync(recursive: true);
+    final File file = File('${folder.path}/edges_v${kBenchmarkVersion}_$list.json')
+      ..writeAsStringSync(
+        jsonEncode(<String, Object>{
+          ...report.toJson(),
+          'failed': failed,
+          'searchMedianMs': report.timeAt(0.5) / 1000,
+          'searchSlowest5Ms': report.timeAt(0.95) / 1000,
+          'photos': <Object>[
+            for (final EdgeOutcome o in outcomes)
+              <Object>[o.id, o.overlap, o.confidence, o.isSure, o.meanError],
+          ],
+        }),
+      );
+    int middle(List<int> all) => (all..sort())[all.length ~/ 2];
+    return EdgeBenchmark(
+      report: report,
+      failed: failed,
+      stageMicros: <String, int>{
+        for (final MapEntry<String, List<int>> e in stages.entries)
+          e.key: middle(e.value),
+      },
+      memoryGrowth: ProcessInfo.currentRss - before,
+      savedAs: file.uri.pathSegments.last,
+    );
   }
 
   /// Runs a whole list. [onProgress] returns false to stop early.
@@ -163,6 +279,37 @@ class ScanLabRunner {
       failures: failures,
     );
   }
+}
+
+/// Result of the edge benchmark on this device.
+class EdgeBenchmark {
+  const EdgeBenchmark({
+    required this.report,
+    required this.failed,
+    required this.stageMicros,
+    required this.memoryGrowth,
+    required this.savedAs,
+  });
+
+  final EdgeReport report;
+  final int failed;
+
+  /// Middle time of each stage.
+  final Map<String, int> stageMicros;
+  final int memoryGrowth;
+
+  /// File name inside the cache folder "scan_lab_results".
+  final String savedAs;
+
+  @override
+  String toString() =>
+      '$report\n'
+      'Search: middle ${(report.timeAt(0.5) / 1000).toStringAsFixed(1)} ms, '
+      'slowest 5% from ${(report.timeAt(0.95) / 1000).toStringAsFixed(1)} ms, '
+      'slowest ${(report.timeAt(1) / 1000).toStringAsFixed(1)} ms\n'
+      '${stageMicros.entries.map((MapEntry<String, int> e) => '${e.key} ${(e.value / 1000).toStringAsFixed(1)}').join(' | ')} ms\n'
+      'Failed: $failed, memory +${memoryGrowth ~/ 1048576} MB\n'
+      'Saved as $savedAs';
 }
 
 class BenchmarkSummary {
