@@ -220,7 +220,7 @@ void main() {
     },
   );
 
-  test('catalogue lists every declared key once: 43 settings, 3 flags', () {
+  test('catalogue lists every declared key once: 44 settings, 3 flags', () {
     final Iterable<String> declared =
         RegExp(r"static const String \w+ =\s*'([^']+)'")
             .allMatches(
@@ -240,7 +240,7 @@ void main() {
       kSettingsCatalogue.where(
         (SettingSpec s) => s.scope == SettingScope.setting,
       ),
-      hasLength(43),
+      hasLength(44),
     );
     expect(<String>{
       for (final SettingSpec s in kSettingsCatalogue)

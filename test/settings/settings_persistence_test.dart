@@ -344,6 +344,13 @@ final Map<String, _Case> _cases = <String, _Case>{
     3,
     '3',
   ),
+  SettingKeys.cameraIsAuto: _camera(
+    (n) => n.setAuto(false),
+    (s) => s.isAuto,
+    true,
+    false,
+    'false',
+  ),
   SettingKeys.cameraGridEnabled: _camera(
     (n) => n.toggleGrid(),
     (s) => s.gridEnabled,

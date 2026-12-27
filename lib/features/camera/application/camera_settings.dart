@@ -25,6 +25,7 @@ class CameraSettings {
     this.scanQuality = ScanQuality.high,
     this.autoCaptureSeconds = 2,
     this.gridEnabled = false,
+    this.isAuto = true,
   });
 
   final bool captureSound;
@@ -37,6 +38,11 @@ class CameraSettings {
   final int autoCaptureSeconds;
   final bool gridEnabled;
 
+  /// Photos are taken by themselves; off means only by the shutter.
+  final bool isAuto;
+
+  bool get takesPhotos => isAuto && autoCaptureSeconds > 0;
+
   CameraSettings copyWith({
     bool? captureSound,
     bool? focusSound,
@@ -47,6 +53,7 @@ class CameraSettings {
     ScanQuality? scanQuality,
     int? autoCaptureSeconds,
     bool? gridEnabled,
+    bool? isAuto,
   }) {
     return CameraSettings(
       captureSound: captureSound ?? this.captureSound,
@@ -58,6 +65,7 @@ class CameraSettings {
       scanQuality: scanQuality ?? this.scanQuality,
       autoCaptureSeconds: autoCaptureSeconds ?? this.autoCaptureSeconds,
       gridEnabled: gridEnabled ?? this.gridEnabled,
+      isAuto: isAuto ?? this.isAuto,
     );
   }
 }

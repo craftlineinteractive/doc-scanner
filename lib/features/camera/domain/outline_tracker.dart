@@ -31,6 +31,7 @@ PagePoint frameToPreview(
 class TrackedOutline {
   const TrackedOutline({
     this.corners,
+    this.guess,
     this.steady = 0,
     this.isReady = false,
     this.isTaken = false,
@@ -39,6 +40,9 @@ class TrackedOutline {
 
   /// Smoothed corners, or `null` to show no outline.
   final List<PagePoint>? corners;
+
+  /// Where the page may be, while that is not sure.
+  final List<PagePoint>? guess;
 
   /// How much of the waiting time is over, 0 to 1.
   final double steady;
@@ -72,6 +76,7 @@ class OutlineTracker {
   static const int _leastFrames = 4;
 
   List<PagePoint>? _shown;
+  List<PagePoint>? _guess;
   List<PagePoint>? _anchor;
   List<PagePoint>? _taken;
   Duration _anchorAt = Duration.zero;
@@ -85,7 +90,7 @@ class OutlineTracker {
   }
 
   void reset() {
-    _shown = _taken = null;
+    _shown = _taken = _guess = null;
     _restart();
   }
 
@@ -95,16 +100,29 @@ class OutlineTracker {
   }
 
   /// [corners] of a sure outline, or `null`. [wait] is how long the page has to
-  /// lie still; `null` never takes a photo.
-  TrackedOutline add(List<PagePoint>? corners, Duration now, Duration? wait) {
+  /// lie still; `null` never takes a photo. [guess] is only shown.
+  TrackedOutline add(
+    List<PagePoint>? corners,
+    Duration now,
+    Duration? wait, {
+    List<PagePoint>? guess,
+  }) {
     if (corners == null) {
       if (now - _seenAt >= goneAfter) {
         _taken = null;
         _restart();
       }
       if (now - _seenAt >= _hideAfter) _shown = null;
-      return TrackedOutline(corners: _shown);
+      final List<PagePoint>? last = _guess;
+      _guess = guess == null || last == null
+          ? guess
+          : _between(last, guess, 0.45);
+      return TrackedOutline(
+        corners: _shown,
+        guess: _shown == null ? _guess : null,
+      );
     }
+    _guess = null;
     _seenAt = now;
     final List<PagePoint>? before = _shown;
     final double moved = before == null ? 1 : _distance(before, corners);
@@ -113,13 +131,7 @@ class OutlineTracker {
     } else {
       // Calm while still, quick while moving.
       final double follow = (0.3 + moved * 12).clamp(0.3, 0.9);
-      _shown = <PagePoint>[
-        for (int i = 0; i < 4; i++)
-          (
-            x: before[i].x + (corners[i].x - before[i].x) * follow,
-            y: before[i].y + (corners[i].y - before[i].y) * follow,
-          ),
-      ];
+      _shown = _between(before, corners, follow);
     }
     final List<PagePoint>? taken = _taken;
     if (taken != null) {
@@ -146,6 +158,15 @@ class OutlineTracker {
       isReady: steady >= 1 && _frames >= _leastFrames,
     );
   }
+
+  static List<PagePoint> _between(
+    List<PagePoint> a,
+    List<PagePoint> b,
+    double t,
+  ) => <PagePoint>[
+    for (int i = 0; i < 4; i++)
+      (x: a[i].x + (b[i].x - a[i].x) * t, y: a[i].y + (b[i].y - a[i].y) * t),
+  ];
 
   /// Largest move of one corner.
   static double _distance(List<PagePoint> a, List<PagePoint> b) {

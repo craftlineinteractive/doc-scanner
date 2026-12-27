@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers/scan_engine_provider.dart';
 import '../../../core/scan_engine/domain/crop/flatten_request.dart';
 import '../../../core/scan_engine/domain/edges/geometry.dart';
+import '../../../core/scan_engine/domain/edges/page_edges.dart';
 import '../../../core/scan_engine/domain/scan_engine.dart';
 import '../../../core/scan_engine/domain/scan_failure.dart';
 import '../../../core/scan_engine/domain/scan_request.dart';
@@ -21,6 +22,27 @@ int turnsForSetting(String rotation, double aspect) => switch (rotation) {
   _ => 0,
 };
 
+/// Answers whether the edges of a new page were found for sure.
+class PageChecks {
+  final Map<String, Completer<bool>> _asked = <String, Completer<bool>>{};
+
+  Completer<bool> _of(String id) => _asked.putIfAbsent(id, Completer<bool>.new);
+
+  /// Waits for the answer. Slow or missing answers count as not sure.
+  Future<bool> isSure(String id) => _of(
+    id,
+  ).future.timeout(const Duration(seconds: 12), onTimeout: () => false);
+
+  void answer(String id, {required bool isSure}) {
+    final Completer<bool> c = _of(id);
+    if (!c.isCompleted) c.complete(isSure);
+  }
+}
+
+final Provider<PageChecks> pageChecksProvider = Provider<PageChecks>(
+  (Ref ref) => PageChecks(),
+);
+
 /// Finds the page in every new photo, one after the other, while the user goes
 /// on. Screens that show pages watch this; it stops with the last of them.
 ///
@@ -30,6 +52,7 @@ final Provider<void> pageProcessorProvider = Provider.autoDispose<void>((
   Ref ref,
 ) {
   if (ref.watch(scanDraftStoreProvider) == null) return;
+  final PageChecks checks = ref.watch(pageChecksProvider);
   final Set<Object> tried = <Object>{};
   ScanTask<Object>? work;
   bool isBusy = false;
@@ -64,8 +87,10 @@ final Provider<void> pageProcessorProvider = Provider.autoDispose<void>((
               ),
             );
             work = edges;
-            corners = (await edges.result).edges.corners;
+            final PageEdges found = (await edges.result).edges;
             if (!ref.mounted) return;
+            corners = found.corners;
+            checks.answer(page.id, isSure: found.isSure);
           }
           final ScanTask<FlatPage> flat = engine.flatten(
             flattenRequestFor(
@@ -92,7 +117,9 @@ final Provider<void> pageProcessorProvider = Provider.autoDispose<void>((
                         done.width / done.height,
                       ),
               );
+          checks.answer(page.id, isSure: true);
         } on ScanException {
+          checks.answer(page.id, isSure: false);
           // Shown when the page is opened.
         }
       }

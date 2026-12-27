@@ -25,6 +25,10 @@ class ImageHeader {
   final int height;
   final int byteLength;
 
+  /// Wider than high once upright.
+  bool get isUprightLandscape =>
+      orientation >= 5 ? height > width : width > height;
+
   /// EXIF orientation, 1 to 8. Unknown values count as 1.
   final int orientation;
 

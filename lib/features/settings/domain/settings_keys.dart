@@ -64,6 +64,7 @@ abstract final class SettingKeys {
   static const String cameraSpiritLevel = 'camera.spirit_level';
   static const String cameraAutoCaptureSeconds = 'camera.auto_capture_seconds';
   static const String cameraGridEnabled = 'camera.grid_enabled';
+  static const String cameraIsAuto = 'camera.is_auto';
   static const String cameraFlashMode = 'camera.flash_mode';
 
   static const String backupWifiOnly = 'backup.wifi_only';
@@ -136,6 +137,7 @@ const List<SettingSpec> kSettingsCatalogue = <SettingSpec>[
   SettingSpec(key: SettingKeys.cameraSpiritLevel, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'true', ownerProviderName: 'cameraSettingsProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.cameraAutoCaptureSeconds, scope: SettingScope.setting, typeName: 'int', defaultRaw: '2', ownerProviderName: 'cameraSettingsProvider', validValues: <String>['0', '1', '2', '3', '5']),
   SettingSpec(key: SettingKeys.cameraGridEnabled, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'false', ownerProviderName: 'cameraSettingsProvider', validValues: <String>['true', 'false']),
+  SettingSpec(key: SettingKeys.cameraIsAuto, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'true', ownerProviderName: 'cameraSettingsProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.cameraFlashMode, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'off', ownerProviderName: 'flashModeProvider', validValues: <String>['off', 'on', 'auto']),
   SettingSpec(key: SettingKeys.backupWifiOnly, scope: SettingScope.setting, typeName: 'bool', defaultRaw: 'true', ownerProviderName: 'backupSettingsProvider', validValues: <String>['true', 'false']),
   SettingSpec(key: SettingKeys.backupFrequency, scope: SettingScope.setting, typeName: 'enum', defaultRaw: 'weekly', ownerProviderName: 'backupSettingsProvider', validValues: <String>['daily', 'weekly', 'monthly', 'manual_only']),

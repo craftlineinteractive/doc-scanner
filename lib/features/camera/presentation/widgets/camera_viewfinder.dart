@@ -26,6 +26,7 @@ class CameraViewfinder extends StatelessWidget {
     this.isLive = false,
     this.hasOutline = false,
     this.liveHint,
+    this.isAuto = false,
     this.level = const CameraLevelEvent(0, 0),
   });
 
@@ -42,6 +43,9 @@ class CameraViewfinder extends StatelessWidget {
   /// The page was found; the fixed frame would only be in its way.
   final bool hasOutline;
   final String? liveHint;
+
+  /// Shows a dot on every corner while photos are taken by themselves.
+  final bool isAuto;
   final CameraLevelEvent level;
 
   @override
@@ -51,7 +55,14 @@ class CameraViewfinder extends StatelessWidget {
       children: <Widget>[
         // 1. Mock viewfinder subject
         if (isLive)
-          LivePreview(overlay: gridEnabled ? const CameraGridOverlay() : null)
+          LivePreview(
+            overlay: gridEnabled ? const CameraGridOverlay() : null,
+            hasDots: isAuto,
+            // The other modes show a fixed frame until something is found.
+            hasIdleDots:
+                isAuto &&
+                (mode == CameraMode.document || mode == CameraMode.ocrText),
+          )
         else
           MockCameraBackground(mode: mode, bookScanType: bookScanType),
 

@@ -255,6 +255,11 @@ extension SettingsDecoders on SettingsCoordinator {
         SettingKeys.cameraGridEnabled,
         defaultValue: false,
       ),
+      isAuto: SettingsCodec.readBool(
+        raw,
+        SettingKeys.cameraIsAuto,
+        defaultValue: true,
+      ),
     );
   }
 

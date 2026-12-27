@@ -16,7 +16,7 @@ import '../../../../core/widgets/camera/portrait_lock.dart';
 import '../../../../core/widgets/navigation/back_title_bar.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../onboarding/application/permissions_provider.dart';
-import '../../../../core/widgets/feedback/page_count_pill.dart';
+import '../../../../core/widgets/buttons/icon_circle_button.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../scan_review/presentation/dialogs/continue_scan_dialog.dart';
 import '../../../scan_review/application/page_processor.dart';
@@ -49,6 +49,7 @@ import '../sheets/scan_quality_sheet.dart';
 import '../widgets/camera_bottom_controls.dart';
 import '../widgets/camera_settings_panel.dart';
 import '../widgets/camera_viewfinder.dart';
+import '../widgets/last_page_button.dart';
 import '../../../../core/platform/device_files.dart';
 import '../../../../core/scan_engine/domain/scan_failure.dart';
 import '../../../../core/widgets/dialogs/app_dialog.dart';
@@ -99,6 +100,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   /// allowed.
   bool _isRunning = false;
   bool _isShooting = false;
+
+  /// The edges of the last photo are being looked for.
+  bool _isChecking = false;
 
   /// First side of the card that is being taken.
   String? _frontId;
@@ -197,16 +201,35 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         await _splitBook(id);
         if (!mounted) return;
       }
-      if (ref.read(scanSessionProvider).showCropAfterCapture) {
+      if (!await _needsAdjust(id, mode)) {
+        if (isRetake && mounted) context.go(AppRoutes.reviewScan);
+        return;
+      }
+      if (mounted && ModalRoute.of(context)?.isCurrent != false) {
         unawaited(context.push(AppRoutes.adjust));
-      } else if (isRetake) {
-        context.go(AppRoutes.reviewScan);
       }
     } on AppException catch (e) {
       if (mounted) _showFailure(userMessage(e.failure));
     } finally {
       _isShooting = false;
     }
+  }
+
+  /// By hand the corners are always shown. Automatic photos only stop for a
+  /// page whose edges are not clear; otherwise the camera stays open.
+  Future<bool> _needsAdjust(String id, CameraMode mode) async {
+    if (!ref.read(cameraSettingsProvider).takesPhotos) {
+      return ref.read(scanSessionProvider).showCropAfterCapture;
+    }
+    final bool isCropped =
+        mode == CameraMode.document || mode == CameraMode.ocrText;
+    if (!isCropped || !ref.read(cameraSettingsProvider).autoCrop) return false;
+    setState(() => _isChecking = true);
+    final bool isSure = await ref.read(pageChecksProvider).isSure(id);
+    if (!mounted) return false;
+    setState(() => _isChecking = false);
+    return !isSure &&
+        ref.read(scanSessionProvider).pages.any((p) => p.id == id);
   }
 
   Future<void> _joinCard(String front, String back) async {
@@ -693,7 +716,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       :CameraProblem? problem,
       :bool hasOutline,
       :String hint,
-      :bool isAuto,
       :bool isBusy,
       :bool canSwitch,
       :bool hasFlash,
@@ -713,11 +735,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                         hasOutline: s.outline.corners != null,
                         steady: s.outline.steady,
                         seconds: settings.autoCaptureSeconds,
-                        isAuto: s.isAuto,
+                        isAuto: settings.takesPhotos,
                         isCapturing: s.isCapturing,
                         isTaken: s.outline.isTaken,
                       ),
-                isAuto: s.isAuto && settings.autoCaptureSeconds > 0,
                 isBusy: s.isCapturing,
                 canSwitch: s.layout?.canSwitch ?? false,
                 hasFlash: s.layout?.hasFlash ?? false,
@@ -765,17 +786,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             children: <Widget>[
               // 1. Viewfinder Layer
               Padding(
-                // The picture stays clear of the bars when it is real.
-                padding: hasCamera
-                    ? EdgeInsets.only(
-                        top: inset.top + 56,
-                        bottom: inset.bottom + 192,
-                      )
-                    : EdgeInsets.zero,
+                // From the top bar down to the modes.
+                padding: EdgeInsets.only(
+                  top: inset.top + 56,
+                  bottom: inset.bottom + CameraBottomControls.height,
+                ),
                 child: CameraViewfinder(
                   isLive: hasCamera,
                   hasOutline: hasOutline,
-                  liveHint: hint,
+                  liveHint: _isChecking ? 'Checking the corners' : hint,
+                  isAuto: settings.takesPhotos,
                   level: level,
                   mode: mode,
                   gridEnabled: settings.gridEnabled,
@@ -797,6 +817,35 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   isGridEnabled: settings.gridEnabled,
                   isSettingsOpen: _isSettingsOpen,
                   onBack: _leave,
+                  extra: <Widget>[
+                    if (mode == CameraMode.qrScanner)
+                      IconCircleButton(
+                        icon: const Icon(Symbols.history_rounded),
+                        iconColor: Colors.white,
+                        tooltip: 'Scan History',
+                        onPressed: () => context.push(AppRoutes.qrHistory),
+                      ),
+                    if (mode == CameraMode.signature)
+                      IconCircleButton(
+                        icon: const Icon(Symbols.add_rounded),
+                        iconColor: Colors.white,
+                        tooltip: 'More options',
+                        onPressed: () => showStubNotice(
+                          context,
+                          StubKind.nativeFeature,
+                          '${mode.label} options',
+                          plural: true,
+                        ),
+                      ),
+                    // The last page has taken its place below.
+                    if (pageCount > 0)
+                      IconCircleButton(
+                        icon: const Icon(Symbols.photo_library_rounded),
+                        iconColor: Colors.white,
+                        tooltip: 'Gallery',
+                        onPressed: _addFromGallery,
+                      ),
+                  ],
                   onFlashCycle: hasCamera && !hasFlash
                       ? null
                       : () => ref.read(flashModeProvider.notifier).cycle(),
@@ -831,56 +880,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 right: 0,
                 child: CameraBottomControls(
                   selectedMode: mode,
-                  isAuto: hasCamera ? isAuto : null,
-                  onAutoTap: hasCamera
-                      ? ref.read(liveCameraProvider.notifier).toggleAuto
+                  isAuto: settings.takesPhotos,
+                  onAutoTap: () => ref
+                      .read(cameraSettingsProvider.notifier)
+                      .setAuto(!settings.takesPhotos),
+                  lastPage: pageCount > 0
+                      ? LastPageButton(onTap: _leave)
                       : null,
-                  isBusy: isBusy,
+                  isBusy: isBusy || _isChecking,
                   onModeSelected: _onModeSelected,
                   onShutterTap: _onShutterTap,
                   onGalleryTap: _addFromGallery,
-                  onOptionsTap: () {
-                    if (mode == CameraMode.qrScanner) {
-                      context.push(AppRoutes.qrHistory);
-                    } else {
-                      showStubNotice(
-                        context,
-                        StubKind.nativeFeature,
-                        '${mode.label} options',
-                        plural: true,
-                      );
-                    }
-                  },
                 ),
               ),
-
-              if (pageCount > 0)
-                Positioned(
-                  // Between the bar and the picture, clear of the hint.
-                  right: 12,
-                  top: inset.top + 56,
-                  child: Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _leave,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: 48,
-                          minWidth: 48,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: PageCountPill(
-                            text: pageCount == 1
-                                ? '1 page • Review'
-                                : '$pageCount pages • Review',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
 
               // 4. Settings Panel Overlay
               if (_isSettingsOpen)
@@ -913,7 +925,6 @@ const ({
   CameraProblem? problem,
   bool hasOutline,
   String hint,
-  bool isAuto,
   bool isBusy,
   bool canSwitch,
   bool hasFlash,
@@ -923,7 +934,6 @@ _noLive = (
   problem: null,
   hasOutline: false,
   hint: '',
-  isAuto: true,
   isBusy: false,
   canSwitch: false,
   hasFlash: true,

@@ -13,9 +13,13 @@ import 'package:docscanner/core/scan_engine/domain/scan_failure.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_request.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/widgets/buttons/shutter_button.dart';
+import 'package:docscanner/core/widgets/camera/camera_mode_selector.dart';
+import 'package:docscanner/core/widgets/camera/camera_top_bar.dart';
 import 'package:docscanner/features/camera/application/live_camera_provider.dart';
 import 'package:docscanner/features/camera/domain/scan_camera.dart';
 import 'package:docscanner/features/camera/presentation/screens/camera_screen.dart';
+import 'package:docscanner/features/camera/presentation/widgets/last_page_button.dart';
+import 'package:docscanner/features/camera/presentation/widgets/live_preview.dart';
 import 'package:docscanner/features/onboarding/application/permissions_provider.dart';
 import 'package:docscanner/features/scan_review/application/scan_draft_provider.dart';
 import 'package:docscanner/features/scan_review/application/scan_session_provider.dart';
@@ -269,7 +273,8 @@ void main() {
     final ScanPage page = c.read(scanSessionProvider).pages.single;
     expect(page.photo!.focal, 0.8);
     expect(page.photo!.degrees, 0.5);
-    expect(find.text('1 page • Review'), findsOneWidget);
+    expect(find.byType(LastPageButton), findsOneWidget);
+    expect(find.byType(CameraScreen), findsOneWidget, reason: 'stays open');
     await leave(tester);
     expect(camera.log.last, 'close');
   });
@@ -329,6 +334,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await open(tester, cropAfter: true);
+    await tester.tap(find.text('AUTO'));
+    await tester.pump();
     await tester.tap(find.byType(ShutterButton));
     await wait(tester, 1500);
     expect(find.text('page /scan/adjust'), findsOneWidget);
@@ -341,6 +348,104 @@ void main() {
       greaterThan(camera.log.lastIndexOf('close')),
     );
     await leave(tester);
+  });
+
+  testWidgets('automatic: a page that is not clear opens Adjust', (
+    WidgetTester tester,
+  ) async {
+    engine.isSure = false;
+    await open(tester, cropAfter: true);
+    await tester.tap(find.byType(ShutterButton));
+    await wait(tester, 1500);
+    expect(camera.photos, 1);
+    expect(find.text('page /scan/adjust'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('automatic: the shutter works too and the camera stays', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await open(tester, cropAfter: true);
+    await tester.tap(find.byType(ShutterButton));
+    await wait(tester, 800);
+    await tester.tap(find.byType(ShutterButton));
+    await wait(tester, 800);
+    expect(c.read(scanSessionProvider).pageCount, 2);
+    expect(find.text('page /scan/adjust'), findsNothing);
+    await tester.tap(find.byType(LastPageButton));
+    await wait(tester, 800);
+    expect(find.text('page /scan/review'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('dots stand on the corners in automatic, not by hand', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    await wait(tester, 600);
+    OutlinePainter outline() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((CustomPaint p) => p.painter)
+        .whereType<OutlinePainter>()
+        .single;
+    expect(outline().hasDots, isTrue);
+    expect(outline().isFound, isTrue);
+    engine.isSure = false;
+    await wait(tester, 1500);
+    expect(outline().isFound, isFalse);
+    expect(outline().corners, isNotNull, reason: 'the dots wait for a page');
+    await tester.tap(find.text('AUTO'));
+    await wait(tester, 200);
+    expect(outline().corners, isNull);
+    await leave(tester);
+  });
+
+  for (final Size size in const <Size>[Size(320, 568), Size(412, 915)]) {
+    testWidgets('shutter in the middle, picture between the bars at $size', (
+      WidgetTester tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = size;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester);
+      double middle() => tester.getCenter(find.byType(ShutterButton)).dx;
+      expect(middle(), size.width / 2);
+      await tester.tap(find.byType(ShutterButton));
+      await wait(tester, 800);
+      expect(find.byType(LastPageButton), findsOneWidget);
+      expect(middle(), size.width / 2);
+      final Rect picture = tester.getRect(find.byType(LivePreview));
+      expect(picture.left, 0);
+      expect(picture.right, size.width);
+      expect(picture.top, tester.getRect(find.byType(CameraTopBar)).bottom);
+      expect(
+        picture.bottom,
+        tester.getRect(find.byType(CameraModeSelector)).top,
+      );
+      expect(tester.getCenter(find.text('Document')).dx, size.width / 2);
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+    });
+  }
+
+  test('the picture fills the space, never stretched, never cut by much', () {
+    for (final Size area in const <Size>[
+      Size(320, 380),
+      Size(412, 660),
+      Size(1000, 500),
+    ]) {
+      final Size s = previewSize(area, 0.75);
+      expect(s.width / s.height, closeTo(0.75, 1e-9));
+      expect(
+        s.width >= area.width - 1e-9 && s.height >= area.height - 1e-9 ||
+            s.width <= area.height * 0.75 * 1.35 + 1e-9,
+        isTrue,
+      );
+    }
+    expect(previewSize(const Size(412, 660), 0.75), const Size(495, 660));
   });
 
   testWidgets('camera taken by another app: says so, and comes back', (

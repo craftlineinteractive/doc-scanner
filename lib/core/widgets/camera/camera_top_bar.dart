@@ -21,6 +21,7 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.onSettingsTap,
     this.isSettingsOpen = false,
     this.showFlip = true,
+    this.extra = const <Widget>[],
   });
 
   final VoidCallback? onBack;
@@ -34,6 +35,9 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// There is a second camera to change to.
   final bool showFlip;
+
+  /// Buttons of the chosen mode, before the others.
+  final List<Widget> extra;
 
   @override
   Size get preferredSize => const Size.fromHeight(56.0);
@@ -86,43 +90,51 @@ class CameraTopBar extends StatelessWidget implements PreferredSizeWidget {
                     },
                 tooltip: 'Back',
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  IconCircleButton(
-                    icon: Icon(_flashIcon),
-                    iconColor: _flashColor,
-                    onPressed: onFlashCycle,
-                    tooltip: 'Flash (${flashMode.name})',
+              Flexible(
+                // Narrow phones have no room for all of them.
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      ...extra,
+                      IconCircleButton(
+                        icon: Icon(_flashIcon),
+                        iconColor: _flashColor,
+                        onPressed: onFlashCycle,
+                        tooltip: 'Flash (${flashMode.name})',
+                      ),
+                      IconCircleButton(
+                        icon: Icon(
+                          isGridEnabled
+                              ? Symbols.grid_on_rounded
+                              : Symbols.grid_off_rounded,
+                        ),
+                        iconColor: isGridEnabled
+                            ? AppColors.cameraAccent
+                            : Colors.white60,
+                        onPressed: onGridToggle,
+                        tooltip: 'Grid',
+                      ),
+                      if (showFlip)
+                        IconCircleButton(
+                          icon: const Icon(Symbols.flip_camera_android_rounded),
+                          iconColor: Colors.white,
+                          onPressed: onFlipCamera,
+                          tooltip: 'Flip',
+                        ),
+                      IconCircleButton(
+                        icon: const Icon(Symbols.settings_rounded),
+                        iconColor: isSettingsOpen
+                            ? AppColors.cameraAccent
+                            : Colors.white,
+                        onPressed: onSettingsTap,
+                        tooltip: 'Settings',
+                      ),
+                    ],
                   ),
-                  IconCircleButton(
-                    icon: Icon(
-                      isGridEnabled
-                          ? Symbols.grid_on_rounded
-                          : Symbols.grid_off_rounded,
-                    ),
-                    iconColor: isGridEnabled
-                        ? AppColors.cameraAccent
-                        : Colors.white60,
-                    onPressed: onGridToggle,
-                    tooltip: 'Grid',
-                  ),
-                  if (showFlip)
-                    IconCircleButton(
-                      icon: const Icon(Symbols.flip_camera_android_rounded),
-                      iconColor: Colors.white,
-                      onPressed: onFlipCamera,
-                      tooltip: 'Flip',
-                    ),
-                  IconCircleButton(
-                    icon: const Icon(Symbols.settings_rounded),
-                    iconColor: isSettingsOpen
-                        ? AppColors.cameraAccent
-                        : Colors.white,
-                    onPressed: onSettingsTap,
-                    tooltip: 'Settings',
-                  ),
-                ],
+                ),
               ),
             ],
           ),

@@ -7,71 +7,79 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/shutter_button.dart';
 import '../../../../core/widgets/camera/camera_mode_selector.dart';
 
-/// Camera bottom interaction area managing the horizontal mode strip and shutter control row.
-class CameraBottomControls extends StatefulWidget {
+/// Modes above, then Auto/Manual, the shutter in the exact middle of the
+/// screen, and the last page or the gallery.
+class CameraBottomControls extends StatelessWidget {
   const CameraBottomControls({
     super.key,
     required this.selectedMode,
     required this.onModeSelected,
     required this.onShutterTap,
     required this.onGalleryTap,
-    required this.onOptionsTap,
-    this.isAuto,
-    this.onAutoTap,
+    required this.isAuto,
+    required this.onAutoTap,
+    this.lastPage,
     this.isBusy = false,
   });
+
+  /// Without the space the phone keeps free at the bottom.
+  static const double height = CameraModeSelector.height + _rowHeight;
+  static const double _rowHeight = 92;
 
   final CameraMode selectedMode;
   final ValueChanged<CameraMode> onModeSelected;
   final VoidCallback onShutterTap;
   final VoidCallback onGalleryTap;
-  final VoidCallback onOptionsTap;
 
-  /// Automatic photos, or `null` to let the chip keep its own state.
-  final bool? isAuto;
-  final VoidCallback? onAutoTap;
+  /// Photos are taken by themselves.
+  final bool isAuto;
+  final VoidCallback onAutoTap;
+
+  /// The page taken last; stands in place of the gallery button.
+  final Widget? lastPage;
 
   /// A photo is being taken.
   final bool isBusy;
 
-  @override
-  State<CameraBottomControls> createState() => _CameraBottomControlsState();
-}
-
-class _CameraBottomControlsState extends State<CameraBottomControls> {
-  bool _isAuto = true;
+  /// Signatures are always taken by hand, codes always by themselves.
+  static bool hasAuto(CameraMode mode) =>
+      mode != CameraMode.signature && mode != CameraMode.qrScanner;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.scrim,
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      color: Colors.black,
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // Mode selector strip
             CameraModeSelector(
-              selectedMode: widget.selectedMode,
-              onModeSelected: widget.onModeSelected,
+              selectedMode: selectedMode,
+              onModeSelected: onModeSelected,
             ),
-            const SizedBox(height: AppSpacing.sm),
-
-            // Controls row
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: SizedBox(
-                height: 80,
+            SizedBox(
+              height: _rowHeight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                // Equal sides keep the middle in the middle.
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    _buildLeftAction(),
-                    Flexible(child: _buildCenterAction()),
-                    _buildRightAction(),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: hasAuto(selectedMode)
+                            ? _buildAutoChip()
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                    _buildCenterAction(),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: lastPage ?? _buildGalleryButton(),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -82,52 +90,57 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
     );
   }
 
-  Widget _buildLeftAction() {
-    if (widget.selectedMode == CameraMode.signature ||
-        widget.selectedMode == CameraMode.qrScanner) {
-      return _buildRoundIconButton(
-        icon: Symbols.photo_library_rounded,
-        onTap: widget.onGalleryTap,
-        tooltip: 'Gallery',
-      );
-    }
-
-    // Document / ID Card / Book / Photo / OCR: AUTO / MANUAL toggle chip
-    return GestureDetector(
-      onTap: widget.onAutoTap ?? () => setState(() => _isAuto = !_isAuto),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: AppRadii.roundedPill,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(
-              Symbols.timelapse_rounded,
-              size: 16,
-              color: AppColors.cameraAccent,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              widget.isAuto ?? _isAuto ? 'AUTO' : 'MANUAL',
-              style: AppTypography.labelSm.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
+  Widget _buildAutoChip() {
+    return Semantics(
+      button: true,
+      label: isAuto ? 'Automatic photos' : 'Photos by hand',
+      excludeSemantics: true,
+      onTap: onAutoTap,
+      child: GestureDetector(
+        onTap: onAutoTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: 48,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.12),
+                borderRadius: AppRadii.roundedPill,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    isAuto
+                        ? Symbols.timelapse_rounded
+                        : Symbols.touch_app_rounded,
+                    size: 16,
+                    color: AppColors.cameraAccent,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    isAuto ? 'AUTO' : 'MANUAL',
+                    style: AppTypography.labelSm.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildCenterAction() {
-    if (widget.selectedMode == CameraMode.qrScanner) {
+    if (selectedMode == CameraMode.qrScanner) {
       return Semantics(
         button: true,
         label: 'Scan QR code',
@@ -135,7 +148,7 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
           color: Colors.white.withValues(alpha: 0.12),
           borderRadius: AppRadii.roundedPill,
           child: InkWell(
-            onTap: widget.onShutterTap,
+            onTap: onShutterTap,
             borderRadius: AppRadii.roundedPill,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
@@ -173,39 +186,16 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
     }
 
     return Opacity(
-      opacity: widget.isBusy ? 0.5 : 1,
-      child: ShutterButton(size: 72, onTap: widget.onShutterTap),
+      opacity: isBusy ? 0.5 : 1,
+      child: ShutterButton(size: 72, onTap: onShutterTap),
     );
   }
 
-  Widget _buildRightAction() {
-    if (widget.selectedMode == CameraMode.signature ||
-        widget.selectedMode == CameraMode.qrScanner) {
-      return _buildRoundIconButton(
-        icon: Symbols.add_rounded,
-        onTap: widget.onOptionsTap,
-        tooltip: widget.selectedMode == CameraMode.qrScanner
-            ? 'Scan History'
-            : 'More options',
-      );
-    }
-
-    return _buildRoundIconButton(
-      icon: Symbols.photo_library_rounded,
-      onTap: widget.onGalleryTap,
-      tooltip: 'Gallery',
-    );
-  }
-
-  Widget _buildRoundIconButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required String tooltip,
-  }) {
+  Widget _buildGalleryButton() {
     return Tooltip(
-      message: tooltip,
+      message: 'Gallery',
       child: InkResponse(
-        onTap: onTap,
+        onTap: onGalleryTap,
         radius: 24,
         child: SizedBox(
           width: 48,
@@ -219,7 +209,11 @@ class _CameraBottomControlsState extends State<CameraBottomControls> {
               child: SizedBox(
                 width: 44,
                 height: 44,
-                child: Icon(icon, size: 22, color: Colors.white),
+                child: const Icon(
+                  Symbols.photo_library_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),

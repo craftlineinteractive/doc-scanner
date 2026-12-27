@@ -6,6 +6,8 @@ import '../../../app/providers/scan_engine_provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/scan_engine/domain/edges/geometry.dart';
 import '../../../core/scan_engine/domain/edges/page_edge_finder.dart';
+import '../../../core/scan_engine/domain/edges/page_edges.dart';
+import '../../../core/scan_engine/domain/image_header.dart';
 import '../../../core/scan_engine/domain/scan_engine.dart';
 import '../../../core/scan_engine/domain/scan_failure.dart';
 import '../../../core/scan_engine/domain/scan_request.dart';
@@ -51,7 +53,6 @@ class LiveCameraState {
     this.problem,
     this.outline = TrackedOutline.nothing,
     this.isCapturing = false,
-    this.isAuto = true,
     this.zoom = 1,
     this.focusPoint,
     this.level = const CameraLevelEvent(0, 0),
@@ -63,8 +64,6 @@ class LiveCameraState {
   final TrackedOutline outline;
   final bool isCapturing;
 
-  /// Photos are taken by themselves when the page lies still.
-  final bool isAuto;
   final double zoom;
 
   /// Where the user tapped to focus, for a moment.
@@ -76,7 +75,6 @@ class LiveCameraState {
     CameraProblem? Function()? problem,
     TrackedOutline? outline,
     bool? isCapturing,
-    bool? isAuto,
     double? zoom,
     PagePoint? Function()? focusPoint,
     CameraLevelEvent? level,
@@ -85,7 +83,6 @@ class LiveCameraState {
     problem: problem == null ? this.problem : problem(),
     outline: outline ?? this.outline,
     isCapturing: isCapturing ?? this.isCapturing,
-    isAuto: isAuto ?? this.isAuto,
     zoom: zoom ?? this.zoom,
     focusPoint: focusPoint == null ? this.focusPoint : focusPoint(),
     level: level ?? this.level,
@@ -111,6 +108,9 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
   /// Rises with every start and stop; older work then ends by itself.
   int _run = 0;
   bool _front = false;
+
+  /// Part of the picture's width and height that is on screen.
+  (double, double) _visible = (1, 1);
   late ScanEngine _engine;
   late Duration Function() _elapsed;
 
@@ -145,6 +145,39 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
     FlashMode.auto => CameraFlash.auto,
   };
 
+  /// The picture fills the screen between the bars, so its rim may be hidden.
+  void setVisible(double width, double height) => _visible = (width, height);
+
+  /// A page that goes on beyond the screen is not found yet.
+  bool _isOnScreen(List<PagePoint> corners) {
+    final double x = (1 - _visible.$1) / 2 - 0.02;
+    final double y = (1 - _visible.$2) / 2 - 0.02;
+    return corners.every(
+      (PagePoint p) => p.x > x && p.x < 1 - x && p.y > y && p.y < 1 - y,
+    );
+  }
+
+  /// The part of a photo that was on screen, for photos that are not cropped.
+  Future<List<PagePoint>> _shownPart(String path) async {
+    var (double w, double h) = _visible;
+    if (w > 0.995 && h > 0.995) return wholePhoto;
+    try {
+      final ImageHeader photo = await _engine.inspect(ImageSource.file(path));
+      final double aspect = state.layout?.aspect ?? 1;
+      // Taken sideways: the photo is turned, the screen was not.
+      if (photo.isUprightLandscape != aspect > 1) (w, h) = (h, w);
+    } on ScanException {
+      return wholePhoto;
+    }
+    final double x = (1 - w) / 2, y = (1 - h) / 2;
+    return <PagePoint>[
+      (x: x, y: y),
+      (x: 1 - x, y: y),
+      (x: 1 - x, y: 1 - y),
+      (x: x, y: 1 - y),
+    ];
+  }
+
   void _forget() {
     _tracker.reset();
     state = state.copyWith(outline: TrackedOutline.nothing);
@@ -168,7 +201,7 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
     try {
       final CameraLayout layout = await camera.open(front: _front);
       if (run != _run || !ref.mounted) return;
-      state = LiveCameraState(layout: layout, isAuto: state.isAuto);
+      state = LiveCameraState(layout: layout);
       await _quietly(
         () => camera.setFlash(_flashOf(ref.read(flashModeProvider))),
       );
@@ -176,14 +209,14 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
       unawaited(_follow(run, camera));
     } on ScanCameraException catch (e) {
       if (run != _run || !ref.mounted) return;
-      state = LiveCameraState(problem: e.problem, isAuto: state.isAuto);
+      state = LiveCameraState(problem: e.problem);
     }
   }
 
   /// Lets go of the camera, for example when another screen covers it.
   Future<void> stop() async {
     _run++;
-    state = LiveCameraState(isAuto: state.isAuto);
+    state = const LiveCameraState();
     await _quietly(() => _camera!.close());
   }
 
@@ -233,7 +266,7 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
         continue;
       }
       final CameraMode mode = ref.read(cameraModeProvider);
-      List<PagePoint>? corners;
+      List<PagePoint>? corners, guess;
       try {
         final CameraFrame? frame = await camera.frame();
         if (!goesOn()) return;
@@ -258,8 +291,9 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
             )
             .result;
         if (!goesOn()) return;
-        if (found.edges.isSure) {
-          corners = <PagePoint>[
+        if (found.edges.isSure ||
+            found.edges.confidence >= PageEdges.showFrom) {
+          final List<PagePoint> seen = <PagePoint>[
             for (final PagePoint p in found.edges.corners)
               frameToPreview(
                 p,
@@ -269,6 +303,9 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
                 isMirrored: layout.isFront,
               ),
           ];
+          if (_isOnScreen(seen)) {
+            found.edges.isSure ? corners = seen : guess = seen;
+          }
         }
       } on ScanCameraException {
         await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -278,12 +315,15 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
       if (!goesOn()) return;
       // A photo was started, or another mode chosen, while this was running.
       if (state.isCapturing || mode != ref.read(cameraModeProvider)) continue;
-      final int seconds = ref.read(cameraSettingsProvider).autoCaptureSeconds;
+      final CameraSettings settings = ref.read(cameraSettingsProvider);
       state = state.copyWith(
         outline: _tracker.add(
           corners,
           _elapsed(),
-          state.isAuto && seconds > 0 ? Duration(seconds: seconds) : null,
+          settings.takesPhotos
+              ? Duration(seconds: settings.autoCaptureSeconds)
+              : null,
+          guess: guess,
         ),
       );
     }
@@ -291,18 +331,6 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
 
   /// The page has to lie still again before a photo is taken by itself.
   void postpone() => _forget();
-
-  void toggleAuto() {
-    final CameraSettingsNotifier settings = ref.read(
-      cameraSettingsProvider.notifier,
-    );
-    if (ref.read(cameraSettingsProvider).autoCaptureSeconds == 0) {
-      settings.cycleAutoCaptureSeconds();
-      state = state.copyWith(isAuto: true);
-    } else {
-      state = state.copyWith(isAuto: !state.isAuto);
-    }
-  }
 
   void setZoom(double zoom) {
     final CameraLayout? layout = state.layout;
@@ -427,7 +455,7 @@ class LiveCameraNotifier extends Notifier<LiveCameraState> {
         filter: captureFilter(mode, settings),
         corners: settings.autoCrop && mode != CameraMode.photo
             ? null
-            : wholePhoto,
+            : await _shownPart(kept),
       );
       return id;
     } on ScanCameraException catch (e) {

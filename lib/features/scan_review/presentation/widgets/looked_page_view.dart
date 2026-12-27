@@ -13,9 +13,14 @@ import '../../application/page_look_provider.dart';
 /// A real page with its filter. The last picture stays until the next one is
 /// ready.
 class LookedPageView extends ConsumerStatefulWidget {
-  const LookedPageView({super.key, required this.picture});
+  const LookedPageView({
+    super.key,
+    required this.picture,
+    this.fit = BoxFit.contain,
+  });
 
   final LookedPage picture;
+  final BoxFit fit;
 
   @override
   ConsumerState<LookedPageView> createState() => _LookedPageViewState();
@@ -32,7 +37,9 @@ class _LookedPageViewState extends ConsumerState<LookedPageView> {
     );
     final Object? error = state.error;
     if (error != null) {
-      if (isSmall) return const Center(child: Icon(Symbols.broken_image_rounded));
+      if (isSmall) {
+        return const Center(child: Icon(Symbols.broken_image_rounded));
+      }
       return SingleChildScrollView(
         child: AppErrorView.fromFailure(
           error is ScanException
@@ -56,7 +63,7 @@ class _LookedPageViewState extends ConsumerState<LookedPageView> {
     return Image.memory(
       jpeg,
       gaplessPlayback: true,
-      fit: BoxFit.contain,
+      fit: widget.fit,
       semanticLabel: isSmall ? null : 'Scanned page',
       excludeFromSemantics: isSmall,
     );
