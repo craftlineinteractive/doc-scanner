@@ -17,7 +17,7 @@ flutter test --dart-define=RELEASE_CHECK=true test/release_blockers_test.dart
 | Owner review of all 18 FAQ answers | `lib/features/help/data/faq_content.dart` | OPEN |
 | "Start like a Pro", the Pro popup and the paywall say "This payment is managed by Google", but buying is still simulated. Paywall subscription pricing & Google Play Billing product IDs | `lib/features/premium/` | OPEN |
 | Google Play Store listing text, screenshots & feature graphic | Store console / release assets | OPEN |
-| Production adaptive app icon & splash assets | `assets/doc_scanner.png`, built by `tool/generate_app_icons.py` into `android/app/src/main/res/` and `assets/images/` | DONE for Android; iOS still has the Flutter icon |
+| Production adaptive app icon & splash assets | `assets/images/app_logo.png`, built by `tool/generate_app_icons.py` into `android/app/src/main/res/` | DONE for Android; iOS still has the Flutter icon |
 | Try the app on one 32-bit (armeabi-v7a) phone: open a photo and a document. The library is built for it but was never run there | `third_party/dartcv4/`, `lib/core/scan_engine/data/` | OPEN |
 | Final package ID & release signing keystore | `android/app/build.gradle.kts`, `AppConfig.packageId` | OPEN |
 | Google Play Data Safety form; check whether Google's account deletion rule applies to an app that only signs in to Drive | Google Play Console | OPEN |

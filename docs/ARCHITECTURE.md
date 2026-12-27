@@ -165,7 +165,7 @@ Design: [L_W1_07_permissions_connectivity.md](design_specs/L_W1_07_permissions_c
 
 ## 12. App icon and launch screen
 
-- `assets/doc_scanner.png` is the only source. Replace it, then run `python tool/generate_app_icons.py` (needs Pillow). Never edit the generated sizes.
+- `assets/images/app_logo.png` is the only source. Replace it, then run `python tool/generate_app_icons.py` (needs Pillow). Never edit the generated sizes.
 - `AppLogo` is the one logo widget. `bootstrap` decodes it before the first frame.
 - The launch screen shows the logo at 96 dp in the middle of the window, and `SplashScreen` puts it in the same place. Change both together.
 - `launch_canvas` in `values/colors.xml` and `values-night/colors.xml` must match `AppColors.canvas` and `AppColors.darkCanvas`.

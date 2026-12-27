@@ -1,4 +1,4 @@
-"""Builds every app icon size from assets/doc_scanner.png (needs Pillow).
+"""Builds every app icon size from assets/images/app_logo.png (needs Pillow).
 
 Run from the project root after replacing the source: python tool/generate_app_icons.py
 The source itself is never changed.
@@ -7,10 +7,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-SOURCE = Path("assets/doc_scanner.png")
+SOURCE = Path("assets/images/app_logo.png")  # square, 512 px or more
 RES = Path("android/app/src/main/res")
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
-EDGE = 4  # the source has a thin black line around it
 CORNER = 0.24  # corner radius of the logo tile, as a share of its width
 # Width of the artwork in the 108 dp adaptive icon. Everything important fits
 # the 66 dp safe circle, and the image edge stays outside the 72 dp mask.
@@ -42,8 +41,7 @@ def save(image: Image.Image, path: Path) -> None:
 
 
 def main() -> None:
-    full = Image.open(SOURCE).convert("RGB")
-    source = full.crop((EDGE, EDGE, full.width - EDGE, full.height - EDGE))
+    source = Image.open(SOURCE).convert("RGB")
     for name, scale in DENSITIES.items():
         art = round(ADAPTIVE_ART_DP * scale / 2) * 2
         save(
@@ -61,7 +59,6 @@ def main() -> None:
             tile(source, round(96 * scale)),
             RES / f"drawable-{name}" / "launch_logo.png",
         )
-    save(source.resize((384, 384), Image.LANCZOS), Path("assets/images/app_logo.png"))
 
 
 if __name__ == "__main__":
