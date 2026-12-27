@@ -176,28 +176,15 @@ class AccountScreen extends ConsumerWidget {
                               onTap: () => context.push(AppRoutes.backup),
                             ),
                             SettingsTile(
+                              title: 'Switch account',
+                              subtitle: 'Back up to another Google Drive',
+                              icon: const Icon(Symbols.switch_account_rounded),
+                              onTap: () => context.push(AppRoutes.signIn),
+                            ),
+                            SettingsTile(
                               title: 'Sign out',
                               icon: const Icon(Symbols.logout_rounded),
                               onTap: () => _confirmSignOut(context, ref),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        SettingsSection(
-                          isInset: false,
-                          title: 'Danger zone',
-                          children: <Widget>[
-                            SettingsTile(
-                              title: 'Delete account',
-                              subtitle:
-                                  'Permanently remove your account and subscription record',
-                              isDestructive: true,
-                              icon: Icon(
-                                Symbols.delete_forever_rounded,
-                                color: doc.destructive,
-                              ),
-                              onTap: () =>
-                                  context.push(AppRoutes.deleteAccount),
                             ),
                           ],
                         ),

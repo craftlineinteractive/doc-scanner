@@ -4,7 +4,6 @@ import 'helpers/test_app_helper.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/features/about/presentation/screens/about_screen.dart';
 import 'package:docscanner/features/account/presentation/screens/account_screen.dart';
-import 'package:docscanner/features/account/presentation/screens/delete_account_screen.dart';
 import 'package:docscanner/features/annotation/presentation/screens/annotation_editor_screen.dart';
 import 'package:docscanner/features/app_lock/presentation/screens/app_lock_settings_screen.dart';
 import 'package:docscanner/features/backup/presentation/screens/backup_sync_screen.dart';
@@ -113,10 +112,9 @@ void main() {
       (route: AppRoutes.terms, screen: LegalScreen),
       (route: AppRoutes.storage, screen: StorageScreen),
       (route: AppRoutes.account, screen: AccountScreen),
-      (route: AppRoutes.deleteAccount, screen: DeleteAccountScreen),
     ];
 
-    testWidgets('all 43 primary & sub-screens push and pop back to Home cleanly', (
+    testWidgets('all 42 primary & sub-screens push and pop back to Home cleanly', (
       WidgetTester tester,
     ) async {
       final GoRouter router = createRouter(initialLocation: AppRoutes.home);
@@ -167,8 +165,7 @@ void main() {
         [
           (route: AppRoutes.settings, screen: SettingsScreen),
           (route: AppRoutes.account, screen: AccountScreen),
-          (route: AppRoutes.deleteAccount, screen: DeleteAccountScreen),
-        ],
+            ],
         [
           (route: '${AppRoutes.pageManager}?id=doc_1', screen: PageManagerScreen),
           (route: '${AppRoutes.savedViewer}?id=doc_1', screen: SavedDocumentViewerScreen),

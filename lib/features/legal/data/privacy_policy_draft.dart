@@ -31,13 +31,9 @@ const LegalDocument kPrivacyPolicyDraft = LegalDocument(
       ],
     ),
     LegalSection(
-      heading: '4. Account & subscription records',
+      heading: '4. Google sign-in & subscription records',
       paragraphs: <String>[
-        'If you sign in with Google, our authentication backend (Supabase) stores only:',
-      ],
-      bullets: <String>[
-        'Your account identifier and email address.',
-        'Your current subscription status (Free or Pro).',
+        'If you sign in with Google, your name and email address are kept on your device to show which Google Drive is connected. We run no server and receive neither. Subscriptions are handled by Google Play; your device only checks with Google Play whether Pro is active.',
       ],
     ),
     LegalSection(
@@ -61,9 +57,9 @@ const LegalDocument kPrivacyPolicyDraft = LegalDocument(
       ],
     ),
     LegalSection(
-      heading: '8. Your rights & account deletion',
+      heading: '8. Your choices',
       paragraphs: <String>[
-        'You can delete your Doc Scanner account at any time from Account -> Delete account inside the app, or by emailing [${AppConfig.supportEmail}]. Deleting your account removes your account identifier and subscription record.',
+        'Doc Scanner has no accounts of its own. Signing in with Google only connects your own Google Drive for backups. You can sign out or switch to another Google account at any time from Account; documents on your device stay where they are. You can delete backups from your Google Drive yourself.',
       ],
     ),
     LegalSection(

@@ -3200,56 +3200,6 @@ const List<GallerySection> kGallerySections = <GallerySection>[
         mockupFrame: 'ConfirmDialog (Sign Out)',
         badge: 'Dialog',
       ),
-      GalleryEntry(
-        group: '35_storage_account',
-        title: 'Delete Account: Initial (Disabled)',
-        subtitle: 'Delete button disabled until acknowledged and confirmed',
-        route: AppRoutes.deleteAccount,
-        mockupFolder:
-            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
-        mockupFrame: 'DeleteAccountScreen (Initial)',
-        badge: 'Disabled',
-      ),
-      GalleryEntry(
-        group: '35_storage_account',
-        title: 'Delete Account: Ready (Pro Warning)',
-        subtitle: 'Pro subscription warning, confirmed chip & enabled CTA',
-        route: '${AppRoutes.deleteAccount}?state=ready',
-        mockupFolder:
-            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
-        mockupFrame: 'DeleteAccountScreen (Ready)',
-        badge: 'Ready',
-      ),
-      GalleryEntry(
-        group: '35_storage_account',
-        title: 'Delete Account: Confirmation Dialog',
-        subtitle: 'Final destructive confirmation before deletion',
-        route: '${AppRoutes.deleteAccount}?state=confirmDialog',
-        mockupFolder:
-            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
-        mockupFrame: 'ConfirmDialog (Delete Account)',
-        badge: 'Dialog',
-      ),
-      GalleryEntry(
-        group: '35_storage_account',
-        title: 'Delete Account: Progress (Step 2)',
-        subtitle: 'Non-dismissable step progress dialog (frozen)',
-        route: '${AppRoutes.deleteAccount}?state=progress',
-        mockupFolder:
-            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
-        mockupFrame: 'DeleteProgressDialog (Running)',
-        badge: 'Progress',
-      ),
-      GalleryEntry(
-        group: '35_storage_account',
-        title: 'Delete Account: Failed (Step 2)',
-        subtitle: 'Failed step with Retry and Close actions',
-        route: '${AppRoutes.deleteAccount}?state=failed',
-        mockupFolder:
-            'No mockup (design spec: docs/design_specs/M19_support_legal_storage_account.md)',
-        mockupFrame: 'DeleteProgressDialog (Failed)',
-        badge: 'Failed',
-      ),
     ],
   ),
   GallerySection(

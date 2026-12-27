@@ -52,7 +52,7 @@ const LegalDocument kTermsOfUseDraft = LegalDocument(
     LegalSection(
       heading: '7. Termination',
       paragraphs: <String>[
-        'You may stop using Doc Scanner or delete your account at any time. We may suspend access to online account features if these Terms are breached.',
+        'You may stop using Doc Scanner, or sign out of Google Drive backup, at any time.',
       ],
     ),
     LegalSection(

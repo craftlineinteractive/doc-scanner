@@ -2,13 +2,11 @@ import 'package:docscanner/app/app_router.dart';
 import 'package:docscanner/core/constants/app_config.dart';
 import 'package:docscanner/core/theme/app_theme.dart';
 import 'package:docscanner/core/widgets/buttons/primary_button.dart';
-import 'package:docscanner/core/widgets/buttons/secondary_button.dart';
 import 'package:docscanner/features/about/presentation/screens/about_screen.dart';
-import 'package:docscanner/features/account/application/account_providers.dart';
-import 'package:docscanner/features/account/presentation/screens/delete_account_screen.dart';
+import 'package:docscanner/features/account/presentation/screens/account_screen.dart';
+import 'package:docscanner/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:docscanner/features/drawer/application/drawer_providers.dart';
 import 'package:docscanner/features/drawer/presentation/widgets/app_drawer.dart';
-import 'package:docscanner/features/export/application/export_options_provider.dart';
 import 'package:docscanner/features/help/presentation/screens/help_screen.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
 import 'package:docscanner/features/legal/presentation/screens/legal_screen.dart';
@@ -174,73 +172,38 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Account sign out & Delete account retryable flow preserve documents',
-      (WidgetTester tester) async {
-        final ProviderContainer container = createDemoContainer(
-          overrides: [
-            isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
-            deleteStepDurationProvider.overrideWithValue(
-              const Duration(milliseconds: 10),
-            ),
-            deleteFailAtStepProvider.overrideWithValue(1),
-          ],
-        );
-        addTearDown(container.dispose);
-
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: MaterialApp.router(
-              theme: AppTheme.light,
-              routerConfig: createRouter(initialLocation: '/account/delete'),
-            ),
+    testWidgets('Account: switch account, sign out keeps every document', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = createDemoContainer();
+      addTearDown(container.dispose);
+      container.read(drawerUserProvider.notifier).signIn();
+      final int before = container.read(libraryStoreProvider).documents.length;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: createRouter(initialLocation: '/account'),
           ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Active Pro subscription'), findsOneWidget);
-
-        final Finder delScrollable = find.descendant(
-          of: find.byType(DeleteAccountScreen),
-          matching: find.byType(Scrollable),
-        );
-
-        await tester.scrollUntilVisible(
-          find.text("I understand this can't be undone"),
-          200,
-          scrollable: delScrollable.first,
-        );
-        await tester.tap(find.text("I understand this can't be undone"));
-        await tester.pumpAndSettle();
-
-        await tester.scrollUntilVisible(
-          find.text('Delete my account'),
-          200,
-          scrollable: delScrollable.first,
-        );
-        final SecondaryButton delBtnDisabled = tester.widget<SecondaryButton>(
-          find.widgetWithText(SecondaryButton, 'Delete my account'),
-        );
-        expect(delBtnDisabled.onPressed, isNull);
-
-        await tester.tap(find.text('Confirm with Google'));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text('Delete my account'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Delete account').last);
-        await tester.pumpAndSettle(const Duration(milliseconds: 60));
-
-        expect(find.text('Retry'), findsOneWidget);
-        await tester.tap(find.text('Retry'));
-        await tester.pumpAndSettle(const Duration(milliseconds: 100));
-
-        expect(container.read(drawerUserProvider), isNull);
-        expect(container.read(isPremiumProvider), isFalse);
-        expect(container.read(libraryStoreProvider).documents, isNotEmpty);
-      },
-    );
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Delete'), findsNothing);
+      await tester.tap(find.text('Switch account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountScreen), findsOneWidget);
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign out').last);
+      await tester.pumpAndSettle();
+      expect(container.read(drawerUserProvider), isNull);
+      expect(before, isPositive);
+      expect(container.read(libraryStoreProvider).documents, hasLength(before));
+    });
 
     testWidgets('Drawer and Settings entry points open M19 routes', (
       WidgetTester tester,

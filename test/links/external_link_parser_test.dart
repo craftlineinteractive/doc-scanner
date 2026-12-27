@@ -72,7 +72,6 @@ const Map<String, String> _expected = <String, String>{
   'terms': AppRoutes.terms,
   'storage': AppRoutes.storage,
   'account': AppRoutes.account,
-  'deleteAccount': AppRoutes.account,
   'gallery': 'notAllowed',
   'components': 'notAllowed',
   'databaseDev': 'notAllowed',

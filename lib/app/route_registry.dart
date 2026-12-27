@@ -111,7 +111,6 @@ const List<AppRouteSpec> kAllAppRoutes = <AppRouteSpec>[
   AppRouteSpec('terms', AppRoutes.terms, AppRouteKind.screen, 'Settings, SignIn, Premium, About -> Terms'),
   AppRouteSpec('storage', AppRoutes.storage, AppRouteKind.screen, 'Settings -> Storage Usage'),
   AppRouteSpec('account', AppRoutes.account, AppRouteKind.screen, 'Drawer account header, Settings Account, BackupSync'),
-  AppRouteSpec('deleteAccount', AppRoutes.deleteAccount, AppRouteKind.screen, 'Account Danger zone -> Delete account'),
 
   // Developer & Gallery
   AppRouteSpec('gallery', AppRoutes.gallery, AppRouteKind.devPreview, 'Debug-mode initial route (/dev/gallery)'),

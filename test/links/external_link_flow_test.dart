@@ -5,7 +5,6 @@ import 'package:docscanner/app/routes.dart';
 import 'package:docscanner/core/logging/app_logger.dart';
 import 'package:docscanner/core/widgets/feedback/document_not_found_view.dart';
 import 'package:docscanner/dev/debug_state_params.dart';
-import 'package:docscanner/features/account/presentation/screens/account_screen.dart';
 import 'package:docscanner/features/app_lock/application/app_lock_providers.dart';
 import 'package:docscanner/features/document_viewer/presentation/screens/page_manager_screen.dart';
 import 'package:docscanner/features/home/application/library_store.dart';
@@ -241,11 +240,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await _start(tester);
-      await _send(tester, 'docscanner:///account/delete');
-      expect(find.byType(AccountScreen), findsOneWidget);
       // Flutter resolves `..` before the link arrives; the policy still holds.
-      await _send(tester, 'docscanner:///settings/../account/delete');
-      expect(find.byType(AccountScreen), findsOneWidget);
+      await _send(tester, 'docscanner:///settings/../app-lock/setup');
+      expect(find.byType(SettingsScreen), findsOneWidget);
       await _send(tester, 'docscanner:///app-lock/verify?purpose=turnOff');
       expect(find.byType(SettingsScreen), findsOneWidget);
     });

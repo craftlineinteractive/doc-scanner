@@ -80,7 +80,6 @@ const Map<String, ExternalLinkPolicy> kExternalLinkPolicies =
       AppRoutes.folderDetail: ExternalLinkPolicy(ExternalLinkAction.folder),
 
       // Sensitive screens: the safe screen before them.
-      AppRoutes.deleteAccount: ExternalLinkPolicy.instead(AppRoutes.account),
       AppRoutes.appLockSettings: _settings,
       AppRoutes.pinSetup: _settings,
       AppRoutes.pinVerify: _settings,
@@ -164,7 +163,6 @@ const Set<String> kLinkWorkRoutes = <String>{
   AppRoutes.themes,
   AppRoutes.pinSetup,
   AppRoutes.pinVerify,
-  AppRoutes.deleteAccount,
 };
 
 /// Work screens that already ask before leaving with unsaved changes.

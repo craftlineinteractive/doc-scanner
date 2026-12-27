@@ -7,8 +7,6 @@ import '../features/about/presentation/screens/about_screen.dart';
 import '../features/account/application/account_providers.dart';
 import '../features/account/domain/account_rules.dart';
 import '../features/account/presentation/screens/account_screen.dart';
-import '../features/account/presentation/screens/delete_account_screen.dart';
-import '../features/account/presentation/widgets/delete_progress_dialog.dart';
 import '../features/drawer/application/drawer_providers.dart';
 import '../features/export/application/export_options_provider.dart';
 import '../features/help/presentation/screens/help_screen.dart';
@@ -235,111 +233,6 @@ List<RouteBase> buildM19Routes({bool debugStatesEnabled = true}) {
         return const AccountScreen();
       },
     ),
-    GoRoute(
-      path: AppRoutes.deleteAccount,
-      builder: (BuildContext context, GoRouterState state) {
-        final String? st = readDebugStateParam(
-          state.uri,
-          'state',
-          allowDebugStates: debugStatesEnabled,
-        );
-        if (st == 'ready') {
-          return ProviderScope(
-            key: ValueKey<String>(state.uri.toString()),
-            overrides: [
-              isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
-              accountUserProvider.overrideWithValue(
-                const AccountUser(
-                  name: 'Alex Morgan',
-                  email: 'alex.morgan@example.com',
-                  plan: AccountPlan.pro,
-                ),
-              ),
-            ],
-            child: const DeleteAccountScreen(
-              initialAcknowledged: true,
-              initialConfirmed: true,
-            ),
-          );
-        }
-        if (st == 'confirmDialog') {
-          return ProviderScope(
-            key: ValueKey<String>(state.uri.toString()),
-            overrides: [
-              isPremiumProvider.overrideWith(PremiumUnlockedNotifier.new),
-              accountUserProvider.overrideWithValue(
-                const AccountUser(
-                  name: 'Alex Morgan',
-                  email: 'alex.morgan@example.com',
-                  plan: AccountPlan.pro,
-                ),
-              ),
-            ],
-            child: _PostFrameDialogHost(
-              child: const DeleteAccountScreen(
-                initialAcknowledged: true,
-                initialConfirmed: true,
-              ),
-              openDialog: (BuildContext ctx) => ConfirmDialog.show(
-                context: ctx,
-                title: 'Delete account permanently?',
-                message:
-                    'Your account and subscription record will be removed.',
-                cancelLabel: 'Cancel',
-                confirmLabel: 'Delete account',
-                isDestructive: true,
-              ),
-            ),
-          );
-        }
-        if (st == 'progress' || st == 'failed') {
-          final List<String> steps = buildDeletionSteps(
-            const DeleteAccountOptions(alsoDeleteDriveBackups: true),
-          );
-          final DeleteAccountState seeded = st == 'failed'
-              ? DeleteAccountState(
-                  phase: DeleteAccountPhase.failed,
-                  stepIndex: 1,
-                  steps: steps,
-                  failureReason:
-                      'Could not reach account server. Please try again.',
-                )
-              : DeleteAccountState(
-                  phase: DeleteAccountPhase.running,
-                  stepIndex: 1,
-                  steps: steps,
-                );
-          return ProviderScope(
-            key: ValueKey<String>(state.uri.toString()),
-            overrides: [
-              deleteAccountControllerProvider.overrideWith(
-                () => _FrozenDeleteController(seeded),
-              ),
-            ],
-            child: _PostFrameDialogHost(
-              child: const DeleteAccountScreen(
-                initialAcknowledged: true,
-                initialConfirmed: true,
-              ),
-              openDialog: (BuildContext ctx) {
-                final ProviderContainer container = ProviderScope.containerOf(
-                  ctx,
-                );
-                return showDialog<void>(
-                  context: ctx,
-                  barrierDismissible: false,
-                  builder: (_) => UncontrolledProviderScope(
-                    container: container,
-                    child: DeleteProgressDialog(onCompleted: () {}),
-                  ),
-                );
-              },
-            ),
-          );
-        }
-        return const DeleteAccountScreen();
-      },
-    ),
   ];
 }
 
@@ -383,12 +276,4 @@ class _FixedDoubleNotifier extends StorageFreeMbNotifier {
 
   @override
   double build() => _value;
-}
-
-class _FrozenDeleteController extends DeleteAccountController {
-  _FrozenDeleteController(this._initial);
-  final DeleteAccountState _initial;
-
-  @override
-  DeleteAccountState build() => _initial;
 }

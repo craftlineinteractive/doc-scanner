@@ -35,7 +35,7 @@ const Set<String> _notPersisted = <String>{
   'unlockedPdfIdsProvider', 'exportOptionsProvider',
   'exportControllerProvider', 'toolJobControllerProvider',
   'annotationEditorProvider', 'backupControllerProvider',
-  'restoreControllerProvider', 'deleteAccountControllerProvider',
+  'restoreControllerProvider',
   'feedbackDraftProvider', 'onboardingPageProvider', 'cameraModeProvider',
   'idScanSidesProvider', 'bookScanTypeProvider', 'connectionStatusProvider',
   'networkStateProvider',

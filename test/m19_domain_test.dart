@@ -1,5 +1,4 @@
 import 'package:docscanner/core/constants/app_config.dart';
-import 'package:docscanner/features/account/domain/account_rules.dart';
 import 'package:docscanner/features/help/data/faq_content.dart';
 import 'package:docscanner/features/help/domain/faq.dart';
 import 'package:docscanner/features/storage/domain/storage_usage.dart';
@@ -203,54 +202,6 @@ void main() {
 
       expect(isLowSpace(499.9), isTrue);
       expect(isLowSpace(500.0), isFalse);
-    });
-
-    test('Account rules: canConfirmDeletion, buildDeletionSteps, subscriptionWarning', () {
-      expect(
-        canConfirmDeletion(
-          acknowledged: true,
-          reauthenticated: true,
-          inProgress: false,
-        ),
-        isTrue,
-      );
-      expect(
-        canConfirmDeletion(
-          acknowledged: false,
-          reauthenticated: true,
-          inProgress: false,
-        ),
-        isFalse,
-      );
-      expect(
-        canConfirmDeletion(
-          acknowledged: true,
-          reauthenticated: false,
-          inProgress: false,
-        ),
-        isFalse,
-      );
-      expect(
-        canConfirmDeletion(
-          acknowledged: true,
-          reauthenticated: true,
-          inProgress: true,
-        ),
-        isFalse,
-      );
-
-      expect(
-        buildDeletionSteps(const DeleteAccountOptions(alsoDeleteDriveBackups: false))
-            .length,
-        3,
-      );
-      expect(
-        buildDeletionSteps(const DeleteAccountOptions(alsoDeleteDriveBackups: true))
-            .length,
-        4,
-      );
-      expect(subscriptionWarningNeeded(AccountPlan.pro), isTrue);
-      expect(subscriptionWarningNeeded(AccountPlan.free), isFalse);
     });
   });
 }

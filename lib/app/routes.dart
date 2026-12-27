@@ -67,7 +67,6 @@ class AppRoutes {
   static const String terms = '/legal/terms';
   static const String storage = '/storage';
   static const String account = '/account';
-  static const String deleteAccount = '/account/delete';
   static const String pinVerify = '/app-lock/verify';
 
   // Developer & preview routes
