@@ -113,7 +113,7 @@ void main() {
 
     final schema = await verifier.schemaAt(3);
     final migratedDb = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(migratedDb, 3);
+    await verifier.migrateAndValidate(migratedDb, kAppSchemaVersion);
     await migratedDb.close();
   });
 

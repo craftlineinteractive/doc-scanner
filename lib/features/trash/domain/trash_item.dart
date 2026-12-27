@@ -9,6 +9,7 @@ class TrashItem {
     required this.title,
     this.isFolder = false,
     this.itemCount,
+    this.folderCount = 0,
     this.pageCount,
     this.typeBadge = 'A4 PDF',
     required this.deletedLabel,
@@ -18,6 +19,7 @@ class TrashItem {
     this.variant = MockDocumentVariant.invoice,
     this.sourceDocument,
     this.sourceFolder,
+    this.sourceFoldersInside,
     this.sourceFolderDocuments,
   });
 
@@ -25,6 +27,9 @@ class TrashItem {
   final String title;
   final bool isFolder;
   final int? itemCount;
+
+  /// Folders inside a deleted folder; [itemCount] counts its documents.
+  final int folderCount;
   final int? pageCount;
   final String typeBadge;
   final String deletedLabel;
@@ -34,6 +39,7 @@ class TrashItem {
   final MockDocumentVariant variant;
   final ScanDocument? sourceDocument;
   final ScanFolder? sourceFolder;
+  final List<ScanFolder>? sourceFoldersInside;
   final List<ScanDocument>? sourceFolderDocuments;
 
   TrashItem copyWith({
@@ -41,6 +47,7 @@ class TrashItem {
     String? title,
     bool? isFolder,
     int? itemCount,
+    int? folderCount,
     int? pageCount,
     String? typeBadge,
     String? deletedLabel,
@@ -50,6 +57,7 @@ class TrashItem {
     MockDocumentVariant? variant,
     ScanDocument? sourceDocument,
     ScanFolder? sourceFolder,
+    List<ScanFolder>? sourceFoldersInside,
     List<ScanDocument>? sourceFolderDocuments,
   }) {
     return TrashItem(
@@ -57,6 +65,7 @@ class TrashItem {
       title: title ?? this.title,
       isFolder: isFolder ?? this.isFolder,
       itemCount: itemCount ?? this.itemCount,
+      folderCount: folderCount ?? this.folderCount,
       pageCount: pageCount ?? this.pageCount,
       typeBadge: typeBadge ?? this.typeBadge,
       deletedLabel: deletedLabel ?? this.deletedLabel,
@@ -67,6 +76,7 @@ class TrashItem {
       variant: variant ?? this.variant,
       sourceDocument: sourceDocument ?? this.sourceDocument,
       sourceFolder: sourceFolder ?? this.sourceFolder,
+      sourceFoldersInside: sourceFoldersInside ?? this.sourceFoldersInside,
       sourceFolderDocuments:
           sourceFolderDocuments ?? this.sourceFolderDocuments,
     );

@@ -129,6 +129,8 @@ void main() {
     expect(find.text('No internet connection'), findsOneWidget);
     await tester.tap(find.text('Skip for now'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 

@@ -11,6 +11,7 @@ import '../../../../core/widgets/dialogs/radio_dialog.dart';
 import '../../../../core/widgets/inputs/radio_tile.dart';
 import '../../../../core/widgets/inputs/settings_tile.dart';
 import '../../../../core/widgets/sheets/app_bottom_sheet.dart';
+import '../../../home/application/library_store.dart';
 import '../../application/search_providers.dart';
 import '../../domain/search_scope.dart';
 
@@ -65,7 +66,8 @@ class _SearchFiltersSheetState extends ConsumerState<SearchFiltersSheet> {
     ];
     final Map<String, String> labels = <String, String>{
       allKey: 'All folders',
-      for (final ScanFolder f in folders) f.id: f.name,
+      for (final ScanFolder f in folders)
+        f.id: ref.read(libraryStoreProvider).folderPathLabel(f.id),
     };
 
     final String? chosen = await RadioDialog.show<String>(

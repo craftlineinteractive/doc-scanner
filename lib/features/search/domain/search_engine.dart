@@ -82,7 +82,7 @@ SearchResponse search(
 }
 
 bool _matchesFolderFilter(SearchIndexEntry entry, String? folderId) {
-  if (folderId == null) return true;
+  if (folderId == null || entry.foldersAbove.contains(folderId)) return true;
   if (entry.isFolder) return entry.id == folderId;
   return entry.folderId == folderId;
 }

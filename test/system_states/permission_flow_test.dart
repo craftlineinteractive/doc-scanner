@@ -206,6 +206,8 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Skip for now'));
     await _settle(tester);
+    await tester.tap(find.text('Skip'));
+    await _settle(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(_phone.requests, 1);
   });

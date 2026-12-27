@@ -77,8 +77,15 @@ class SearchNotifier extends Notifier<SearchUiState> {
     final Map<String, String> tagNames = <String, String>{
       for (final Tag t in allTags) t.id: t.name,
     };
-    final Map<String, String> folderNames = <String, String>{
-      for (final ScanFolder f in library.folders) f.id: f.name,
+    final Map<String, List<ScanFolder>> paths = <String, List<ScanFolder>>{
+      for (final ScanFolder f in library.folders) f.id: library.folderPath(f.id),
+    };
+    String nameOf(Iterable<ScanFolder>? path, String otherwise) =>
+        path == null || path.isEmpty
+        ? otherwise
+        : path.map((ScanFolder f) => f.name).join(' › ');
+    Set<String> idsOf(String? folderId) => <String>{
+      for (final ScanFolder f in paths[folderId] ?? const <ScanFolder>[]) f.id,
     };
 
     if (demoEntries.isNotEmpty) {
@@ -90,7 +97,11 @@ class SearchNotifier extends Notifier<SearchUiState> {
             id: f.id,
             title: f.name,
             folderId: f.id,
-            folderName: 'All folders',
+            foldersAbove: idsOf(f.id),
+            folderName: nameOf(
+              paths[f.id]!.where((ScanFolder a) => a.id != f.id),
+              'All folders',
+            ),
             modifiedAt: f.lastModified,
             pageCount: f.itemCount,
             isFolder: true,
@@ -100,7 +111,8 @@ class SearchNotifier extends Notifier<SearchUiState> {
             id: doc.id,
             title: doc.title,
             folderId: doc.folderId ?? 'root',
-            folderName: folderNames[doc.folderId] ?? 'Home',
+            foldersAbove: idsOf(doc.folderId),
+            folderName: nameOf(paths[doc.folderId], 'Home'),
             modifiedAt: doc.modifiedAt,
             pageCount: doc.pageCount,
             isIdCard: doc.thumbnailVariant == MockDocumentVariant.idCard,

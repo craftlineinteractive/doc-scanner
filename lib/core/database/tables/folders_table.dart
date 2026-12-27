@@ -20,6 +20,14 @@ class Folders extends Table {
   IntColumn get modifiedAtMs => integer()();
   IntColumn get deletedAtMs => integer().nullable()();
 
+  /// The folder this one is in, or null at the top.
+  TextColumn get parentId => text()
+      .nullable()
+      .references(Folders, #id, onDelete: KeyAction.setNull)();
+
+  /// Set when this folder went to the Trash as part of another one.
+  TextColumn get deletedWithFolderId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }

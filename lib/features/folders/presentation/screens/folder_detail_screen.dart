@@ -21,6 +21,7 @@ import '../../../home/domain/sort_option.dart';
 import '../../../home/presentation/sheets/add_document_sheet.dart';
 import '../../../home/presentation/sheets/document_options_sheet.dart';
 import '../../../home/presentation/sheets/sort_sheet.dart';
+import '../../../home/presentation/widgets/home_folders_section.dart';
 import '../../../home/presentation/widgets/library_selection_bar.dart';
 import '../dialogs/delete_folder_dialog.dart';
 import '../dialogs/rename_folder_dialog.dart';
@@ -31,7 +32,7 @@ import '../../../../core/widgets/navigation/folder_path_bar.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/app_settings.dart';
 
-/// Screen displaying all documents within a single folder, with search,
+/// Screen displaying the folders and documents within a folder, with search,
 /// sort, view mode toggle, selection mode, options sheet, and empty state.
 class FolderDetailScreen extends ConsumerStatefulWidget {
   const FolderDetailScreen({
@@ -60,7 +61,7 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
     final ScanFolder? folder = _resolveFolder(library);
     if (folder == null) return;
     final List<ScanDocument> docs = library.documentsInFolder(folder.id);
-    final int count = docs.length;
+    final int count = library.folderItemCount(folder.id);
 
     switch (widget.initialState) {
       case 'options':
@@ -76,11 +77,13 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         RenameFolderDialog.show(context, folder: folder);
         break;
       case 'delete':
-        DeleteFolderDialog.show(context, folder: folder, itemCount: count).then(
-          (bool deleted) {
-            if (deleted && mounted) _handleDeleted();
-          },
-        );
+        DeleteFolderDialog.show(
+          context,
+          folder: folder,
+          itemCount: library.documentsBelow(folder.id),
+        ).then((bool deleted) {
+          if (deleted && mounted) _handleDeleted();
+        });
         break;
       case 'sort':
         SortSheet.showForFolder(context, ref);
@@ -99,6 +102,18 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
     ref.read(selectionProvider.notifier).clear();
     if (mounted && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
+    }
+  }
+
+  /// Opens a folder on the path above this one, so that Back walks up.
+  void _openAbove(ScanFolder target) {
+    ref.read(selectionProvider.notifier).clear();
+    final List<ScanFolder> path = ref
+        .read(libraryStoreProvider)
+        .folderPath(target.id);
+    final GoRouter router = GoRouter.of(context)..go(AppRoutes.home);
+    for (final ScanFolder f in path) {
+      router.push(AppRoutes.folderDetailPath(f.id));
     }
   }
 
@@ -142,7 +157,20 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         ? const <ScanDocument>[]
         : library.documentsInFolder(folder.id);
     final List<ScanDocument> docs = sortDocuments(rawDocs, sortOption);
-    final int count = docs.length;
+    final List<ScanFolder> inside = forceEmpty
+        ? const <ScanFolder>[]
+        : library
+              .foldersIn(folder.id)
+              .map(
+                (ScanFolder f) =>
+                    f.copyWith(itemCount: library.folderItemCount(f.id)),
+              )
+              .toList();
+    final int count = docs.length + inside.length;
+    final Widget folders = HomeFoldersSection(
+      folders: inside,
+      parentId: folder.id,
+    );
     final bool isSelecting = selection.isSelecting && docs.isNotEmpty;
     final bool allSelected =
         docs.isNotEmpty &&
@@ -217,85 +245,120 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                       context.go(AppRoutes.home);
                     },
                   ),
-                  FolderPathStep(label: folder.name),
+                  for (final ScanFolder f in library.folderPath(folder.id))
+                    FolderPathStep(
+                      label: f.name,
+                      onTap: f.id == folder.id ? null : () => _openAbove(f),
+                    ),
                 ],
               ),
             Expanded(
               child: Stack(
-          children: <Widget>[
-            if (docs.isEmpty)
-              Positioned.fill(child: FolderEmptyView(folder: folder))
-            else
-              Positioned.fill(
-                child: CustomScrollView(
-                  slivers: <Widget>[
-                    if (!isSelecting)
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.screenMargin,
-                          AppSpacing.md,
-                          AppSpacing.screenMargin,
-                          AppSpacing.sm,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: FolderControlsRow(
-                            sortOption: sortOption,
+                children: <Widget>[
+                  if (count == 0)
+                    Positioned.fill(
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.screenMargin,
+                            ),
+                            child: folders,
+                          ),
+                          Expanded(child: FolderEmptyView(folder: folder)),
+                        ],
+                      ),
+                    )
+                  else
+                    Positioned.fill(
+                      child: CustomScrollView(
+                        slivers: <Widget>[
+                          if (!isSelecting)
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                AppSpacing.screenMargin,
+                                0,
+                                AppSpacing.screenMargin,
+                                docs.isEmpty ? 108 : 0,
+                              ),
+                              sliver: SliverToBoxAdapter(child: folders),
+                            ),
+                          if (!isSelecting && docs.isNotEmpty)
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.screenMargin,
+                                AppSpacing.md,
+                                AppSpacing.screenMargin,
+                                AppSpacing.sm,
+                              ),
+                              sliver: SliverToBoxAdapter(
+                                child: FolderControlsRow(
+                                  sortOption: sortOption,
+                                  viewMode: viewMode,
+                                  onSortTap: () =>
+                                      SortSheet.showForFolder(context, ref),
+                                  onViewModeToggle: () => ref
+                                      .read(homeViewModeProvider.notifier)
+                                      .toggle(),
+                                ),
+                              ),
+                            )
+                          else
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: AppSpacing.md),
+                            ),
+                          FolderDocumentsSliver(
+                            docs: docs,
                             viewMode: viewMode,
-                            onSortTap: () =>
-                                SortSheet.showForFolder(context, ref),
-                            onViewModeToggle: () => ref
-                                .read(homeViewModeProvider.notifier)
-                                .toggle(),
+                            isSelecting: isSelecting,
+                            selectedIds: selection.selectedIds,
+                            onToggleSelectDoc: (doc) => ref
+                                .read(selectionProvider.notifier)
+                                .toggle(doc.id),
+                            onLongPressDoc: (doc) => ref
+                                .read(selectionProvider.notifier)
+                                .start(doc.id),
+                            onMoreTap: (doc) => DocumentOptionsSheet.show(
+                              context,
+                              document: doc,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (isSelecting)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: LibrarySelectionBar(
+                        selectedIds: selection.selectedIds,
+                      ),
+                    )
+                  else if (count > 0)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: Center(
+                            child: DualPillFab(
+                              onCameraTap: () => context.push(
+                                '${AppRoutes.camera}?folder=${widget.folderId}',
+                              ),
+                              onPlusTap: () => AddDocumentSheet.show(
+                                context,
+                                folderId: widget.folderId,
+                              ),
+                            ),
                           ),
                         ),
-                      )
-                    else
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: AppSpacing.md),
-                      ),
-                    FolderDocumentsSliver(
-                      docs: docs,
-                      viewMode: viewMode,
-                      isSelecting: isSelecting,
-                      selectedIds: selection.selectedIds,
-                      onToggleSelectDoc: (doc) =>
-                          ref.read(selectionProvider.notifier).toggle(doc.id),
-                      onLongPressDoc: (doc) =>
-                          ref.read(selectionProvider.notifier).start(doc.id),
-                      onMoreTap: (doc) =>
-                          DocumentOptionsSheet.show(context, document: doc),
-                    ),
-                  ],
-                ),
-              ),
-            if (isSelecting)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: LibrarySelectionBar(selectedIds: selection.selectedIds),
-              )
-            else if (docs.isNotEmpty)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: Center(
-                      child: DualPillFab(
-                        onCameraTap: () => context.push(
-                          '${AppRoutes.camera}?folder=${widget.folderId}',
-                        ),
-                        onPlusTap: () => AddDocumentSheet.show(context),
                       ),
                     ),
-                  ),
-                ),
-              ),
-          ],
+                ],
               ),
             ),
           ],

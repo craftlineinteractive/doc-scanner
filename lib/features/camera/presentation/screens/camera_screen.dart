@@ -429,7 +429,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         action: PrimaryButton(
           label: problem == CameraProblem.noCamera ? 'Import' : 'Try again',
           onPressed: () => problem == CameraProblem.noCamera
-              ? AddDocumentSheet.show(context)
+              ? AddDocumentSheet.show(context, folderId: widget.folderId)
               : unawaited(ref.read(liveCameraProvider.notifier).start()),
         ),
       ),
@@ -702,7 +702,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
               ? unawaited(_askForCamera(permissions.requestCamera))
               : permissions.grantCamera(),
           onOpenSettings: live ? _openPhoneSettings : null,
-          onImportGallery: () => AddDocumentSheet.show(context),
+          onImportGallery: () => AddDocumentSheet.show(context, folderId: widget.folderId),
         ),
       );
     }

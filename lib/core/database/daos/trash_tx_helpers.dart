@@ -120,6 +120,12 @@ Future<HardDeleteResult> hardDeleteFoldersInTx(
       return const HardDeleteRefused(HardDeleteRefusalReason.activeItem);
     }
 
+    // Folders that went to the Trash inside these go with them.
+    final List<FolderRow> inside = await (db.select(
+      db.folders,
+    )..where(($FoldersTable t) => t.deletedWithFolderId.isIn(targetSet))).get();
+    targetSet.addAll(inside.map((FolderRow f) => f.id));
+
     final List<DocumentRow> childDocs = await (db.select(db.documents)
           ..where(
             ($DocumentsTable t) =>
@@ -130,7 +136,11 @@ Future<HardDeleteResult> hardDeleteFoldersInTx(
       return const HardDeleteRefused(HardDeleteRefusalReason.activeItem);
     }
 
-    final List<String> docList = childDocs.map((DocumentRow d) => d.id).toList();
+    // A document that was deleted on its own is still listed on its own.
+    final List<String> docList = <String>[
+      for (final DocumentRow d in childDocs)
+        if (targetSet.contains(d.deletedWithFolderId)) d.id,
+    ];
     final List<String> relPaths = await collectDeduplicatedPagePaths(db, docList);
     if (docList.isNotEmpty) {
       await (db.delete(db.documents)..where(($DocumentsTable t) => t.id.isIn(docList))).go();
@@ -163,7 +173,10 @@ Future<TrashCountsSnapshot> queryTrashCountsAndBytes(AppDatabase db) async {
   final Expression<int> folderCnt = db.folders.id.count();
   final TypedResult fRow = await (db.selectOnly(db.folders)
         ..addColumns(<Expression<Object>>[folderCnt])
-        ..where(db.folders.deletedAtMs.isNotNull()))
+        ..where(
+          db.folders.deletedAtMs.isNotNull() &
+              db.folders.deletedWithFolderId.isNull(),
+        ))
       .getSingle();
 
   final Expression<int> docCnt = db.documents.id.count();

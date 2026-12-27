@@ -37,13 +37,16 @@ import '../../../scan_review/domain/scan_page.dart';
 import '../../domain/document_importer.dart';
 
 /// Opens the multi-select file import picker, validates, and adds documents.
-Future<void> runImportFilesFlow(BuildContext context) async {
+Future<void> runImportFilesFlow(
+  BuildContext context, {
+  String? folderId,
+}) async {
   final ProviderContainer container = ProviderScope.containerOf(
     context,
     listen: false,
   );
   if (container.read(documentImporterProvider) != null) {
-    return _importReal(context, container, (DeviceFiles d) => d.pickFiles());
+    return _importReal(context, container, (DeviceFiles d) => d.pickFiles(), folderId);
   }
   final List<ImportCandidate>? picked = await ImportPickerSheet.pick(context);
   if (picked == null || picked.isEmpty || !context.mounted) return;
@@ -73,7 +76,10 @@ Future<void> runImportFilesFlow(BuildContext context) async {
 }
 
 /// Opens the gallery image picker, runs a simulated import job, and adds documents.
-Future<void> runImportGalleryFlow(BuildContext context) async {
+Future<void> runImportGalleryFlow(
+  BuildContext context, {
+  String? folderId,
+}) async {
   final ProviderContainer container = ProviderScope.containerOf(
     context,
     listen: false,
@@ -83,6 +89,7 @@ Future<void> runImportGalleryFlow(BuildContext context) async {
       context,
       container,
       (DeviceFiles d) => d.pickImages(max: kMaxImportBatchFiles),
+      folderId,
     );
   }
   final List<ImageItem>? images = await ImagePickerSheet.pick(context);
@@ -119,14 +126,17 @@ Future<void> runImportGalleryFlow(BuildContext context) async {
 }
 
 /// Picks one PDF source and opens the Export sheet preconfigured for JPG images.
-Future<void> runPdfAsImageFlow(BuildContext context) async {
+Future<void> runPdfAsImageFlow(
+  BuildContext context, {
+  String? folderId,
+}) async {
   final ProviderContainer container = ProviderScope.containerOf(
     context,
     listen: false,
   );
   if (container.read(documentImporterProvider) != null) {
     // Imported pages are pictures already.
-    return _importReal(context, container, (DeviceFiles d) => d.pickFiles());
+    return _importReal(context, container, (DeviceFiles d) => d.pickFiles(), folderId);
   }
   final PdfSource? picked = await PdfSourcePickerSheet.pickSingle(context);
   if (picked == null || !context.mounted) return;
@@ -146,6 +156,7 @@ Future<void> _importReal(
   BuildContext context,
   ProviderContainer container,
   Future<List<PickedFile>> Function(DeviceFiles device) pick,
+  String? folderId,
 ) async {
   final DeviceFiles? device = container.read(deviceFilesProvider);
   if (device == null) return;
@@ -179,7 +190,7 @@ Future<void> _importReal(
   final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
   final Future<ImportReport> work = container
       .read(importRunnerProvider.notifier)
-      .run(plan.accepted, cancel: cancel);
+      .run(plan.accepted, cancel: cancel, folderId: folderId);
   final DialogRoute<void> dialog = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
@@ -220,6 +231,10 @@ Future<void> _importReal(
     (int s, ScanDocument d) => s + (d.sizeBytesExact ?? 0),
   );
   final ScanDocument first = docs.first;
+  final String? folder = first.folderId;
+  final String place = folder == null
+      ? ''
+      : container.read(libraryStoreProvider).folderPathLabel(folder);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (BuildContext context) => Consumer(
@@ -232,7 +247,8 @@ Future<void> _importReal(
             fileNames: <String>[for (final ScanDocument d in docs) d.title],
             sizeLabel: formatEstimatedSize(bytes / 1048576),
             pageCount: pages,
-            locationLabel: 'Doc Scanner / Library',
+            locationLabel:
+                'Doc Scanner / ${place.isEmpty ? 'Library' : place}',
           ),
           onOpen: () => context.push('${AppRoutes.pageManager}?id=${first.id}'),
           onShare: () => ExportSheet.openForDocument(

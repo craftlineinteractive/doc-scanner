@@ -106,10 +106,13 @@ Future<List<String>> deleteEmptyTrashedFolders(
   final List<DocumentRow> referencingDocs = await (db.select(
     db.documents,
   )..where(($DocumentsTable t) => t.folderId.isIn(candidateIds))).get();
-  final Set<String> occupiedFolderIds = referencingDocs
-      .map((DocumentRow d) => d.folderId)
-      .whereType<String>()
-      .toSet();
+  final Set<String> occupiedFolderIds = <String>{
+    for (final DocumentRow d in referencingDocs) ...<String>[
+      ?d.folderId,
+      // Only the outermost folder is listed, so it stays until all is gone.
+      ?d.deletedWithFolderId,
+    ],
+  };
 
   final List<String> deletable = candidateIds
       .where((String id) => !occupiedFolderIds.contains(id))

@@ -59,11 +59,19 @@ class DatabaseTrashRepository implements PersistentTrashRepository {
       final String? parent = doc.deletedWithFolderId;
       if (parent != null) docsPerFolder[parent] = (docsPerFolder[parent] ?? 0) + 1;
     }
+    final Map<String, int> foldersPerFolder = <String, int>{};
+    for (final FolderRow folder in snapshot.folders) {
+      final String? parent = folder.deletedWithFolderId;
+      if (parent != null) {
+        foldersPerFolder[parent] = (foldersPerFolder[parent] ?? 0) + 1;
+      }
+    }
     final List<({int deletedAtMs, TrashItem item})> combined = <({int deletedAtMs, TrashItem item})>[
       for (final FolderRow folder in snapshot.folders)
-        (
+        if (folder.deletedWithFolderId == null) (
           deletedAtMs: folder.deletedAtMs ?? nowMs,
-          item: _mapFolder(folder, itemCount: docsPerFolder[folder.id] ?? 0, nowMs: nowMs),
+          item: _mapFolder(folder, itemCount: docsPerFolder[folder.id] ?? 0, nowMs: nowMs)
+              .copyWith(folderCount: foldersPerFolder[folder.id] ?? 0),
         ),
       for (final DocumentRow doc in snapshot.documents)
         if (doc.deletedWithFolderId == null)

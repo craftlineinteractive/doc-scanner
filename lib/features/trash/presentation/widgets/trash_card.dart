@@ -149,7 +149,7 @@ class TrashCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           item.isFolder
-              ? 'Folder, ${item.itemCount ?? 0} items'
+              ? 'Folder, ${(item.itemCount ?? 0) + item.folderCount} items'
               : item.deletedLabel,
           style: AppTypography.bodySm.copyWith(color: muted),
           maxLines: 1,
@@ -206,7 +206,7 @@ class TrashCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           item.isFolder
-              ? 'Folder, ${item.itemCount ?? 0} items'
+              ? 'Folder, ${(item.itemCount ?? 0) + item.folderCount} items'
               : '${item.shortDeletedLabel}${item.pageCount != null ? " • ${item.pageCount} ${item.pageCount == 1 ? "page" : "pages"}" : ""}',
           style: AppTypography.bodySm.copyWith(color: muted),
           maxLines: 1,

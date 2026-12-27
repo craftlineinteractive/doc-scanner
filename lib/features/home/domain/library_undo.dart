@@ -27,6 +27,14 @@ class DeleteDocumentsUndo extends LibraryUndoAction {
   final Set<String> trashItemIds;
 }
 
+/// Undo state for moving a folder.
+class MoveFolderUndo extends LibraryUndoAction {
+  const MoveFolderUndo({required this.folderId, required this.previousParent});
+
+  final String folderId;
+  final String? previousParent;
+}
+
 /// Undo state for deleting a folder and its documents into Trash.
 class DeleteFolderUndo extends LibraryUndoAction {
   const DeleteFolderUndo({
@@ -34,10 +42,12 @@ class DeleteFolderUndo extends LibraryUndoAction {
     required this.folder,
     required this.removedDocs,
     required this.trashItemIds,
+    this.foldersInside = const <ScanFolder>[],
   });
 
   final int folderIndex;
   final ScanFolder folder;
+  final List<ScanFolder> foldersInside;
   final List<IndexedDocument> removedDocs;
   final Set<String> trashItemIds;
 }

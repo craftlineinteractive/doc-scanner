@@ -172,11 +172,13 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
+    String? parentId,
   }) async => createFolderSync(
     id: id,
     name: name,
     categoryColorKey: categoryColorKey,
     iconKey: iconKey,
+    parentId: parentId,
   );
 
   @override
@@ -185,10 +187,11 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
+    String? parentId,
   }) {
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
-      existingNames: _state.folders.map((ScanFolder f) => f.name),
+      existingNames: _state.folderNamesIn(parentId),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -200,6 +203,7 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
       lastModified: _nowTimestamp(),
       categoryColorKey: categoryColorKey,
       icon: FolderStyleTokens.iconForKey(iconKey),
+      parentId: parentId,
     );
     _state = _state.copyWith(
       folders: <ScanFolder>[..._state.folders, created],
@@ -219,9 +223,10 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     if (existing == null) throw const AppException(AppFailure.notFound());
     final NameValidationResult validation = NameValidator.validateFolderName(
       newName,
-      existingNames: _state.folders
-          .where((ScanFolder f) => f.id != folderId)
-          .map((ScanFolder f) => f.name),
+      existingNames: _state.folderNamesIn(
+        existing.parentId,
+        except: folderId,
+      ),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -262,9 +267,10 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     if (existing == null) throw const AppException(AppFailure.notFound());
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
-      existingNames: _state.folders
-          .where((ScanFolder f) => f.id != folderId)
-          .map((ScanFolder f) => f.name),
+      existingNames: _state.folderNamesIn(
+        existing.parentId,
+        except: folderId,
+      ),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -286,6 +292,19 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
   }
 
   @override
+  Future<void> moveFolder(String folderId, String? parentId) async =>
+      moveFolderSync(folderId, parentId);
+
+  @override
+  void moveFolderSync(String folderId, String? parentId) {
+    final ScanFolder? existing = _state.folderById(folderId);
+    if (existing == null) throw const AppException(AppFailure.notFound());
+    if (existing.parentId == parentId) return;
+    _state = _state.withFolderMoved(existing, parentId);
+    _emit();
+  }
+
+  @override
   Future<int> softDeleteFolder(String folderId) async =>
       softDeleteFolderSync(folderId);
 
@@ -296,11 +315,15 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
     );
     if (idx == -1) return 0;
     final ScanFolder folder = _state.folders[idx];
+    final Set<String> ids = _state.withFoldersInside(folderId);
+    final List<ScanFolder> inside = _state.folders
+        .where((ScanFolder f) => f.id != folderId && ids.contains(f.id))
+        .toList();
     final List<IndexedDocument> removedDocs = <IndexedDocument>[];
     final List<ScanDocument> remaining = <ScanDocument>[];
     for (int i = 0; i < _state.documents.length; i++) {
       final ScanDocument doc = _state.documents[i];
-      if (doc.folderId == folderId) {
+      if (ids.contains(doc.folderId)) {
         removedDocs.add((index: i, doc: doc));
       } else {
         remaining.add(doc);
@@ -311,20 +334,25 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
       title: folder.name,
       isFolder: true,
       itemCount: removedDocs.length,
+      folderCount: inside.length,
       typeBadge: 'FOLDER',
       deletedLabel: 'Deleted just now',
       shortDeletedLabel: 'Just now',
       daysLeft: 30,
       sourceFolder: folder,
+      sourceFoldersInside: inside,
       sourceFolderDocuments: removedDocs.map((e) => e.doc).toList(),
     );
     onAddTrashItems?.call(<TrashItem>[trashFolder]);
     _state = _state.copyWith(
-      folders: List<ScanFolder>.from(_state.folders)..removeAt(idx),
+      folders: _state.folders
+          .where((ScanFolder f) => !ids.contains(f.id))
+          .toList(),
       documents: remaining,
       lastUndo: DeleteFolderUndo(
         folderIndex: idx,
         folder: folder,
+        foldersInside: inside,
         removedDocs: removedDocs,
         trashItemIds: <String>{trashFolder.id},
       ),
@@ -901,7 +929,12 @@ class InMemoryLibraryRepository implements SyncLibraryRepository {
           d.id,
     };
     final Set<String> removeFolderIds = <String>{
-      for (final TrashItem i in items) ?i.sourceFolder?.id,
+      for (final TrashItem i in items) ...<String>[
+        ?i.sourceFolder?.id,
+        for (final ScanFolder f
+            in i.sourceFoldersInside ?? const <ScanFolder>[])
+          f.id,
+      ],
     };
     _state = _state.copyWith(
       folders: _state.folders

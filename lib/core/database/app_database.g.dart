@@ -98,6 +98,31 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES folders (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _deletedWithFolderIdMeta =
+      const VerificationMeta('deletedWithFolderId');
+  @override
+  late final GeneratedColumn<String> deletedWithFolderId =
+      GeneratedColumn<String>(
+        'deleted_with_folder_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -108,6 +133,8 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
     createdAtMs,
     modifiedAtMs,
     deletedAtMs,
+    parentId,
+    deletedWithFolderId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -189,6 +216,21 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
         ),
       );
     }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('deleted_with_folder_id')) {
+      context.handle(
+        _deletedWithFolderIdMeta,
+        deletedWithFolderId.isAcceptableOrUnknown(
+          data['deleted_with_folder_id']!,
+          _deletedWithFolderIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -230,6 +272,14 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
         DriftSqlType.int,
         data['${effectivePrefix}deleted_at_ms'],
       ),
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
+      deletedWithFolderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deleted_with_folder_id'],
+      ),
     );
   }
 
@@ -248,6 +298,12 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
   final int createdAtMs;
   final int modifiedAtMs;
   final int? deletedAtMs;
+
+  /// The folder this one is in, or null at the top.
+  final String? parentId;
+
+  /// Set when this folder went to the Trash as part of another one.
+  final String? deletedWithFolderId;
   const FolderRow({
     required this.id,
     required this.name,
@@ -257,6 +313,8 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     required this.createdAtMs,
     required this.modifiedAtMs,
     this.deletedAtMs,
+    this.parentId,
+    this.deletedWithFolderId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -270,6 +328,12 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     map['modified_at_ms'] = Variable<int>(modifiedAtMs);
     if (!nullToAbsent || deletedAtMs != null) {
       map['deleted_at_ms'] = Variable<int>(deletedAtMs);
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    if (!nullToAbsent || deletedWithFolderId != null) {
+      map['deleted_with_folder_id'] = Variable<String>(deletedWithFolderId);
     }
     return map;
   }
@@ -286,6 +350,12 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       deletedAtMs: deletedAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAtMs),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      deletedWithFolderId: deletedWithFolderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedWithFolderId),
     );
   }
 
@@ -303,6 +373,10 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
       modifiedAtMs: serializer.fromJson<int>(json['modifiedAtMs']),
       deletedAtMs: serializer.fromJson<int?>(json['deletedAtMs']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+      deletedWithFolderId: serializer.fromJson<String?>(
+        json['deletedWithFolderId'],
+      ),
     );
   }
   @override
@@ -317,6 +391,8 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       'createdAtMs': serializer.toJson<int>(createdAtMs),
       'modifiedAtMs': serializer.toJson<int>(modifiedAtMs),
       'deletedAtMs': serializer.toJson<int?>(deletedAtMs),
+      'parentId': serializer.toJson<String?>(parentId),
+      'deletedWithFolderId': serializer.toJson<String?>(deletedWithFolderId),
     };
   }
 
@@ -329,6 +405,8 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     int? createdAtMs,
     int? modifiedAtMs,
     Value<int?> deletedAtMs = const Value.absent(),
+    Value<String?> parentId = const Value.absent(),
+    Value<String?> deletedWithFolderId = const Value.absent(),
   }) => FolderRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -338,6 +416,10 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     createdAtMs: createdAtMs ?? this.createdAtMs,
     modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
     deletedAtMs: deletedAtMs.present ? deletedAtMs.value : this.deletedAtMs,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    deletedWithFolderId: deletedWithFolderId.present
+        ? deletedWithFolderId.value
+        : this.deletedWithFolderId,
   );
   FolderRow copyWithCompanion(FoldersCompanion data) {
     return FolderRow(
@@ -355,6 +437,10 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       deletedAtMs: data.deletedAtMs.present
           ? data.deletedAtMs.value
           : this.deletedAtMs,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      deletedWithFolderId: data.deletedWithFolderId.present
+          ? data.deletedWithFolderId.value
+          : this.deletedWithFolderId,
     );
   }
 
@@ -368,7 +454,9 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
           ..write('iconKey: $iconKey, ')
           ..write('createdAtMs: $createdAtMs, ')
           ..write('modifiedAtMs: $modifiedAtMs, ')
-          ..write('deletedAtMs: $deletedAtMs')
+          ..write('deletedAtMs: $deletedAtMs, ')
+          ..write('parentId: $parentId, ')
+          ..write('deletedWithFolderId: $deletedWithFolderId')
           ..write(')'))
         .toString();
   }
@@ -383,6 +471,8 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     createdAtMs,
     modifiedAtMs,
     deletedAtMs,
+    parentId,
+    deletedWithFolderId,
   );
   @override
   bool operator ==(Object other) =>
@@ -395,7 +485,9 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
           other.iconKey == this.iconKey &&
           other.createdAtMs == this.createdAtMs &&
           other.modifiedAtMs == this.modifiedAtMs &&
-          other.deletedAtMs == this.deletedAtMs);
+          other.deletedAtMs == this.deletedAtMs &&
+          other.parentId == this.parentId &&
+          other.deletedWithFolderId == this.deletedWithFolderId);
 }
 
 class FoldersCompanion extends UpdateCompanion<FolderRow> {
@@ -407,6 +499,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
   final Value<int> createdAtMs;
   final Value<int> modifiedAtMs;
   final Value<int?> deletedAtMs;
+  final Value<String?> parentId;
+  final Value<String?> deletedWithFolderId;
   final Value<int> rowid;
   const FoldersCompanion({
     this.id = const Value.absent(),
@@ -417,6 +511,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     this.createdAtMs = const Value.absent(),
     this.modifiedAtMs = const Value.absent(),
     this.deletedAtMs = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.deletedWithFolderId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FoldersCompanion.insert({
@@ -428,6 +524,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     required int createdAtMs,
     required int modifiedAtMs,
     this.deletedAtMs = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.deletedWithFolderId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -445,6 +543,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     Expression<int>? createdAtMs,
     Expression<int>? modifiedAtMs,
     Expression<int>? deletedAtMs,
+    Expression<String>? parentId,
+    Expression<String>? deletedWithFolderId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -456,6 +556,9 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
       if (modifiedAtMs != null) 'modified_at_ms': modifiedAtMs,
       if (deletedAtMs != null) 'deleted_at_ms': deletedAtMs,
+      if (parentId != null) 'parent_id': parentId,
+      if (deletedWithFolderId != null)
+        'deleted_with_folder_id': deletedWithFolderId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -469,6 +572,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     Value<int>? createdAtMs,
     Value<int>? modifiedAtMs,
     Value<int?>? deletedAtMs,
+    Value<String?>? parentId,
+    Value<String?>? deletedWithFolderId,
     Value<int>? rowid,
   }) {
     return FoldersCompanion(
@@ -480,6 +585,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
       createdAtMs: createdAtMs ?? this.createdAtMs,
       modifiedAtMs: modifiedAtMs ?? this.modifiedAtMs,
       deletedAtMs: deletedAtMs ?? this.deletedAtMs,
+      parentId: parentId ?? this.parentId,
+      deletedWithFolderId: deletedWithFolderId ?? this.deletedWithFolderId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -511,6 +618,14 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     if (deletedAtMs.present) {
       map['deleted_at_ms'] = Variable<int>(deletedAtMs.value);
     }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (deletedWithFolderId.present) {
+      map['deleted_with_folder_id'] = Variable<String>(
+        deletedWithFolderId.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -528,6 +643,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
           ..write('createdAtMs: $createdAtMs, ')
           ..write('modifiedAtMs: $modifiedAtMs, ')
           ..write('deletedAtMs: $deletedAtMs, ')
+          ..write('parentId: $parentId, ')
+          ..write('deletedWithFolderId: $deletedWithFolderId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3337,6 +3454,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         'folders',
         limitUpdateKind: UpdateKind.delete,
       ),
+      result: [TableUpdate('folders', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
       result: [TableUpdate('documents', kind: UpdateKind.update)],
     ),
     WritePropagation(
@@ -3373,6 +3497,8 @@ typedef $$FoldersTableCreateCompanionBuilder =
       required int createdAtMs,
       required int modifiedAtMs,
       Value<int?> deletedAtMs,
+      Value<String?> parentId,
+      Value<String?> deletedWithFolderId,
       Value<int> rowid,
     });
 typedef $$FoldersTableUpdateCompanionBuilder =
@@ -3385,12 +3511,31 @@ typedef $$FoldersTableUpdateCompanionBuilder =
       Value<int> createdAtMs,
       Value<int> modifiedAtMs,
       Value<int?> deletedAtMs,
+      Value<String?> parentId,
+      Value<String?> deletedWithFolderId,
       Value<int> rowid,
     });
 
 final class $$FoldersTableReferences
     extends BaseReferences<_$AppDatabase, $FoldersTable, FolderRow> {
   $$FoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FoldersTable _parentIdTable(_$AppDatabase db) =>
+      db.folders.createAlias('folders__parent_id__folders__id');
+
+  $$FoldersTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<String>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$FoldersTableTableManager(
+      $_db,
+      $_db.folders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$DocumentsTable, List<DocumentRow>>
   _documentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -3459,6 +3604,34 @@ class $$FoldersTableFilterComposer
     column: $table.deletedAtMs,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get deletedWithFolderId => $composableBuilder(
+    column: $table.deletedWithFolderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FoldersTableFilterComposer get parentId {
+    final $$FoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> documentsRefs(
     Expression<bool> Function($$DocumentsTableFilterComposer f) f,
@@ -3534,6 +3707,34 @@ class $$FoldersTableOrderingComposer
     column: $table.deletedAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get deletedWithFolderId => $composableBuilder(
+    column: $table.deletedWithFolderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FoldersTableOrderingComposer get parentId {
+    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FoldersTableAnnotationComposer
@@ -3575,6 +3776,34 @@ class $$FoldersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get deletedWithFolderId => $composableBuilder(
+    column: $table.deletedWithFolderId,
+    builder: (column) => column,
+  );
+
+  $$FoldersTableAnnotationComposer get parentId {
+    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> documentsRefs<T extends Object>(
     Expression<T> Function($$DocumentsTableAnnotationComposer a) f,
   ) {
@@ -3614,7 +3843,7 @@ class $$FoldersTableTableManager
           $$FoldersTableUpdateCompanionBuilder,
           (FolderRow, $$FoldersTableReferences),
           FolderRow,
-          PrefetchHooks Function({bool documentsRefs})
+          PrefetchHooks Function({bool parentId, bool documentsRefs})
         > {
   $$FoldersTableTableManager(_$AppDatabase db, $FoldersTable table)
     : super(
@@ -3637,6 +3866,8 @@ class $$FoldersTableTableManager
                 Value<int> createdAtMs = const Value.absent(),
                 Value<int> modifiedAtMs = const Value.absent(),
                 Value<int?> deletedAtMs = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<String?> deletedWithFolderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoldersCompanion(
                 id: id,
@@ -3647,6 +3878,8 @@ class $$FoldersTableTableManager
                 createdAtMs: createdAtMs,
                 modifiedAtMs: modifiedAtMs,
                 deletedAtMs: deletedAtMs,
+                parentId: parentId,
+                deletedWithFolderId: deletedWithFolderId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3659,6 +3892,8 @@ class $$FoldersTableTableManager
                 required int createdAtMs,
                 required int modifiedAtMs,
                 Value<int?> deletedAtMs = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<String?> deletedWithFolderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoldersCompanion.insert(
                 id: id,
@@ -3669,6 +3904,8 @@ class $$FoldersTableTableManager
                 createdAtMs: createdAtMs,
                 modifiedAtMs: modifiedAtMs,
                 deletedAtMs: deletedAtMs,
+                parentId: parentId,
+                deletedWithFolderId: deletedWithFolderId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3679,11 +3916,42 @@ class $$FoldersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({documentsRefs = false}) {
+          prefetchHooksCallback: ({parentId = false, documentsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (documentsRefs) db.documents],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (parentId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.parentId,
+                                referencedTable: $$FoldersTableReferences
+                                    ._parentIdTable(db),
+                                referencedColumn: $$FoldersTableReferences
+                                    ._parentIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (documentsRefs)
@@ -3722,7 +3990,7 @@ typedef $$FoldersTableProcessedTableManager =
       $$FoldersTableUpdateCompanionBuilder,
       (FolderRow, $$FoldersTableReferences),
       FolderRow,
-      PrefetchHooks Function({bool documentsRefs})
+      PrefetchHooks Function({bool parentId, bool documentsRefs})
     >;
 typedef $$DocumentsTableCreateCompanionBuilder =
     DocumentsCompanion Function({

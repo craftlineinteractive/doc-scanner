@@ -50,6 +50,7 @@ abstract class LibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
+    String? parentId,
   });
   Future<void> renameFolder(String folderId, String newName);
   Future<void> updateFolderStyle(
@@ -58,6 +59,8 @@ abstract class LibraryRepository {
     required String categoryColorKey,
     required String iconKey,
   });
+  /// Into [parentId], or to the top. Never into itself or a folder inside it.
+  Future<void> moveFolder(String folderId, String? parentId);
   Future<int> softDeleteFolder(String folderId);
   Future<LibraryRestoreResult> restoreFolder(String folderId);
 
@@ -139,7 +142,10 @@ abstract class SyncLibraryRepository implements LibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
+    String? parentId,
   });
+
+  void moveFolderSync(String folderId, String? parentId);
 
   void renameFolderSync(String folderId, String newName);
 

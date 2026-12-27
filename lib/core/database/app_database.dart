@@ -20,7 +20,17 @@ import 'tables/tags_table.dart';
 part 'app_database.g.dart';
 
 /// Current relational schema version.
-const int kAppSchemaVersion = 3;
+const int kAppSchemaVersion = 4;
+
+/// Set in the settings table when an older library is upgraded: neither the
+/// sample folder nor "Start like a Pro" comes for it.
+const List<String> kNewInstallMarkers = <String>[
+  kSampleLibraryDoneKey,
+  'first_run.pro_start_shown',
+];
+
+/// Written together with the sample folder, so it is made only once.
+const String kSampleLibraryDoneKey = 'first_run.sample_library_done';
 
 /// Central Drift database for Doc Scanner metadata and relational integrity.
 ///
@@ -70,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
   bool _openedSuccessfully = false;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   Future<void> close() async {
@@ -105,6 +115,21 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(schema.pages, schema.pages.contentDegrees);
           await migrator.addColumn(schema.pages, schema.pages.isFlipped);
           await migrator.addColumn(schema.pages, schema.pages.filterStrength);
+        },
+        from3To4: (Migrator migrator, Schema4 schema) async {
+          await migrator.addColumn(schema.folders, schema.folders.parentId);
+          await migrator.addColumn(
+            schema.folders,
+            schema.folders.deletedWithFolderId,
+          );
+          // Things for a new user only; whoever upgrades is not one.
+          for (final String key in kNewInstallMarkers) {
+            await customStatement(
+              'INSERT OR IGNORE INTO app_settings (key, value, updated_at_ms) '
+              'VALUES (?, ?, ?)',
+              <Object>[key, 'true', defaultClockMs()],
+            );
+          }
         },
       )(m, from, to);
     },

@@ -100,7 +100,11 @@ void main() {
     expect(files.keys, contains('core/theme/app_theme.dart'));
   });
 
-  test('no gradients', () => expect(_hits(files, _gradient), isEmpty));
+  test('no gradients, but for the palette that is one', () {
+    final Map<String, String> others = <String, String>{...files}
+      ..remove('features/folders/presentation/dialogs/own_color_dialog.dart');
+    expect(_hits(others, _gradient), isEmpty);
+  });
 
   test('no blur or glow filters', () => expect(_hits(files, _blur), isEmpty));
 

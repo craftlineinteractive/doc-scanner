@@ -29,6 +29,7 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
     required String name,
     required String colorKey,
     required String iconKey,
+    String? parentId,
     int? nowMs,
   }) async {
     if (id != null && !VaultLayout.isValidHexId(id)) {
@@ -45,7 +46,10 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
     final int ts = nowMs ?? _clockMs();
 
     return transaction<DbWriteResult<FolderRow>>(() async {
-      final FolderRow? clash = await _findActiveByKey(key);
+      if (parentId != null && !await _isActive(parentId)) {
+        return const DbWriteResult.notFound();
+      }
+      final FolderRow? clash = await _findActiveByKey(key, parentId);
       if (clash != null) {
         return const DbWriteResult.duplicateName();
       }
@@ -59,6 +63,7 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
           iconKey: iconKey,
           createdAtMs: ts,
           modifiedAtMs: ts,
+          parentId: Value<String?>(parentId),
         ),
       );
       final FolderRow created = await (select(
@@ -96,6 +101,7 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
       if (newKey != existing.nameKey) {
         final FolderRow? clash = await _findActiveByKey(
           newKey,
+          existing.parentId,
           excludeId: folderId,
         );
         if (clash != null) {
@@ -170,6 +176,7 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
       if (newKey != existing.nameKey) {
         final FolderRow? clash = await _findActiveByKey(
           newKey,
+          existing.parentId,
           excludeId: folderId,
         );
         if (clash != null) return const DbWriteResult.duplicateName();
@@ -264,98 +271,165 @@ class FoldersDao extends DatabaseAccessor<AppDatabase> with _$FoldersDaoMixin {
     )..where((Folders t) => t.id.like('$hexPrefix%'))).go();
   }
 
-  /// Soft-deletes [folderId] and all active documents inside it atomically.
+  /// Puts [folderId] into [parentId], or at the top. A folder never goes into
+  /// itself or into a folder inside it.
+  Future<DbWriteResult<FolderRow>> move(
+    String folderId,
+    String? parentId, {
+    int? nowMs,
+  }) => transaction<DbWriteResult<FolderRow>>(() async {
+    final FolderRow? folder = await getById(folderId);
+    if (folder == null || folder.deletedAtMs != null) {
+      return const DbWriteResult.notFound();
+    }
+    if (folder.parentId == parentId) return DbWriteResult.ok(folder);
+    if (parentId != null) {
+      if (!await _isActive(parentId)) return const DbWriteResult.notFound();
+      final List<FolderRow> inside = await _withFoldersInside(folderId);
+      if (inside.any((FolderRow f) => f.id == parentId)) {
+        return const DbWriteResult.invalidInput(
+          'A folder cannot go into itself',
+        );
+      }
+    }
+    if (await _findActiveByKey(folder.nameKey, parentId) != null) {
+      return const DbWriteResult.duplicateName();
+    }
+    await (update(folders)..where((Folders t) => t.id.equals(folderId))).write(
+      FoldersCompanion(
+        parentId: Value<String?>(parentId),
+        modifiedAtMs: Value<int>(nowMs ?? _clockMs()),
+      ),
+    );
+    return DbWriteResult.ok((await getById(folderId))!);
+  });
+
+  /// [folderId] and every active folder below it, at any depth.
+  Future<List<FolderRow>> _withFoldersInside(String folderId) async {
+    final List<FolderRow> active = await listActive();
+    final Set<String> ids = <String>{folderId};
+    bool grew = true;
+    while (grew) {
+      grew = false;
+      for (final FolderRow f in active) {
+        if (ids.contains(f.parentId) && ids.add(f.id)) grew = true;
+      }
+    }
+    return active.where((FolderRow f) => ids.contains(f.id)).toList();
+  }
+
+  /// Moves [folderId] with everything in it, at any depth, to the Trash.
+  /// Returns how many documents went.
   Future<int> softDelete(String folderId, {int? nowMs}) async {
     final int ts = nowMs ?? _clockMs();
     return transaction<int>(() async {
-      final int folderUpdated = await (update(folders)
-            ..where(
-              (Folders t) => t.id.equals(folderId) & t.deletedAtMs.isNull(),
-            ))
+      if (!await _isActive(folderId)) return 0;
+      final List<String> ids = <String>[
+        for (final FolderRow f in await _withFoldersInside(folderId)) f.id,
+      ];
+      final Value<int> now = Value<int>(ts);
+      await (update(folders)..where((Folders t) => t.id.isIn(ids))).write(
+        FoldersCompanion(
+          deletedAtMs: now,
+          modifiedAtMs: now,
+          deletedWithFolderId: Value<String?>(folderId),
+        ),
+      );
+      await (update(folders)..where((Folders t) => t.id.equals(folderId)))
           .write(
-            FoldersCompanion(
-              deletedAtMs: Value<int>(ts),
-              modifiedAtMs: Value<int>(ts),
-            ),
+            const FoldersCompanion(deletedWithFolderId: Value<String?>(null)),
           );
-      if (folderUpdated == 0) return 0;
-
-      return (update(documents)
-            ..where(
-              (Documents t) =>
-                  t.folderId.equals(folderId) & t.deletedAtMs.isNull(),
-            ))
+      return (update(
+        documents,
+      )..where((Documents t) => t.folderId.isIn(ids) & t.deletedAtMs.isNull()))
           .write(
             DocumentsCompanion(
-              deletedAtMs: Value<int>(ts),
+              deletedAtMs: now,
               deletedWithFolderId: Value<String>(folderId),
-              modifiedAtMs: Value<int>(ts),
+              modifiedAtMs: now,
             ),
           );
     });
   }
 
-  /// Restores a trashed folder and documents marked with `deletedWithFolderId`.
+  /// Brings a trashed folder back with everything that went with it. It goes
+  /// to the top when the folder it was in is not there any more.
   Future<FolderRestoreOutcome> restore(String folderId, {int? nowMs}) async {
     final int ts = nowMs ?? _clockMs();
     return transaction<FolderRestoreOutcome>(() async {
-      final FolderRow? trashed = await (select(folders)
-            ..where(
-              (Folders t) => t.id.equals(folderId) & t.deletedAtMs.isNotNull(),
-            ))
-          .getSingleOrNull();
-      if (trashed == null) {
+      final FolderRow? trashed = await getById(folderId);
+      if (trashed == null || trashed.deletedAtMs == null) {
         return const FolderRestoreNotFound();
       }
-
-      final FolderRow? clash = await _findActiveByKey(trashed.nameKey);
+      final String? old = trashed.parentId;
+      final String? parent = old != null && await _isActive(old) ? old : null;
+      final FolderRow? clash = await _findActiveByKey(trashed.nameKey, parent);
       if (clash != null) {
         return FolderRestoreConflict(conflictingName: clash.name);
       }
 
+      const Value<int?> notDeleted = Value<int?>(null);
+      const Value<String?> withNobody = Value<String?>(null);
       await (update(folders)..where((Folders t) => t.id.equals(folderId)))
           .write(
             FoldersCompanion(
-              deletedAtMs: const Value<int?>(null),
+              deletedAtMs: notDeleted,
+              deletedWithFolderId: withNobody,
+              parentId: Value<String?>(parent),
               modifiedAtMs: Value<int>(ts),
             ),
           );
-
-      final List<DocumentRow> docsToRestore = await (select(documents)
-            ..where(
-              (Documents t) =>
-                  t.deletedWithFolderId.equals(folderId) &
-                  t.deletedAtMs.isNotNull(),
-            ))
-          .get();
-
-      if (docsToRestore.isNotEmpty) {
-        await (update(documents)
-              ..where(
+      await (update(
+        folders,
+      )..where((Folders t) => t.deletedWithFolderId.equals(folderId))).write(
+        const FoldersCompanion(
+          deletedAtMs: notDeleted,
+          deletedWithFolderId: withNobody,
+        ),
+      );
+      final List<DocumentRow> docsToRestore =
+          await (select(documents)..where(
                 (Documents t) =>
                     t.deletedWithFolderId.equals(folderId) &
                     t.deletedAtMs.isNotNull(),
               ))
-            .write(
-              DocumentsCompanion(
-                deletedAtMs: const Value<int?>(null),
-                deletedWithFolderId: const Value<String?>(null),
-                modifiedAtMs: Value<int>(ts),
-              ),
-            );
-      }
-
+              .get();
+      await (update(
+        documents,
+      )..where((Documents t) => t.deletedWithFolderId.equals(folderId))).write(
+        DocumentsCompanion(
+          deletedAtMs: notDeleted,
+          deletedWithFolderId: withNobody,
+          modifiedAtMs: Value<int>(ts),
+        ),
+      );
       return FolderRestoreOk(
-        restoredDocumentIds: docsToRestore.map((DocumentRow d) => d.id).toList(),
+        restoredDocumentIds: docsToRestore
+            .map((DocumentRow d) => d.id)
+            .toList(),
       );
     });
   }
 
-  Future<FolderRow?> _findActiveByKey(String key, {String? excludeId}) {
+  Future<bool> _isActive(String folderId) async {
+    final FolderRow? row = await getById(folderId);
+    return row != null && row.deletedAtMs == null;
+  }
+
+  /// Names are unique among the folders in one place.
+  Future<FolderRow?> _findActiveByKey(
+    String key,
+    String? parentId, {
+    String? excludeId,
+  }) {
     return (select(folders)
           ..where((Folders t) {
             Expression<bool> pred =
-                t.deletedAtMs.isNull() & t.nameKey.equals(key);
+                t.deletedAtMs.isNull() &
+                t.nameKey.equals(key) &
+                (parentId == null
+                    ? t.parentId.isNull()
+                    : t.parentId.equals(parentId));
             if (excludeId != null) {
               pred = pred & t.id.equals(excludeId).not();
             }

@@ -46,13 +46,12 @@ class _RenameFolderDialogState extends ConsumerState<RenameFolderDialog> {
   }
 
   NameValidationResult _validate(LibraryState library) {
-    final List<String> others = library.folders
-        .where((f) => f.id != widget.folder.id)
-        .map((f) => f.name)
-        .toList();
     return NameValidator.validateFolderName(
       _controller.text,
-      existingNames: others,
+      existingNames: library.folderNamesIn(
+        widget.folder.parentId,
+        except: widget.folder.id,
+      ),
     );
   }
 

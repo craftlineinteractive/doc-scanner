@@ -22,11 +22,15 @@ class HomeFoldersSection extends ConsumerWidget {
   const HomeFoldersSection({
     super.key,
     required this.folders,
+    this.parentId,
     this.onFolderTap,
     this.onFolderLongPress,
   });
 
   final List<ScanFolder> folders;
+
+  /// The folder they are in, which also gets the new ones; null on Home.
+  final String? parentId;
   final ValueChanged<ScanFolder>? onFolderTap;
   final ValueChanged<ScanFolder>? onFolderLongPress;
 
@@ -42,24 +46,30 @@ class HomeFoldersSection extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Text(
-                  AppStrings.folders,
-                  style: AppTypography.sectionTitle.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
+            Expanded(
+              child: Row(
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      AppStrings.folders,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.sectionTitle.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                CountBadge(count: folders.length),
-              ],
+                  const SizedBox(width: AppSpacing.xs),
+                  CountBadge(count: folders.length),
+                ],
+              ),
             ),
             IconButton(
               icon: const Icon(Symbols.create_new_folder_rounded, size: 20),
               color: Theme.of(context).colorScheme.onSurface,
               tooltip: 'New folder',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: () => NewFolderSheet.show(context),
+              onPressed: () => NewFolderSheet.show(context, parentId: parentId),
             ),
           ],
         ),

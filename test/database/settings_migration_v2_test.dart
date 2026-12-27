@@ -38,7 +38,7 @@ void main() {
 
     final connection = await verifier.startAt(1);
     final AppDatabase upgraded = AppDatabase(connection);
-    await verifier.migrateAndValidate(upgraded, 3);
+    await verifier.migrateAndValidate(upgraded, kAppSchemaVersion);
     await upgraded.close();
   });
 
@@ -108,14 +108,15 @@ void main() {
       upgraded,
       dbFile: dbFile,
     );
-    expect(snap.schemaVersion, 3);
+    expect(snap.schemaVersion, kAppSchemaVersion);
     expect(snap.integrityCheck.toLowerCase(), 'ok');
     expect(snap.rowCounts['folders'], 1);
     expect(snap.rowCounts['documents'], 2);
     expect(snap.rowCounts['pages'], 2);
     expect(snap.rowCounts['tags'], 1);
     expect(snap.rowCounts['document_tags'], 2);
-    expect(snap.rowCounts['app_settings'], 0);
+    // Only the marks that an upgraded library is not a new one.
+    expect(snap.rowCounts['app_settings'], kNewInstallMarkers.length);
 
     final activeDoc = (await upgraded.documentsDao.getById(dActiveId))!;
     expect(activeDoc.title, 'Contract');
@@ -135,11 +136,11 @@ void main() {
       reopened,
       dbFile: dbFile,
     );
-    expect(snap2.schemaVersion, 3);
+    expect(snap2.schemaVersion, kAppSchemaVersion);
     expect(snap2.rowCounts, snap.rowCounts);
     final DbSelfTestReport st = await runDatabaseSelfTest(reopened);
     expect(st.passed, isTrue, reason: st.failedStep);
-    expect(st.schemaVersion, 3);
+    expect(st.schemaVersion, kAppSchemaVersion);
     reopenedClosed = true;
     await reopened.close();
   });

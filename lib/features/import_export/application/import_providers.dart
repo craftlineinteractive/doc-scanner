@@ -29,7 +29,11 @@ final Provider<DocumentImporter?> documentImporterProvider =
     );
 
 /// How imports are treated, from the camera settings.
-ImportSettings importSettingsOf(CameraSettings settings) => ImportSettings(
+ImportSettings importSettingsOf(
+  CameraSettings settings, {
+  String? folderId,
+}) => ImportSettings(
+  folderId: folderId,
   autoCrop: settings.autoCrop,
   filter: captureFilter(CameraMode.document, settings),
   size: sizeForQuality(settings.scanQuality),
@@ -59,6 +63,7 @@ class ImportRunner extends Notifier<ImportProgress?> {
   Future<ImportReport> run(
     List<AcceptedImport> items, {
     required CancellationToken cancel,
+    String? folderId,
   }) async {
     final DocumentImporter? importer = ref.read(documentImporterProvider);
     final List<ScanDocument> saved = <ScanDocument>[];
@@ -68,6 +73,7 @@ class ImportRunner extends Notifier<ImportProgress?> {
     }
     final ImportSettings settings = importSettingsOf(
       ref.read(cameraSettingsProvider),
+      folderId: folderId,
     );
     try {
       for (int i = 0; i < items.length; i++) {

@@ -26,7 +26,7 @@ void main() {
 
   test('version 2 upgrades to version 3', () async {
     final AppDatabase db = AppDatabase(await verifier.startAt(2));
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, kAppSchemaVersion);
     await db.close();
   });
 

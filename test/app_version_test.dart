@@ -1,3 +1,5 @@
+import 'package:docscanner/features/home/application/home_providers.dart';
+import 'package:docscanner/features/home/data/in_memory_library_repository.dart';
 import 'package:docscanner/app/bootstrap.dart';
 import 'package:docscanner/app/providers/production_overrides.dart';
 import 'package:docscanner/core/constants/app_config.dart';
@@ -82,7 +84,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: productionOverrides(result),
+        overrides: [
+          ...productionOverrides(result),
+          // Opening the real library is not what is looked at.
+          libraryRepositoryProvider.overrideWith(
+            (Ref ref) => InMemoryLibraryRepository(),
+          ),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const AboutScreen(),
@@ -94,7 +102,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: productionOverrides(result),
+        overrides: [
+          ...productionOverrides(result),
+          // Opening the real library is not what is looked at.
+          libraryRepositoryProvider.overrideWith(
+            (Ref ref) => InMemoryLibraryRepository(),
+          ),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const Scaffold(body: AppDrawer()),
@@ -107,7 +121,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: productionOverrides(result),
+        overrides: [
+          ...productionOverrides(result),
+          // Opening the real library is not what is looked at.
+          libraryRepositoryProvider.overrideWith(
+            (Ref ref) => InMemoryLibraryRepository(),
+          ),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const SplashScreen(auto: false),
@@ -119,7 +139,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: productionOverrides(result),
+        overrides: [
+          ...productionOverrides(result),
+          // Opening the real library is not what is looked at.
+          libraryRepositoryProvider.overrideWith(
+            (Ref ref) => InMemoryLibraryRepository(),
+          ),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const SettingsScreen(),

@@ -19,10 +19,14 @@ class NewFolderSheet extends ConsumerStatefulWidget {
   const NewFolderSheet({
     super.key,
     this.editingFolder,
+    this.parentId,
     this.initialDuplicateError = false,
   });
 
   final ScanFolder? editingFolder;
+
+  /// Where a new folder goes; null is the top.
+  final String? parentId;
   final bool initialDuplicateError;
 
   static bool _isShowing = false;
@@ -30,6 +34,7 @@ class NewFolderSheet extends ConsumerStatefulWidget {
   static Future<ScanFolder?> show(
     BuildContext context, {
     ScanFolder? editingFolder,
+    String? parentId,
     bool initialDuplicateError = false,
   }) async {
     if (_isShowing) return null;
@@ -41,6 +46,7 @@ class NewFolderSheet extends ConsumerStatefulWidget {
         title: isEdit ? 'Edit Folder' : 'New Folder',
         child: NewFolderSheet(
           editingFolder: editingFolder,
+          parentId: parentId,
           initialDuplicateError: initialDuplicateError,
         ),
       );
@@ -84,13 +90,12 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
   }
 
   NameValidationResult _validate(LibraryState library) {
-    final List<String> existingNames = library.folders
-        .where((f) => f.id != widget.editingFolder?.id)
-        .map((f) => f.name)
-        .toList();
     return NameValidator.validateFolderName(
       _controller.text,
-      existingNames: existingNames,
+      existingNames: library.folderNamesIn(
+        _isEdit ? widget.editingFolder!.parentId : widget.parentId,
+        except: widget.editingFolder?.id,
+      ),
     );
   }
 
@@ -122,6 +127,7 @@ class _NewFolderSheetState extends ConsumerState<NewFolderSheet> {
         name: result.trimmed,
         categoryColorKey: _colorKey,
         icon: _icon,
+        parentId: widget.parentId,
       );
     }
 

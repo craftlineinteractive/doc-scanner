@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/errors/app_failure.dart';
 import '../../../../core/models/scan_document.dart';
 import '../../../../core/models/scan_folder.dart';
 import '../../../../core/theme/app_radii.dart';
@@ -22,11 +23,19 @@ import '../../application/home_providers.dart';
 
 const String _rootLocationKey = '__root__';
 
-/// Tall bottom sheet allowing single or bulk document moves to root or a folder.
+/// Tall bottom sheet for moving documents, or one folder, to root or a folder.
 class MoveToFolderSheet extends ConsumerStatefulWidget {
-  const MoveToFolderSheet({super.key, required this.documentIds, this.onMoved});
+  const MoveToFolderSheet({
+    super.key,
+    this.documentIds = const <String>{},
+    this.folder,
+    this.onMoved,
+  });
 
   final Set<String> documentIds;
+
+  /// The folder to move instead of documents.
+  final ScanFolder? folder;
   final VoidCallback? onMoved;
 
   static Future<bool?> show(
@@ -41,6 +50,13 @@ class MoveToFolderSheet extends ConsumerStatefulWidget {
     );
   }
 
+  static Future<bool?> showForFolder(BuildContext context, ScanFolder folder) =>
+      AppBottomSheet.show<bool>(
+        context: context,
+        title: "Move '${folder.name}'",
+        child: MoveToFolderSheet(folder: folder),
+      );
+
   @override
   ConsumerState<MoveToFolderSheet> createState() => _MoveToFolderSheetState();
 }
@@ -49,15 +65,26 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
   final TextEditingController _searchController = TextEditingController();
   String? _selectedKey;
   String? _singleCurrentKey;
+  String? _problem;
+
+  String get _rootName => widget.folder == null ? 'Uncategorized' : 'Home';
+
+  void _select(String key) => setState(() {
+    _selectedKey = key;
+    _problem = null;
+  });
 
   @override
   void initState() {
     super.initState();
     final LibraryState library = ref.read(libraryStoreProvider);
-    final Set<String> origins = library.documents
-        .where((ScanDocument d) => widget.documentIds.contains(d.id))
-        .map((ScanDocument d) => d.folderId ?? _rootLocationKey)
-        .toSet();
+    final ScanFolder? moving = widget.folder;
+    final Set<String> origins = moving != null
+        ? <String>{moving.parentId ?? _rootLocationKey}
+        : library.documents
+              .where((ScanDocument d) => widget.documentIds.contains(d.id))
+              .map((ScanDocument d) => d.folderId ?? _rootLocationKey)
+              .toSet();
     if (origins.length == 1) {
       _singleCurrentKey = origins.first;
       _selectedKey = origins.first;
@@ -84,11 +111,21 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
         ? null
         : chosenKey;
     final String destinationName = targetFolderId == null
-        ? 'Uncategorized'
+        ? _rootName
         : (library.folderById(targetFolderId)?.name ?? 'Folder');
 
     final LibraryStoreNotifier store = ref.read(libraryStoreProvider.notifier);
-    store.moveDocuments(widget.documentIds, targetFolderId);
+    final ScanFolder? moving = widget.folder;
+    if (moving != null) {
+      try {
+        store.moveFolder(moving.id, targetFolderId);
+      } on AppException catch (e) {
+        setState(() => _problem = userMessage(e.failure).body);
+        return;
+      }
+    } else {
+      store.moveDocuments(widget.documentIds, targetFolderId);
+    }
     widget.onMoved?.call();
 
     final int count = widget.documentIds.length;
@@ -96,8 +133,9 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
     nav.pop(true);
     showAppSnackbar(
       context: nav.context,
-      message:
-          'Moved $count ${count == 1 ? 'document' : 'documents'} to $destinationName',
+      message: moving != null
+          ? "Moved '${moving.name}' to $destinationName"
+          : 'Moved $count ${count == 1 ? 'document' : 'documents'} to $destinationName',
       onUndo: () => store.undoLastAction(),
     );
   }
@@ -107,10 +145,15 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
     final LibraryState library = ref.watch(libraryStoreProvider);
     final DocColors docColors = context.docColors;
     final String query = _searchController.text.trim().toLowerCase();
-    final List<ScanFolder> folders = library.foldersWithDerivedCounts
-        .where((ScanFolder f) => f.name.toLowerCase().contains(query))
-        .toList();
-    final bool showRoot = 'uncategorized'.contains(query);
+    final Set<String> notInto = widget.folder == null
+        ? const <String>{}
+        : library.withFoldersInside(widget.folder!.id);
+    final List<(int, ScanFolder)> folders = <(int, ScanFolder)>[
+      for (final (int depth, ScanFolder f) in _tree(library, null, 0))
+        if (!notInto.contains(f.id) && f.name.toLowerCase().contains(query))
+          (query.isEmpty ? depth : 0, f),
+    ];
+    final bool showRoot = _rootName.toLowerCase().contains(query);
     final bool canMove =
         _selectedKey != null && _selectedKey != _singleCurrentKey;
 
@@ -164,18 +207,38 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
                       icon: Symbols.folder_open_rounded,
                       accentColor: context.mutedText,
                       tintColor: docColors.surfaceSubdued,
-                      title: 'Uncategorized',
-                      subtitle: '${library.rootDocuments.length} items',
+                      title: _rootName,
+                      subtitle: widget.folder == null
+                          ? '${library.rootDocuments.length} items'
+                          : 'Not inside a folder',
                       isCurrent: _singleCurrentKey == _rootLocationKey,
                       isSelected: _selectedKey == _rootLocationKey,
-                      onTap: () =>
-                          setState(() => _selectedKey = _rootLocationKey),
+                      onTap: () => _select(_rootLocationKey),
                     ),
-                  for (final ScanFolder folder in folders)
-                    _buildFolderRow(folder, docColors),
+                  for (final (int depth, ScanFolder folder) in folders)
+                    Padding(
+                      // Deeper than three steps there is no room for more.
+                      padding: EdgeInsets.only(
+                        left: AppSpacing.lg * (depth > 3 ? 3 : depth),
+                      ),
+                      child: _buildFolderRow(library, folder, docColors),
+                    ),
                 ],
               ),
             ),
+            if (_problem != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _problem!,
+                    style: AppTypography.bodySm.copyWith(
+                      color: docColors.destructive,
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: <Widget>[
@@ -200,7 +263,23 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
     );
   }
 
-  Widget _buildFolderRow(ScanFolder folder, DocColors docColors) {
+  /// Every folder below its own parent, with its depth.
+  Iterable<(int, ScanFolder)> _tree(
+    LibraryState library,
+    String? parentId,
+    int depth,
+  ) sync* {
+    for (final ScanFolder f in library.foldersIn(parentId)) {
+      yield (depth, f);
+      yield* _tree(library, f.id, depth + 1);
+    }
+  }
+
+  Widget _buildFolderRow(
+    LibraryState library,
+    ScanFolder folder,
+    DocColors docColors,
+  ) {
     final (Color accent, Color tint) = FolderStyleTokens.resolveColors(
       folder.categoryColorKey,
       docColors,
@@ -210,14 +289,21 @@ class _MoveToFolderSheetState extends ConsumerState<MoveToFolderSheet> {
       accentColor: accent,
       tintColor: tint,
       title: folder.name,
-      subtitle: ref.watch(appDateFormatterProvider).folderSummary(
-        itemCount: folder.itemCount,
-        lastModified: folder.lastModified,
-        now: ref.watch(libraryClockProvider)(),
-      ),
+      subtitle:
+          // Found by name, it needs to say where it is.
+          (_searchController.text.trim().isNotEmpty && folder.parentId != null
+              ? '${library.folderPathLabel(folder.parentId!)} · '
+              : '') +
+          ref
+              .watch(appDateFormatterProvider)
+              .folderSummary(
+                itemCount: library.folderItemCount(folder.id),
+                lastModified: folder.lastModified,
+                now: ref.watch(libraryClockProvider)(),
+              ),
       isCurrent: _singleCurrentKey == folder.id,
       isSelected: _selectedKey == folder.id,
-      onTap: () => setState(() => _selectedKey = folder.id),
+      onTap: () => _select(folder.id),
     );
   }
 }

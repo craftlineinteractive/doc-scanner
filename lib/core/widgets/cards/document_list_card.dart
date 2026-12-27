@@ -107,12 +107,20 @@ class DocumentListCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: <Widget>[
-                          Text(
-                            '$pageCount ${pageCount == 1 ? 'page' : 'pages'}',
-                            style: AppTypography.bodySm.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                          Flexible(
+                            // Shortened only where large text leaves no room.
+                            flex: MediaQuery.textScalerOf(context).scale(1) > 1.4
+                                ? 1
+                                : 0,
+                            child: Text(
+                              '$pageCount ${pageCount == 1 ? 'page' : 'pages'}',
+                              style: AppTypography.bodySm.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xs),

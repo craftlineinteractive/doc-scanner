@@ -197,6 +197,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
     required String name,
     required String categoryColorKey,
     required IconData icon,
+    String? parentId,
   }) {
     ref.read(guideProvider.notifier).markDone(HomeCard.folders);
     final String iconKey = FolderStyleTokens.keyForIcon(icon);
@@ -206,6 +207,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
         name: name,
         categoryColorKey: categoryColorKey,
         iconKey: iconKey,
+        parentId: parentId,
       );
       _syncFromInMemory();
       return f;
@@ -213,7 +215,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
 
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
-      existingNames: state.folders.map((ScanFolder f) => f.name),
+      existingNames: state.folderNamesIn(parentId),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -228,6 +230,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
       lastModified: now,
       categoryColorKey: categoryColorKey,
       icon: icon,
+      parentId: parentId,
     );
     state = state.copyWith(
       folders: <ScanFolder>[...state.folders, optimistic],
@@ -238,6 +241,7 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
         name: validation.trimmed,
         categoryColorKey: categoryColorKey,
         iconKey: iconKey,
+        parentId: parentId,
       ),
     ).catchError((Object _) => optimistic);
     return optimistic;
@@ -264,9 +268,10 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
 
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
-      existingNames: state.folders
-          .where((ScanFolder f) => f.id != folderId)
-          .map((ScanFolder f) => f.name),
+      existingNames: state.folderNamesIn(
+        state.folderById(folderId)?.parentId,
+        except: folderId,
+      ),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -304,9 +309,10 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
 
     final NameValidationResult validation = NameValidator.validateFolderName(
       newName,
-      existingNames: state.folders
-          .where((ScanFolder f) => f.id != folderId)
-          .map((ScanFolder f) => f.name),
+      existingNames: state.folderNamesIn(
+        state.folderById(folderId)?.parentId,
+        except: folderId,
+      ),
     );
     if (!validation.isValid) {
       throw AppException(AppFailure.validation(validation.errorMessage!));
@@ -324,6 +330,21 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
     ).ignore();
   }
 
+  /// Puts a folder into [parentId], or at the top. Throws an [AppException]
+  /// when it would go into itself or the name is taken there.
+  void moveFolder(String folderId, String? parentId) {
+    final ScanFolder? folder = state.folderById(folderId);
+    if (folder == null || folder.parentId == parentId) return;
+    final SyncLibraryRepository? sync = _sync;
+    if (sync != null) {
+      sync.moveFolderSync(folderId, parentId);
+      _syncFromInMemory();
+      return;
+    }
+    state = state.withFolderMoved(folder, parentId);
+    _enqueue(() => _repo.moveFolder(folderId, parentId)).ignore();
+  }
+
   void deleteFolder(String folderId) {
     final SyncLibraryRepository? sync = _sync;
     if (sync != null) {
@@ -331,11 +352,13 @@ class LibraryStoreNotifier extends Notifier<LibraryState> {
       _syncFromInMemory();
       return;
     }
+    final Set<String> ids = state.withFoldersInside(folderId);
     state = state.copyWith(
-      folders:
-          state.folders.where((ScanFolder f) => f.id != folderId).toList(),
+      folders: state.folders
+          .where((ScanFolder f) => !ids.contains(f.id))
+          .toList(),
       documents: state.documents
-          .where((ScanDocument d) => d.folderId != folderId)
+          .where((ScanDocument d) => !ids.contains(d.folderId))
           .toList(),
     );
     _enqueue(() => _repo.softDeleteFolder(folderId)).ignore();

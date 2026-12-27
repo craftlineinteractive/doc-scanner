@@ -82,7 +82,10 @@ class DatabaseSettingsStore implements SettingsStore {
     }
     try {
       await _queue.run('settings.reset', () async {
-        await _dao.removeAllExcept(preserveKeys);
+        await _dao.removeAllExcept(<String>{
+          ...preserveKeys,
+          kSampleLibraryDoneKey,
+        });
       });
     } on AppException {
       rethrow;

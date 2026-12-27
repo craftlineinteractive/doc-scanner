@@ -53,7 +53,8 @@ class FolderEmptyView extends StatelessWidget {
               child: SecondaryButton(
                 label: 'Import',
                 icon: const Icon(Symbols.add_rounded, size: 18),
-                onPressed: () => AddDocumentSheet.show(context),
+                onPressed: () =>
+                    AddDocumentSheet.show(context, folderId: folder.id),
               ),
             ),
           ],

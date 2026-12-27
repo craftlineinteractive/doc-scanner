@@ -271,7 +271,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final String? activeTagId = settings.tags
         ? ref.watch(homeTagFilterProvider)
         : null;
-    final List<ScanFolder> folders = library.foldersWithDerivedCounts;
+    final List<ScanFolder> folders = <ScanFolder>[
+      for (final ScanFolder f in library.foldersIn(null))
+        f.copyWith(itemCount: library.folderItemCount(f.id)),
+    ];
     final Map<String, Tag> tagsById = <String, Tag>{
       for (final Tag t in allTags) t.id: t,
     };

@@ -82,7 +82,20 @@ class DatabaseLibraryRepository implements LibraryRepository {
       lastModified: DateTime.fromMillisecondsSinceEpoch(row.modifiedAtMs),
       categoryColorKey: row.colorKey,
       icon: FolderStyleTokens.iconForKey(row.iconKey),
+      parentId: row.parentId,
     );
+  }
+
+  /// Counts what a folder shows when it is opened: documents and folders.
+  List<ScanFolder> _mapFolders(List<FolderRow> rows, Map<String, int> docs) {
+    final Map<String, int> counts = <String, int>{...docs};
+    for (final FolderRow f in rows) {
+      final String? parent = f.parentId;
+      if (parent != null) counts[parent] = (counts[parent] ?? 0) + 1;
+    }
+    return <ScanFolder>[
+      for (final FolderRow f in rows) _mapFolder(f, counts[f.id] ?? 0),
+    ];
   }
 
   ScanDocument _mapDocument(
@@ -202,11 +215,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     void emitIfReady() {
       if (controller.isClosed || _disposed) return;
       if (latestFolders == null || latestCounts == null) return;
-      controller.add(
-        latestFolders!
-            .map((FolderRow f) => _mapFolder(f, latestCounts![f.id] ?? 0))
-            .toList(),
-      );
+      controller.add(_mapFolders(latestFolders!, latestCounts!));
     }
 
     controller = StreamController<List<ScanFolder>>.broadcast(
@@ -369,20 +378,14 @@ class DatabaseLibraryRepository implements LibraryRepository {
   Future<List<ScanFolder>> listFolders() => _runSafe('listFolders', () async {
     final List<FolderRow> rows = await _db.foldersDao.listActive();
     final Map<String, int> counts = await _db.foldersDao.itemCounts();
-    return rows.map((FolderRow f) => _mapFolder(f, counts[f.id] ?? 0)).toList();
+    return _mapFolders(rows, counts);
   });
 
   @override
-  Future<ScanFolder?> getFolder(String folderId) => _runSafe(
-    'getFolder',
-    () async {
-      if (!VaultLayout.isValidHexId(folderId)) return null;
-      final FolderRow? row = await _db.foldersDao.getById(folderId);
-      if (row == null || row.deletedAtMs != null) return null;
-      final Map<String, int> counts = await _db.foldersDao.itemCounts();
-      return _mapFolder(row, counts[row.id] ?? 0);
-    },
-  );
+  Future<ScanFolder?> getFolder(String folderId) async =>
+      (await listFolders())
+          .where((ScanFolder f) => f.id == folderId)
+          .firstOrNull;
 
   @override
   Future<List<ScanDocument>> listDocuments({
@@ -477,6 +480,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
     required String name,
     required String categoryColorKey,
     required String iconKey,
+    String? parentId,
   }) => _runWrite('library.createFolder', () async {
     final NameValidationResult validation = NameValidator.validateFolderName(
       name,
@@ -489,6 +493,7 @@ class DatabaseLibraryRepository implements LibraryRepository {
       name: validation.trimmed,
       colorKey: categoryColorKey,
       iconKey: iconKey,
+      parentId: parentId,
       nowMs: _nowMs(),
     );
     switch (res) {
@@ -553,6 +558,28 @@ class DatabaseLibraryRepository implements LibraryRepository {
       );
     }
   });
+
+  @override
+  Future<void> moveFolder(String folderId, String? parentId) => _runWrite(
+    'library.moveFolder',
+    () async {
+      final FolderRow? before = await _db.foldersDao.getById(folderId);
+      final DbWriteResult<FolderRow> res = await _db.foldersDao.move(
+        folderId,
+        parentId,
+        nowMs: _nowMs(),
+      );
+      if (res is! DbWriteOk<FolderRow>) {
+        _throwWriteFailure(
+          res,
+          duplicateMessage: 'There is already a folder with this name',
+        );
+      }
+      if (before != null) {
+        _lastUndo = _UndoMoveFolder(folderId, before.parentId);
+      }
+    },
+  );
 
   @override
   Future<int> softDeleteFolder(String folderId) => _runWrite(
@@ -946,6 +973,13 @@ class DatabaseLibraryRepository implements LibraryRepository {
           await _db.documentsDao.setLocked(lockFalse, false, nowMs: _nowMs());
         }
         return true;
+      case _UndoMoveFolder(:final folderId, :final previousParent):
+        return await _db.foldersDao.move(
+              folderId,
+              previousParent,
+              nowMs: _nowMs(),
+            )
+            is DbWriteOk<FolderRow>;
       case _UndoAssignTags(:final Map<String, Set<String>> prevTagsByDocId):
         final Set<String> liveTagIds =
             (await _db.tagsDao.watchAllTags().first).map((t) => t.id).toSet();
@@ -1053,6 +1087,12 @@ final class _UndoDeleteDocs extends _DbUndoAction {
 final class _UndoDeleteFolder extends _DbUndoAction {
   const _UndoDeleteFolder(this.folderId);
   final String folderId;
+}
+
+final class _UndoMoveFolder extends _DbUndoAction {
+  const _UndoMoveFolder(this.folderId, this.previousParent);
+  final String folderId;
+  final String? previousParent;
 }
 
 final class _UndoMove extends _DbUndoAction {

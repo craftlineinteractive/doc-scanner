@@ -11,25 +11,28 @@ import '../../../onboarding/application/permissions_provider.dart';
 
 /// Bottom modal sheet providing ingestion actions (Gallery, PDF as Image, Files).
 class AddDocumentSheet extends ConsumerWidget {
-  const AddDocumentSheet({super.key});
+  const AddDocumentSheet({super.key, this.folderId});
 
-  static Future<void> show(BuildContext context) {
+  /// Where the documents go; null is the top.
+  final String? folderId;
+
+  static Future<void> show(BuildContext context, {String? folderId}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       useSafeArea: true,
-      builder: (_) => const AddDocumentSheet(),
+      builder: (_) => AddDocumentSheet(folderId: folderId),
     );
   }
 
   void _runAfterClosing(
     BuildContext context,
-    Future<void> Function(BuildContext hostContext) action,
+    Future<void> Function(BuildContext hostContext, {String? folderId}) action,
   ) {
     final NavigatorState navigator = Navigator.of(context);
     navigator.pop();
-    action(navigator.context);
+    action(navigator.context, folderId: folderId);
   }
 
   @override

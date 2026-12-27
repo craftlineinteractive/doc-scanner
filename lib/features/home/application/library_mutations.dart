@@ -137,6 +137,22 @@ computeMergeState(
         ),
         trashIdsToRemove: const <String>{},
       );
+    case MoveFolderUndo():
+      return (
+        state: current.copyWith(
+          folders: <ScanFolder>[
+            for (final ScanFolder f in current.folders)
+              f.id == action.folderId
+                  ? f.copyWith(
+                      parentId: action.previousParent,
+                      clearParentId: action.previousParent == null,
+                    )
+                  : f,
+          ],
+          clearUndo: true,
+        ),
+        trashIdsToRemove: const <String>{},
+      );
     case AssignTagsUndo():
       return (
         state: current.copyWith(
@@ -178,6 +194,7 @@ computeMergeState(
         action.folderIndex.clamp(0, nextFolders.length),
         action.folder,
       );
+      nextFolders.addAll(action.foldersInside);
       return (
         state: current.copyWith(
           folders: nextFolders,
@@ -214,7 +231,9 @@ applyTrashRestoreToLibrary({
     if (item.sourceFolder != null) {
       final ScanFolder folder = item.sourceFolder!;
       if (!nextFolders.any((f) => f.id == folder.id)) {
-        nextFolders.add(folder);
+        final bool hasParent = nextFolders.any((f) => f.id == folder.parentId);
+        nextFolders.add(hasParent ? folder : folder.copyWith(clearParentId: true));
+        nextFolders.addAll(item.sourceFoldersInside ?? const <ScanFolder>[]);
       }
       for (final ScanDocument doc in item.sourceFolderDocuments ?? const []) {
         if (!nextDocs.any((d) => d.id == doc.id)) {

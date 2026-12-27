@@ -179,6 +179,12 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       final TrashItem single = targets.single;
       if (single.isFolder) {
         final int count = single.itemCount ?? 0;
+        final int inside = single.folderCount;
+        if (inside > 0) {
+          return 'This folder, $inside ${inside == 1 ? 'folder' : 'folders'} '
+              'inside it and $count ${count == 1 ? 'document' : 'documents'} '
+              "will be permanently deleted. This can't be undone.";
+        }
         if (count == 0) {
           return "This empty folder will be permanently deleted. This can't be undone.";
         }
@@ -192,7 +198,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final int totalCount = targets.fold<int>(
       0,
       (int sum, TrashItem item) =>
-          sum + (item.isFolder ? 1 + (item.itemCount ?? 0) : 1),
+          sum + (item.isFolder ? 1 + item.folderCount + (item.itemCount ?? 0) : 1),
     );
     if (totalCount == 1) {
       return "This item will be permanently deleted. This can't be undone.";

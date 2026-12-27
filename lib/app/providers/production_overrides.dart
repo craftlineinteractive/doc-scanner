@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import '../../core/config/app_version_info.dart';
@@ -39,6 +40,7 @@ import '../../features/import_export/data/device_document_importer.dart';
 import '../../features/import_export/data/pdfium_reader.dart';
 import '../../features/system_states/application/device_files_provider.dart';
 import '../bootstrap.dart';
+import 'sample_library.dart';
 import 'scan_engine_provider.dart';
 import 'vault_providers.dart';
 
@@ -152,6 +154,20 @@ List<Override> productionOverrides(AppBootstrapResult result) {
         perFileDelayReader: () => ref.read(libraryOpsPerFileDelayProvider),
       );
       ref.onDispose(repo.dispose);
+      // First in the queue, so nothing the user does comes before it.
+      ref
+          .read(libraryWriteQueueProvider)
+          .run(
+            'library.sample',
+            () => addSampleLibraryOnce(
+              db: db,
+              vault: () => ref.read(vaultProvider.future),
+              page: () async => (await rootBundle.load(
+                'assets/images/sample_page.jpg',
+              )).buffer.asUint8List(),
+            ),
+          )
+          .ignore();
       return repo;
     }),
     thumbnailRepositoryProvider.overrideWith(

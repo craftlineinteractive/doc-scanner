@@ -135,42 +135,46 @@ class _BackTitleBarState extends State<BackTitleBar>
   }
 
   Widget _compactTitle(Color fg) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (widget.titleLeading != null) ...<Widget>[
-              widget.titleLeading!,
-              const SizedBox(width: AppSpacing.xs),
-            ],
-            Flexible(
-              child: Text(
-                widget.title,
-                style:
-                    (widget.subtitle == null
-                            ? AppTypography.headlineMd
-                            : AppTypography.headlineSm)
-                        .copyWith(color: fg),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+    // The bar has one height, so its text grows only a little.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (widget.titleLeading != null) ...<Widget>[
+                widget.titleLeading!,
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              Flexible(
+                child: Text(
+                  widget.title,
+                  style:
+                      (widget.subtitle == null
+                              ? AppTypography.headlineMd
+                              : AppTypography.headlineSm)
+                          .copyWith(color: fg),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
               ),
-            ),
-          ],
-        ),
-        if (widget.subtitle != null)
-          Text(
-            widget.subtitle!,
-            style: AppTypography.bodySm.copyWith(
-              color: widget.foregroundColor != null
-                  ? fg.withValues(alpha: 0.7)
-                  : context.mutedText,
-            ),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+            ],
           ),
-      ],
+          if (widget.subtitle != null)
+            Text(
+              widget.subtitle!,
+              style: AppTypography.bodySm.copyWith(
+                color: widget.foregroundColor != null
+                    ? fg.withValues(alpha: 0.7)
+                    : context.mutedText,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+        ],
+      ),
     );
   }
 }

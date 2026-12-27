@@ -41,6 +41,66 @@ void defineLibraryRepositoryContractSuite({
   }
 
   group(suiteName, () {
+    test('folders in folders: names, counts, moving, three levels', () async {
+      final LibraryRepository repo = await createRepository();
+      addTearDown(repo.dispose);
+      Future<ScanFolder> make(String name, [String? parentId]) =>
+          repo.createFolder(
+            name: name,
+            categoryColorKey: 'indigo',
+            iconKey: 'folder',
+            parentId: parentId,
+          );
+      final ScanFolder work = await make('Work');
+      final ScanFolder bills = await make('Bills', work.id);
+      final ScanFolder year = await make('2026', bills.id);
+      // The same name is free in another place, taken in the same one.
+      final ScanFolder other = await make('bills');
+      await expectLater(
+        make('BILLS', work.id),
+        throwsA(isA<AppException>()),
+      );
+      await expectLater(
+        repo.renameFolder(other.id, 'Work'),
+        throwsA(isA<AppException>()),
+      );
+      final ScanDocument doc = await repo.createDocumentFromPageFiles(
+        id: '0000000000000000000000000000a001',
+        title: 'Power',
+        folderId: year.id,
+        pages: await makePages('0000000000000000000000000000a001', 1),
+      );
+      expect(doc.folderId, year.id);
+      expect((await repo.getFolder(work.id))!.itemCount, 1);
+      expect((await repo.getFolder(year.id))!.itemCount, 1);
+      expect((await repo.getFolder(year.id))!.parentId, bills.id);
+
+      for (final String into in <String>[work.id, bills.id, year.id]) {
+        await expectLater(
+          repo.moveFolder(work.id, into),
+          throwsA(isA<AppException>()),
+        );
+      }
+      await expectLater(
+        repo.moveFolder(bills.id, null),
+        throwsA(isA<AppException>()),
+        reason: 'the name is taken at the top',
+      );
+      await repo.moveFolder(year.id, other.id);
+      expect((await repo.getFolder(year.id))!.parentId, other.id);
+      expect((await repo.getFolder(bills.id))!.itemCount, 0);
+      expect(await repo.undoLast(), isTrue);
+      expect((await repo.getFolder(year.id))!.parentId, bills.id);
+
+      expect(await repo.softDeleteFolder(work.id), 1);
+      expect((await repo.listFolders()).single.id, other.id);
+      expect(await repo.getDocument(doc.id), isNull);
+      expect(await repo.undoLast(), isTrue);
+      expect((await repo.listFolders()).length, 4);
+      expect((await repo.getFolder(year.id))!.parentId, bills.id);
+      expect((await repo.getDocument(doc.id))!.folderId, year.id);
+    });
+
     test('folder CRUD, validation, restyle, itemCount, and softDelete', () async {
       final LibraryRepository repo = await createRepository();
       addTearDown(repo.dispose);

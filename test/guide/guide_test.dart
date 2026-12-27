@@ -232,13 +232,10 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(tester.takeException(), isNull);
-      // Home is not what is looked at here.
-      tester.platformDispatcher.clearTextScaleFactorTestValue();
-      tester.view.physicalSize = const Size(412, 915);
-      await tester.pump();
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

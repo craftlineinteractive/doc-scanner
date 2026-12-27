@@ -21,6 +21,7 @@ class SearchIndexEntry {
     required this.modifiedAt,
     required this.pageCount,
     this.folderId,
+    this.foldersAbove = const <String>{},
     this.isFolder = false,
     this.isIdCard = false,
     this.isFavorite = false,
@@ -32,6 +33,9 @@ class SearchIndexEntry {
   final String id;
   final String title;
   final String? folderId;
+
+  /// Every folder this is in, at any depth.
+  final Set<String> foldersAbove;
   final String folderName;
   final DateTime modifiedAt;
   final int pageCount;

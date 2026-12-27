@@ -77,10 +77,9 @@ class _LibraryDocumentDetailsSheetState
     );
     final String? folderName = current.folderId == null
         ? null
-        : library.folders
-              .where((ScanFolder f) => f.id == current.folderId)
+        : library.folderPath(current.folderId!)
               .map((ScanFolder f) => f.name)
-              .firstOrNull;
+              .join(' / ');
 
     final List<Tag> allTags = ref.watch(tagsStoreProvider).tags;
     final List<Tag> docTags = <Tag>[

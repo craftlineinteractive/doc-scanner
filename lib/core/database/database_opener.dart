@@ -19,6 +19,7 @@ const String kDatabaseFolderName = 'db';
 const String kDatabaseFileName = 'doc_scanner.sqlite';
 
 /// Schema version that introduced `app_settings`.
+const int _kMarkersSchemaVersion = 4;
 const int _kSettingsSchemaVersion = 2;
 
 /// Opens [AppDatabase] lazily in a background isolate with pre-flight
@@ -87,6 +88,10 @@ class DatabaseOpener {
       }
       if (version < _kSettingsSchemaVersion) return const <String, String>{};
       return <String, String>{
+        // The upgrade writes these, but it runs after the first frame.
+        if (version < _kMarkersSchemaVersion)
+          for (final String key in kNewInstallMarkers)
+            if (keys.contains(key)) key: 'true',
         for (final Row row in db.select('SELECT key, value FROM app_settings'))
           if (keys.contains(row['key']))
             row['key'] as String: row['value'] as String,

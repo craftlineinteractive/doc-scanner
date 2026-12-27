@@ -9,6 +9,7 @@ class ScanFolder {
     required this.lastModified,
     required this.categoryColorKey,
     required this.icon,
+    this.parentId,
   });
 
   final String id;
@@ -18,6 +19,9 @@ class ScanFolder {
   final String categoryColorKey; // 'indigo', 'orange', 'emerald', 'rose', etc.
   final IconData icon;
 
+  /// The folder this one is in, or null at the top.
+  final String? parentId;
+
   ScanFolder copyWith({
     String? id,
     String? name,
@@ -25,6 +29,8 @@ class ScanFolder {
     DateTime? lastModified,
     String? categoryColorKey,
     IconData? icon,
+    String? parentId,
+    bool clearParentId = false,
   }) {
     return ScanFolder(
       id: id ?? this.id,
@@ -33,6 +39,7 @@ class ScanFolder {
       lastModified: lastModified ?? this.lastModified,
       categoryColorKey: categoryColorKey ?? this.categoryColorKey,
       icon: icon ?? this.icon,
+      parentId: clearParentId ? null : (parentId ?? this.parentId),
     );
   }
 }
