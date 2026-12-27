@@ -31,12 +31,14 @@ class CueMaps {
   final Float32List gy;
   final Float32List magnitude;
 
-  /// [magnitude] compared with its surroundings, 0 to 1. Faint lines on a
-  /// plain desk count, single threads of a cloth do not.
+  /// [magnitude] compared with the calmer of its two sides, 0 to 1. Faint lines
+  /// on a plain desk count, single threads of a cloth do not.
   final Float32List strength;
 
-  /// Half the size of the area that counts as surroundings.
-  static const int _around = 18;
+  /// Half the size of the area that counts as surroundings, and how far its
+  /// middle lies to either side of the edge.
+  static const int _around = 9;
+  static const int _beside = 12;
 
   /// Blur of 1 2 1 in both directions.
   static Uint8List _smooth(Uint8List p, int w, int h) {
@@ -118,20 +120,31 @@ class CueMaps {
         sums[(y + 1) * w1 + x + 1] = sums[y * w1 + x + 1] + row;
       }
     }
+    double mean(int cx, int cy) {
+      final int y0 = math.max(0, cy - _around);
+      final int y1 = math.min(height, cy + _around + 1);
+      final int x0 = math.max(0, cx - _around);
+      final int x1 = math.min(width, cx + _around + 1);
+      if (x1 <= x0 || y1 <= y0) return double.infinity;
+      return (sums[y1 * w1 + x1] -
+              sums[y0 * w1 + x1] -
+              sums[y1 * w1 + x0] +
+              sums[y0 * w1 + x0]) /
+          ((x1 - x0) * (y1 - y0));
+    }
+
     for (int y = 0; y < height; y++) {
-      final int y0 = math.max(0, y - _around);
-      final int y1 = math.min(height, y + _around + 1);
       for (int x = 0; x < width; x++) {
-        final int x0 = math.max(0, x - _around);
-        final int x1 = math.min(width, x + _around + 1);
-        final double mean =
-            (sums[y1 * w1 + x1] -
-                sums[y0 * w1 + x1] -
-                sums[y1 * w1 + x0] +
-                sums[y0 * w1 + x0]) /
-            ((x1 - x0) * (y1 - y0));
-        final double m = magnitude[y * width + x];
-        strength[y * width + x] = m / (m + 1.6 * mean + 2);
+        final int i = y * width + x;
+        final double m = magnitude[i];
+        // Too faint for any use; saves most of the work.
+        if (m < 0.8) continue;
+        // The page may be printed to the rim, but then the desk beside it is
+        // calm, so the calmer of the two sides decides.
+        final int ox = (gx[i] / m * _beside).round();
+        final int oy = (gy[i] / m * _beside).round();
+        final double around = math.min(mean(x + ox, y + oy), mean(x - ox, y - oy));
+        strength[i] = m / (m + 1.6 * around + 2);
       }
     }
   }

@@ -36,10 +36,14 @@ Uint8List _quarters(PageKind kind) {
 
 void main() {
   test('the benchmark list is fixed; change the version with it', () {
-    final String all = <SceneSpec>[
-      ...kTuningScenes, ...kHeldOutScenes, //
-    ].map((SceneSpec s) => s.describe()).join('\n');
-    expect((kBenchmarkVersion, _hash(all.codeUnits)), (2, 2404841875));
+    int hashOf(List<SceneSpec> tuning, List<SceneSpec> heldOut) => _hash(
+      <SceneSpec>[...tuning, ...heldOut]
+          .map((SceneSpec s) => s.describe())
+          .join('\n')
+          .codeUnits,
+    );
+    expect((kBenchmarkVersion, hashOf(kTuningScenes, kHeldOutScenes)), (3, 2981356981));
+    expect(hashOf(kTuningScenesV2, kHeldOutScenesV2), 2404841875, reason: 'version 2');
     for (final List<SceneSpec> set in <List<SceneSpec>>[kTuningScenes, kHeldOutScenes]) {
       expect(
         <SceneGroup>{for (final SceneSpec s in set) s.group},
@@ -130,7 +134,9 @@ void main() {
           if (flat[i] < 140) dark++;
         }
         final double share = dark / (flat.length / 4);
-        expect(share, inExclusiveRange(0, 0.6), reason: kind.name);
+        // A magazine page has large pictures.
+        final double most = kind == PageKind.magazine ? 0.75 : 0.6;
+        expect(share, inExclusiveRange(0, most), reason: kind.name);
         if (out.isEmpty) continue;
         for (int k = 0; k < 2; k++) {
           final SceneSpec s = kTuningScenes.where((SceneSpec s) => s.page == kind).elementAt(k);

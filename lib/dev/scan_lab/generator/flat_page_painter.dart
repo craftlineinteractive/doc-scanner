@@ -69,6 +69,8 @@ class _PagePainter {
         _text(_sentence(5), 120, 150, 28);
       case PageKind.framed:
         _framed();
+      case PageKind.magazine:
+        _magazine();
     }
   }
 
@@ -263,6 +265,63 @@ class _PagePainter {
     c.drawCircle(Offset.zero, 118, stamp..strokeWidth = 4);
     _text('APPROVED', -100, -28, 38, bold: true, color: _redInk);
     c.restore();
+  }
+
+  /// Blocks of colour and pictures that run off the page, with text columns.
+  void _magazine() {
+    Color any(double low, double high) => HSVColor.fromAHSV(
+      1, r.range(0, 360), r.range(0, 0.8), r.range(low, high), //
+    ).toColor();
+    void picture(Rect a) {
+      c.save();
+      c.clipRect(a);
+      c.drawRect(
+        a,
+        Paint()
+          ..shader = ui.Gradient.linear(a.topLeft, a.bottomRight, <Color>[
+            any(0.05, 0.9), any(0.05, 0.9), //
+          ]),
+      );
+      for (int i = 0; i < 14; i++) {
+        final Offset at = Offset(r.range(a.left, a.right), r.range(a.top, a.bottom));
+        final double size = r.range(20, a.width * 0.35);
+        final Paint paint = Paint()..color = any(0, 1).withValues(alpha: 0.8);
+        if (i.isEven) {
+          c.drawOval(Rect.fromCenter(center: at, width: size * 1.6, height: size), paint);
+        } else {
+          c.drawRect(Rect.fromCenter(center: at, width: size, height: size * 1.4), paint);
+        }
+      }
+      c.restore();
+    }
+
+    final double w = s.width, h = s.height;
+    if (r.nextInt(3) == 0) c.drawRect(Offset.zero & s, Paint()..color = any(0.75, 1));
+    double top = 70;
+    if (r.nextInt(2) == 0) {
+      c.drawRect(Rect.fromLTWH(0, 0, w, r.range(60, 240)), Paint()..color = any(0.1, 0.9));
+      top = 270;
+    }
+    top += _text(_sentence(4), 70, top, r.range(50, 110), bold: true, color: any(0, 0.6), width: w - 140);
+    final int columns = 2 + r.nextInt(2);
+    final double wide = (w - 140) / columns;
+    for (int k = 0; k < columns; k++) {
+      double y = top + 30;
+      while (y < h - 180) {
+        y += _text(
+          <String>[for (int i = 0; i < 5; i++) _sentence(8 + r.nextInt(6))].join(' '),
+          70 + k * wide, y, 20, width: wide - 30, //
+        );
+        y += 14;
+      }
+    }
+    for (int i = 0; i < 2 + r.nextInt(3); i++) {
+      final double pw = r.range(0.3, 0.75) * w, ph = r.range(0.12, 0.4) * h;
+      // Most pictures touch a side of the sheet or run off it.
+      final bool right = r.nextInt(2) == 0, bleed = r.nextInt(3) != 0;
+      final double x = bleed ? (right ? w - pw : 0) : r.range(60, w - pw - 60);
+      picture(Rect.fromLTWH(x, r.nextInt(3) == 0 ? h - ph : r.range(top, h - ph), pw, ph));
+    }
   }
 
   void _framed() {

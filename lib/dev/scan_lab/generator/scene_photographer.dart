@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../../../core/scan_engine/domain/edges/geometry.dart';
 import 'scene_spec.dart';
 import 'seeded_random.dart';
 
@@ -41,6 +42,7 @@ class _Photographer {
   _Photographer(this.s, this.page) : w = s.width, h = s.height;
 
   final SceneSpec s;
+  late final PhotoLook? look = s.look;
   final Uint8List page;
   final int w;
   final int h;
@@ -54,8 +56,8 @@ class _Photographer {
   ]);
 
   ScenePhoto shoot() {
-    final Uint8List rgb = _background();
-    final Uint8List light = _light();
+    Uint8List rgb = look == null ? _background() : _desk(look!);
+    Uint8List light = _light();
     List<Corner> corners = const <Corner>[];
     List<Corner>? other;
     if (s.hasPage) {
@@ -65,15 +67,26 @@ class _Photographer {
         corners = _beside(_corners(), first: true);
       } else {
         corners = _corners();
+        if (look != null) _neighbours(rgb, corners);
       }
       _placePage(rgb, _toPage(corners), corners);
       if (s.corner == CornerProblem.covered) _finger(rgb, corners);
+      if (look != null) _coverSides(rgb, corners);
     }
     _applyLight(rgb, light);
     for (int i = 0; i < 2 && s.blur > 0; i++) {
       _boxBlur(rgb, s.blur);
     }
+    if (look case final PhotoLook k) {
+      if (k.farBlur > 0) _blurOneEnd(rgb, k.farBlur);
+      rgb = _throughLens(rgb, k.lens, 3);
+      light = _throughLens(light, k.lens, 1);
+      corners = corners.map((Corner c) => _seen(c, k.lens)).toList();
+      other = other?.map((Corner c) => _seen(c, k.lens)).toList();
+      if (k.sharpen > 0) _sharpen(rgb, k.sharpen);
+    }
     _noise(rgb);
+    if ((look?.colourBlocks ?? 0) > 0) _coarseColour(rgb, look!.colourBlocks);
     return ScenePhoto(
       rgb: rgb,
       width: w,
@@ -278,8 +291,17 @@ class _Photographer {
         s.fold <= 0 ? 1 : ((1 - u) + v * ratio - s.fold) / 1.42;
 
     double cover(double u, double v) {
+      double left = u, right = 1 - u, top = v, bottom = 1 - v;
+      if (look case final PhotoLook k) {
+        final double across = math.sin(math.pi * u.clamp(0.0, 1.0));
+        final double down = math.sin(math.pi * v.clamp(0.0, 1.0));
+        left -= k.bow[0] * down;
+        right -= k.bow[1] * down;
+        top -= k.bow[2] * across;
+        bottom -= k.bow[3] * across;
+      }
       final double d = math.min(
-        math.min(math.min(u, 1 - u), math.min(v, 1 - v)),
+        math.min(math.min(left, right), math.min(top, bottom)),
         foldLine(u, v),
       );
       return (d / edge + 0.5).clamp(0.0, 1.0);
@@ -298,7 +320,12 @@ class _Photographer {
           // Contact shadow: a real page lies a little above the desk.
           final double out1 = math.max(math.max(-u, u - 1), math.max(-v, v - 1));
           final double soft = (1 - out1 / (edge * 14)).clamp(0.0, 1.0);
-          final double dark = 1 - 0.28 * soft * soft;
+          double strength = 0.28;
+          if (look case final PhotoLook k) {
+            strength =
+                k.edgeShade[out1 == -u ? 0 : (out1 == u - 1 ? 1 : (out1 == -v ? 2 : 3))];
+          }
+          final double dark = 1 - strength * soft * soft;
           for (int k = 0; k < 3; k++) {
             out[at + k] = (out[at + k] * dark).toInt();
           }
@@ -317,8 +344,8 @@ class _Photographer {
           if (s.contrast < 1) value = 205 + (value - 205) * s.contrast;
           // The flap that was folded over shows the back of the sheet.
           if (s.fold > 0 && u > 1 - s.fold && v * ratio < s.fold) value = 214;
-          value *= s.paperTone;
-          out[at + k] = (out[at + k] * (1 - c) + value * c).round();
+          value *= s.paperTone * (look?.paper[k] ?? 1);
+          out[at + k] = (out[at + k] * (1 - c) + value * c).round().clamp(0, 255);
         }
       }
     }
@@ -377,11 +404,280 @@ class _Photographer {
   }
 
   void _applyLight(Uint8List rgb, Uint8List light) {
-    final List<double> gain = <double>[s.castRed / 255, 1 / 255, s.castBlue / 255];
+    final double e = (look?.exposure ?? 1) / 255;
+    final List<double> gain = <double>[s.castRed * e, e, s.castBlue * e];
+    if ((look?.glare ?? 0) > 0) {
+      _lightWithGlare(rgb, light, gain);
+      return;
+    }
     for (int i = 0; i < light.length; i++) {
       for (int k = 0; k < 3; k++) {
         final double v = _toLinear[rgb[i * 3 + k]] * light[i] * gain[k];
         rgb[i * 3 + k] = _toStored[(v * 4096).toInt().clamp(0, 4096)];
+      }
+    }
+  }
+
+  /// A lamp mirrored in a smooth table or glossy paper adds white light.
+  void _lightWithGlare(Uint8List rgb, Uint8List light, List<double> gain) {
+    final SeededRandom r = SeededRandom(s.seed ^ 0x61);
+    final double cx = r.range(0.1, 0.9) * w, cy = r.range(0.1, 0.9) * h;
+    final double rx = r.range(0.08, 0.3) * w, ry = r.range(0.08, 0.3) * h;
+    for (int i = 0; i < light.length; i++) {
+      final double dx = (i % w - cx) / rx, dy = (i ~/ w - cy) / ry;
+      final double more = look!.glare * math.exp(-(dx * dx + dy * dy)) * 0.5;
+      for (int k = 0; k < 3; k++) {
+        final double v = _toLinear[rgb[i * 3 + k]] * light[i] * gain[k] + more;
+        rgb[i * 3 + k] = _toStored[(v * 4096).toInt().clamp(0, 4096)];
+      }
+    }
+  }
+
+  /// A desk in one colour with grain and streaks, and what is behind its edge.
+  Uint8List _desk(PhotoLook k) {
+    final Uint8List out = Uint8List(w * h * 3);
+    final SeededRandom r = SeededRandom(s.seed ^ 0x77);
+    final _Noise noise = _Noise(r);
+    final double turn = r.range(-0.6, 0.6);
+    final double cs = math.cos(turn), sn = math.sin(turn);
+    final double tc = math.cos(k.tableTurn), ts = math.sin(k.tableTurn);
+    final double lean = r.range(-0.25, 0.25);
+    final double lc = math.cos(k.tableTurn + 1.5708 + lean);
+    final double ls = math.sin(k.tableTurn + 1.5708 + lean);
+    final double reach = math.min(w, h).toDouble();
+    final double band = r.range(2, 16);
+    int at = 0;
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        final double dx = x - w / 2, dy = y - h / 2;
+        // How far beyond the end of the desk, in pixels.
+        double past = -1;
+        switch (k.table) {
+          case TableEdge.none:
+            break;
+          case TableEdge.straight:
+            past = dx * tc + dy * ts - (tc.abs() * w + ts.abs() * h) * k.tableAt;
+          case TableEdge.corner:
+            past = math.max(
+              dx * tc + dy * ts - (tc.abs() * w + ts.abs() * h) * k.tableAt,
+              dx * lc + dy * ls - (lc.abs() * w + ls.abs() * h) * k.tableAt,
+            );
+          case TableEdge.round:
+            final double big = reach * 1.1;
+            final double ox = dx + tc * (big - reach * k.tableAt * 1.25);
+            final double oy = dy + ts * (big - reach * k.tableAt * 1.25);
+            past = math.sqrt(ox * ox + oy * oy) - big;
+        }
+        final double u = x * cs - y * sn, v = x * sn + y * cs;
+        double n = noise.at(u / 2.6, v / 2.6) * k.grain + noise.at(u / 160, v / 160) * 5;
+        if (k.streaks > 0) {
+          final double wave = noise.at(u / 260, v / 40) * 6;
+          n += (math.sin(v / 13 + wave) * 0.4 + noise.at(u / 90, v / 4)) * k.streaks * 0.6;
+        }
+        final List<int> c = past > 0 ? k.floor : k.desk;
+        if (past > 0) {
+          // The side of the table top, then the floor.
+          n = past < band ? -14 : noise.at(u / 30, v / 30) * 9 + noise.at(u / 3, v / 3) * 4;
+        }
+        for (int j = 0; j < 3; j++) {
+          out[at++] = (c[j] + n).round().clamp(0, 255);
+        }
+      }
+    }
+    if (s.background == SceneBackground.clutter && s.group == SceneGroup.clutter) {
+      _clutter(out, r);
+    }
+    for (int i = 0; i < s.props; i++) {
+      _prop(out, r);
+    }
+    return out;
+  }
+
+  void _fillShape(Uint8List out, List<Corner> q, int Function(double, double, int) colour) {
+    final Float64List m = _toPage(q);
+    double minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (final Corner c in q) {
+      minX = math.min(minX, c.x);
+      maxX = math.max(maxX, c.x);
+      minY = math.min(minY, c.y);
+      maxY = math.max(maxY, c.y);
+    }
+    for (int y = math.max(0, minY.floor()); y < math.min(h, maxY.ceil()); y++) {
+      for (int x = math.max(0, minX.floor()); x < math.min(w, maxX.ceil()); x++) {
+        final double d = m[6] * x + m[7] * y + 1;
+        final double u = (m[0] * x + m[1] * y + m[2]) / d;
+        final double v = (m[3] * x + m[4] * y + m[5]) / d;
+        if (u < 0 || v < 0 || u > 1 || v > 1) continue;
+        for (int k = 0; k < 3; k++) {
+          out[(y * w + x) * 3 + k] = colour(u, v, k);
+        }
+      }
+    }
+  }
+
+  static List<Corner> _box(double cx, double cy, double hw, double hh, double turn) {
+    final double cs = math.cos(turn), sn = math.sin(turn);
+    return <Corner>[
+      for (final (double a, double b) in const <(double, double)>[
+        (-1, -1), (1, -1), (1, 1), (-1, 1), //
+      ])
+        (x: cx + a * hw * cs - b * hh * sn, y: cy + a * hw * sn + b * hh * cs),
+    ];
+  }
+
+  /// Sheets that the photo cuts off or the page lies on, with lines of print.
+  void _neighbours(Uint8List out, List<Corner> page) {
+    final SeededRandom r = SeededRandom(s.seed ^ 0x1D);
+    double cx = 0, cy = 0;
+    for (final Corner p in page) {
+      cx += p.x / 4;
+      cy += p.y / 4;
+    }
+    for (int i = 0; i < look!.neighbours; i++) {
+      final double tone = r.range(0.86, 1);
+      // About the size of the page, so that it never frames the page.
+      final double hw = math.sqrt(areaOf(page) / 5.6) * r.range(0.85, 1.05);
+      final double hh = hw * r.range(1.2, 1.45);
+      final List<Corner> q;
+      if (r.nextInt(2) == 0) {
+        final double a = r.range(0, 2 * math.pi);
+        q = _box(
+          w / 2 + math.cos(a) * w * 0.72, h / 2 + math.sin(a) * h * 0.66, //
+          hw, hh, r.range(-0.7, 0.7),
+        );
+      } else {
+        // Sticks out from under the page on one side.
+        final Corner a = page[r.nextInt(4)];
+        q = _box(
+          cx + (a.x - cx) * 0.55, cy + (a.y - cy) * 0.55, //
+          hw, hh, r.range(-0.5, 0.5),
+        );
+      }
+      final double lines = r.range(24, 60);
+      _fillShape(out, q, (double u, double v, int k) {
+        final bool print =
+            u > 0.1 && u < 0.9 && v > 0.08 && v < 0.92 && (v * lines) % 1 < 0.35;
+        return (252 * tone * look!.paper[k] * (print ? 0.72 : 1)).round().clamp(0, 255);
+      });
+    }
+  }
+
+  /// Pens, cards and fingers across a side of the page.
+  void _coverSides(Uint8List out, List<Corner> page) {
+    final SeededRandom r = SeededRandom(s.seed ^ 0x2F);
+    for (int i = 0; i < look!.covers; i++) {
+      final int side = r.nextInt(4);
+      final Corner a = page[side], b = page[(side + 1) % 4];
+      final double t = r.range(0.2, 0.8);
+      final double cx = a.x + (b.x - a.x) * t, cy = a.y + (b.y - a.y) * t;
+      final double length = math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
+      final double across = math.atan2(b.y - a.y, b.x - a.x) + 1.5708;
+      final int kind = r.nextInt(3);
+      final List<int> colour = kind == 0
+          ? <int>[214, 164, 138]
+          : <int>[r.nextInt(230), r.nextInt(230), r.nextInt(230)];
+      final double hw = length * (kind == 2 ? r.range(0.08, 0.16) : r.range(0.12, 0.3));
+      final double hh = length * (kind == 1 ? 0.016 : (kind == 0 ? 0.035 : r.range(0.05, 0.1)));
+      _fillShape(
+        out,
+        _box(cx, cy, hw, hh, across + r.range(-0.6, 0.6)),
+        (double u, double v, int k) =>
+            (colour[k] * (1 - 0.25 * (v - 0.4) * (v - 0.4) * 4)).round().clamp(0, 255),
+      );
+    }
+  }
+
+  void _blurOneEnd(Uint8List rgb, int radius) {
+    final Uint8List soft = Uint8List.fromList(rgb);
+    _boxBlur(soft, radius);
+    _boxBlur(soft, radius);
+    final double a = SeededRandom(s.seed ^ 0x44).range(0, 2 * math.pi);
+    final double cs = math.cos(a) / w * 2, sn = math.sin(a) / h * 2;
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        final double t = ((x - w / 2) * cs + (y - h / 2) * sn).clamp(0.0, 1.0);
+        final int at = (y * w + x) * 3;
+        for (int k = at; k < at + 3; k++) {
+          rgb[k] = (rgb[k] + (soft[k] - rgb[k]) * t).round();
+        }
+      }
+    }
+  }
+
+  double get _far => (w * w + h * h) / 4;
+
+  /// Where a point lands behind the lens.
+  Corner _seen(Corner c, double bend) {
+    final double dx = c.x - (w - 1) / 2, dy = c.y - (h - 1) / 2;
+    double k = 1;
+    for (int i = 0; i < 8; i++) {
+      k = 1 / (1 + bend * (dx * dx + dy * dy) * k * k / _far);
+    }
+    return (x: (w - 1) / 2 + dx * k, y: (h - 1) / 2 + dy * k);
+  }
+
+  Uint8List _throughLens(Uint8List p, double bend, int channels) {
+    final Uint8List out = Uint8List(p.length);
+    final double mx = (w - 1) / 2, my = (h - 1) / 2;
+    int at = 0;
+    for (int y = 0; y < h; y++) {
+      final double dy = y - my;
+      for (int x = 0; x < w; x++) {
+        final double dx = x - mx;
+        final double k = 1 + bend * (dx * dx + dy * dy) / _far;
+        final double sx = (mx + dx * k).clamp(0.0, w - 1.001);
+        final double sy = (my + dy * k).clamp(0.0, h - 1.001);
+        final int ix = sx.toInt(), iy = sy.toInt();
+        final double tx = sx - ix, ty = sy - iy;
+        final int a = (iy * w + ix) * channels, b = a + w * channels;
+        for (int c = 0; c < channels; c++) {
+          out[at++] =
+              ((p[a + c] * (1 - tx) + p[a + channels + c] * tx) * (1 - ty) +
+                      (p[b + c] * (1 - tx) + p[b + channels + c] * tx) * ty)
+                  .round();
+        }
+      }
+    }
+    return out;
+  }
+
+  void _sharpen(Uint8List p, double amount) {
+    final Uint8List soft = Uint8List.fromList(p);
+    _boxBlur(soft, 1);
+    for (int i = 0; i < p.length; i++) {
+      p[i] = (p[i] + (p[i] - soft[i]) * amount).round().clamp(0, 255);
+    }
+  }
+
+  /// Keeps brightness sharp and averages colour over blocks of 16 pixels.
+  void _coarseColour(Uint8List p, double amount) {
+    const int block = 16;
+    for (int y0 = 0; y0 < h; y0 += block) {
+      for (int x0 = 0; x0 < w; x0 += block) {
+        final int y1 = math.min(h, y0 + block), x1 = math.min(w, x0 + block);
+        double red = 0, blue = 0;
+        for (int y = y0; y < y1; y++) {
+          for (int x = x0; x < x1; x++) {
+            final int i = (y * w + x) * 3;
+            final double l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            red += p[i] - l;
+            blue += p[i + 2] - l;
+          }
+        }
+        final int n = (y1 - y0) * (x1 - x0);
+        red /= n;
+        blue /= n;
+        for (int y = y0; y < y1; y++) {
+          for (int x = x0; x < x1; x++) {
+            final int i = (y * w + x) * 3;
+            final double l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            final double a = (p[i] - l) * (1 - amount) + red * amount;
+            final double b = (p[i + 2] - l) * (1 - amount) + blue * amount;
+            p[i] = (l + a).round().clamp(0, 255);
+            p[i + 1] = (l - (0.299 * a + 0.114 * b) / 0.587).round().clamp(0, 255);
+            p[i + 2] = (l + b).round().clamp(0, 255);
+          }
+        }
       }
     }
   }

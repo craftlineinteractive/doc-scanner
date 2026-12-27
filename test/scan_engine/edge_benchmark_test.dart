@@ -25,9 +25,14 @@ import 'support/scene_files.dart';
 // Options, each with --dart-define:
 //   EDGE_LIST=heldOut    the held-out list. Once per release candidate, and
 //                        written down in docs/design_specs/L_W2A_02_edges.md.
+//   EDGE_VERSION=2       the older, easier photos, kept for comparison.
 //   EDGE_ACCEPT=true     makes this result the accepted one.
 
 const String _list = String.fromEnvironment('EDGE_LIST', defaultValue: 'tuning');
+const int _version = int.fromEnvironment(
+  'EDGE_VERSION',
+  defaultValue: kBenchmarkVersion,
+);
 const bool _accept = bool.fromEnvironment('EDGE_ACCEPT');
 
 void main() {
@@ -36,13 +41,16 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       await (FontLoader('Inter')..addFont(interFont())).load();
-      final List<SceneSpec> scenes = _list == 'heldOut'
-          ? kHeldOutScenes
-          : kTuningScenes;
+      final List<SceneSpec> scenes = switch ((_version, _list)) {
+        (2, 'heldOut') => kHeldOutScenesV2,
+        (2, _) => kTuningScenesV2,
+        (_, 'heldOut') => kHeldOutScenes,
+        _ => kTuningScenes,
+      };
       final List<EdgeOutcome> outcomes = await onScenes(scenes, _measure);
       final EdgeReport report = EdgeReport(
         outcomes,
-        version: kBenchmarkVersion,
+        version: _version,
         list: _list,
       );
       debugPrint('$report');
@@ -53,7 +61,7 @@ void main() {
         );
       }
       const JsonEncoder pretty = JsonEncoder.withIndent('  ');
-      final File accepted = File('tool/edge_baseline.json');
+      final File accepted = File('tool/edge_baseline_v$_version.json');
       if (_list != 'tuning') return;
       if (_accept || !accepted.existsSync()) {
         accepted.writeAsStringSync('${pretty.convert(report.toJson())}\n');

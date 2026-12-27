@@ -93,8 +93,7 @@ List<FoundLine> findLines(CueMaps m, {int limit = 34}) {
   final Int32List ridges = m.ridges();
   for (final int i in ridges) {
     final double x = i % m.width - cx, y = i ~/ m.width - cy;
-    double angle = math.atan2(m.gy[i], m.gx[i]) * turns / math.pi;
-    if (angle < 0) angle += turns;
+    final double angle = _direction(m, i) * turns / math.pi;
     final int centre = angle.round();
     final double weight = m.strength[i];
     for (int o = -2; o <= 2; o++) {
@@ -135,15 +134,20 @@ List<FoundLine> findLines(CueMaps m, {int limit = 34}) {
   });
 
   final List<FoundLine> out = <FoundLine>[];
-  for (final int at in peaks.take(limit * 3)) {
-    if (out.length >= limit) break;
+  // A strong edge has many peaks around its own. They are passed over before
+  // the slow part, or a table edge would use up all tries.
+  final List<PageLine> tried = <PageLine>[];
+  for (final int at in peaks) {
+    if (out.length >= limit || tried.length >= limit * 3) break;
     final int t = at ~/ span;
-    PageLine line = PageLine(
+    final PageLine rough = PageLine(
       cs[t],
       sn[t],
       (at % span - reach) + cs[t] * cx + sn[t] * cy,
     );
-    line = _fit(m, ridges, line);
+    if (tried.any((PageLine l) => _close(l, rough, m))) continue;
+    tried.add(rough);
+    final PageLine line = _fit(m, ridges, rough);
     final bool known = out.any((FoundLine f) => _same(f.line, line, m));
     if (!known) out.add(FoundLine.read(m, line));
   }
@@ -157,6 +161,28 @@ List<FoundLine> findLines(CueMaps m, {int limit = 34}) {
   return out;
 }
 
+/// Direction of the edge at pixel [at], 0 to pi, averaged over its
+/// surroundings. Phone cameras store colour in coarse blocks, so an edge seen
+/// mostly in colour is a staircase whose single steps point anywhere.
+double _direction(CueMaps m, int at) {
+  const int reach = 3;
+  final int x = at % m.width, y = at ~/ m.width;
+  final int x0 = math.max(1, x - reach), x1 = math.min(m.width - 2, x + reach);
+  final int y0 = math.max(1, y - reach), y1 = math.min(m.height - 2, y + reach);
+  // Twice the angle, so that both sides of a thin line agree.
+  double c = 0, s = 0;
+  for (int j = y0; j <= y1; j++) {
+    final int row = j * m.width;
+    for (int i = row + x0; i <= row + x1; i++) {
+      final double gx = m.gx[i], gy = m.gy[i];
+      c += gx * gx - gy * gy;
+      s += 2 * gx * gy;
+    }
+  }
+  final double angle = math.atan2(s, c) / 2;
+  return angle < 0 ? angle + math.pi : angle;
+}
+
 /// Least squares through the edge pixels close to [line].
 PageLine _fit(CueMaps m, Int32List ridges, PageLine line) {
   double sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
@@ -165,7 +191,7 @@ PageLine _fit(CueMaps m, Int32List ridges, PageLine line) {
     if (line.distance(x, y).abs() > 2) continue;
     final double along =
         (m.gx[i] * line.nx + m.gy[i] * line.ny).abs() / m.magnitude[i];
-    if (along < 0.96) continue;
+    if (along < 0.9) continue;
     final double w = m.strength[i];
     sw += w;
     sx += w * x;
@@ -187,6 +213,14 @@ PageLine _fit(CueMaps m, Int32List ridges, PageLine line) {
   }
   if (nx * line.nx + ny * line.ny < 0.995) return line;
   return PageLine(nx, ny, nx * mx + ny * my);
+}
+
+/// Whether two untouched peaks most likely belong to the same edge.
+bool _close(PageLine a, PageLine b, CueMaps m) {
+  final double dot = a.nx * b.nx + a.ny * b.ny;
+  if (dot.abs() < 0.9975) return false;
+  final double cx = m.width / 2, cy = m.height / 2;
+  return (a.distance(cx, cy) - b.distance(cx, cy) * dot.sign).abs() < 5;
 }
 
 bool _same(PageLine a, PageLine b, CueMaps m) {

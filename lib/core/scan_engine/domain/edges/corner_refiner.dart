@@ -76,6 +76,15 @@ class _Side {
   final double share;
   bool get measured => share > 0;
 
+  /// How close the edge comes to the straight side a to b.
+  double _nearest() {
+    double least = double.infinity;
+    for (double t = -1; t <= 1; t += 0.1) {
+      least = math.min(least, (c0 + c1 * t + c2 * t * t).abs());
+    }
+    return least;
+  }
+
   PageLine tangentNear(PagePoint p) {
     final double along = (p.x - a.x) * ux + (p.y - a.y) * uy;
     final double t = (along / length * 2 - 1).clamp(-1.15, 1.15);
@@ -106,7 +115,12 @@ class _Side {
     final _Side bowed = _measure(
       rgb, width, height, a, b, turn, wide, bowed: true, //
     );
-    return bowed.share > straight.share * 1.25 + 0.05 ? bowed : straight;
+    // The rough side runs through a bowed edge or along its ends. An edge that
+    // stays to one side of it is something else, such as a printed line.
+    final bool crosses = bowed._nearest() < reach * 0.5;
+    return crosses && bowed.share > straight.share * 1.25 + 0.05
+        ? bowed
+        : straight;
   }
 
   static _Side _measure(

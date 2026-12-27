@@ -161,7 +161,7 @@ void main() {
       expect(kOwnWeights, hasLength(terms));
       expect(kOwnMean, hasLength(terms));
       expect(kBends.length % kBent.length, 0);
-      expect(kCompareWeights, hasLength(7));
+      expect(kCompareWeights, hasLength(11));
       expect(kPairs.every((int i) => i >= 0 && i < kQuadFeatureCount), isTrue);
     });
 
@@ -300,6 +300,19 @@ void main() {
       final RefinedCorners r = refineCorners(photo.rgb, 600, 800, quad, reach: 8);
       expect(r.sidesMeasured, 0);
       expect(r.corners, quad);
+    });
+
+    test('refining does not jump from a faint edge to a printed line', () {
+      final Uint8List rgb = Uint8List(600 * 800 * 3)..fillRange(0, 600 * 800 * 3, 200);
+      for (int y = 130; y < 670; y++) {
+        for (int x = 130; x < 134; x++) {
+          rgb.fillRange((y * 600 + x) * 3, (y * 600 + x) * 3 + 3, 30);
+        }
+      }
+      const List<PagePoint> quad = <PagePoint>[
+        (x: 100, y: 100), (x: 500, y: 100), (x: 500, y: 700), (x: 100, y: 700), //
+      ];
+      expect(refineCorners(rgb, 600, 800, quad, reach: 12).corners, quad);
     });
   });
 

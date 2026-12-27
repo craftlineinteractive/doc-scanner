@@ -17,6 +17,7 @@ class SideMeasure {
     required this.inside,
     required this.beyond,
     required this.calmBeyond,
+    required this.around,
   });
 
   /// Strength of the edge in its main direction, 0 to 1.
@@ -47,6 +48,9 @@ class SideMeasure {
   /// and calm on all sides means the outline is printed on a larger page.
   final double beyond;
   final double calmBeyond;
+
+  /// Mean colour of the strip outside: red, green, blue.
+  final (double, double, double) around;
 }
 
 /// Measures outlines on the small copy.
@@ -106,6 +110,7 @@ class QuadMeter {
     int hits = 0, seen = 0, strips = 0;
     double diff = 0, up = 0;
     double r = 0, g = 0, bl = 0, beyond = 0;
+    double outR = 0, outG = 0, outB = 0;
     for (int i = 0; i < _samples; i++) {
       final double t = 0.03 + 0.94 * i / (_samples - 1);
       final double x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
@@ -134,6 +139,9 @@ class QuadMeter {
       r += rgb[p];
       g += rgb[p + 1];
       bl += rgb[p + 2];
+      outR += rgb[q];
+      outG += rgb[q + 1];
+      outB += rgb[q + 2];
       _lightAt[strips] = (rgb[p] + rgb[p + 1] + rgb[p + 2]) / 3;
       _lightOut[strips] = (rgb[q] + rgb[q + 1] + rgb[q + 2]) / 3;
       beyond += _lightOut[strips];
@@ -170,6 +178,7 @@ class QuadMeter {
       inside: (r / s, g / s, bl / s),
       beyond: beyond / s / 255,
       calmBeyond: strips < 2 ? 0.5 : 1 / (1 + roughOut / (strips - 1) / 4),
+      around: (outR / s, outG / s, outB / s),
     );
   }
 
@@ -308,6 +317,22 @@ class QuadMeter {
         );
       }
     }
+    // A page lies on one desk, so all sides see the same surface outside. The
+    // end of a table has floor on one side and more table on the others.
+    double lightApart = 0, colourApart = 0;
+    for (int i = 0; i < judged.length; i++) {
+      for (int k = i + 1; k < judged.length; k++) {
+        final (double, double, double) a = judged[i].around;
+        final (double, double, double) b = judged[k].around;
+        final double la = math.max(24, a.$1 + a.$2 + a.$3);
+        final double lb = math.max(24, b.$1 + b.$2 + b.$3);
+        lightApart = math.max(lightApart, math.log(la / lb).abs());
+        colourApart = math.max(
+          colourApart,
+          (a.$1 / la - b.$1 / lb).abs() + (a.$3 / la - b.$3 / lb).abs(),
+        );
+      }
+    }
     double worstAngle = 0;
     for (int i = 0; i < 4; i++) {
       worstAngle = math.max(worstAngle, (cornerAngle(quad, i) - 90).abs());
@@ -375,8 +400,10 @@ class QuadMeter {
       math.min(1.2, light * 255 / _bright),
       math.sqrt(dark),
       math.sqrt(_leastStep(quad, sides, turn)),
+      math.min(2, lightApart),
+      math.min(1.5, colourApart * 5),
     ];
   }
 }
 
-const int kQuadFeatureCount = 32;
+const int kQuadFeatureCount = 34;

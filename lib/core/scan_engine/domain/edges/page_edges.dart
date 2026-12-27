@@ -47,7 +47,7 @@ class PageEdges {
 
   /// From this confidence on, the outline may be used without asking. Chosen
   /// on training and tuning scenes, for few wrong outlines first.
-  static const double sureFrom = 0.75;
+  static const double sureFrom = 0.9;
 
   /// Below this confidence the best outline is not worth showing.
   static const double showFrom = 0.3;

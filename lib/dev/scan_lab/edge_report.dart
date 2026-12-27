@@ -81,6 +81,19 @@ class EdgeOutcome {
     );
   }
 
+  /// The same result, counted under another heading.
+  EdgeOutcome inGroup(String name) => EdgeOutcome(
+    id: id,
+    group: name,
+    hasPage: hasPage,
+    overlap: overlap,
+    meanError: meanError,
+    worstError: worstError,
+    confidence: confidence,
+    isSure: isSure,
+    micros: micros,
+  );
+
   final String id;
   final String group;
   final bool hasPage;

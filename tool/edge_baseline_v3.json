@@ -1,0 +1,236 @@
+{
+  "benchmark": 3,
+  "list": "tuning",
+  "groups": {
+    "normal": {
+      "count": 80,
+      "correct": 80,
+      "correctAndSure": 79,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9979,
+      "meanError": 0.076,
+      "worstError": 5.569
+    },
+    "whiteOnWhite": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9984,
+      "meanError": 0.048,
+      "worstError": 0.77
+    },
+    "shadow": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 15,
+      "honest": 0,
+      "wrongButSure": 1,
+      "meanOverlap": 0.9937,
+      "meanError": 0.034,
+      "worstError": 0.597
+    },
+    "darkOnDark": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 16,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9708,
+      "meanError": 0.08,
+      "worstError": 1.303
+    },
+    "pattern": {
+      "count": 20,
+      "correct": 18,
+      "correctAndSure": 16,
+      "honest": 0,
+      "wrongButSure": 2,
+      "meanOverlap": 0.989,
+      "meanError": 0.027,
+      "worstError": 0.211
+    },
+    "clutter": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 19,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9988,
+      "meanError": 0.041,
+      "worstError": 0.723
+    },
+    "innerFrame": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9966,
+      "meanError": 0.1,
+      "worstError": 1.937
+    },
+    "twoPages": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 9,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9989,
+      "meanError": 0.03,
+      "worstError": 0.978
+    },
+    "cornerHidden": {
+      "count": 20,
+      "correct": 18,
+      "correctAndSure": 14,
+      "honest": 2,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9336,
+      "meanError": 0.018,
+      "worstError": 0.269
+    },
+    "curled": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 13,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9927,
+      "meanError": 0.318,
+      "worstError": 7.749
+    },
+    "strongAngle": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 20,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9981,
+      "meanError": 0.071,
+      "worstError": 2.05
+    },
+    "fillsPhoto": {
+      "count": 20,
+      "correct": 14,
+      "correctAndSure": 12,
+      "honest": 6,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9231,
+      "meanError": 0.169,
+      "worstError": 1.605
+    },
+    "tiny": {
+      "count": 20,
+      "correct": 18,
+      "correctAndSure": 16,
+      "honest": 1,
+      "wrongButSure": 1,
+      "meanOverlap": 0.9479,
+      "meanError": 0.038,
+      "worstError": 0.341
+    },
+    "receipt": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 18,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9725,
+      "meanError": 0.023,
+      "worstError": 0.163
+    },
+    "idCard": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 19,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9643,
+      "meanError": 0.067,
+      "worstError": 1.287
+    },
+    "blurNoise": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 19,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9959,
+      "meanError": 0.115,
+      "worstError": 0.911
+    },
+    "noPage": {
+      "count": 150,
+      "correct": 0,
+      "correctAndSure": 0,
+      "honest": 150,
+      "wrongButSure": 0,
+      "meanOverlap": 0.0,
+      "meanError": 0.0,
+      "worstError": 0.0
+    },
+    "tableEdge": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 19,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9523,
+      "meanError": 0.036,
+      "worstError": 0.748
+    },
+    "faintEdge": {
+      "count": 20,
+      "correct": 17,
+      "correctAndSure": 17,
+      "honest": 3,
+      "wrongButSure": 0,
+      "meanOverlap": 0.8829,
+      "meanError": 0.27,
+      "worstError": 2.762
+    },
+    "magazine": {
+      "count": 20,
+      "correct": 20,
+      "correctAndSure": 17,
+      "honest": 0,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9977,
+      "meanError": 0.081,
+      "worstError": 1.331
+    },
+    "coveredEdge": {
+      "count": 20,
+      "correct": 19,
+      "correctAndSure": 17,
+      "honest": 1,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9962,
+      "meanError": 0.04,
+      "worstError": 0.863
+    },
+    "paperBeside": {
+      "count": 20,
+      "correct": 17,
+      "correctAndSure": 13,
+      "honest": 3,
+      "wrongButSure": 0,
+      "meanOverlap": 0.9048,
+      "meanError": 0.088,
+      "worstError": 1.837
+    },
+    "all": {
+      "count": 630,
+      "correct": 456,
+      "correctAndSure": 408,
+      "honest": 170,
+      "wrongButSure": 4,
+      "meanOverlap": 0.7429,
+      "meanError": 0.082,
+      "worstError": 7.749
+    }
+  }
+}

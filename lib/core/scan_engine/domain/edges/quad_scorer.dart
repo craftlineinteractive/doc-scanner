@@ -44,10 +44,23 @@ List<ScoredQuad> scoreQuads(
   final Float64List score = Float64List(n);
   for (int i = 0; i < n; i++) {
     double holder = 0, held = 0, apart = 0, apartLarge = 0, clash = 0;
+    // One side a little further in: a printed frame, or a dark heading taken
+    // for the desk.
+    double larger = 0, smaller = 0, largerLead = -1, smallerLead = -1;
     for (int k = 0; k < n; k++) {
       if (k == i) continue;
       final double ik = within[i][k], ki = within[k][i];
       final double size = area[k] / math.max(1, area[i]);
+      final double lead =
+          (own[top[k]] - own[top[i]]).clamp(-4.0, 4.0) / 4;
+      if (ik > 0.9 && size > 1.02 && size <= 1.12) {
+        larger = math.max(larger, p[k]);
+        largerLead = math.max(largerLead, lead);
+      }
+      if (ki > 0.9 && size < 0.98 && size >= 0.89) {
+        smaller = math.max(smaller, p[k]);
+        smallerLead = math.max(smallerLead, lead);
+      }
       if (ik > 0.9 && size > 1.12) {
         holder = math.max(holder, p[k]);
       } else if (ki > 0.9 && size < 0.89) {
@@ -63,6 +76,7 @@ List<ScoredQuad> scoreQuads(
       own[top[i]].clamp(-8.0, 8.0) / 4,
       holder, held, apart, apartLarge, clash, //
       own[top[i]] >= own[top[0]] - 1e-9 ? 1 : 0,
+      larger, smaller, largerLead, smallerLead, //
     ];
     double s = kCompareBias;
     for (int j = 0; j < f.length; j++) {
