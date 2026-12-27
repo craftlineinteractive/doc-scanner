@@ -14,8 +14,8 @@ Builds on [L_W2A_scan_engine_plan.md](L_W2A_scan_engine_plan.md), section 6.
 | `reason` | Why it is not sure: no page seen, weak edges, two similar outlines, page runs out of the photo |
 | `others` | Up to three other outlines with their own confidence |
 
-When nothing is good enough, `corners` is a frame 6 percent inside the photo, as the
-crop screen uses today. An outline that is wrong but sure is the worst result: the
+When nothing is good enough, `corners` is the whole photo. That is also the right crop
+for a page that fills the photo. An outline that is wrong but sure is the worst result: the
 page would be cropped without a question. The limit is therefore chosen for few
 wrong-but-sure results first, and for many sure results second.
 
@@ -38,7 +38,7 @@ plan, which expected OpenCV here.
 3. **Regions.** Light, evenly coloured areas at several levels; the outline of each
    becomes a four-sided shape. This helps when an edge is hidden or bent.
 4. **Candidates.** Every sensible set of four lines, plus the region shapes.
-5. **Score.** 32 measures. For each side: how much of it has an edge, whether the lighter side stays
+5. **Score.** 34 measures. For each side: how much of it has an edge, whether the lighter side stays
    the same, whether inside differs from outside, whether the strip inside looks like
    blank paper, and whether the line carries on past the corner (a page edge stops; wood
    grain and table lines do not). For the shape: angles, size, position. For the inside:
@@ -89,7 +89,8 @@ always shows correct and honest separately, and how often a correct outline was 
 - The held-out list is run once per release candidate; each run is written in section 6.
 - Real photos are reported in their own table, never mixed with generated ones.
 - After three rounds without real improvement, stop and report the groups that fail.
-- `tool/edge_baseline.json` holds the last accepted result per group. The regression
+- `tool/edge_baseline_v2.json` and `tool/edge_baseline_v3.json` hold the last accepted
+  result per group. The regression
   check fails when a group drops by more than 3 points or wrong-but-sure rises.
 
 ## 5. Results
@@ -142,12 +143,47 @@ Confidence against how often it was right (overlap 0.95), on the tuning list:
 
 It is a little too modest in the middle, which is the safe side.
 
+### Generated photos (benchmark version 3, harder)
+
+Version 3 adds pages with strong print near the rim, magazines, papers around the page
+and more texture. Same groups; the version 2 lists are kept for comparison.
+
+| List | Right / sure % | Wrong + sure | Page seen where none is |
+|---|---|---|---|
+| v3 tuning, 630 | 72.4 / 64.8 | 4 | 0 of 150 |
+| v3 held-out, 630 | 71.6 / 63.0 | 3 | 0 of 150 |
+| v3 held-out, finder of the first candidate | 62.9 / 53.8 | 17 | 6 of 150 |
+| v2 held-out, 440 | 81.8 / 70.9 | 1 | 0 of 60 |
+
+The totals count "no page" photos as not right, so they stay below 100. Normal pages:
+98.8 / 96.3 in both versions.
+
 ### Real photos
 
-**Not measured. How well this works on real photos is unknown.** Generated desks and
-paper are cleaner than life, and the weights were fitted on the same kind of pictures.
-The public SmartDoc 2015 frames wait for the owner's approval to download them. That set
-has no white paper on a white desk, no clutter and no photo without a page.
+750 frames from SmartDoc 2015, five desks, 30 documents, overlap 0.95 as before.
+
+| | Photos | Right | Right + sure | Right, asks | Wrong, asks | Wrong + sure |
+|---|---|---|---|---|---|---|
+| First candidate | 750 | 61.5% | 48.8% | 12.7% | 35.4% | 23 (3.1%) |
+| Now | 750 | 77.9% | 76.4% | 1.5% | 21.7% | 3 (0.4%) |
+
+| Desk | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Right % | 100 | 98.0 | 99.3 | 91.3 | 0.7 |
+
+**Desk 5** is not solved: a white page lies on a loose pile of white sheets, under pens and
+a cable. All four sides exist as lines in 1 of 270 photos, in at most 24% with 140 weak
+lines, and a closer second look at the true place finds none. Classic methods end here;
+the finder says "not sure" and the user sets the corners. A small on-device model is an
+owner decision, see section 7. Desk 5 is a tuning desk now: documents 001 to 003 were
+looked at, 004 and 005 were not.
+
+**Source:** SmartDoc 2015, challenge 1, frames version 2.0.0, licence CC BY 4.0.
+Credit: J.-C. Burie, J. Chazalon, M. Coustaty, S. Eskenazi, M. M. Luqman, M. Mehri,
+N. Nayef, J.-M. Ogier, S. Prum and M. Rusiñol, "ICDAR2015 Competition on Smartphone
+Document Capture and OCR (SmartDoc)". The pages shown belong to their own authors. Used for measuring only: not in the repository, not in the app. Local
+folder: `ds_smartdoc15/`. Not in it: a white desk without other sheets, or photos
+without a page.
 
 ### Speed and memory
 
@@ -171,17 +207,14 @@ After 100 runs, 300 more with cancelled and replaced ones added no memory (betwe
   follow a bent rim, so overlap ends at 0.80 to 0.95. Most of them say "not sure".
 - Pages that fill the photo, with only a sliver of desk: often "not sure".
 - Two pages: it finds one but usually asks, because both are equally likely.
-- A light frame around something dark, such as a laptop, scores up to 0.74, close to
-  the limit of 0.75.
 
 ### Decisions
 
-- **Limit for "sure" 0.75.** On the tuning list 0.70 gives 349 right and sure and 2
-  wrong, 0.75 gives 346 and 1.
+- **Limit for "sure" 0.90** (0.75 in the first candidate). Between them the wrong but
+  sure go from 5 to 4 on generated and from 13 to 6 of 810 on real tuning photos.
 - **Weights fitted twice.** The first fit split the training photos by counting, and the
   scene list has a pattern, so one part held all photos with laptops. The split is now
   shuffled. Nobody looked at the held-out list before that was settled.
-- **No on-device model needed** for the generated targets. Real photos may change that.
 
 
 ## 6. Held-out runs
@@ -189,3 +222,20 @@ After 100 runs, 300 more with cancelled and replaced ones added no memory (betwe
 | Run | Date | Why |
 |---|---|---|
 | 1 | 2026-12-27 | First release candidate of W2A-2. Nothing was changed after it. The photos were not looked at; the two failures were described from their scene settings |
+| 2 | 2026-12-27 | Finder fitted on harder scenes and real desks 1 to 4; v2 and v3 lists once each, real photos once. Nothing was changed after it |
+
+## 7. Small on-device models, for the owner to decide
+
+Nothing was downloaded or added. From their public pages, 2026-12-27:
+
+| | DocAligner | DocCornerNet LEAN (scanic-ml) |
+|---|---|---|
+| Code | Apache-2.0 | MIT (package) |
+| Weights | no separate licence stated | no separate licence stated |
+| Training data and its licence | not stated | "dcd", licence not stated |
+| Size, runtime | ONNX, size not stated; ONNX Runtime | 1.8 MB; ONNX Runtime |
+| Speed | not stated | about 13 ms on a PC in a browser |
+
+Before use: get a written licence for the weights and the training data, or train our own
+on data we may use. Whether either finds desk 5 is unknown. ONNX Runtime would add several
+MB to the app.

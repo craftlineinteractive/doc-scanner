@@ -63,7 +63,7 @@ Follow this 4-step workflow in every later Wave 1–6 feature prompt:
 
 ## 6. Database (`lib/core/database/`)
 
-Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v2**): `folders`, `documents`, `pages`, `tags`, `document_tags`, and the key-value table `app_settings` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
+Doc Scanner uses Drift (`drift 2.36.0`) with SQLite (`sqlite3 3.5.2`) for relational metadata (schema **v3**): `folders`, `documents`, `pages`, `tags`, `document_tags`, and the key-value table `app_settings` (see [L_W1_02_database.md](design_specs/L_W1_02_database.md)).
 
 - **Private Location:** Opened via `DatabaseOpener.openProduction()` inside app-private storage (`getApplicationSupportDirectory()/db/doc_scanner.sqlite`). Never placed in external or user-visible directories.
 - **Pragmas (`beforeOpen`):** `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL`, `busy_timeout = 5000`. In debug/profile builds only, `PRAGMA integrity_check` and `PRAGMA foreign_key_check` run and log summary status/counts via `AppLogger` (never row data or paths).
@@ -188,6 +188,9 @@ Design: [L_W2A_scan_engine_plan.md](design_specs/L_W2A_scan_engine_plan.md).
 - **Border:** only `scan_engine/data/` may import OpenCV (`package:dartcv4`). `domain/` is plain Dart. The engine takes files and bytes; it knows no camera, no feature and no database. `architecture_test.dart` checks this.
 - **Worker:** `scanEngineProvider` starts one long-lived isolate with the first job. Visible work goes first, `latestKey` drops outdated jobs, and a job that crashes or takes too long gets a new worker. Every failure is a `ScanFailure`.
 - **Page edges** (`domain/edges/`, spec [L_W2A_02_edges.md](design_specs/L_W2A_02_edges.md)): `ScanEngine.findEdges` always returns four corners as fractions of the upright photo. Use them without asking only when `isSure`; otherwise show them, or the default frame, for the user to adjust. The search is plain Dart and runs on the PC. `quad_weights.dart` is written by `tool/fit_edge_weights.py`, never by hand. After a change run `flutter test test/scan_engine/edge_benchmark_test.dart --run-skipped`; it fails when a group gets worse than `tool/edge_baseline_v3.json`.
+- **Crop** (`domain/crop/`, `data/page_flattener.dart`, spec [L_W2A_03_crop.md](design_specs/L_W2A_03_crop.md)): `ScanEngine.flatten` makes the flat page from corners, shape, small angle, mirroring and quarter turns, with one resampling. `degrees: null` lets it straighten the print; store the angle it returns and pass it next time, so the saved page equals the one on screen.
+- **Filters** (`domain/look/`, spec [L_W2A_04_look.md](design_specs/L_W2A_04_look.md)): `PageLook` (filter and strength) is a field of `LoadRequest` and `FlattenRequest`. The paper is worked out from a 640-pixel copy at every size, so preview and full page match. Always start from the page without a filter.
+- **Edit settings:** a page is its untouched photo plus settings (`ScanPage.edits`, `PageEdits`, columns of `pages` since schema 3: `crop_corners`, `crop_shape_key`, `content_degrees`, `is_flipped`, `filter_strength`, besides `rotation_quarter_turns` and `filter_key`). The session keeps only a screen-size flat page. `PageRenderer` makes full-size pages for saving, one at a time.
 - **Native memory:** create every `Mat` through `NativeScope.keep`; the scope frees it on every path. `LiveImagesJob` must report 0 when idle.
 - **Files:** write pages only through `PageImageStore`. An original is written once and never replaced.
 - **Card pictures:** use `DocumentThumbnail` with the drawn page as placeholder. Check for a locked document before using it.

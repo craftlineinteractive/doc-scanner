@@ -88,6 +88,12 @@ Every mocked interface, in-memory store, seeded fixture, and placeholder from Ph
 - **Heavy work:** use an isolate, as `probePageFiles` does. Long jobs use `JobProgressDialog` and `CancellationToken`.
 - **Not there yet:** real thumbnails and page pictures (`F-021`; every page is still a drawing), a scheduled clean-up of leftover files (`F-095`), vault layout upgrades (`F-097`), and app lock for links and locked documents (`F-007`, `F-043`, `F-046`).
 
+## Wave 2A: what the camera and saving steps can rely on
+- **From photo to page:** `ScanSessionNotifier.addPhoto(id, path)`, then `AdjustScreen`. It stores corners and angle in the session and never writes to the photo.
+- **Saving:** `PageRenderer.run(pages, size, onPage, onProgress)` hands over one full-size page at a time. Store it at once and drop it. A page that fails is named; the others go on. `cancel()` keeps what was handed over.
+- **Database:** pass `ScanPage.edits`, `filter.key` and `rotationQuarterTurns` to `NewPageInput` / `LibraryPageInput`; change them later with `PagesDao.setEdits`. Duplicate and merge copy them.
+- **Decided on the way:** the Adjust screen shows the photo without the filter and the real result in the filter strip and on Review. The Crop button on Review opens Adjust for real photos. Filter strength is stored but has no control, because the app's screens have none.
+
 ## Owner decisions
 - **Look for new installs (2026-12-26):** follow the phone's light or dark setting.
 - **Android backup & device transfer (`allowBackup=false` + `dataExtractionRules`):** Implemented (`android/app/src/main/AndroidManifest.xml` & `res/xml/data_extraction_rules.xml`). App data, vault files, and SQLite databases are excluded from both Android cloud backup and direct device-to-device transfer (`targetSdk 36`). Moving to a new phone requires restoring from **Google Drive** backup.
