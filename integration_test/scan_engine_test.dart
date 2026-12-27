@@ -10,6 +10,8 @@ import 'package:docscanner/core/database/natural_order.dart';
 import 'package:docscanner/core/scan_engine/data/image_loader.dart';
 import 'package:docscanner/core/scan_engine/data/isolate_scan_engine.dart';
 import 'package:docscanner/core/scan_engine/data/scan_worker.dart';
+import 'package:docscanner/core/scan_engine/domain/edges/geometry.dart';
+import 'package:docscanner/core/scan_engine/domain/edges/page_edge_finder.dart';
 import 'package:docscanner/core/scan_engine/domain/icc_to_srgb.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_engine.dart';
 import 'package:docscanner/core/scan_engine/domain/scan_failure.dart';
@@ -329,6 +331,108 @@ void main() {
     expect(grown, lessThan(30 * 1048576));
     expect(engine.workersStarted, 1);
   }, timeout: const Timeout(Duration(minutes: 8)));
+
+  /// A light sheet on a dark desk, stored turned the way [orientation] undoes.
+  Uint8List sheet(int w, int h, List<PagePoint> quad, int orientation) {
+    final List<PageLine> sides = <PageLine>[
+      for (int i = 0; i < 4; i++) PageLine.through(quad[i], quad[(i + 1) % 4]),
+    ];
+    Rgb upright(int x, int y) =>
+        sides.every((PageLine s) => s.distance(x.toDouble(), y.toDouble()) <= 0)
+        ? (236, 234, 228)
+        : (92, 70, 52);
+    final bool swap = orientation >= 5;
+    return withSegments(
+      _encode('.jpg', swap ? h : w, swap ? w : h, (int x, int y) {
+        final (int ux, int uy) = switch (orientation) {
+          1 => (x, y),
+          2 => (w - 1 - x, y),
+          3 => (w - 1 - x, h - 1 - y),
+          4 => (x, h - 1 - y),
+          5 => (y, x),
+          6 => (w - 1 - y, x),
+          7 => (w - 1 - y, h - 1 - x),
+          _ => (y, h - 1 - x),
+        };
+        return upright(ux, uy);
+      }),
+      exif: tiff(orientation: orientation),
+    );
+  }
+
+  const List<PagePoint> quad = <PagePoint>[
+    (x: 210, y: 180), (x: 930, y: 240), (x: 1010, y: 1290), (x: 160, y: 1370), //
+  ];
+
+  testWidgets('page edges: same corners for every orientation and size', (_) async {
+    for (int o = 1; o <= 8; o++) {
+      final Uint8List jpeg = sheet(1200, 1600, quad, o);
+      for (final EdgeEffort effort in EdgeEffort.values) {
+        final EdgeFinding f = await engine
+            .findEdges(EdgeRequest(source: ImageSource.bytes(jpeg), effort: effort))
+            .result;
+        expect((f.sourceWidth, f.sourceHeight), (1200, 1600));
+        expect(f.edges.isSure, isTrue, reason: 'orientation $o ${effort.name}');
+        expect(f.detail, isNull);
+        for (int i = 0; i < 4; i++) {
+          expect(f.edges.corners[i].x * 1200, closeTo(quad[i].x, 1.5), reason: '$o corner $i');
+          expect(f.edges.corners[i].y * 1600, closeTo(quad[i].y, 1.5), reason: '$o corner $i');
+        }
+      }
+    }
+    // A 48 MP photo of the same scene has the same corners, as fractions.
+    final cv.Mat small = cv.imdecode(sheet(1200, 1600, quad, 1), cv.IMREAD_COLOR);
+    final cv.Mat big = cv.resize(small, (6000, 8000), interpolation: cv.INTER_LINEAR);
+    final Uint8List jpeg = encodeJpeg(big, 90);
+    small.dispose();
+    big.dispose();
+    final EdgeFinding f = await engine
+        .findEdges(EdgeRequest(source: ImageSource.bytes(jpeg), withDetail: true))
+        .result;
+    for (int i = 0; i < 4; i++) {
+      expect(f.edges.corners[i].x * 1200, closeTo(quad[i].x, 1.5));
+      expect(f.edges.corners[i].y * 1600, closeTo(quad[i].y, 1.5));
+    }
+    expect(f.detail!.strength, hasLength(f.detail!.width * f.detail!.height));
+    expect(f.detail!.candidates, isNotEmpty);
+  });
+
+  testWidgets('page edges: failures have a kind, cancel stops, memory stays flat', (_) async {
+    final Uint8List jpeg = sheet(1200, 1600, quad, 1);
+    ScanTask<EdgeFinding> find(Uint8List bytes, {String? key}) => engine.findEdges(
+      EdgeRequest(source: ImageSource.bytes(bytes), replaceKey: key),
+    );
+    await expectLater(find(Uint8List(0)).result, _fails(ScanFailure.empty));
+    await expectLater(
+      find(Uint8List.fromList(List<int>.filled(4000, 65))).result,
+      _fails(ScanFailure.unsupportedFormat),
+    );
+    // Runs, runs replaced by a newer one, and runs cancelled part way.
+    int before = 0, done = 0;
+    for (int i = 0; i < 400; i++) {
+      if (i % 4 == 1) {
+        final ScanTask<EdgeFinding> task = find(jpeg);
+        await Future<void>.delayed(Duration(milliseconds: 5 * (i % 13)));
+        task.cancel();
+        await task.result.then((_) {}, onError: (_) {});
+      } else if (i % 4 == 2) {
+        final ScanTask<EdgeFinding> old = find(jpeg, key: 'page');
+        final Future<EdgeFinding> latest = find(jpeg, key: 'page').result;
+        await expectLater(old.result, _fails(ScanFailure.cancelled));
+        expect((await latest).edges.isSure, isTrue);
+      } else {
+        expect((await find(jpeg).result).edges.isSure, isTrue);
+      }
+      done++;
+      if (i == 100) before = ProcessInfo.currentRss;
+    }
+    final int growth = ProcessInfo.currentRss - before;
+    final int live = await engine.submit<int>(const LiveImagesJob(), read: (Object? v) => v! as int).result;
+    debugPrint('ENGINE edges: $done runs, memory ${growth ~/ 1048576} MB more than after 100');
+    expect(live, 0);
+    expect(growth, lessThan(40 * 1048576));
+    expect(engine.workersStarted, 1);
+  });
 
   testWidgets('the UI isolate is not held up, on a quiet and a busy device', (_) async {
     final File photo = File('${Directory.systemTemp.path}/ui.jpg');

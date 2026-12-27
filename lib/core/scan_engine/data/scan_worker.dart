@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import '../domain/edges/page_edge_finder.dart';
 import '../domain/image_header.dart';
 import '../domain/scan_failure.dart';
 import '../domain/scan_request.dart';
@@ -17,6 +18,19 @@ final class LoadJob extends WorkerJob {
   const LoadJob(this.source, this.target);
   final ImageSource source;
   final ScanTarget target;
+}
+
+final class FindEdgesJob extends WorkerJob {
+  const FindEdgesJob(
+    this.source,
+    this.effort, {
+    required this.refine,
+    required this.withDetail,
+  });
+  final ImageSource source;
+  final EdgeEffort effort;
+  final bool refine;
+  final bool withDetail;
 }
 
 final class InspectJob extends WorkerJob {
@@ -113,6 +127,14 @@ Future<Object?> _run(WorkerJob job, Future<void> Function() checkpoint) async {
           sourceHeight: image.sourceHeight,
           timings: image.timings,
         ),
+      );
+    case FindEdgesJob():
+      return findEdges(
+        job.source,
+        job.effort,
+        checkpoint,
+        refine: job.refine,
+        withDetail: job.withDetail,
       );
     case PixelsToJpegJob():
       requireNativeLibrary();

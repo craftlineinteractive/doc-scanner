@@ -58,6 +58,8 @@ class _FakeEngine implements ScanEngine {
   @override
   Future<ImageHeader> inspect(ImageSource source) => throw UnimplementedError();
   @override
+  ScanTask<EdgeFinding> findEdges(EdgeRequest request) => throw UnimplementedError();
+  @override
   Future<void> dispose() async {}
 }
 

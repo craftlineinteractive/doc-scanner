@@ -1,9 +1,12 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:dartcv4/dartcv.dart' as cv;
 
 import '../domain/decode_plan.dart';
+import '../domain/edges/page_edge_finder.dart';
+import '../domain/edges/page_edges.dart';
 import '../domain/icc_to_srgb.dart';
 import '../domain/image_header.dart';
 import '../domain/image_header_reader.dart';
@@ -73,57 +76,18 @@ Future<EngineImage> loadImage(
   ScanTarget target,
   Checkpoint checkpoint,
 ) async {
-  final Stopwatch watch = Stopwatch()..start();
-  final List<StageTiming> timings = <StageTiming>[];
-  void lap(String stage) {
-    timings.add(StageTiming(stage, watch.elapsedMicroseconds));
-    watch.reset();
-  }
-
-  final Uint8List bytes = readSource(source);
-  final ImageHeader header = requireHeader(bytes);
-  final DecodePlan plan = DecodePlan.of(header, target.longSide);
-  lap('read');
-  requireNativeLibrary();
-  await checkpoint();
-
+  final _Laps laps = _Laps();
   final NativeScope scope = NativeScope();
   try {
-    cv.Mat image = _decode(bytes, header, plan, scope);
-    lap('decode');
-    await checkpoint();
-
-    image = _to8BitOnWhite(image, scope);
-    if (image.cols != plan.outWidth || image.rows != plan.outHeight) {
-      image = _replace(
-        scope,
-        image,
-        cv.resize(image, (
-          plan.outWidth,
-          plan.outHeight,
-        ), interpolation: cv.INTER_AREA),
-      );
-    }
-    if (image.channels != 3) {
-      image = _replace(
-        scope,
-        image,
-        cv.cvtColor(
-          image,
-          image.channels == 4 ? cv.COLOR_BGRA2BGR : cv.COLOR_GRAY2BGR,
-        ),
-      );
-    }
-    lap('resize');
-    await checkpoint();
-
-    _toSrgb(image, header);
-    image = _upright(image, header.orientation, scope);
-    lap('colour and turn');
-    await checkpoint();
-
+    final (cv.Mat image, ImageHeader header) = await _open(
+      source,
+      target.longSide,
+      checkpoint,
+      laps,
+      scope,
+    );
     final Uint8List jpeg = encodeJpeg(image, target.quality);
-    lap('encode');
+    laps.add('encode');
     return EngineImage(
       jpeg: jpeg,
       width: image.cols,
@@ -131,13 +95,151 @@ Future<EngineImage> loadImage(
       sourceFormat: header.format,
       sourceWidth: header.uprightWidth,
       sourceHeight: header.uprightHeight,
-      timings: timings,
+      timings: laps.all,
     );
   } on cv.CvException {
     throw const ScanException(ScanFailure.damaged);
   } finally {
     scope.close();
   }
+}
+
+/// Finds the page in [source]: searches a small copy and measures the corners
+/// on a larger one.
+Future<EdgeFinding> findEdges(
+  ImageSource source,
+  EdgeEffort effort,
+  Checkpoint checkpoint, {
+  bool refine = true,
+  bool withDetail = false,
+}) async {
+  final _Laps laps = _Laps();
+  final NativeScope scope = NativeScope();
+  final RgbImage small;
+  final RgbImage? large;
+  final ImageHeader header;
+  try {
+    final (cv.Mat image, ImageHeader h) = await _open(
+      source,
+      refine ? kEdgeRefineSide : ScanTarget.detection.longSide,
+      checkpoint,
+      laps,
+      scope,
+    );
+    header = h;
+    large = refine ? _pixels(image) : null;
+    final double scale =
+        ScanTarget.detection.longSide / math.max(image.cols, image.rows);
+    small = scale >= 1
+        ? _pixels(image)
+        : _pixels(
+            scope.keep(
+              cv.resize(image, (
+                math.max(1, (image.cols * scale).round()),
+                math.max(1, (image.rows * scale).round()),
+              ), interpolation: cv.INTER_AREA),
+            ),
+          );
+  } on cv.CvException {
+    throw const ScanException(ScanFailure.damaged);
+  } finally {
+    // The search is plain Dart, so nothing native is held during it.
+    scope.close();
+  }
+  laps.add('copies');
+
+  final PageSearch search = PageSearch(small, effort: effort);
+  for (final (String name, void Function() run) in search.steps) {
+    await checkpoint();
+    run();
+    laps.add(name);
+  }
+  await checkpoint();
+  final PageEdges edges = search.finish(large: large);
+  laps.add('refine');
+  return EdgeFinding(
+    edges: edges,
+    sourceWidth: header.uprightWidth,
+    sourceHeight: header.uprightHeight,
+    timings: laps.all,
+    detail: withDetail ? EdgeDetail.of(search) : null,
+  );
+}
+
+/// Longest side of the copy on which corners are measured.
+const int kEdgeRefineSide = 1600;
+
+/// Times the stages of one piece of work.
+class _Laps {
+  final Stopwatch _watch = Stopwatch()..start();
+  final List<StageTiming> all = <StageTiming>[];
+
+  void add(String stage) {
+    all.add(StageTiming(stage, _watch.elapsedMicroseconds));
+    _watch.reset();
+  }
+}
+
+/// Opens [source] as blue, green, red pixels: upright, in sRGB, on white and
+/// no longer than [longSide].
+Future<(cv.Mat, ImageHeader)> _open(
+  ImageSource source,
+  int longSide,
+  Checkpoint checkpoint,
+  _Laps laps,
+  NativeScope scope,
+) async {
+  final Uint8List bytes = readSource(source);
+  final ImageHeader header = requireHeader(bytes);
+  final DecodePlan plan = DecodePlan.of(header, longSide);
+  laps.add('read');
+  requireNativeLibrary();
+  await checkpoint();
+
+  cv.Mat image = _decode(bytes, header, plan, scope);
+  laps.add('decode');
+  await checkpoint();
+
+  image = _to8BitOnWhite(image, scope);
+  if (image.cols != plan.outWidth || image.rows != plan.outHeight) {
+    image = _replace(
+      scope,
+      image,
+      cv.resize(image, (
+        plan.outWidth,
+        plan.outHeight,
+      ), interpolation: cv.INTER_AREA),
+    );
+  }
+  if (image.channels != 3) {
+    image = _replace(
+      scope,
+      image,
+      cv.cvtColor(
+        image,
+        image.channels == 4 ? cv.COLOR_BGRA2BGR : cv.COLOR_GRAY2BGR,
+      ),
+    );
+  }
+  laps.add('resize');
+  await checkpoint();
+
+  _toSrgb(image, header);
+  image = _upright(image, header.orientation, scope);
+  laps.add('colour and turn');
+  await checkpoint();
+  return (image, header);
+}
+
+/// A copy of the pixels as red, green, blue, outside native memory.
+RgbImage _pixels(cv.Mat image) {
+  final Uint8List p = Uint8List.fromList(image.data);
+  for (int i = 0; i + 2 < p.length; i += 3) {
+    final int blue = p[i];
+    p[i] = p[i + 2];
+    p[i + 2] = blue;
+  }
+  return RgbImage(p, image.cols, image.rows);
 }
 
 /// JPEG of raw red, green, blue pixels.

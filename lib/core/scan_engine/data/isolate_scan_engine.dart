@@ -57,6 +57,20 @@ class IsolateScanEngine implements ScanEngine {
     },
   );
 
+  @override
+  ScanTask<EdgeFinding> findEdges(EdgeRequest request) => submit<EdgeFinding>(
+    FindEdgesJob(
+      request.source,
+      request.effort,
+      refine: request.refine,
+      withDetail: request.withDetail,
+    ),
+    priority: request.priority,
+    replaceKey: request.replaceKey,
+    timeout: request.timeout,
+    read: (Object? value) => value! as EdgeFinding,
+  );
+
   /// Queues any worker job. The public methods and the tests use this.
   ScanTask<T> submit<T>(
     WorkerJob job, {

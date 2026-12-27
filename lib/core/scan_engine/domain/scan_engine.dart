@@ -12,13 +12,16 @@ abstract interface class ScanTask<T> {
 
 /// Image work for scanned pages. Everything runs off the UI thread.
 ///
-/// Later steps add page edges, straightening, adjustment and filters here.
+/// Later steps add straightening, adjustment and filters here.
 abstract interface class ScanEngine {
   /// Reads type, size and orientation without decoding.
   Future<ImageHeader> inspect(ImageSource source);
 
   /// Loads an image safely at the requested size.
   ScanTask<EngineImage> load(LoadRequest request);
+
+  /// Finds the four corners of the page.
+  ScanTask<EdgeFinding> findEdges(EdgeRequest request);
 
   Future<void> dispose();
 }

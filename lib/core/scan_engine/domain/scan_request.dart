@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'edges/geometry.dart';
+import 'edges/page_edge_finder.dart';
+import 'edges/page_edges.dart';
+import 'edges/quad_scorer.dart';
 import 'image_header.dart';
 
 /// Where the pixels come from. Files are read inside the worker.
@@ -79,6 +83,98 @@ class LoadRequest {
   /// only ever waits for its latest value.
   final String? replaceKey;
   final Duration timeout;
+}
+
+/// Looks for the page in a photo.
+class EdgeRequest {
+  const EdgeRequest({
+    required this.source,
+    this.effort = EdgeEffort.full,
+    this.refine = true,
+    this.withDetail = false,
+    this.priority = ScanPriority.normal,
+    this.replaceKey,
+    this.timeout = const Duration(seconds: 20),
+  });
+
+  final ImageSource source;
+  final EdgeEffort effort;
+
+  /// Measures the corners on a larger copy. Without it they are right to about
+  /// one pixel of the small copy, which is enough for a live outline.
+  final bool refine;
+
+  /// Adds what Scan Lab shows about the search.
+  final bool withDetail;
+  final ScanPriority priority;
+
+  /// A newer request with the same key cancels the older one.
+  final String? replaceKey;
+  final Duration timeout;
+}
+
+/// The page in a photo, and what it took to find it.
+class EdgeFinding {
+  const EdgeFinding({
+    required this.edges,
+    required this.sourceWidth,
+    required this.sourceHeight,
+    required this.timings,
+    this.detail,
+  });
+
+  final PageEdges edges;
+
+  /// Upright size of the photo.
+  final int sourceWidth;
+  final int sourceHeight;
+  final List<StageTiming> timings;
+  final EdgeDetail? detail;
+
+  /// Time of the search on the small copy, without opening the file and
+  /// without measuring the corners.
+  int get searchMicros => timings
+      .where((StageTiming t) => _searchStages.contains(t.stage))
+      .fold(0, (int sum, StageTiming t) => sum + t.micros);
+
+  static const Set<String> _searchStages = <String>{
+    'edges', 'lines', 'regions', 'score', //
+  };
+}
+
+/// Inner workings of one search, for Scan Lab.
+class EdgeDetail {
+  const EdgeDetail({
+    required this.width,
+    required this.height,
+    required this.strength,
+    required this.candidates,
+  });
+
+  factory EdgeDetail.of(PageSearch s) => EdgeDetail(
+    width: s.image.width,
+    height: s.image.height,
+    strength: Uint8List.fromList(<int>[
+      for (final double v in s.maps.strength) (v * 255).round().clamp(0, 255),
+    ]),
+    candidates: <PageOutline>[
+      for (final ScoredQuad q in s.scored)
+        PageOutline(<PagePoint>[
+          for (final PagePoint p in q.quad)
+            (x: (p.x + 0.5) / s.image.width, y: (p.y + 0.5) / s.image.height),
+        ], q.chance),
+    ],
+  );
+
+  /// Size of the small copy.
+  final int width;
+  final int height;
+
+  /// Edge strength of every pixel of the small copy.
+  final Uint8List strength;
+
+  /// Every outline that was compared, best first, before measuring.
+  final List<PageOutline> candidates;
 }
 
 /// Time spent in one stage.
